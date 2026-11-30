@@ -21,7 +21,7 @@ PostgreSQL is the platform's database. The core keeps in it:
   gold wins and the index is rebuilt from it;
 - the **audit log**.
 
-Modules that need a relational database, such as Grafana or Superset, get **a database and a user of their own** when they are
+Modules that need a relational database, such as Superset or the orchestrator, get **a database and a user of their own** when they are
 added. One module cannot read another's database.
 
 ## The audit log
@@ -31,8 +31,8 @@ and settings changes, rule approvals, every view of personal data with its
 reason, exports and runs started by hand. It is **append-only**: the
 application cannot change or delete an entry, and each entry carries a
 hash of the one before it, so a gap or an edit shows. It stays queryable
-for five years; older months are archived to the lake. Auditors read it in
-[Grafana](../grafana/).
+for five years; older months are archived to the lake. No other module
+reads it: [Grafana](../grafana/) does not read the core's database.
 
 ## How it talks to the rest
 
@@ -40,7 +40,6 @@ for five years; older months are archived to the lake. Auditors read it in
 | -------------------- | ----------------------------------------------------------------------- |
 | The core             | SQL over TLS; the core checks the server's certificate and name         |
 | Other modules        | Each with its own user, on its own database                             |
-| Grafana              | A read-only user, for the audit dashboards                              |
 
 PostgreSQL is not reachable from outside the core's server: it publishes
 no port, and only the services that use it share its network.

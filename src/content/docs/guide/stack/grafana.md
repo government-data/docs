@@ -1,6 +1,6 @@
 ---
 title: Grafana
-description: The operations application of the platform, with the technical logs, the servers' metrics and alerts, and the audit dashboards.
+description: The monitoring application of the platform, being built, with the technical logs, the metrics of every machine and alerts.
 sidebar:
   label: Grafana
 ---
@@ -10,28 +10,31 @@ sidebar:
 
 ## What it does
 
+**Being built:** the observability module is not in an installation yet.
+This page describes it as designed.
+
 Grafana is an open-source application for dashboards and alerts. In
-Government Data it is for **operations and audit**, not for the quality
-indicators, which [Superset](../superset/) draws:
+Government Data it is for **operations**, not for the quality indicators,
+which [Superset](../superset/) draws:
 
 - **technical logs** of every service, read from Loki, including every
   line of one run across all servers;
 - **metrics** of every server and service, read from Mimir: CPU, memory,
   disks, network, the clock, the queue and the job runners;
-- **alerts** when a server or a service needs attention, sent by mail;
-- the **audit dashboards**: who did what, every view of personal data with
-  its reason, and the runs. See [Personal data and the audit
-  trail](../../personal-data-and-audit/).
+- **alerts** when a server or a service needs attention, sent by mail.
+
+Grafana **does not read the core's database**: it never sees the rules,
+the results or the audit log. The quality charts are Superset's.
 
 The dashboards come with the installation and are updated with it.
 
 ## Who gets in
 
-Grafana is a client of the core's sign-in: people open it from the
-application's menu and enter with their own account. Their role in Grafana
-comes from their policy: `auditor` reads the audit dashboards, and
-`quality-admin` and the Administrators administer Grafana. Anyone else is
-refused.
+Grafana is a client of the core's sign-in: people open it from the apps
+menu, as **Monitoring**, and enter with their own account. The entry shows
+to whoever holds `observability:View` (see
+[Permissions](../../permissions/#the-applications-and-the-apps-menu)).
+Anyone else is refused.
 
 ## How it talks to the rest
 
@@ -39,11 +42,9 @@ refused.
 | -------------------------- | ----------------------------------------------------------------------- |
 | People                     | Its screens through [Traefik](../traefik/); sign-in at the core over OpenID Connect |
 | Loki, Mimir                | Their query APIs, inside the observability module                       |
-| [PostgreSQL](../postgresql/) | A read-only user, for the audit log; it never writes it               |
 | Mail                       | The organisation's mail server, for alerts                              |
 
 ## Where its data lives
 
-Grafana keeps its own settings, users and alert state in a database of its
-own in PostgreSQL. The logs and metrics it shows are Loki's and Mimir's, in
-the lake; the audit log is the core's.
+Grafana keeps its own settings, users and alert state. The logs and
+metrics it shows are Loki's and Mimir's, in the lake.

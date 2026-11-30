@@ -106,31 +106,16 @@ record cannot be written, the values are not shown.
 It never records a value, nor which records or customers a view showed.
 Masked reads are not recorded as views. Each showing is recorded on its
 own: a test opened again after reloading the page is recorded again.
-Views from before reasons were asked have no purpose: Grafana shows them
-as **Not recorded**. There is no way to export personal data from the
-product.
+Views from before reasons were asked have no purpose. There is no way to
+export personal data from the product.
 
 ## To see who viewed what
 
-Quality Data has no screen of its own for the audit trail. It is read in
-**Grafana**, the installation's monitoring application, where there is one;
-an installation made with the installer does not include it yet, so ask
-whoever supports your installation.
-
-1. In the menu at the top right, under **Applications**, choose
-   **Grafana**. It opens signed in as you if your account has `auditor`
-   (to read), or `quality-admin` or the role Administrator; anyone else is
-   refused.
-2. Open the folder **Quality Data · Audit and operations**.
-3. Choose **Personal data access**: who saw values, as views over time,
-   **By person**, **By purpose**, **By resource (top 20)**, and every view,
-   newest first, with its **Purpose**, **Reference**, **Rows shown** and
-   **Fields shown**. Narrow it with **Who** and **Resource contains**, such as the name of a
-   source, and with the time range at the top.
-
-**Audit trail**, in the same folder, has every event, with **Event type**,
-**Who** and **Resource contains**, and charts **By person**, **By action**
-and **By dataset**.
+Quality Data has no screen of its own for the audit trail yet. Monitoring,
+the installation's Grafana, does not show it either: it shows the
+machines' logs and metrics and never reads Quality Data's database. Until
+there is a screen for it, ask whoever supports your installation for who
+viewed what, with its purpose, reference, rows and fields.
 
 ## What the audit trail covers today
 
@@ -159,8 +144,6 @@ The trail cannot be exported from the product yet.
 | **These values are no longer kept: read them again.**                                   | A read is kept an hour (a test, a day). Read the page, test or query again.         |
 | **You may not see this source's records.**                                              | Your policy does not let you see this source.                                       |
 | No **Records** beside a table                                                           | The table has gone from the source, or your policy does not let you see sources.    |
-| No **Grafana** under **Applications**                                                   | The installation does not include it. Ask whoever supports your installation.       |
-| Grafana refuses to sign you in                                                          | Your account has neither `auditor` nor `quality-admin`, nor is it an Administrator. |
 
 ## Where next
 

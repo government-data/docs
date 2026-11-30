@@ -23,6 +23,25 @@ platform and its modules, and nothing else may change them:
   new version is due for this installation, it applies it.
 - **add** and **remove** modules, from their manifests.
 
+## How it wires the modules
+
+- **The core first.** When it starts the modules, the core's module starts
+  before the others, which depend on it.
+- **Each module its own copies.** Each module gets its own copy of the
+  server's machine certificate and of its secrets, owned by the user its
+  containers run as. `qd credentials sync` copies them again; the agent
+  also does it by itself after the certificate is renewed.
+- **Providers and consumers.** A module that needs a capability gets its
+  provider's endpoint in its settings: [Superset](../superset/), for
+  example, reaches Trino with no address typed by hand. Modules and
+  machine roles also get the host of the core's sign-in.
+- **Routes to other machines.** A module whose screens run on a joined
+  machine, such as the [lake's console](../rustfs/), gets its route on
+  the main server sent to that machine's gate.
+- **Joined machines.** Each joined machine has a small node agent: once
+  the machine is approved, it gets its role's files, keeping scripts
+  executable, and starts the role's services within about a minute.
+
 ## How an update goes
 
 1. The agent reads the **signed index** and checks its signature with the

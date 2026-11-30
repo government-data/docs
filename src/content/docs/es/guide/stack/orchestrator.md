@@ -30,6 +30,28 @@ El orquestador también corre y administra el **coordinador** de
 cuándo Trino puede reiniciarse. Los workers de Trino, que hacen el
 trabajo pesado de las consultas, corren en máquinas propias.
 
+## Su web
+
+El orquestador tiene una web propia, en `/orchestrator/`, que se abre desde
+el menú de aplicaciones como **Orquestador** quien tiene
+`orchestrator:ViewFlows`. Las personas entran a través del núcleo, con la
+misma cuenta, y la web sigue el idioma elegido allí. Tiene tres pantallas:
+
+- **Flujos:** lo que corre el orquestador, por carpeta, con **Ejecutar
+  ahora** y **Ver sus ejecuciones**.
+- **Ejecuciones:** cada ejecución, de la más nueva a la más vieja, por
+  flujo, estado y fecha; una ejecución muestra su progreso, sus conteos y
+  su **Registro**, y se puede cancelar.
+- **Importar:** carga los flujos que ya están en un clúster: muestra lo que
+  encontró un ejecutor de jobs, puede pedirle una nueva búsqueda e importa
+  los flujos elegidos, una vez confirmado lo que el motor señaló.
+
+Lo que cada persona puede hacer allí sale de sus permisos
+([Permisos](../../permissions/#las-aplicaciones-y-el-menú-de-aplicaciones)).
+Los recursos de los servidores, memoria, disco y procesador, no se
+muestran aquí: van en Monitorización, el [Grafana](../grafana/) de la
+instalación.
+
 ## Un corte, paso a paso
 
 1. El operador dispara el corte según su programación, o cuando alguien lo
@@ -58,6 +80,7 @@ intentos nunca escriben el mismo corte.
 | Con             | Cómo                                                                          |
 | --------------- | ----------------------------------------------------------------------------- |
 | El núcleo       | HTTPS en la entrada interna de Traefik, con TLS mutuo                         |
+| Las personas    | Su web y su API en `/orchestrator/` a través de [Traefik](../traefik/); inicio de sesión en el núcleo por OpenID Connect |
 | Trino           | El protocolo de cliente de Trino, con un token que vale para un trabajo       |
 
 Antes de una actualización, el núcleo le pregunta al orquestador cuánto

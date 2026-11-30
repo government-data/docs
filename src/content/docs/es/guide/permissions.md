@@ -57,7 +57,7 @@ salvo **Administrar secretos**, que se puede limitar a un secreto con
 | **Administrar usuarios**             | Registrar, editar y eliminar cuentas, y reenviar enlaces de activación                                                                                                                                  |         |   ✓   |
 | **Administrar grupos y políticas**   | Crear grupos y políticas, y asignar políticas a personas y grupos                                                                                                                                       |         |   ✓   |
 | **Administrar secretos**             | Registrar las conexiones y claves que se guardan cifradas en **Configuración**, **Secretos**                                                                                                            |         |   ✓   |
-| **Ver auditoría**                    | Entrar a Grafana y leer el rastro de auditoría ([Datos personales y el rastro de auditoría](../personal-data-and-audit/#para-saber-quién-vio-qué))                                                      |    ✓    |   ✓   |
+| **Ver auditoría**                    | Leer el rastro de auditoría ([Datos personales y el rastro de auditoría](../personal-data-and-audit/#para-saber-quién-vio-qué))                                                      |    ✓    |   ✓   |
 | **Administrar actualizaciones**      | Instalar actualizaciones y elegir cuándo se instalan                                                                                                                                                    |         |   ✓   |
 | **Administrar máquinas**             | Aprobar, vaciar y retirar las máquinas que hacen el trabajo pesado, en **Configuración**, **Ejecución**                                                                                                 |         |   ✓   |
 
@@ -65,6 +65,39 @@ Algunas cosas no necesitan permiso: cualquiera que haya iniciado sesión
 puede cambiar su propio perfil y sus cuentas vinculadas, y crear cuentas de
 servicio para sus propias integraciones, que pueden hacer como mucho lo que
 puede su dueño.
+
+## Las aplicaciones y el menú de aplicaciones
+
+Cada aplicación aparte de Quality Data trae permisos propios, con el nombre
+de su módulo, como `orchestrator:ViewFlows`, que se dan en políticas como
+cualquier otro. Una aplicación aparece en el menú de aplicaciones, bajo
+**Aplicaciones**, solo para quien tiene el permiso que la abre; lo que
+puede hacer dentro es lo que permiten sus demás permisos. Cada aplicación
+hace entrar a la gente a través del núcleo.
+
+| Entrada del menú                | Abre                                               | Se muestra a quien tiene |
+| ------------------------------- | -------------------------------------------------- | ------------------------ |
+| **Orquestador**                 | La web del orquestador, en `/orchestrator/`        | `orchestrator:ViewFlows` |
+| **Análisis**                    | Apache Superset, en `/bi/`                         | `bi-superset:Author`     |
+| **Consola del lago**            | La consola del lago (RustFS), en `/rustfs/console/` | `lake-rustfs:UseConsole` |
+| **Monitorización** (próximamente) | Grafana, con los registros y métricas de cada máquina | `observability:View` |
+| **Guía de usuario**             | Esta guía, en `/docs/es/`                          | Cualquiera con sesión    |
+
+| Permiso                        | Qué deja hacer                                                                          | Política lista                                          |
+| ------------------------------ | --------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `orchestrator:ViewFlows`       | Ver los flujos, las carpetas, las ejecuciones y sus registros                           |                                                         |
+| `orchestrator:RunWorkflow`     | Ejecutar un flujo ahora y cancelar una ejecución                                        |                                                         |
+| `orchestrator:ManageFlows`     | Editar, pausar y reanudar flujos y motores                                              |                                                         |
+| `orchestrator:ManageSchedules` | Crear, activar, desactivar y eliminar las programaciones de un flujo                    |                                                         |
+| `orchestrator:ImportFlows`     | Importar los flujos que ya están en un clúster                                          |                                                         |
+| `bi-superset:Author`           | Abrir Superset y crear gráficos y paneles                                               | `bi-superset:Authors`, `bi-superset:Administrators`     |
+| `bi-superset:Administer`       | Administrar Superset                                                                    | `bi-superset:Administrators`                            |
+| `lake-rustfs:UseConsole`       | Entrar en la consola del lago y leer el lago (la política `readonly` de RustFS)         | `lake-rustfs:ConsoleUsers`, `lake-rustfs:Administrators` |
+| `lake-rustfs:Administer`       | Administrar el almacenamiento del lago en su consola (la política `consoleAdmin` de RustFS) | `lake-rustfs:Administrators`                        |
+| `observability:View` (próximamente) | Abrir Monitorización y ver los registros y las métricas                            |                                                         |
+
+En Superset, **Ver resultados** hace de una persona lectora de los
+dashboards, sin la entrada del menú.
 
 ## Dos cosas para recordar
 

@@ -37,7 +37,7 @@ them. The product ships with ready-made policies for the usual roles:
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Data steward: writes rules, reads indicators | Connects sources, maps tables into datasets, writes, tests and approves rules, runs and schedules cuts, sets the queues' SLAs             | `quality-steward`                                                           |
 | Analyst: works a remediation queue           | Reads which groups have the most open findings and their priority, and gets the failing records fixed in the source system                | `quality-analyst`                                                           |
-| Manager or compliance reader                 | Reads the dashboards and indicators, never a record's values                                                                              | `quality-viewer`, or `auditor`, which also reads the audit trail in Grafana |
+| Manager or compliance reader                 | Reads the dashboards and indicators, never a record's values                                                                              | `quality-viewer`, or `auditor`, which also reads the audit trail |
 | Administrator                                | Installs the product and keeps it running: user accounts, groups and policies, sign-in, mail and updates, under **Settings** | The **Administrator** role                                                  |
 
 Values read from a source come masked. Whoever's policies let them see

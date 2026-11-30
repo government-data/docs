@@ -82,7 +82,7 @@ de desplegar.
 - El historial es por archivo: no hay historial de una regla a través de
   archivos, ni de todos los campos a la vez.
 - Quién desplegó, aprobó, descartó o restauró también queda en el rastro
-  de auditoría, que la política `auditor` lee en Grafana ([Datos personales
+  de auditoría, que la política `auditor` lee ([Datos personales
   y el rastro de auditoría](../personal-data-and-audit/#para-saber-quién-vio-qué)).
 
 ## Problemas

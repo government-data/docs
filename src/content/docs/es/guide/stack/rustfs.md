@@ -8,6 +8,9 @@ sidebar:
 **Módulo:** `lake-rustfs`. Ofrece la capacidad "lago" a los módulos que la
 necesitan: el núcleo, Trino y la observabilidad.
 
+**Dónde corre:** en el servidor del lago, una máquina unida con el rol
+**lake**, que arranca sus servicios una vez aprobada.
+
 ## Qué hace
 
 RustFS es un almacenamiento de objetos de código abierto, escrito en Rust,
@@ -35,9 +38,19 @@ instalación:
   conexiones con un certificado de la instalación (ver [TLS
   mutuo](../mtls/)).
 - **El servicio de administración del lago** del módulo solo le responde
-  al núcleo: la salud del lago, sus almacenes y su replicación. El núcleo
-  no tiene código propio de RustFS; otro módulo de lago podría servir el
-  mismo protocolo.
+  al núcleo: la salud del lago, sus almacenes y su replicación. A partir
+  de las claves raíz del lago crea y conserva un usuario administrador
+  propio para ese trabajo. El núcleo no tiene código propio de RustFS;
+  otro módulo de lago podría servir el mismo protocolo.
+- **Los almacenes de un módulo.** Un módulo que necesita almacenamiento
+  propio recibe un bucket en el lago, con versiones, y un usuario que solo
+  llega a ese bucket, creados al añadir el módulo.
+- **La consola.** La consola web propia de RustFS se alcanza a través de
+  la puerta del lago, en `/rustfs/console/`, y se abre desde el menú de
+  aplicaciones como **Consola del lago**. Las personas entran a través del
+  núcleo: `lake-rustfs:UseConsole` lee el lago, y `lake-rustfs:Administer`
+  administra su almacenamiento
+  ([Permisos](../../permissions/#las-aplicaciones-y-el-menú-de-aplicaciones)).
 
 Los pasos para configurarlo están en [Correo, inicio de sesión y
 actualizaciones](../../administer-the-installation/#para-guardar-las-claves-del-administrador-del-lago-principal).
@@ -50,7 +63,7 @@ actualizaciones](../../administer-the-installation/#para-guardar-las-claves-del-
 | Loki y Mimir                 | S3, cada uno en su propio bucket                                                     |
 | El núcleo                    | El protocolo de administración del lago, con TLS mutuo en ambos sentidos             |
 | Credenciales de corta duración | El servicio de tokens de seguridad de S3: credenciales que duran minutos, limitadas a lo que necesita una tarea |
-| Las personas                 | La consola de RustFS, abierta desde el menú de la aplicación, para quien su política lo permita |
+| Las personas                 | La consola de RustFS, abierta desde el menú de aplicaciones como **Consola del lago**, con sesión en el núcleo |
 
 ## Dónde quedan sus datos
 

@@ -23,8 +23,8 @@ PostgreSQL es la base de datos de la plataforma. El núcleo guarda en ella:
   él;
 - el **log de auditoría**.
 
-Los módulos que necesitan una base de datos relacional, como Grafana o
-Superset, reciben **una base de datos y un usuario
+Los módulos que necesitan una base de datos relacional, como Superset o
+el orquestador, reciben **una base de datos y un usuario
 propios** cuando se añaden. Un módulo no puede leer la base de otro.
 
 ## El log de auditoría
@@ -35,8 +35,8 @@ cada vista de datos personales con su motivo, exportaciones y ejecuciones
 lanzadas a mano. Es **solo de adición**: la aplicación no puede cambiar ni
 borrar una entrada, y cada entrada lleva un hash de la anterior, así que un
 hueco o una edición se nota. Se puede consultar durante cinco años; los
-meses más viejos se archivan en el lago. Los auditores lo leen en
-[Grafana](../grafana/).
+meses más viejos se archivan en el lago. Ningún otro módulo lo lee:
+[Grafana](../grafana/) no lee la base de datos del núcleo.
 
 ## Cómo se comunica con el resto
 
@@ -44,7 +44,6 @@ meses más viejos se archivan en el lago. Los auditores lo leen en
 | ------------------ | ---------------------------------------------------------------------- |
 | El núcleo          | SQL sobre TLS; el núcleo revisa el certificado y el nombre del servidor |
 | Otros módulos      | Cada uno con su propio usuario, en su propia base                      |
-| Grafana            | Un usuario de solo lectura, para los dashboards de auditoría           |
 
 PostgreSQL no es alcanzable desde fuera del servidor del núcleo: no publica
 ningún puerto, y solo los servicios que lo usan comparten su red.

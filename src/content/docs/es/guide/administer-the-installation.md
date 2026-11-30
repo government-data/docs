@@ -123,20 +123,19 @@ vuelve sola a la anterior. Durante unos minutos no responde.
 
 ## Para añadir una máquina
 
-En **Configuración**, **Ejecución**, elige **Añadir una máquina**, escoge el
-**Rol** (por ahora **worker** y **lake-replica** tienen comando de
-instalación; los servidores de un pool del lago se añaden en
-**Configuración**, **Lago**, más abajo) y, si los usas, un **Pool**. Para **lake-replica**, escribe en
-**Discos** la ruta donde está montado cada disco del servidor, una por línea
-(cada uno un sistema de archivos propio, montado y vacío), o déjalo vacío y
-añade al final del comando `--drive` seguido de cada ruta antes de
-ejecutarlo. Elige **Obtener el comando**. **Deberías ver** el
-comando con **Copiar**, y hasta cuándo sirve: una hora, una vez. Se muestra
-solo esta vez; cópialo antes de **Ya lo copié, cerrar**, o pide uno nuevo.
-Quien da soporte a tu instalación lo ejecuta como root en el servidor
-nuevo, que luego aparece en la lista **Pendiente de aprobación**. Para otro
-rol recibes solo el token, sin comando: aún no hay instalación para ese
-rol.
+En **Configuración**, **Ejecución**, elige **Añadir una máquina** y escoge
+el **Rol**. La lista tiene los roles que declaran los módulos instalados,
+como **lake** (el servidor del lago, del módulo del lago) y
+**trino-worker** (un worker de Trino, del módulo de consulta); sin ninguno
+de esos módulos instalado está vacía y aún no hay nada que unir. Los
+servidores de un pool del lago se añaden en **Configuración**, **Lago**,
+más abajo. Elige **Obtener el comando**. **Deberías ver** el comando con
+**Copiar**, y hasta cuándo sirve: una hora, una vez. Se muestra solo esta
+vez; cópialo antes de **Ya lo copié, cerrar**, o pide uno nuevo. Quien da
+soporte a tu instalación lo ejecuta como root en el servidor nuevo, que
+luego aparece en la lista **Pendiente de aprobación**. Cuando no hay
+comando de instalación para el rol, recibes solo el token, y el panel dice
+por qué.
 
 El comando también prepara la máquina para enviar sus métricas al servidor
 de observabilidad de tu instalación, que Grafana muestra. Busca la dirección
@@ -245,7 +244,9 @@ sus claves_. Elige **Consultar de nuevo** para leerlo ahora.
 Las máquinas que hacen el trabajo pesado se unen a la instalación desde su
 propio servidor, que monta quien da soporte a tu instalación con el comando
 de arriba. En **Configuración**, **Ejecución** las lista. Una nueva aparece **Pendiente de
-aprobación** y no recibe trabajo hasta que eliges **Aprobar**. **Vaciar**
+aprobación** y no recibe trabajo hasta que eliges **Aprobar**. Una vez aprobada, la
+máquina recibe los archivos de su rol desde su módulo y arranca por sí sola
+los servicios de su rol, en más o menos un minuto. **Vaciar**
 deja que una termine lo que tiene sin recibir nada nuevo; **Retirar** la
 saca para siempre, después de confirmar.
 

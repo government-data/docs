@@ -56,13 +56,46 @@ holds them, and `auditor` holds **View audit log**.
 | **Manage users**                  | Register, edit and delete accounts, and resend activation links                                                                                                |         |   ✓   |
 | **Manage groups and policies**    | Create groups and policies, and attach policies to people and groups                                                                                           |         |   ✓   |
 | **Manage secrets**                | Register the connections and keys kept encrypted under **Settings**, **Secrets**                                                                               |         |   ✓   |
-| **View audit log**                | Sign in to Grafana and read the audit trail ([Personal data and the audit trail](../personal-data-and-audit/#to-see-who-viewed-what))                          |    ✓    |   ✓   |
+| **View audit log**                | Read the audit trail ([Personal data and the audit trail](../personal-data-and-audit/#to-see-who-viewed-what))                                              |    ✓    |   ✓   |
 | **Manage updates**                | Install updates and choose when they install                                                                                                                   |         |   ✓   |
 | **Manage machines**               | Approve, drain and retire the machines that do the heavy work, under **Settings**, **Execution**                                                               |         |   ✓   |
 
 Some things need no permission: anyone signed in can change their own
 profile and linked accounts, and create service accounts for their own
 integrations, which can do at most what their owner can.
+
+## The applications and the apps menu
+
+Each application besides Quality Data brings permissions of its own, named
+after its module, such as `orchestrator:ViewFlows`, and given in policies
+like any other. An application shows in the apps menu, under
+**Applications**, only to whoever holds the permission that opens it; what
+they may do inside is what their other permissions allow. Every
+application signs people in through the core.
+
+| Menu entry              | Opens                                         | Shown to whoever holds   |
+| ----------------------- | --------------------------------------------- | ------------------------ |
+| **Orchestrator**        | The orchestrator's web, at `/orchestrator/`   | `orchestrator:ViewFlows` |
+| **Analytics**           | Apache Superset, at `/bi/`                    | `bi-superset:Author`     |
+| **Lake console**        | The lake's console (RustFS), at `/rustfs/console/` | `lake-rustfs:UseConsole` |
+| **Monitoring** (coming) | Grafana, with the logs and metrics of every machine | `observability:View` |
+| **User guide**          | This guide, at `/docs/`                       | Anyone signed in         |
+
+| Permission                     | What it lets someone do                                                              | Ready-made policy                                       |
+| ------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| `orchestrator:ViewFlows`       | See flows, folders, runs and their logs                                              |                                                         |
+| `orchestrator:RunWorkflow`     | Run a flow now and cancel a run                                                      |                                                         |
+| `orchestrator:ManageFlows`     | Edit, pause and resume flows and engines                                             |                                                         |
+| `orchestrator:ManageSchedules` | Create, enable, disable and delete a flow's schedules                                |                                                         |
+| `orchestrator:ImportFlows`     | Import the flows already on a cluster                                                |                                                         |
+| `bi-superset:Author`           | Open Superset and create charts and dashboards                                       | `bi-superset:Authors`, `bi-superset:Administrators`     |
+| `bi-superset:Administer`       | Administer Superset                                                                  | `bi-superset:Administrators`                            |
+| `lake-rustfs:UseConsole`       | Sign in to the lake's console and read the lake (RustFS's `readonly` policy)         | `lake-rustfs:ConsoleUsers`, `lake-rustfs:Administrators` |
+| `lake-rustfs:Administer`       | Administer the lake's storage in its console (RustFS's `consoleAdmin` policy)        | `lake-rustfs:Administrators`                            |
+| `observability:View` (coming)  | Open Monitoring and see the logs and metrics                                         |                                                         |
+
+In Superset, **View results** makes a person a reader of the dashboards,
+without the menu entry.
 
 ## Two to remember
 

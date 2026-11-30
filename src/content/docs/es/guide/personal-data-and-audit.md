@@ -114,32 +114,17 @@ Nunca registra un valor, ni qué registros o clientes mostró una vista. Las
 lecturas enmascaradas no quedan como vistas. Cada vez que se muestran
 queda su propio registro: una prueba abierta de nuevo después de recargar
 la página queda registrada otra vez. Las vistas de antes de que se pidiera
-un motivo no tienen propósito: Grafana las muestra como **No registrado**.
+un motivo no tienen propósito.
 No hay forma de exportar datos personales desde el producto.
 
 ## Para saber quién vio qué
 
-Quality Data no tiene una pantalla propia para el rastro de auditoría. Se
-lee en **Grafana**, la aplicación de monitoreo de la instalación, donde la
-hay; una instalación hecha con el instalador todavía no la trae, así que
-pregúntale a quien da soporte a tu instalación.
-
-1. En el menú de arriba a la derecha, en **Aplicaciones**, elige
-   **Grafana**. Se abre con tu sesión si tu cuenta tiene `auditor` (para
-   leer), o `quality-admin` o el rol Administrador; a cualquier otra cuenta
-   la rechaza.
-2. Abre la carpeta **Quality Data · Auditoría y operación**.
-3. Elige **Acceso a datos personales**: quién vio valores, como vistas en
-   el tiempo, **Por persona**, **Por propósito**, **Por recurso (los 20
-   primeros)** y cada vista, de la más nueva a la más vieja, con su
-   **Propósito**, **Referencia**, **Filas mostradas** y **Campos
-   mostrados**. Acótalo con **Quién** y
-   **Recurso contiene**, por ejemplo el nombre de una fuente, y con el
-   rango de tiempo de arriba.
-
-**Rastro de auditoría**, en la misma carpeta, tiene todos los eventos, con
-**Tipo de evento**, **Quién** y **Recurso contiene**, y las gráficas **Por
-persona**, **Por acción** y **Por dataset**.
+Quality Data todavía no tiene una pantalla propia para el rastro de
+auditoría. Monitorización, el Grafana de la instalación, tampoco lo
+muestra: muestra los registros y las métricas de las máquinas y nunca lee
+la base de datos de Quality Data. Hasta que haya una pantalla para ello,
+pide a quien da soporte a tu instalación quién vio qué, con su propósito,
+referencia, filas y campos.
 
 ## Qué cubre hoy el rastro de auditoría
 
@@ -168,8 +153,6 @@ El rastro todavía no se puede exportar desde el producto.
 | **Estos valores ya no se guardan: vuelve a leerlos.**                                                 | Una lectura se guarda una hora (una prueba, un día). Vuelve a leerla.      |
 | **No puedes ver los registros de esta fuente.**                                                       | Tu política no te deja ver esta fuente.                                    |
 | No hay **Registros** junto a una tabla                                                                | La tabla ya no está en la fuente, o tu política no te deja ver fuentes.    |
-| No hay **Grafana** en **Aplicaciones**                                                                | La instalación no la trae. Pregúntale a quien da soporte a tu instalación. |
-| Grafana no te deja entrar                                                                             | Tu cuenta no tiene `auditor` ni `quality-admin`, ni es Administrador.      |
 
 ## A dónde ir después
 

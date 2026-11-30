@@ -16,8 +16,13 @@ dataset's dashboard, its charts and their evolution from cut to cut.
 
 - The dataset's dashboard appears **inside the application's own page**,
   embedded, so people do not leave Quality Data to read it.
-- People whose policy allows it can also open Superset itself, from the
-  applications menu, to explore gold's tables read-only.
+- People with `bi-superset:Author` can also open Superset itself, from
+  the apps menu as **Analytics**, to explore gold's tables read-only and
+  build charts and dashboards of their own.
+- Superset reaches Trino through one connection, **Quality results**,
+  which the module makes at install and sets again at every update from
+  the endpoint the query module declares, so no address is typed by
+  hand.
 - The dashboards the platform ships are replaced at each update; a
   dashboard that someone builds is theirs and stays.
 

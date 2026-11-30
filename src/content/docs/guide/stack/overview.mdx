@@ -41,7 +41,7 @@ only an explicit purge deletes it, after a backup.
 | `query-trino`  | The SQL engine that reads the sources and the lake and runs the quality rules             | Trino                                |
 | `orchestrator` | The operator that schedules jobs, and the job runners that send them to Trino             | The orchestrator and its job runners |
 | `bi-superset`  | The dashboards of the quality indicators, read from the lake                              | Apache Superset, Valkey              |
-| `observability`| Operations: technical logs, metrics and the audit dashboards                              | Grafana, Loki, Mimir, Alloy          |
+| `observability`| Monitoring (being built): the logs and metrics of every machine, and alerts               | Grafana, Loki, Mimir, Alloy          |
 | `docs`         | This guide, served inside the installation                                                | A static site                        |
 
 Modules depend on **capabilities**, not on each other: the lake module
@@ -121,6 +121,9 @@ being rolled out:
   added.
 - **Gold as the record of results.** The quality results move to the
   lake's gold tables. Until then the platform's database keeps them.
-- **Apache Superset and Valkey.** The indicator dashboards in Superset are
-  designed and not yet shipped; until they are, the application draws its
-  own charts.
+- **Apache Superset and Valkey.** Superset ships as a module, with its
+  connection to Trino made from the query module's endpoint; the indicator
+  dashboards it will carry are designed and not yet shipped. Until they
+  are, the application draws its own charts.
+- **Monitoring.** The observability module, Grafana with Loki, Mimir and
+  Alloy on every machine, is being built.

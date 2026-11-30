@@ -103,7 +103,7 @@ export const ABOUT = {
     a(
       "Grafana",
       "An open-source application for dashboards and alerts over logs, metrics and SQL databases.",
-      "Operations and audit in one place, apart from the quality indicators, which Superset draws.",
+      "Operations in one place, apart from the quality indicators, which Superset draws.",
     ),
   ],
   loki: [

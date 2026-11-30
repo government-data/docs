@@ -38,6 +38,23 @@ de la instalación, arranca el producto y lo deja arrancando con el
 servidor. Correrlo otra vez hace solo lo que falta y conserva los datos y
 las contraseñas.
 
+En el instalador van dos nombres y una dirección, y los comprueba:
+
+- **La dirección que escribe la gente** (`--domain`), como
+  `quality.example.org`.
+- **El nombre de máquina del propio servidor** (`--machine-name`), el
+  nombre con el que lo alcanzan las demás máquinas de la instalación. No
+  puede ser la dirección que escribe la gente: el instalador rechaza que
+  sean iguales.
+- **La dirección del servidor** en la red por la que lo alcanzan las
+  máquinas unidas (`--address`). Si se omite, el instalador conserva la que
+  tenía o toma la dirección de la ruta por defecto del servidor, y dice
+  cuál.
+
+Correr el instalador otra vez con un ajuste cambiado vuelve a crear solo
+los servicios del núcleo que lo leen y reinicia el agente, así que el
+cambio se aplica enseguida.
+
 **Deberías recibir** de esa persona la dirección para entrar y un enlace
 para elegir tu contraseña como primer administrador, con tu correo. El
 enlace sirve una sola vez. Si el navegador advierte sobre el certificado
@@ -100,12 +117,15 @@ correo se perdió o el enlace venció, usa **Reenviar enlace**.
 ## Lo que el instalador no deja listo
 
 El instalador monta la aplicación: las pantallas, el inicio de sesión, la
-configuración, las actualizaciones y su propia base de datos. Para mapear tablas y tomar cortes
-hacen falta además el lago, el catálogo de reglas y al menos un worker, que
-corren aparte y que el producto todavía no sabe instalar por su cuenta. Si
-el **Explorador** de la barra lateral queda vacío y dice **No se pudo
-cargar. Intenta de nuevo.**, pide a tu proveedor que los monte antes de que
-empiece el responsable de datos.
+configuración, las actualizaciones y su propia base de datos. Para mapear
+tablas y tomar cortes hacen falta además el lago, Trino y el orquestador,
+que quien da soporte a tu instalación añade como módulos, y las máquinas en
+que corren: el servidor del lago y al menos un worker de Trino, que se unen
+como se describe en [Para añadir una
+máquina](../administer-the-installation/#para-añadir-una-máquina) y
+arrancan cuando los apruebas. Si el **Explorador** de la barra lateral
+queda vacío y dice **No se pudo cargar. Intenta de nuevo.**, pide a tu
+proveedor que los monte antes de que empiece el responsable de datos.
 
 ## A dónde ir después
 

@@ -111,7 +111,7 @@ export const TECHS_1 = [
         "Accounts, policies, settings, sources, datasets, schedules and the index of the results",
         ["pg", "api"],
       ),
-      pt("The audit log, append-only, each entry chained to the one before", ["pg", "grafana"]),
+      pt("The audit log, append-only, each entry chained to the one before", ["pg", "api"]),
       pt("A database and a user of its own for each module that needs one, such as Superset's", [
         "pg",
         "superset",

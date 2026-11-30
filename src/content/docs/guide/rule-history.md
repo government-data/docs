@@ -79,7 +79,7 @@ the line-by-line view before you deploy.
 - History is by file: there is no history of one rule across files, nor of
   every field at once.
 - Who deployed, approved, discarded or restored is also in the audit
-  trail, which the `auditor` policy reads in Grafana ([Personal data and
+  trail, which the `auditor` policy reads ([Personal data and
   the audit trail](../personal-data-and-audit/#to-see-who-viewed-what)).
 
 ## Problems

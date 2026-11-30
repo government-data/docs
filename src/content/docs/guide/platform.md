@@ -13,13 +13,19 @@ platform and each of its applications.
 
 ## Its applications and modules
 
-| Application or module | What it is for                                                                                          | Guide                                         |
-| --------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| **Quality Data**      | Data quality: rules written by whoever knows the data, cuts that measure it, indicators and remediation queues | [Introduction to Quality Data](../overview/)  |
-| **The orchestrator**  | Schedules and tracks the platform's jobs; its job runners send them to Trino                            | [Orchestrator and job runners](../stack/orchestrator/) |
-| **Analytics**         | Dashboards of the indicators, with Apache Superset                                                      | [Apache Superset](../stack/superset/)         |
-| **The data lake**     | Where the platform keeps its copies of the data and its results, as open tables                         | [RustFS](../stack/rustfs/), [Apache Iceberg](../stack/iceberg/) |
-| **The user guide**    | These pages, served inside every installation and also published openly                                | This guide                                    |
+| Application or module | What it is for                                                                                          | In the apps menu | Guide                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------- | ---------------- | --------------------------------------------- |
+| **Quality Data**      | Data quality: rules written by whoever knows the data, cuts that measure it, indicators and remediation queues | The application itself | [Introduction to Quality Data](../overview/)  |
+| **The orchestrator**  | Schedules and tracks the platform's jobs; its job runners send them to Trino. Its own web shows the flows and the runs with their logs | **Orchestrator** | [Orchestrator and job runners](../stack/orchestrator/) |
+| **Analytics**         | Dashboards of the indicators, with Apache Superset                                                      | **Analytics**    | [Apache Superset](../stack/superset/)         |
+| **The data lake**     | Where the platform keeps its copies of the data and its results, as open tables; its console shows the storage | **Lake console** | [RustFS](../stack/rustfs/), [Apache Iceberg](../stack/iceberg/) |
+| **Monitoring** (coming) | Logs and metrics of every machine, and alerts, with Grafana                                           | **Monitoring**   | [Grafana](../stack/grafana/)                  |
+| **The user guide**    | These pages, served inside every installation and also published openly                                | **User guide**   | This guide                                    |
+
+The apps menu, at the top right under **Applications**, shows each person
+only the applications their permissions open; which permission opens each
+is in [Permissions](../permissions/#the-applications-and-the-apps-menu).
+Every application signs people in through the core, with the same account.
 
 Underneath them is the platform's **core**: sign-in for every application,
 permissions, the audit trail, settings, the installation's machines and

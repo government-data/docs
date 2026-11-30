@@ -117,20 +117,18 @@ one by itself. It does not respond for a few minutes.
 
 ## To add a machine
 
-In **Settings**, **Execution**, choose **Add a machine**, pick the **Role**
-(for now **worker** and **lake-replica** have an installation command; a
-lake pool's servers are added in **Settings**, **Lake**, below) and,
-if you use them, a **Pool**. For **lake-replica**, type in **Drives** the
-path where each of the server's drives is mounted, one per line (each a
-filesystem of its own, mounted and empty), or leave it empty and add
-`--drive` followed by each path to the end of the command before running
-it. Choose **Get the command**. **You should see** the
-command with **Copy**, and until when it works: an hour, once. It is shown
-only this once; copy it before **I have copied it, close**, or ask for a
-new one. Whoever supports your installation runs it as root on the new
-server, which then shows in the list as **Pending approval**. For another
-role you get the token alone, with no command: no installation exists for
-that role yet.
+In **Settings**, **Execution**, choose **Add a machine** and pick the
+**Role**. The list holds the roles the installed modules declare, such as
+**lake** (the lake's server, from the lake module) and **trino-worker** (a
+Trino worker, from the query module); with no such module installed it is
+empty and there is nothing to join yet. A lake pool's servers are added in
+**Settings**, **Lake**, below. Choose **Get the command**. **You should
+see** the command with **Copy**, and until when it works: an hour, once. It
+is shown only this once; copy it before **I have copied it, close**, or ask
+for a new one. Whoever supports your installation runs it as root on the
+new server, which then shows in the list as **Pending approval**. When
+there is no installation command for the role, you get the token alone,
+and the panel says why.
 
 The command also sets up the machine to send its metrics to your
 installation's observability server, which Grafana shows. It looks up that
@@ -231,7 +229,9 @@ read it now.
 The machines that do the heavy work join the installation from their own
 server, which whoever supports your installation sets up with the command
 above. In **Settings**, **Execution** lists them. A new one shows **Pending approval** and takes
-no work until you choose **Approve**. **Drain** lets one finish what it has
+no work until you choose **Approve**. Once approved, the machine gets its
+role's files from its module and starts its role's services by itself,
+within about a minute. **Drain** lets one finish what it has
 and take nothing new; **Retire** takes it out for good, after a
 confirmation.
 

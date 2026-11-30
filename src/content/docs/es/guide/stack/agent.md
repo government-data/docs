@@ -23,6 +23,28 @@ plataforma y sus módulos, y nada más puede cambiarlos:
   cuando a esta instalación le toca una versión nueva, la aplica.
 - **añadir** y **quitar** módulos, a partir de sus manifiestos.
 
+## Cómo conecta los módulos
+
+- **El núcleo primero.** Al arrancar los módulos, el módulo del núcleo
+  arranca antes que los demás, que dependen de él.
+- **Cada módulo, sus propias copias.** Cada módulo recibe su propia copia
+  del certificado de máquina del servidor y de sus secretos, del usuario
+  con el que corren sus contenedores. `qd credentials sync` las copia de
+  nuevo; el agente también lo hace por sí solo cuando se renueva el
+  certificado.
+- **Proveedores y consumidores.** Un módulo que necesita una capacidad
+  recibe en su configuración el endpoint de su proveedor:
+  [Superset](../superset/), por ejemplo, llega a Trino sin que nadie
+  escriba una dirección. Los módulos y los roles de máquina también
+  reciben el host del inicio de sesión del núcleo.
+- **Rutas a otras máquinas.** Un módulo cuyas pantallas corren en una
+  máquina unida, como la [consola del lago](../rustfs/), recibe su ruta en
+  el servidor principal enviada a la puerta de esa máquina.
+- **Máquinas unidas.** Cada máquina unida tiene un pequeño agente de nodo:
+  una vez aprobada la máquina, recibe los archivos de su rol, conservando
+  los scripts ejecutables, y arranca los servicios del rol en más o menos
+  un minuto.
+
 ## Cómo va una actualización
 
 1. El agente lee el **índice firmado** y verifica su firma con la llave

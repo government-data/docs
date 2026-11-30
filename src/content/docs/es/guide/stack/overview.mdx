@@ -43,7 +43,7 @@ una copia de seguridad.
 | `query-trino`   | El motor SQL que lee las fuentes y el lago y ejecuta las reglas de calidad                      | Trino                                |
 | `orchestrator`  | El operador que programa los trabajos, y los ejecutores de jobs que los envían a Trino          | El orquestador y sus ejecutores de jobs |
 | `bi-superset`   | Los dashboards de los indicadores de calidad, leídos del lago                                   | Apache Superset, Valkey              |
-| `observability` | La operación: logs técnicos, métricas y los dashboards de auditoría                             | Grafana, Loki, Mimir, Alloy          |
+| `observability` | Monitorización (en construcción): los logs y las métricas de cada máquina, y alertas            | Grafana, Loki, Mimir, Alloy          |
 | `docs`          | Esta guía, servida dentro de la instalación                                                     | Un sitio estático                    |
 
 Los módulos dependen de **capacidades**, no unos de otros: el módulo del
@@ -127,6 +127,9 @@ están desplegando:
 - **Gold como registro de los resultados.** Los resultados de calidad pasan
   a las tablas gold del lago. Hasta entonces los guarda la base de datos de
   la plataforma.
-- **Apache Superset y Valkey.** Los dashboards de indicadores en Superset
-  están diseñados y todavía no se entregan; mientras tanto, la aplicación
-  dibuja sus propias gráficas.
+- **Apache Superset y Valkey.** Superset se entrega como módulo, con su
+  conexión a Trino hecha desde el endpoint del módulo de consulta; los
+  dashboards de indicadores que traerá están diseñados y todavía no se
+  entregan. Mientras tanto, la aplicación dibuja sus propias gráficas.
+- **Monitorización.** El módulo de observabilidad, Grafana con Loki, Mimir
+  y Alloy en cada máquina, está en construcción.

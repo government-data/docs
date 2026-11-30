@@ -80,14 +80,14 @@ export const TECHS_2 = [
   },
   {
     id: "grafana",
-    name: "Grafana · operations and audit",
+    name: "Grafana · operations",
     short: "Grafana",
-    note: "dashboards and alerts for whoever runs the installation, and the audit dashboards",
+    note: "dashboards and alerts for whoever runs the installation (being built)",
     parts: [
       pt("Technical logs of every service, read from Loki", ["grafana", "loki"]),
       pt("Metrics of every server and service, read from Mimir", ["grafana", "mimir"]),
-      pt("The audit dashboards, read from PostgreSQL", ["grafana", "pg"]),
-      pt("Opened from the application's menu; signs in at the core", [
+      pt("Never reads the core's database: the quality charts are Superset's", ["grafana"]),
+      pt("Opened from the apps menu as Monitoring; signs in at the core", [
         "grafana",
         "iam",
         "screen",

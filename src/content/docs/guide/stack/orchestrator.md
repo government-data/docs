@@ -29,6 +29,27 @@ The orchestrator also runs and manages [Trino](../trino/)'s
 Trino may restart. Trino's workers, which do the heavy query work, run on
 machines of their own.
 
+## Its web
+
+The orchestrator has a web of its own, at `/orchestrator/`, opened from
+the apps menu as **Orchestrator** by whoever holds
+`orchestrator:ViewFlows`. People sign in through the core, with the same
+account, and the web follows the language chosen there. It has three
+screens:
+
+- **Flows:** what the orchestrator runs, by folder, with **Run now** and
+  **See its runs**.
+- **Runs:** every run, newest first, by flow, state and date; a run shows
+  its progress, its counts and its **Log**, and can be cancelled.
+- **Import:** loads the flows already on a cluster: it shows what a job
+  runner found, can ask it for a new scan, and imports the flows picked,
+  once what the engine flagged is confirmed.
+
+What each person may do there comes from their permissions
+([Permissions](../../permissions/#the-applications-and-the-apps-menu)).
+The servers' resources, memory, disk and processor, are not shown here:
+they belong in Monitoring, the installation's [Grafana](../grafana/).
+
 ## A cut, step by step
 
 1. The operator fires the cut on its schedule, or when someone starts it.
@@ -54,6 +75,7 @@ the same cut.
 | With        | How                                                                        |
 | ----------- | -------------------------------------------------------------------------- |
 | The core    | HTTPS on Traefik's internal entry point, with mutual TLS                   |
+| People      | Its web and API at `/orchestrator/` through [Traefik](../traefik/); sign-in at the core over OpenID Connect |
 | Trino       | Trino's client protocol, with a token valid for one job                    |
 
 Before an update, the core asks the orchestrator how much work is running

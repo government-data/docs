@@ -8,6 +8,9 @@ sidebar:
 **Module:** `lake-rustfs`. It provides the capability "lake" to the
 modules that need it: the core, Trino and observability.
 
+**Where it runs:** on the lake's server, a machine joined with the role
+**lake**, which starts its services once approved.
+
 ## What it does
 
 RustFS is open-source object storage, written in Rust, that speaks the
@@ -34,8 +37,18 @@ RustFS is open-source object storage, written in Rust, that speaks the
   connections with a certificate of the installation (see [Mutual
   TLS](../mtls/)).
 - **The lake admin service** of the module answers the core alone: the
-  lake's health, its warehouses and their replication. The core holds no
-  code of RustFS's own; another lake module could serve the same protocol.
+  lake's health, its warehouses and their replication. From the lake's
+  root keys it makes and keeps an admin user of its own for that work. The
+  core holds no code of RustFS's own; another lake module could serve the
+  same protocol.
+- **A module's stores.** A module that needs storage of its own gets a
+  bucket in the lake, kept with versions, and a user that reaches that
+  bucket alone, made when the module is added.
+- **The console.** RustFS's own web console is reached through the lake's
+  gate, at `/rustfs/console/`, and opened from the apps menu as **Lake
+  console**. People sign in through the core: `lake-rustfs:UseConsole`
+  reads the lake, and `lake-rustfs:Administer` administers its storage
+  ([Permissions](../../permissions/#the-applications-and-the-apps-menu)).
 
 The steps to set these up are in [Mail, sign-in and
 updates](../../administer-the-installation/#to-keep-the-main-lakes-admin-keys).
@@ -48,7 +61,7 @@ updates](../../administer-the-installation/#to-keep-the-main-lakes-admin-keys).
 | Loki and Mimir               | S3, each in its own bucket                                                       |
 | The core                     | The lake admin protocol, with mutual TLS both ways                               |
 | Short-lived credentials      | The S3 security token service: credentials that last minutes, narrowed to what one task needs |
-| People                       | RustFS's console, opened from the application's menu, for those whose policy allows it |
+| People                       | RustFS's console, opened from the apps menu as **Lake console**, signed in at the core |
 
 ## Where its data lives
 

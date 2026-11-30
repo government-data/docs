@@ -38,6 +38,20 @@ installation's passwords, starts the product and makes it start with the
 server. Running it again does only what is missing and keeps the data and
 the passwords.
 
+Two names and an address go in the installer, and it checks them:
+
+- **The address people type** (`--domain`), such as `quality.example.org`.
+- **The server's own machine name** (`--machine-name`), the name the
+  installation's other machines reach it by. It must not be the address
+  people type: the installer refuses the two being equal.
+- **The server's address** on the network the joined machines reach it
+  by (`--address`). Left out, the installer keeps the one it had or takes
+  the address of the server's default route, and says which.
+
+Running the installer again with a changed setting recreates only the
+core's services that read it and restarts the agent, so the change applies
+at once.
+
 **You should see**, from them, the address to open and a link to choose
 your password as the first administrator, with your e-mail. The link works
 once. If the browser warns about the site's certificate, ask them which
@@ -99,11 +113,14 @@ your account**, and sign in. **You should see** their account become
 ## Before anyone measures data
 
 The installer sets up the application: the web screens, sign-in, settings,
-updates and its own database. Mapping tables and taking cuts also need the lake, the
-rules catalog and at least one worker, which run on their own and which the
-product cannot install by itself yet. If the **Explorer** in the side bar
-stays empty and says **Could not load. Try again.**, ask your provider to set
-them up before the data steward starts.
+updates and its own database. Mapping tables and taking cuts also need the
+lake, Trino and the orchestrator, which whoever supports your installation
+adds as modules, and the machines they run on: the lake's server and at
+least one Trino worker, which join as described in [To add a
+machine](../administer-the-installation/#to-add-a-machine) and start once
+you approve them. If the **Explorer** in the side bar stays empty and says
+**Could not load. Try again.**, ask your provider to set them up before the
+data steward starts.
 
 ## Where next
 

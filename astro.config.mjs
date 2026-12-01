@@ -166,6 +166,16 @@ export default defineConfig({
             "guide/overview",
             "guide/concepts",
             {
+              label: "Method",
+              translations: { es: "Método" },
+              items: [
+                "guide/methodology",
+                "guide/quality-dimensions",
+                "guide/indicators",
+                "guide/assumptions",
+              ],
+            },
+            {
               label: "Getting started",
               translations: { es: "Primeros pasos" },
               items: [
@@ -223,16 +233,6 @@ export default defineConfig({
                 "guide/formulas",
                 "guide/charts",
                 "guide/permissions",
-              ],
-            },
-            {
-              label: "Method",
-              translations: { es: "Método" },
-              items: [
-                "guide/methodology",
-                "guide/quality-dimensions",
-                "guide/indicators",
-                "guide/assumptions",
               ],
             },
             {

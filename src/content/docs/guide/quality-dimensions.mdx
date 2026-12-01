@@ -1,0 +1,146 @@
+---
+title: How each quality dimension is measured
+description: The formula of each quality dimension (completeness, validity, uniqueness, accuracy, consistency and timeliness), per variable and per cut, and what each one counts.
+sidebar:
+  order: 3.5
+---
+
+import DimensionFigure from "../../../components/DimensionFigure.astro";
+
+[How quality is measured](../methodology/) says which quality dimensions
+Quality Data uses and which rules belong to each. This page gives the
+formula of each dimension, so that a figure can be checked by hand.
+
+Every dimension yields a value between 0 and 1, shown as a percentage.
+For every dimension but completeness, **the higher, the better**;
+completeness counts what is missing, so for it the lower, the better. Each value is measured **per variable** (one
+field of a dataset, such as a document number or an income) and **per
+cut**, so the same variable can be followed from one cut to the next.
+
+Notation: $i$ = variable, $j$ = record, $N_i$ = total records of variable
+$i$ in the cut. Unless a dimension says otherwise, $N_i$ counts **all**
+records, including those where the value is not filled in: an empty value
+is not left out, it counts against the dimension.
+
+## Completeness
+
+How much of the variable is not filled in.
+
+$$
+\text{Completeness}_i = \frac{\text{empty or null records}_i}{N_i}
+$$
+
+This measure is the share of empty or null records: **the lower, the
+better**, unlike the other dimensions, where higher is better. 0 means no
+record is missing the value.
+
+<DimensionFigure name="completeness" />
+
+## Validity
+
+Whether the value has the right form for its kind of field. Each kind has
+its own check, measured over all values, including those not filled in:
+
+| Kind of field      | Formula                                                                                |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| Document           | $1 - \dfrac{\text{records with spaces}}{N}$                                            |
+| Name               | $1 - \dfrac{\text{records with special characters}}{N}$                                |
+| Phone              | $1 - \dfrac{\text{records without exactly 10 digits}}{N}$                      |
+| E-mail             | $\dfrac{\text{records with the structure text@text.text}}{N}$                          |
+| Date               | $\dfrac{\text{records within the valid date range}}{N}$                                |
+| Financial variable | $\dfrac{\text{numeric records}_i}{N_i}$                                                |
+
+The first three count what is wrong and subtract it from 1; the last three
+count what is right (a phone counts as valid only with exactly 10 numeric
+digits, nothing else). Both read the same way: 1 means every value is valid.
+An empty value is not a valid e-mail, date or number, so it lowers those
+three.
+
+<DimensionFigure name="validity" />
+
+## Uniqueness
+
+Whether a value that must identify one record appears only once.
+
+$$
+\text{Uniqueness}_i = 1 - \frac{\text{duplicate records}_i}{N_i}
+$$
+
+Measured over all values, including those not filled in.
+
+<DimensionFigure name="uniqueness" />
+
+## Accuracy
+
+Whether a financial value is believable. Income and expenses each join two
+checks, with equal weight: the value is not zero, and income is not below
+expenses. Measured over all values, including those not filled in.
+
+$$
+\text{Accuracy}_{\text{income}} = \frac{\left(1 - \dfrac{Z_{\text{income}}}{N}\right) + \left(1 - \dfrac{M}{N}\right)}{2}
+$$
+
+$$
+\text{Accuracy}_{\text{expenses}} = \frac{\left(1 - \dfrac{Z_{\text{expenses}}}{N}\right) + \left(1 - \dfrac{M}{N}\right)}{2}
+$$
+
+where:
+
+- $Z_{\text{income}}$ = records with income equal to zero;
+- $Z_{\text{expenses}}$ = records with expenses equal to zero;
+- $M$ = records with income below expenses.
+
+The second check is the same for both: a record whose income is below its
+expenses lowers the accuracy of both variables.
+
+<DimensionFigure name="accuracy" />
+
+## Consistency
+
+Whether the same financial variable agrees between two sets that must
+hold the same values: set $A$ and set $B$, such as two sources, or a
+detail and its total.
+
+$$
+\text{Consistency}_i = 1 - \frac{\left|\sum A_i - \sum B_i\right|}{\sum A_i}
+$$
+
+where $\sum A_i$ and $\sum B_i$ are the sums of the values of variable $i$
+in set $A$ and in set $B$.
+
+Set $A$ is the reference: the difference is read as a share of its total,
+so its sum must not be zero. Measured over all values, including those not
+filled in.
+
+<DimensionFigure name="consistency" />
+
+## Timeliness
+
+Whether a value has been updated recently enough for the risk it carries.
+
+$$
+\text{Timeliness}_i = 1 - \frac{\text{records with } d_j > D_j + 30}{N_i}
+$$
+
+where:
+
+- $d_j$ = calculation date − date the field was last updated, in days;
+- $D_j$ = maximum number of days allowed by the record's risk profile.
+
+A record is late when its value is older than its risk profile allows, plus
+30 days of grace. When the source keeps only a general last-update date per
+person, not one per field, that date is used for every field measured.
+Measured over all values, including those not filled in.
+
+<DimensionFigure name="timeliness" />
+
+## Dimensions and rules
+
+These formulas measure a dimension over a whole variable. In Quality Data,
+the rules of a dataset are what count each case: an empty value, a value
+with spaces, a duplicate, an old update. Which rules feed each dimension,
+and with which parameters (the valid date range, the risk profiles and
+their days), is configured **per dataset**. See [Write, change and
+test a rule](../write-a-rule/) to configure them, [Rule
+patterns](../rule-patterns/) for each pattern's dimension, and
+[Formulas](../formulas/) for the dashboard's own figures.

@@ -228,7 +228,12 @@ export default defineConfig({
             {
               label: "Method",
               translations: { es: "Método" },
-              items: ["guide/methodology", "guide/indicators", "guide/assumptions"],
+              items: [
+                "guide/methodology",
+                "guide/quality-dimensions",
+                "guide/indicators",
+                "guide/assumptions",
+              ],
             },
             {
               // A sector's own material, apart from the rest of the guide, which

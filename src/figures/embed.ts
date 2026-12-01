@@ -1,6 +1,8 @@
 // A figure built by tools/figures (a standalone page) placed inside a docs
-// page. Not in a frame: the guide is served with `frame-ancestors 'none'`
-// (infra/headers.inc), which forbids framing it even from itself. The page is cut into its styles, its
+// page. Not in a frame: the public site sets no `frame-ancestors` (a
+// `<meta>` cannot), and the installation's (infra/headers.inc) allows the
+// core's shell alone, so a frame would not be the same everywhere. The
+// page is cut into its styles, its
 // markup and its script; the parts of its styles that dress the whole page
 // (html, body, the page's width) are left out.
 //

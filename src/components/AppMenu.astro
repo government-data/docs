@@ -152,6 +152,10 @@ const GEAR =
 </div>
 
 <script>
+  // Framed in the core's shell (/apps/<id>, on this same domain), the
+  // shell's own bar has this menu: the guide's is not shown twice.
+  if (window.self !== window.top) document.documentElement.dataset.framed = "";
+
   // Only our own addresses.
   const safe = (url: string) => url.startsWith("https://") || url.startsWith("/");
 
@@ -174,6 +178,11 @@ const GEAR =
   applyTheme(storedTheme());
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
     if (storedTheme() === "auto") applyTheme("auto");
+  });
+  // The core's shell keeps its theme in the same key: chosen there while the
+  // guide is open in its frame, the guide follows.
+  addEventListener("storage", (e) => {
+    if (e.key === "starlight-theme") applyTheme(storedTheme());
   });
   for (const b of document.querySelectorAll<HTMLElement>("[data-theme-choice]"))
     b.addEventListener("click", () => applyTheme(b.dataset.themeChoice as Theme));
@@ -225,8 +234,9 @@ const GEAR =
           link.className = a.current
             ? "profile__item profile__app profile__app--current"
             : "profile__item profile__app";
-          // This installation's (RustFS…) open inside the app.
-          link.href = a.kind === "app" && a.id ? `/apps/${a.id}` : url;
+          // Every application and module opens inside the core's shell.
+          const framed = (a.kind === "app" || a.kind === "module") && a.id;
+          link.href = framed ? `/apps/${encodeURIComponent(a.id)}` : url;
           link.setAttribute("role", "menuitem");
           const n = document.createElement("span");
           n.textContent = name ?? a.name;
@@ -273,6 +283,10 @@ const GEAR =
 </script>
 
 <style>
+  :global(html[data-framed]) .profile {
+    display: none;
+  }
+
   /* The app's avatar menu, as the application draws it: its blue for the
      email and signing out, its amber for the chosen option. */
   .profile {

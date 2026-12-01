@@ -171,6 +171,8 @@ export default defineConfig({
               items: [
                 "guide/methodology",
                 "guide/quality-dimensions",
+                // Each dashboard chart's example, beside its formula.
+                "guide/formulas",
                 "guide/indicators",
                 "guide/assumptions",
               ],
@@ -229,8 +231,6 @@ export default defineConfig({
                 "guide/rule-language",
                 "guide/rule-patterns",
                 "guide/rule-files",
-                // Each dashboard chart's example, beside its formula.
-                "guide/formulas",
                 "guide/charts",
                 "guide/permissions",
               ],

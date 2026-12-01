@@ -1,0 +1,17 @@
+---
+// A quality dimension's figure (src/dimensions/), in the page's language:
+// its formula worked out on a few made-up records. Drawn at build time, in
+// the charts' styles, with its data as a table under it.
+import { dimensionFigure } from "../dimensions/index";
+import { figure } from "../chart-kit/index";
+import { langOf } from "../print/texts";
+
+interface Props {
+  name: string;
+}
+
+const lang = langOf(Astro.url.pathname, import.meta.env.BASE_URL);
+const html = figure(lang, dimensionFigure(Astro.props.name, lang));
+---
+
+<Fragment set:html={html} />

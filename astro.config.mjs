@@ -166,6 +166,18 @@ export default defineConfig({
             "guide/overview",
             "guide/concepts",
             {
+              label: "Method",
+              translations: { es: "Método" },
+              items: [
+                "guide/methodology",
+                "guide/quality-dimensions",
+                // Each dashboard chart's example, beside its formula.
+                "guide/formulas",
+                "guide/indicators",
+                "guide/assumptions",
+              ],
+            },
+            {
               label: "Getting started",
               translations: { es: "Primeros pasos" },
               items: [
@@ -219,16 +231,9 @@ export default defineConfig({
                 "guide/rule-language",
                 "guide/rule-patterns",
                 "guide/rule-files",
-                // Each dashboard chart's example, beside its formula.
-                "guide/formulas",
                 "guide/charts",
                 "guide/permissions",
               ],
-            },
-            {
-              label: "Method",
-              translations: { es: "Método" },
-              items: ["guide/methodology", "guide/indicators", "guide/assumptions"],
             },
             {
               // A sector's own material, apart from the rest of the guide, which

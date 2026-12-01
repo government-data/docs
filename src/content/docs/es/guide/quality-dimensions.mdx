@@ -1,0 +1,155 @@
+---
+title: Cómo se mide cada dimensión de calidad
+description: La fórmula de cada dimensión de calidad (completitud, validez, unicidad, precisión, consistencia y oportunidad), por variable y por corte, y qué cuenta cada una.
+sidebar:
+  order: 3.5
+---
+
+import DimensionFigure from "../../../../components/DimensionFigure.astro";
+
+[Cómo se mide la calidad](../methodology/) dice qué dimensiones de calidad
+usa Quality Data y qué reglas pertenecen a cada una. Esta página da la
+fórmula de cada dimensión, para que una cifra se pueda comprobar a mano.
+
+Cada dimensión da un valor entre 0 y 1, que se muestra como porcentaje.
+En todas las dimensiones salvo la completitud, **cuanto más alto, mejor**;
+la completitud cuenta lo que falta, así que en ella cuanto más bajo, mejor.
+Cada valor se mide **por variable** (un campo
+de un dataset, como un número de documento o unos ingresos) y **por
+corte**, así que la misma variable se puede seguir de un corte al
+siguiente.
+
+Notación: $i$ = variable, $j$ = registro, $N_i$ = total de registros de la
+variable $i$ en el corte. Salvo que una dimensión diga otra cosa, $N_i$
+cuenta **todos** los registros, también aquellos donde el valor no está
+diligenciado: un valor vacío no se deja por fuera, cuenta en contra de la
+dimensión.
+
+## Completitud
+
+Cuánto de la variable no está diligenciado.
+
+$$
+\text{Completitud}_i = \frac{\text{registros vacíos o nulos}_i}{N_i}
+$$
+
+Esta medida es la proporción de registros vacíos o nulos: **cuanto más
+baja, mejor**, a diferencia de las demás dimensiones, donde más alto es
+mejor. 0 significa que a ningún registro le falta el valor.
+
+<DimensionFigure name="completeness" />
+
+## Validez
+
+Si el valor tiene la forma correcta para su tipo de campo. Cada tipo tiene
+su propia comprobación, medida sobre todos los valores, también los no
+diligenciados:
+
+| Tipo de campo        | Fórmula                                                                         |
+| -------------------- | ------------------------------------------------------------------------------- |
+| Documento            | $1 - \dfrac{\text{registros con espacios}}{N}$                                  |
+| Nombre               | $1 - \dfrac{\text{registros con caracteres especiales}}{N}$                     |
+| Teléfono             | $1 - \dfrac{\text{registros sin exactamente 10 dígitos}}{N}$          |
+| Correo electrónico   | $\dfrac{\text{registros con la estructura texto@texto.texto}}{N}$               |
+| Fecha                | $\dfrac{\text{registros dentro del rango de fechas válido}}{N}$                 |
+| Variable financiera  | $\dfrac{\text{registros numéricos}_i}{N_i}$                                     |
+
+Las tres primeras cuentan lo que está mal y lo restan de 1; las tres
+últimas cuentan lo que está bien (un teléfono cuenta como válido solo con
+exactamente 10 dígitos numéricos, nada más). Ambas se leen igual: 1 significa que
+todos los valores son válidos. Un valor vacío no es un correo, una fecha
+ni un número válido, así que baja esas tres.
+
+<DimensionFigure name="validity" />
+
+## Unicidad
+
+Si un valor que debe identificar un solo registro aparece una sola vez.
+
+$$
+\text{Unicidad}_i = 1 - \frac{\text{registros duplicados}_i}{N_i}
+$$
+
+Se mide sobre todos los valores, también los no diligenciados.
+
+<DimensionFigure name="uniqueness" />
+
+## Precisión
+
+Si un valor financiero es creíble. Es la dimensión que el resto de la guía
+llama exactitud. Ingresos y egresos juntan cada uno dos comprobaciones, con
+el mismo peso: el valor no es cero, y los ingresos no son menores que los
+egresos. Se mide sobre todos los valores, también los no diligenciados.
+
+$$
+\text{Precisión}_{\text{ingresos}} = \frac{\left(1 - \dfrac{Z_{\text{ingresos}}}{N}\right) + \left(1 - \dfrac{M}{N}\right)}{2}
+$$
+
+$$
+\text{Precisión}_{\text{egresos}} = \frac{\left(1 - \dfrac{Z_{\text{egresos}}}{N}\right) + \left(1 - \dfrac{M}{N}\right)}{2}
+$$
+
+donde:
+
+- $Z_{\text{ingresos}}$ = registros con ingresos igual a cero;
+- $Z_{\text{egresos}}$ = registros con egresos igual a cero;
+- $M$ = registros con ingresos menores a egresos.
+
+La segunda comprobación es la misma para las dos: un registro cuyos
+ingresos son menores que sus egresos baja la precisión de ambas variables.
+
+<DimensionFigure name="accuracy" />
+
+## Consistencia
+
+Si la misma variable financiera coincide entre dos conjuntos que deben
+tener los mismos valores: el conjunto $A$ y el conjunto $B$, como dos
+fuentes, o un detalle y su total.
+
+$$
+\text{Consistencia}_i = 1 - \frac{\left|\sum A_i - \sum B_i\right|}{\sum A_i}
+$$
+
+donde $\sum A_i$ y $\sum B_i$ son las sumas de los valores de la variable
+$i$ en el conjunto $A$ y en el conjunto $B$.
+
+El conjunto $A$ es la referencia: la diferencia se lee como parte de su
+total, así que su suma no puede ser cero. Se mide sobre todos los valores,
+también los no diligenciados.
+
+<DimensionFigure name="consistency" />
+
+## Oportunidad
+
+Si un valor se actualizó lo bastante reciente para el riesgo que lleva. Es
+la dimensión que el resto de la guía llama actualidad.
+
+$$
+\text{Oportunidad}_i = 1 - \frac{\text{registros con } d_j > D_j + 30}{N_i}
+$$
+
+donde:
+
+- $d_j$ = fecha de cálculo − fecha de última actualización del campo, en
+  días;
+- $D_j$ = número máximo de días según el perfil de riesgo del registro.
+
+Un registro está atrasado cuando su valor es más antiguo de lo que permite
+su perfil de riesgo, más 30 días de gracia. Cuando la fuente guarda solo
+una fecha general de última actualización por persona, y no una por campo,
+esa fecha se usa para todos los campos medidos. Se mide sobre todos los
+valores, también los no diligenciados.
+
+<DimensionFigure name="timeliness" />
+
+## Dimensiones y reglas
+
+Estas fórmulas miden una dimensión sobre una variable entera. En Quality
+Data, las reglas de un dataset son las que cuentan cada caso: un valor
+vacío, un valor con espacios, un duplicado, una actualización vieja. Qué
+reglas alimentan cada dimensión, y con qué parámetros (el rango de fechas
+válido, los perfiles de riesgo y sus días), se configura **por dataset**.
+Ver [Escribir, cambiar y probar una regla](../write-a-rule/) para
+configurarlas, [Patrones de reglas](../rule-patterns/) para la dimensión
+de cada patrón, y [Formulaciones](../formulas/) para las cifras propias
+del dashboard.

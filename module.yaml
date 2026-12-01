@@ -26,6 +26,11 @@ menu:
   # A file of this package, drawn by the core's menu (lucide, see
   # icon-LICENSE.txt).
   icon: icon.svg
+  # Its top bar carries the shell's avatar (core decision 0094).
+  frame:
+    bar:
+      selector: header.header
+      room: 10
 
 # Besides its container's healthcheck (the image's HEALTHCHECK), the web
 # service must have a running container and answer its health page.

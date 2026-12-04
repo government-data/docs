@@ -5,7 +5,7 @@ sidebar:
   label: PostgreSQL
 ---
 
-**Module:** `quality-data` (the core). Other modules get a database of
+**Module:** `core`. Other modules get a database of
 their own in it.
 
 ## What it does

@@ -7,9 +7,9 @@ sidebar:
 ---
 
 **Quién lo hace:** un responsable de datos, con la política
-`quality-steward`, escribe las reglas y las lleva a `main`. Quien tenga una
-política que le deje ver las reglas (`quality-analyst`, `quality-viewer`,
-`auditor`) puede abrirlas, leerlas y probarlas, pero no guardarlas. La
+`quality:Steward`, escribe las reglas y las lleva a `main`. Quien tenga una
+política que le deje ver las reglas (`quality:Analyst`, `quality:Viewer`,
+`quality:Auditor`) puede abrirlas, leerlas y probarlas, pero no guardarlas. La
 primera vez, sigue el [tutorial](../rule-tutorial/); cómo se escribe una
 regla está en [Lenguaje de reglas](../rule-language/) y en [Patrones de
 reglas](../rule-patterns/). El ejemplo es el dataset `customers` de
@@ -107,7 +107,7 @@ un worker; luego muestra en **Resultado**, por regla: **Aplica**,
 **Falla**, **Pasa**, **No aplica** y **Conformidad**, hasta 10 registros de
 cada resultado y los fallos agrupados por la forma del valor (un dígito
 como 9, una letra como A). Los valores salen enmascarados; si tu política
-te deja ver datos personales (`quality-analyst` sí, `quality-steward` no),
+te deja ver datos personales (`quality:Analyst` sí, `quality:Steward` no),
 **Mostrar valores** los muestra completos con un propósito, y cada vista de
 valores completos queda en el rastro de auditoría ([Para mostrar los
 valores
@@ -124,7 +124,7 @@ cuente.
 
 ## Para llevarla a main
 
-Con `quality-steward` el botón es **Desplegar**: muestra lo que encuentra
+Con `quality:Steward` el botón es **Desplegar**: muestra lo que encuentra
 el linter (el revisor), qué reglas agrega, quita o cambia el archivo y el
 cambio línea por línea; elige **Desplegar** otra vez para confirmar.
 **Deberías ver** _Desplegado en main: las reglas ya están bajo su campo._

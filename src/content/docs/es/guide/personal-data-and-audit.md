@@ -31,9 +31,9 @@ Los valores llegan siempre primero **enmascarados**, para todos: cada valor
 como `••••` seguido de sus últimos cuatro caracteres, o solo `••••` si
 tiene cuatro caracteres o menos. Solo quien tiene políticas que permiten
 **Ver datos personales** puede mostrarlos completos, y solo diciendo por
-qué. Entre las políticas listas solo lo permite `quality-analyst` (y
-`quality-admin`); una cuenta con el rol Administrador también puede. Así
-que `quality-steward`, `quality-viewer` y `auditor` trabajan con valores
+qué. Entre las políticas listas solo lo permite `quality:Analyst` (y
+`administrator`); una cuenta con el rol Administrador también puede. Así
+que `quality:Steward`, `quality:Viewer` y `quality:Auditor` trabajan con valores
 enmascarados.
 
 | Dónde         | Mostrar los valores completos requiere **Ver datos personales** en…            |
@@ -88,7 +88,7 @@ para volver a intentarlo o dar otro, y **Olvidar el motivo** lo olvida.
 
 ## Para dejar que alguien vea valores, o dejar de hacerlo
 
-- **Para dejarlo:** asigna `quality-analyst` a su cuenta o a uno de sus
+- **Para dejarlo:** asigna `quality:Analyst` a su cuenta o a uno de sus
   grupos ([Para dar o cambiar
   políticas](../manage-access/#para-dar-o-cambiar-políticas)).
 - **Para un solo dataset:** una política propia que permita **Ver datos

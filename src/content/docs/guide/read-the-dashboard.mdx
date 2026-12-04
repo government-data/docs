@@ -10,9 +10,9 @@ import FlowDiagram from "../../../components/FlowDiagram.astro";
 import { taskFlow } from "../../../components/taskFlows";
 
 **Who does this:** anyone who follows the quality of a dataset. Every
-ready-made policy can read the dashboard: `quality-viewer` and `auditor`
-for managers and compliance readers, `quality-analyst` and
-`quality-steward` for those who act on it. The dashboard shows totals,
+ready-made policy can read the dashboard: `quality:Viewer` and `quality:Auditor`
+for managers and compliance readers, `quality:Analyst` and
+`quality:Steward` for those who act on it. The dashboard shows totals,
 never a record's values. This page is the order to read it in;
 [Reading the dashboard](../charts/) explains each chart on its own.
 
@@ -92,7 +92,7 @@ lowest ICD](../charts/#fields-with-the-lowest-icd).
    latest cut, whatever cut the dashboard shows.
 
 Values in **Result** come masked; if your policy lets you see personal
-data, as `quality-analyst` does, **Show values** shows them with a reason:
+data, as `quality:Analyst` does, **Show values** shows them with a reason:
 see [Personal data and the audit
 trail](../personal-data-and-audit/). Low conformity means the data is wrong
 or the rule is badly posed: check the rule with its author before anyone

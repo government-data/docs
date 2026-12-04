@@ -113,7 +113,7 @@ export const product = [
   ),
   concept(
     "policy",
-    "A set of permissions an administrator gives an account or a group. The product ships ready-made ones for the usual roles, such as quality-steward and quality-viewer.",
+    "A set of permissions an administrator gives an account or a group. The product ships ready-made ones for the usual roles, such as quality:Steward and quality:Viewer.",
     ["policies"],
   ),
   concept(
@@ -123,7 +123,7 @@ export const product = [
   ),
   concept(
     "personal data",
-    "Values from a source about a person. They are shown whole only to policies that allow View personal data, such as quality-analyst; anyone else sees them masked, and every whole view is recorded in the audit trail.",
+    "Values from a source about a person. They are shown whole only to policies that allow View personal data, such as quality:Analyst; anyone else sees them masked, and every whole view is recorded in the audit trail.",
   ),
   concept(
     "service account",

@@ -5,7 +5,7 @@ sidebar:
   label: TLS mutuo
 ---
 
-**Módulo:** `quality-data` (el núcleo), y cada servidor que se une a la
+**Módulo:** `core`, y cada servidor que se une a la
 instalación.
 
 ## Qué hace

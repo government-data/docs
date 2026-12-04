@@ -7,7 +7,7 @@ sidebar:
 ---
 
 **Who does this:** anyone who may see the rules reads their history. Going
-back needs the right to deploy, which the `quality-steward` policy gives:
+back needs the right to deploy, which the `quality:Steward` policy gives:
 restoring and undoing are deploys of their own ([Take a change to
 main](../rules-to-main/)).
 

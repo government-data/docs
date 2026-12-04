@@ -5,7 +5,7 @@ sidebar:
   label: Dolt
 ---
 
-**Module:** `quality-data` (the core).
+**Module:** `quality`.
 
 ## What it does
 
@@ -30,17 +30,17 @@ change](../../rule-history/).
 
 ## How it talks to the rest
 
-Only the core's server talks to Dolt, over Dolt's MySQL-compatible
+Only Quality Data's server talks to Dolt, over Dolt's MySQL-compatible
 protocol, on a network the two share with no one else. The connection uses
 TLS with a client certificate of the installation (see [Mutual
 TLS](../mtls/)) and a password. Dolt publishes no port.
 
-Other parts of the platform never read the catalog: the core compiles the
+Other parts of the platform never read the catalog: Quality Data compiles the
 rules into SQL and hands that out.
 
 ## Where its data lives
 
-In a volume on the core's server, with its databases, users and grants.
+In a volume of the quality module, on the main server, with its databases, users and grants.
 It is critical: backed up, and the backup checked, before every update.
 Besides, Dolt's own backups are copied to the lake on a schedule. Its two
 passwords are generated at installation and kept as files, never in the

@@ -5,7 +5,7 @@ sidebar:
   label: Mutual TLS
 ---
 
-**Module:** `quality-data` (the core), and every server that joins the
+**Module:** `core`, and every server that joins the
 installation.
 
 ## What it does

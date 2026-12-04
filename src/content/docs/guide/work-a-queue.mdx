@@ -9,9 +9,9 @@ sidebar:
 import FlowDiagram from "../../../components/FlowDiagram.astro";
 import { taskFlow } from "../../../components/taskFlows";
 
-**Who does this:** an analyst, with the `quality-analyst` policy, works a
+**Who does this:** an analyst, with the `quality:Analyst` policy, works a
 queue: reads it, looks at failing records with their values, and runs a
-cut to check a fix. A data steward, with `quality-steward`, sets each
+cut to check a fix. A data steward, with `quality:Steward`, sets each
 queue's SLA. The first time through is in [Getting started:
 analyst](../start-analyst/); this page is the fuller account.
 
@@ -57,7 +57,7 @@ cut to the next.
 ## To set the remediation SLAs
 
 A data steward does this; the form shows only to policies that may edit
-the dataset's pipeline, as `quality-steward` does.
+the dataset's pipeline, as `quality:Steward` does.
 
 1. On the dataset's **Dashboard**, below the charts, open **Remediation
    SLAs**. Its note calls the grouping field a "dimension": each box is
@@ -89,7 +89,7 @@ to one group's records.
    read**: what the rule asks, in words.
 3. Choose **Test**. The **Result** tab shows the rule's counts at the
    dataset's latest cut and up to 10 records of each outcome, from the
-   whole dataset, not only your group, masked. With `quality-analyst`,
+   whole dataset, not only your group, masked. With `quality:Analyst`,
    **Show values** shows them whole with a purpose (such as **Remediation
    of data**), and each view is recorded in the audit trail.
 

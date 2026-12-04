@@ -6,7 +6,7 @@ sidebar:
   order: 2.5
 ---
 
-**Who does this:** a data steward, with the `quality-steward` policy. The
+**Who does this:** a data steward, with the `quality:Steward` policy. The
 global rules are a rules file like any other: written, checked and taken to
 `main` as in [Write, change and test a rule](../write-a-rule/). What each
 section means is in [Rule language: what the dataset declares
@@ -130,7 +130,7 @@ rules, and fields named as their columns.
 `main` does not change until the draft is approved, and the split is
 refused unless the very same rules still run. Renaming fields changes the
 mapping, so it needs the right to manage the dataset, which
-`quality-steward` gives.
+`quality:Steward` gives.
 
 ## Findings and refusals you will meet
 

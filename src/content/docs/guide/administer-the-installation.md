@@ -7,7 +7,7 @@ sidebar:
 ---
 
 **Who does this:** an administrator: an account with the role
-**Administrator**, or one with the `quality-admin` policy. Each card under
+**Administrator**, or one with the `administrator` policy. Each card under
 **Settings** (the menu at the top right) shows only to whoever may use it.
 Accounts, groups and policies are in [Manage users and
 access](../manage-access/).

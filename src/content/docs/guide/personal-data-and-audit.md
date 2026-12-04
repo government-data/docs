@@ -29,9 +29,9 @@ Values always come **masked** first, for everyone: each value as `••••`
 followed by its last four characters, or `••••` alone when it is four
 characters or fewer. Only someone whose policies allow **View personal
 data** can show them whole, and only by saying why. Among the ready-made
-policies only `quality-analyst` (and `quality-admin`) allows it; an account
-with the role Administrator may too. So `quality-steward`, `quality-viewer`
-and `auditor` work with masked values.
+policies only `quality:Analyst` (and `administrator`) allows it; an account
+with the role Administrator may too. So `quality:Steward`, `quality:Viewer`
+and `quality:Auditor` work with masked values.
 
 | Where       | Showing whole values needs **View personal data** on…                    |
 | ----------- | ------------------------------------------------------------------------ |
@@ -82,7 +82,7 @@ and **Forget reason** forgets it.
 
 ## To let someone see values, or stop them
 
-- **To let them:** attach `quality-analyst` to their account or to a group
+- **To let them:** attach `quality:Analyst` to their account or to a group
   of theirs ([To give or change
   policies](../manage-access/#to-give-or-change-policies)).
 - **For one dataset only:** a policy of your own that allows **View

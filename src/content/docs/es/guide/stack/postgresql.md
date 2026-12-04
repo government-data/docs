@@ -5,7 +5,7 @@ sidebar:
   label: PostgreSQL
 ---
 
-**Módulo:** `quality-data` (el núcleo). Otros módulos reciben en él una
+**Módulo:** `core`. Otros módulos reciben en él una
 base de datos propia.
 
 ## Qué hace

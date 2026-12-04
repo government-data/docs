@@ -5,7 +5,7 @@ sidebar:
   label: Identidad (OpenID Connect)
 ---
 
-**Módulo:** `quality-data` (el núcleo).
+**Módulo:** `core`.
 
 ## Qué hace
 

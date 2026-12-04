@@ -8,7 +8,7 @@ sidebar:
 
 **Quién lo hace:** cualquiera que pueda ver las reglas lee su historial.
 Volver atrás requiere permiso para desplegar, que da la política
-`quality-steward`: restaurar y deshacer son despliegues en sí mismos
+`quality:Steward`: restaurar y deshacer son despliegues en sí mismos
 ([Llevar un cambio a main](../rules-to-main/)).
 
 ## Qué guarda el historial

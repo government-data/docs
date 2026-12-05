@@ -43,6 +43,31 @@ Installations **pull** their updates: each installation's agent fetches
 signed versions, checks the signature, backs up, and applies them. Nothing
 reaches into an installation from outside.
 
+## What each module requires
+
+Each module declares in its manifest what it needs: the core (every
+module, at version 1.4.0 or later) and the **capabilities** other modules
+provide, such as running SQL or keeping the lake. The agent installs them
+in that order, refuses to add a module whose requirements are not there
+(`qd module add`), and refuses to remove one that another needs
+(`qd module remove`); see [The agent (qd)](../stack/agent/#modules).
+
+| Module | Requires | Provides |
+| ------ | -------- | -------- |
+| `core` | — | Sign-in, permissions, audit, settings, machines; every module requires it |
+| `lake-rustfs` | core | `lake`: the data lake (S3 storage and Iceberg tables) |
+| `orchestrator` | core | `orchestration`: schedules and runs the jobs; the events of each run |
+| `engine-trino` | core, `lake`, `orchestration` | `sql-query`: Trino, the SQL engine; `trino-cluster`, for its workers |
+| `query-trino` | core, `trino-cluster` | More Trino workers, on machines of their own |
+| `bi-superset` | core, `sql-query` | Analytics: the dashboards |
+| `observability` | core, `lake` (its stores for logs and metrics) | `metrics`: Grafana, logs and metrics |
+| `quality` | core, `sql-query`, `orchestration` | Quality Data; reads the orchestrator's and the core's events |
+| `docs` | core | This guide |
+
+So Quality Data needs, besides the core, the orchestrator and Trino, and
+Trino needs the lake: an installation with Quality Data has
+`lake-rustfs`, `orchestrator` and `engine-trino` too.
+
 ## How it fits together
 
 People enter every application through one door and sign in once, at the

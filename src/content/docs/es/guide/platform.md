@@ -47,6 +47,31 @@ Las instalaciones **traen** sus actualizaciones: el agente de cada
 instalación busca versiones firmadas, verifica la firma, respalda y las
 aplica. Nada entra a una instalación desde fuera.
 
+## Qué requiere cada módulo
+
+Cada módulo declara en su manifiesto lo que necesita: el núcleo (todos, en
+la versión 1.4.0 o posterior) y las **capacidades** que dan otros módulos,
+como correr SQL o guardar el lago. El agente los instala en ese orden, se
+niega a agregar un módulo cuyos requisitos no están (`qd module add`) y a
+quitar uno que otro necesita (`qd module remove`); ver [El agente
+(qd)](../stack/agent/#módulos).
+
+| Módulo | Requiere | Da |
+| ------ | -------- | -- |
+| `core` | — | Inicio de sesión, permisos, auditoría, configuración, máquinas; todos los módulos lo requieren |
+| `lake-rustfs` | núcleo | `lake`: el lago de datos (almacenamiento S3 y tablas Iceberg) |
+| `orchestrator` | núcleo | `orchestration`: programa y corre los trabajos; los eventos de cada ejecución |
+| `engine-trino` | núcleo, `lake`, `orchestration` | `sql-query`: Trino, el motor SQL; `trino-cluster`, para sus workers |
+| `query-trino` | núcleo, `trino-cluster` | Más workers de Trino, en máquinas propias |
+| `bi-superset` | núcleo, `sql-query` | Analítica: los tableros |
+| `observability` | núcleo, `lake` (sus almacenes de logs y métricas) | `metrics`: Grafana, logs y métricas |
+| `quality` | núcleo, `sql-query`, `orchestration` | Quality Data; lee los eventos del orquestador y del núcleo |
+| `docs` | núcleo | Esta guía |
+
+Así, Quality Data necesita, además del núcleo, el orquestador y Trino, y
+Trino necesita el lago: una instalación con Quality Data tiene también
+`lake-rustfs`, `orchestrator` y `engine-trino`.
+
 ## Cómo encaja todo
 
 Las personas entran a cada aplicación por una sola puerta e inician sesión

@@ -38,6 +38,34 @@ installation's passwords, starts the product and makes it start with the
 server. Running it again does only what is missing and keeps the data and
 the passwords.
 
+The command, run as root in the folder holding the installer, the agent
+and the index key that come with the installation:
+
+```sh
+sudo ./install.sh --code CODE \
+  --index-key index-key.pem \
+  --machine-name qd-master.example.org \
+  --agent ./quality-data-agent \
+  --admin-email you@example.org \
+  --timezone America/Bogota \
+  --install-docker
+```
+
+- `--code` is the installation code that whoever supports your
+  installation generates for it (`qsdk new-installation`). It carries the
+  installation's identifier and the address people type (`--domain`). It
+  is not a secret.
+- `--admin-email` creates the first administrator with that address and
+  prints, in that terminal only, its one-time link to choose the password;
+  `--timezone` sets the platform's time zone (an IANA name, such
+  as `America/Bogota` or `UTC`); `--install-docker` installs Docker on
+  Ubuntu 24.04 or 22.04 or Debian 12 when the server has none. All three
+  are optional.
+- The first run stops with exit code 10 and prints the server's
+  certificate request. Whoever supports your installation signs it on
+  their machine (`qsdk sign-enrolment`) and the same command runs again
+  with `--certificate certificate.pem` added.
+
 Two names and an address go in the installer, and it checks them:
 
 - **The address people type** (`--domain`), such as `quality.example.org`.

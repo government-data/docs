@@ -7,7 +7,7 @@ sidebar:
 ---
 
 **Quién lo hace:** un responsable de datos, con la política
-`quality-steward`. Quien tiene `quality-analyst` o `auditor` ve las fuentes y
+`quality:Steward`. Quien tiene `quality:Analyst` o `quality:Auditor` ve las fuentes y
 sus tablas, pero no puede cambiarlas. La primera vez está en
 [Primeros pasos: responsable de datos](../start-steward/#1-agregar-la-fuente);
 esta página lo cuenta completo.
@@ -140,7 +140,7 @@ conserva la fuente.
 
 | Lo que ves                                                                            | Qué significa y qué hacer                                                                                                                                                                                     |
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No hay **+** junto a **Fuentes**, ni **Editar** ni **Eliminar**                       | Tus políticas no te dejan gestionar fuentes. Pídele `quality-steward` a tu administrador.                                                                                                                     |
+| No hay **+** junto a **Fuentes**, ni **Editar** ni **Eliminar**                       | Tus políticas no te dejan gestionar fuentes. Pídele `quality:Steward` a tu administrador.                                                                                                                     |
 | **La fuente no aceptó la conexión: revise su servidor, puerto y credenciales.**       | No se llegó al servidor, o este rechazó el usuario. Revisa los campos con **Editar**. Si están bien, pregúntale al administrador de la base si los workers alcanzan el servidor y si el usuario puede entrar. |
 | **No se pudieron leer las tablas. Revise la conexión de la fuente y actualice.**      | El listado se rindió tras tres intentos. Corrige lo que dice el mensaje anterior y elige **Volver a listar**.                                                                                                 |
 | **No se pudo leer el catálogo de la fuente.** o **El listado no pudo terminar.**      | No se pudo leer la lista de tablas. Confirma con el administrador de la base que el usuario ve los esquemas y elige **Volver a listar**. Si sigue, avísale a quien da soporte a tu instalación.               |

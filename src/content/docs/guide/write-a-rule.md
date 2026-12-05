@@ -6,9 +6,9 @@ sidebar:
   order: 2.4
 ---
 
-**Who does this:** a data steward, with the `quality-steward` policy,
+**Who does this:** a data steward, with the `quality:Steward` policy,
 writes rules and takes them to `main`. Anyone whose policy lets them see the
-rules (`quality-analyst`, `quality-viewer`, `auditor`) can open, read and
+rules (`quality:Analyst`, `quality:Viewer`, `quality:Auditor`) can open, read and
 test them, but not save. The first time through, follow the
 [tutorial](../rule-tutorial/); how a rule is written is in [Rule
 language](../rule-language/) and [Rule patterns](../rule-patterns/). The
@@ -104,7 +104,7 @@ in **Result**, for each rule: **Applies**, **Fails**, **Passes**, **Does
 not apply** and **Conformity**, then up to 10 records of each outcome, and
 the failures grouped by the value's shape (a digit as 9, a letter as A).
 Values come masked; if your policy lets you see personal data
-(`quality-analyst` does, `quality-steward` does not), **Show values** shows
+(`quality:Analyst` does, `quality:Steward` does not), **Show values** shows
 them whole with a purpose, and every view of whole values is recorded in
 the audit trail ([To show values
 whole](../personal-data-and-audit/#to-show-values-whole)). In the Explorer, the rule then shows
@@ -118,7 +118,7 @@ If a rule fails on most records, read it again before it counts.
 
 ## To take it to main
 
-With `quality-steward` the button is **Deploy**: it shows what the linter
+With `quality:Steward` the button is **Deploy**: it shows what the linter
 (the checker) finds, which rules the file adds, removes or changes, and
 the change line by line; choose **Deploy** again to confirm. **You should
 see** _Deployed to main: the rules are under their field now._ Without the

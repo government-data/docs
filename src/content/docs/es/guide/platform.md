@@ -16,7 +16,7 @@ aplicaciones.
 
 | Aplicación o módulo  | Para qué sirve                                                                                                 | En el menú de aplicaciones | Guía                                          |
 | -------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------- | --------------------------------------------- |
-| **Quality Data**     | Calidad de datos: reglas que escribe quien conoce los datos, cortes que la miden, indicadores y colas de remediación | La propia aplicación | [Introducción a Quality Data](../overview/)   |
+| **Quality Data**     | Calidad de datos: reglas que escribe quien conoce los datos, cortes que la miden, indicadores y colas de remediación | **Calidad**                | [Introducción a Quality Data](../overview/)   |
 | **El orquestador**   | Programa y sigue los trabajos de la plataforma; sus ejecutores de jobs los envían a Trino. Su propia web muestra los flujos y las ejecuciones con sus registros | **Orquestador** | [Orquestador y ejecutores de jobs](../stack/orchestrator/) |
 | **Analítica**        | Dashboards de los indicadores, con Apache Superset                                                             | **Análisis**               | [Apache Superset](../stack/superset/)         |
 | **El lago de datos** | Donde la plataforma guarda sus copias de los datos y sus resultados, como tablas abiertas; su consola muestra el almacenamiento | **Consola del lago** | [RustFS](../stack/rustfs/), [Apache Iceberg](../stack/iceberg/) |
@@ -32,8 +32,9 @@ cuenta.
 
 Debajo de ellas está el **núcleo** de la plataforma: el inicio de sesión
 de cada aplicación, los permisos, el rastro de auditoría, la
-configuración, las máquinas de la instalación y sus certificados. Su
-paquete se llama Quality Data, por la aplicación que lleva.
+configuración, las máquinas de la instalación y sus certificados;
+**Configuración** en el menú de aplicaciones. Cada aplicación es un módulo
+que lo requiere, Quality Data incluida.
 
 ## Una instalación, una organización
 

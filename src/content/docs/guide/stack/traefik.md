@@ -5,7 +5,7 @@ sidebar:
   label: Traefik
 ---
 
-**Module:** `quality-data` (the core).
+**Module:** `core`.
 
 ## What it does
 

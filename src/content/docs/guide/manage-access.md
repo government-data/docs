@@ -9,7 +9,7 @@ sidebar:
 **Who does this:** an administrator: an account with the role
 **Administrator**, or one whose policies allow **Manage users** (accounts)
 and **Manage groups and policies** (groups, policies, and attaching them);
-among the ready-made policies, `quality-admin` allows both. Everything here
+among the ready-made policies, `administrator` allows both. Everything here
 is under **Settings** (the menu at the top right), **Users and access**.
 The first account you create is in [Getting started:
 administrator](../start-admin/); this page is the fuller account.
@@ -33,11 +33,12 @@ or deleted.
 
 | Policy            | For                             | Allows                                                                                                                         | Does not allow                                                   |
 | ----------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| `quality-steward` | Whoever owns the rules and cuts | Every data quality action: sources, mapping, writing and approving rules, running and scheduling cuts, queue SLAs, the console | Seeing personal data: values from sources show masked            |
-| `quality-analyst` | Whoever works the queues        | Seeing everything, personal data included, and running cuts                                                                    | Changing sources, rules, schedules or SLAs                       |
-| `quality-viewer`  | Managers, dashboards            | Reading dashboards, cuts and rules                                                                                             | Sources and their records, personal data, changing anything      |
-| `auditor`         | Internal control                | Seeing everything without personal data, and the audit trail                                                        | Changing anything                                                |
-| `quality-admin`   | Whoever runs the installation   | Everything, Settings included                                                                                                  | Changing or deleting an Administrator account, without that role |
+| `quality:Steward` | Whoever owns the rules and cuts | Every data quality action: sources, mapping, writing and approving rules, running and scheduling cuts, queue SLAs, the console | Seeing personal data: values from sources show masked            |
+| `quality:Analyst` | Whoever works the queues        | Seeing everything, personal data included, and running cuts                                                                    | Changing sources, rules, schedules or SLAs                       |
+| `quality:Viewer`  | Managers, dashboards            | Reading dashboards, cuts and rules                                                                                             | Sources and their records, personal data, changing anything      |
+| `quality:Auditor` | Internal control                | Seeing everything in Quality Data without personal data | Changing anything |
+| `auditor`         | Internal control                | The audit trail | Changing anything |
+| `administrator`   | Whoever runs the installation   | Everything, Settings included                                                                                                  | Changing or deleting an Administrator account, without that role |
 
 Every permission, what it lets someone do, and which of these policies
 holds it is in [Permissions](../permissions/).
@@ -46,14 +47,14 @@ holds it is in [Permissions](../permissions/).
 
 | To let a colleague…                                              | Give                                                                              |
 | ---------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Read dashboards and indicators                                   | `quality-viewer`                                                                  |
-| Read everything, with values masked, and the audit trail         | `auditor`                                                                         |
-| Work a remediation queue and see failing records' values         | `quality-analyst`                                                                 |
-| Connect sources, map tables, run and schedule cuts               | `quality-steward`                                                                 |
-| Approve rules and mappings, and set the queues' SLAs             | `quality-steward`                                                                 |
+| Read dashboards and indicators                                   | `quality:Viewer`                                                                  |
+| Read everything, with values masked, and the audit trail         | `quality:Auditor` and `auditor` |
+| Work a remediation queue and see failing records' values         | `quality:Analyst`                                                                 |
+| Connect sources, map tables, run and schedule cuts               | `quality:Steward`                                                                 |
+| Approve rules and mappings, and set the queues' SLAs             | `quality:Steward`                                                                 |
 | Write rules that someone else approves                           | A policy of your own: [Take a change to main](../rules-to-main/#who-may-do-which) |
-| Do a steward's work and also see values                          | `quality-steward` and `quality-analyst` together                                  |
-| Manage accounts, groups and settings without being Administrator | `quality-admin`                                                                   |
+| Do a steward's work and also see values                          | `quality:Steward` and `quality:Analyst` together                                  |
+| Manage accounts, groups and settings without being Administrator | `administrator`                                                                   |
 
 Seeing values from sources is explained in [Personal data and the audit
 trail](../personal-data-and-audit/).

@@ -36,7 +36,8 @@ only an explicit purge deletes it, after a backup.
 
 | Module         | What it is                                                                                | Main technologies                    |
 | -------------- | ----------------------------------------------------------------------------------------- | ------------------------------------ |
-| `quality-data` | The core: sign-in, permissions, audit, settings, and the Quality Data application with its rules catalog | Rust, Traefik, PostgreSQL, Dolt      |
+| `core`         | The core: sign-in, permissions, audit, settings and the installation's machines; every module requires it | Rust, Traefik, PostgreSQL |
+| `quality`      | Quality Data: the data quality application, with its rules catalog                        | Rust, PostgreSQL, Dolt               |
 | `lake-rustfs`  | The data lake, where the copied data and the quality results are kept as tables           | RustFS, Apache Iceberg               |
 | `query-trino`  | The SQL engine that reads the sources and the lake and runs the quality rules             | Trino                                |
 | `orchestrator` | The operator that schedules jobs, and the job runners that send them to Trino             | The orchestrator and its job runners |
@@ -54,7 +55,7 @@ same capability, with the same protocols, could take its place.
 How the modules sit on an installation's machines. An installation runs on
 three:
 
-- the **main server**, with Traefik, the core, the orchestrator (its
+- the **main server**, with Traefik, the core, Quality Data, the orchestrator (its
   operator and its job runners) and the Trino coordinator it runs and
   manages, Superset with Valkey, and the
   operations stack;
@@ -72,12 +73,12 @@ not measurements.
 <StackFigure name="stack" />
 
 A quality cut goes this way: the operator fires it on
-its schedule; the core compiles the cut's statements from the rules on the
+its schedule; Quality Data compiles the cut's statements from the rules on the
 catalog's main line and signs them; a job runner of the orchestrator fetches them, checks
 the signature and sends each one to Trino with a token that is valid for that
 job only; Trino reads the source, writes the copy to bronze, derives
 silver, evaluates the rules and writes the results to gold. The job
-runner reports only names and counts back to the core.
+runner reports only names and counts back to Quality Data.
 
 The [simulation](../simulation/) shows the same figure on a page of its
 own, wider, with room to read each technology's part.
@@ -87,7 +88,7 @@ own, wider, with room to read each technology's part.
 Each page says what the technology does in Government Data, which module
 brings it, how it talks to the rest and where its data lives.
 
-- **Platform:** the [platform core](../core/), whose package is Quality Data, and [Docker
+- **Platform:** the [platform core](../core/), [Quality Data](../quality/), and [Docker
   Compose](../docker-compose/), which runs every module.
 - **Edge and identity:** [Traefik](../traefik/), the one entry point; the
   core's [OpenID Connect identity provider](../identity/); [mutual TLS](../mtls/) with the installation's own

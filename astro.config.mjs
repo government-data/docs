@@ -256,7 +256,7 @@ export default defineConfig({
             {
               label: "Platform",
               translations: { es: "Plataforma" },
-              items: ["guide/stack/core", "guide/stack/docker-compose"],
+              items: ["guide/stack/core", "guide/stack/quality", "guide/stack/docker-compose"],
             },
             {
               label: "Edge and identity",

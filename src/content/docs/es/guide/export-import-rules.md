@@ -8,7 +8,7 @@ sidebar:
 
 **Quién lo hace:** cualquiera que pueda ver las reglas las exporta.
 Importar despliega, así que requiere permiso para desplegar, que da la
-política `quality-steward`
+política `quality:Steward`
 ([Llevar un cambio a main](../rules-to-main/#quién-puede-hacer-qué)).
 
 Sirve para guardar una copia de las reglas de un dataset fuera de Quality

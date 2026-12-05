@@ -9,7 +9,7 @@ sidebar:
 import FlowDiagram from "../../../components/FlowDiagram.astro";
 import { taskFlow } from "../../../components/taskFlows";
 
-**Who does this:** a data steward, with the `quality-steward` policy,
+**Who does this:** a data steward, with the `quality:Steward` policy,
 deploys and approves. A rule author whose policy lets them edit rules but
 not approve them saves drafts. Writing the change itself is in [Write,
 change and test a rule](../write-a-rule/).
@@ -32,11 +32,11 @@ there in one of two ways:
 | To…                                                             | The policy needs                                       | Among the ready-made policies |
 | --------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------- |
 | Open, read and test rules                                       | **View rules**                                         | All of them                   |
-| **Save as a draft**, **Save on the draft**                      | **Edit rules**                                         | `quality-steward`             |
-| **Deploy**, **Approve**, **Delete rule**, restore, undo, import | **Approve rules and mappings** and **Manage datasets** | `quality-steward`             |
-| **Discard** a draft                                             | **Manage datasets**                                    | `quality-steward`             |
+| **Save as a draft**, **Save on the draft**                      | **Edit rules**                                         | `quality:Steward`             |
+| **Deploy**, **Approve**, **Delete rule**, restore, undo, import | **Approve rules and mappings** and **Manage datasets** | `quality:Steward`             |
+| **Discard** a draft                                             | **Manage datasets**                                    | `quality:Steward`             |
 
-`quality-steward` gives all of them, so a steward deploys. On a file opened
+`quality:Steward` gives all of them, so a steward deploys. On a file opened
 from `main`, whoever may deploy sees **Deploy**, never **Save as a draft**.
 For authors whose changes someone else approves, an administrator makes a
 policy of their own (**New policy**, under **Policies**) that allows **Edit

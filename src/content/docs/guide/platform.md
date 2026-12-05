@@ -15,7 +15,7 @@ platform and each of its applications.
 
 | Application or module | What it is for                                                                                          | In the apps menu | Guide                                         |
 | --------------------- | ------------------------------------------------------------------------------------------------------- | ---------------- | --------------------------------------------- |
-| **Quality Data**      | Data quality: rules written by whoever knows the data, cuts that measure it, indicators and remediation queues | The application itself | [Introduction to Quality Data](../overview/)  |
+| **Quality Data**      | Data quality: rules written by whoever knows the data, cuts that measure it, indicators and remediation queues | **Quality**      | [Introduction to Quality Data](../overview/)  |
 | **The orchestrator**  | Schedules and tracks the platform's jobs; its job runners send them to Trino. Its own web shows the flows and the runs with their logs | **Orchestrator** | [Orchestrator and job runners](../stack/orchestrator/) |
 | **Analytics**         | Dashboards of the indicators, with Apache Superset                                                      | **Analytics**    | [Apache Superset](../stack/superset/)         |
 | **The data lake**     | Where the platform keeps its copies of the data and its results, as open tables; its console shows the storage | **Lake console** | [RustFS](../stack/rustfs/), [Apache Iceberg](../stack/iceberg/) |
@@ -29,8 +29,8 @@ Every application signs people in through the core, with the same account.
 
 Underneath them is the platform's **core**: sign-in for every application,
 permissions, the audit trail, settings, the installation's machines and
-certificates. Its package is called Quality Data, after the application it
-carries.
+certificates; **Settings** in the apps menu. Every application is a module
+that requires it, Quality Data included.
 
 ## One installation, one organisation
 

@@ -10,8 +10,8 @@ import FlowDiagram from "../../../../components/FlowDiagram.astro";
 import { taskFlow } from "../../../../components/taskFlows";
 
 **Quién lo hace:** cualquiera que siga la calidad de un dataset. Todas las
-políticas listas pueden leer el dashboard: `quality-viewer` y `auditor`
-para gerencia y cumplimiento, `quality-analyst` y `quality-steward` para
+políticas listas pueden leer el dashboard: `quality:Viewer` y `quality:Auditor`
+para gerencia y cumplimiento, `quality:Analyst` y `quality:Steward` para
 quienes actúan sobre él. El dashboard muestra totales, nunca los valores de
 un registro. Esta página dice en qué orden leerlo;
 [Cómo leer el dashboard](../charts/) explica cada gráfica por separado.
@@ -92,7 +92,7 @@ ICD](../charts/#campos-con-menor-icd).
    dashboard.
 
 Los valores de **Resultado** salen enmascarados; si tu política te deja
-ver datos personales, como `quality-analyst`, **Mostrar valores** los
+ver datos personales, como `quality:Analyst`, **Mostrar valores** los
 muestra con un motivo: ver [Datos personales y
 el rastro de auditoría](../personal-data-and-audit/). Una conformidad baja
 quiere decir que los datos están mal o que la regla está mal planteada:

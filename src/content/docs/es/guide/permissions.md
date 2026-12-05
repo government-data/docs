@@ -11,10 +11,14 @@ datos** y **Administración**. Una cuenta con el rol **Administrador** puede
 hacer todo sin ninguna política. Cómo se dan las políticas, y cuál dar para
 cada trabajo, está en [Administrar usuarios y accesos](../manage-access/).
 
-Las cinco políticas listas, con la marca **incluida** en el producto:
-**Responsable** es `quality-steward`, **Analista** `quality-analyst`,
-**Lector** `quality-viewer`, **Auditor** `auditor` y **Admin**
-`quality-admin`.
+Las políticas listas, con la marca **incluida** en el producto. Las del
+núcleo: **Administrador** `administrator` (todo) y **Auditor** `auditor`
+(la auditoría). Las de Quality Data, que trae su módulo: **Responsable**
+`quality:Steward`, **Analista** `quality:Analyst`, **Lector**
+`quality:Viewer`, **Auditor** `quality:Auditor` (se da junto con el
+`auditor` del núcleo para el control interno) y **Admin** `quality:Admin`
+(todos los permisos de Quality Data), y para las campañas de asesores
+`quality:Advisor`, `quality:OfficeSupervisor` y `quality:Supervisor`.
 
 ## Calidad de datos
 
@@ -49,7 +53,7 @@ fuente o a un dataset: `source/` seguido del nombre de la fuente, o
 Estos permisos actúan sobre toda la instalación, así que no llevan recurso,
 salvo **Administrar secretos**, que se puede limitar a un secreto con
 `secret/` seguido de su nombre. Entre las políticas listas solo
-`quality-admin` los tiene, y `auditor` tiene **Ver auditoría**.
+`administrator` los tiene, y `auditor` tiene **Ver auditoría**.
 
 | Permiso                              | Qué deja hacer                                                                                                                                                                                          | Auditor | Admin |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-----: | :---: |
@@ -68,8 +72,8 @@ puede su dueño.
 
 ## Las aplicaciones y el menú de aplicaciones
 
-Cada aplicación aparte de Quality Data trae permisos propios, con el nombre
-de su módulo, como `orchestrator:ViewFlows`, que se dan en políticas como
+Cada aplicación trae permisos propios, con el nombre de su módulo, como
+`quality:ViewRules` u `orchestrator:ViewFlows`, que se dan en políticas como
 cualquier otro. Una aplicación aparece en el menú de aplicaciones, bajo
 **Aplicaciones**, solo para quien tiene el permiso que la abre; lo que
 puede hacer dentro es lo que permiten sus demás permisos. Cada aplicación
@@ -77,6 +81,7 @@ hace entrar a la gente a través del núcleo.
 
 | Entrada del menú                | Abre                                               | Se muestra a quien tiene |
 | ------------------------------- | -------------------------------------------------- | ------------------------ |
+| **Calidad**                     | La web de Quality Data, en `/quality/`             | `quality:ViewRules`      |
 | **Orquestador**                 | La web del orquestador, en `/orchestrator/`        | `orchestrator:ViewFlows` |
 | **Análisis**                    | Apache Superset, en `/bi/`                         | `bi-superset:Author`     |
 | **Consola del lago**            | La consola del lago (RustFS), en `/rustfs/console/` | `lake-rustfs:UseConsole` |
@@ -106,6 +111,6 @@ dashboards, sin la entrada del menú.
   guarda borradores que aprueba otra persona ([Llevar un cambio a
   main](../rules-to-main/#quién-puede-hacer-qué)).
 - **Los valores necesitan su propio permiso.** Ninguna política lista,
-  salvo `quality-analyst` y `quality-admin`, muestra los valores de las
+  salvo `quality:Analyst` y `quality:Admin`, muestra los valores de las
   fuentes; a un responsable de datos que deba verlos, dale
-  `quality-steward` y `quality-analyst` juntas.
+  `quality:Steward` y `quality:Analyst` juntas.

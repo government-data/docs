@@ -62,8 +62,8 @@ tecnológico](../stack/overview/).
 
 - **Para usar Quality Data:** empieza por la [Introducción a Quality
   Data](../overview/) y sus [Conceptos](../concepts/).
-- **Para operar una instalación:** [Primeros pasos:
-  administrador](../start-admin/), y luego [Correo, inicio de sesión y
+- **Para operar una instalación:** [Instalar Government Data](../install/),
+  [Primeros pasos: administrador](../start-admin/), y luego [Correo, inicio de sesión y
   actualizaciones](../administer-the-installation/).
 - **Para revisar la arquitectura:** el [Stack
   tecnológico](../stack/overview/), una página por tecnología.

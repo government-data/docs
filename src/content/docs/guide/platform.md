@@ -57,8 +57,8 @@ a time, and each part has a page of its own in the [Technology stack](../stack/o
 
 - **Using Quality Data:** start with the [Introduction to Quality
   Data](../overview/) and its [Concepts](../concepts/).
-- **Running an installation:** [Getting started:
-  administrator](../start-admin/), then [Mail, sign-in and
+- **Running an installation:** [Install Government Data](../install/),
+  [Getting started: administrator](../start-admin/), then [Mail, sign-in and
   updates](../administer-the-installation/).
 - **Reviewing the architecture:** the [Technology stack](../stack/overview/),
   one page per technology.

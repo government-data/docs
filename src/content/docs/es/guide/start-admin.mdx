@@ -17,71 +17,17 @@ política que corresponde a su trabajo.
 
 ## Antes de empezar
 
-- Un servidor Linux (Ubuntu, Debian, Red Hat Enterprise Linux o uno
-  derivado) con Docker y su complemento Compose, los puertos 80 y 443
-  libres y acceso como root (`sudo`) para quien lo instala.
-- Salida a internet desde el servidor por HTTPS, el protocolo web seguro:
-  de ahí descarga sus versiones y actualizaciones. Nada en internet se
-  conecta al servidor.
-- El nombre con el que la gente va a entrar, por ejemplo
-  `calidad.example.org`, apuntando al servidor en tu red.
+- Government Data instalado en el servidor de tu organización: lo hace
+  quien da soporte a tu instalación, ver [Instalar Government
+  Data](../install/).
 - El servidor de correo de la organización (SMTP, el protocolo estándar de
   correo, u Office 365), para enviar a los colaboradores su enlace de activación.
 
 ## 1. Instalar
 
-Quien da soporte a tu instalación corre el instalador de Quality Data en el
-servidor, como root. Revisa el servidor, lo registra con su certificado (la
-única forma en que el servidor demuestra quién es al descargar una versión),
-descarga la versión a instalar, comprueba su firma, genera las contraseñas
-de la instalación, arranca el producto y lo deja arrancando con el
-servidor. Correrlo otra vez hace solo lo que falta y conserva los datos y
-las contraseñas.
-
-El comando, como root, en la carpeta con el instalador, el agente y la
-clave del índice que vienen con la instalación:
-
-```sh
-sudo ./install.sh --code CODIGO \
-  --index-key index-key.pem \
-  --machine-name qd-master.example.org \
-  --agent ./quality-data-agent \
-  --admin-email tu@example.org \
-  --timezone America/Bogota \
-  --install-docker
-```
-
-- `--code` es el código de la instalación: se genera automáticamente al
-  crearla y queda asociado a ella, no hay que pedirlo. Lleva el
-  identificador de la instalación y la dirección que escribe la gente
-  (`--domain`). No es un secreto.
-- `--admin-email` crea el primer administrador con ese correo e imprime,
-  solo en esa terminal, su enlace de un solo uso para elegir la
-  contraseña; `--timezone` fija la zona horaria de la plataforma (un
-  nombre IANA, como `America/Bogota` o `UTC`); `--install-docker` instala
-  Docker en Ubuntu 24.04 o 22.04 o Debian 12 si el servidor no lo tiene.
-  Las tres son opcionales.
-- La primera vez se detiene con código de salida 10 e imprime la
-  solicitud de certificado del servidor. Quien da soporte a tu instalación
-  la firma en su máquina (`qsdk sign-enrolment`) y el mismo comando se
-  corre otra vez agregando `--certificate certificate.pem`.
-
-En el instalador van dos nombres y una dirección, y los comprueba:
-
-- **La dirección que escribe la gente** (`--domain`), como
-  `quality.example.org`.
-- **El nombre de máquina del propio servidor** (`--machine-name`), el
-  nombre con el que lo alcanzan las demás máquinas de la instalación. No
-  puede ser la dirección que escribe la gente: el instalador rechaza que
-  sean iguales.
-- **La dirección del servidor** en la red por la que lo alcanzan las
-  máquinas unidas (`--address`). Si se omite, el instalador conserva la que
-  tenía o toma la dirección de la ruta por defecto del servidor, y dice
-  cuál.
-
-Correr el instalador otra vez con un ajuste cambiado vuelve a crear solo
-los servicios del núcleo que lo leen y reinicia el agente, así que el
-cambio se aplica enseguida.
+Quien da soporte a tu instalación instala Government Data en el servidor,
+como describe [Instalar Government Data](../install/); Quality Data viene
+con él.
 
 **Deberías recibir** de esa persona la dirección para entrar y un enlace
 para elegir tu contraseña como primer administrador, con tu correo. El

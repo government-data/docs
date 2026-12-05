@@ -159,7 +159,13 @@ export default defineConfig({
       // it leaves out.
       sidebar: sidebarWithout([
         "guide/platform",
-        "guide/install",
+        {
+          // Putting the platform on a server and its agent's commands: for
+          // whoever supports an installation.
+          label: "Installation",
+          translations: { es: "Instalación" },
+          items: ["guide/install", "guide/stack/agent"],
+        },
         {
           // Quality Data, the data quality application: its own guide.
           label: "Quality Data",
@@ -297,7 +303,7 @@ export default defineConfig({
             {
               label: "Updates",
               translations: { es: "Actualizaciones" },
-              items: ["guide/stack/agent", "guide/stack/aws"],
+              items: ["guide/stack/aws"],
             },
           ],
         },

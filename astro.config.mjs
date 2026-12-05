@@ -159,6 +159,7 @@ export default defineConfig({
       // it leaves out.
       sidebar: sidebarWithout([
         "guide/platform",
+        "guide/install",
         {
           // Quality Data, the data quality application: its own guide.
           label: "Quality Data",

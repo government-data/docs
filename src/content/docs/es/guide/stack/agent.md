@@ -23,6 +23,72 @@ plataforma y sus módulos, y nada más puede cambiarlos:
   cuando a esta instalación le toca una versión nueva, la aplica.
 - **añadir** y **quitar** módulos, a partir de sus manifiestos.
 
+## Sus comandos
+
+En el servidor del núcleo, como root, `qd` (el nombre corto de
+`quality-data-agent`) es la línea de comandos del agente. `qd --help`
+lista todos los comandos; `qd --version` muestra la versión del agente.
+
+### Ver cómo está la instalación
+
+| Comando | Qué hace |
+| ------- | -------- |
+| `qd status` | Lo instalado (la versión de la plataforma y sus módulos), la fase de la actualización y su último resultado, y una instalación en curso. Código de salida 1 si no hay nada instalado. |
+| `qd doctor` | Revisa lo que la instalación necesita y, para cada revisión que falla, cómo corregirlo: que el dominio y el nombre de máquina resuelvan, los certificados de la web e interno, que el núcleo responda la versión instalada, la salud de cada módulo. No cambia nada; código de salida 1 si una revisión falla. |
+| `qd check [--download]` | Revisa de punta a punta el camino a las versiones publicadas: credenciales, el índice firmado, el registro de imágenes y un reporte. Con `--download`, además descarga cada paquete de la versión ofrecida y comprueba su huella. No instala nada. |
+| `qd config` | Lee y revisa los ajustes del propio agente (`/etc/quality-data/agent.toml`). |
+
+### Dar acceso
+
+| Comando | Qué hace |
+| ------- | -------- |
+| `qd admin-link CORREO [--force]` | Imprime, solo en esa terminal, un enlace de un solo uso para elegir contraseña: para el primer administrador, o para un administrador que quedó sin acceso. `--force` genera un enlace nuevo para una cuenta que ya existe. |
+
+### Actualizar
+
+| Comando | Qué hace |
+| ------- | -------- |
+| `qd update [--wait]` | Pide una actualización ya, como **Actualizar ahora** en la aplicación: el servicio la empieza en su siguiente ronda, sin importar el modo ni la ventana fijados en **Configuración**, **Actualizaciones**. `--wait` espera y dice cómo terminó (código de salida 1 si no actualizó). |
+
+### La configuración de la organización
+
+| Comando | Qué hace |
+| ------- | -------- |
+| `qd config init DUEÑO/REPO [--replace]` | Nombra el repositorio del que la instalación toma sus versiones de configuración. Otro, solo con `--replace`. |
+| `qd config apply ARCHIVO --sums SHA256SUMS [--dry-run] [--yes]` | Aplica una versión de configuración descargada de ese repositorio (`--sha256 HEX` en lugar de `--sums`): comprueba su suma, su repositorio y sus archivos, muestra los cambios y pide confirmar (`--yes` en scripts). El catálogo la recibe como un borrador que aprueba un responsable de datos (directo a main si el catálogo está vacío), y sus tableros se importan una vez aprobada. `--dry-run` solo revisa y muestra los cambios. Se rechaza mientras hay una actualización en curso. |
+| `qd config status` | El repositorio y la última versión de configuración aplicada, y en qué va. |
+
+### Módulos
+
+Se rechazan mientras corre el servicio del agente: detenlo antes
+(`systemctl stop quality-data-agent`) y arráncalo de nuevo después.
+
+| Comando | Qué hace |
+| ------- | -------- |
+| `qd module add NOMBRE` | Agrega un módulo de la versión instalada, si lo que requiere ya está: su ruta, su entrada en el menú de aplicaciones, sus revisiones de salud. |
+| `qd module remove NOMBRE` | Quita un módulo y conserva sus datos. Se rechaza si otro módulo requiere algo que solo él da. |
+| `qd module rotate NOMBRE` | Valores nuevos para los secretos que el agente emite para un módulo (los de sus clientes de inicio de sesión y su base de datos); el secreto de inicio de sesión anterior se acepta a lo sumo una hora más, y el módulo se recrea con ellos. Una rotación cortada a la mitad se retoma. |
+| `qd module purge NOMBRE [--confirm NOMBRE]` | Borra un módulo **y sus datos**: primero lo quita si está instalado, luego lo respalda en `/var/lib/quality-data/backups/purge/` (se conserva hasta que una persona lo borre), y después sus clientes, permisos, bases de datos, volúmenes y carpeta. Pide el nombre del módulo salvo que `--confirm` lo dé. Una purga cortada a la mitad se retoma. |
+
+### Certificados
+
+| Comando | Qué hace |
+| ------- | -------- |
+| `qd renew [--force]` | Renueva el certificado interno cuando le quedan menos de 30 días, o ya con `--force`. Se rechaza mientras corre el servicio. |
+| `qd credentials sync` | Copia de nuevo el certificado de máquina del servidor en cada módulo, y devuelve los archivos secretos de cada módulo al usuario con el que corren sus contenedores. El servicio lo hace solo después de una renovación; puede correr mientras tanto. |
+
+### Lo que corren el instalador y el servicio
+
+Normalmente nadie los escribe: los corren el
+[instalador](../../install/) y el servicio del sistema.
+
+| Comando | Qué hace |
+| ------- | -------- |
+| `qd enrol --installation ID` | Crea la clave de registro del servidor, que nunca sale de él, y su solicitud de certificado, impresa para firmarla. Si se corre otra vez, conserva la clave. |
+| `qd code show CODIGO` | Imprime los campos de un código de instalación, uno por línea. No lee ningún archivo. |
+| `qd install [--version VERSION]` | Deja la primera versión de la plataforma y la arranca; `--version` elige una versión del índice. |
+| `qd run [--every SEG] [--once]` | El agente como servicio: rondas del motor de actualización hasta que se detenga (`--once`: una ronda). |
+
 ## Cómo conecta los módulos
 
 - **El núcleo primero.** Al arrancar los módulos, el módulo del núcleo

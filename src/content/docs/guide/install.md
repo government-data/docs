@@ -73,6 +73,13 @@ Running the installer again with a changed setting recreates only the
 core's services that read it and restarts the agent, so the change applies
 at once.
 
+## Once installed
+
+`sudo qd doctor` checks what the installation needs and says how to put
+right whatever fails; `sudo qd status` shows the installed version and its
+modules. Every command of the agent is in [The agent
+(qd)](../stack/agent/#its-commands).
+
 ## What you hand over
 
 The address people type and the first administrator's one-time link to

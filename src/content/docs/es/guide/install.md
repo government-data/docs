@@ -75,6 +75,13 @@ Correr el instalador otra vez con un ajuste cambiado vuelve a crear solo
 los servicios del núcleo que lo leen y reinicia el agente, así que el
 cambio se aplica enseguida.
 
+## Después de instalar
+
+`sudo qd doctor` revisa lo que la instalación necesita y dice cómo
+corregir lo que falla; `sudo qd status` muestra la versión instalada y
+sus módulos. Todos los comandos del agente están en [El agente
+(qd)](../stack/agent/#sus-comandos).
+
 ## Lo que entregas
 
 La dirección que escribe la gente y el enlace de un solo uso del primer

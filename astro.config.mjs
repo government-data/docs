@@ -8,6 +8,7 @@ import rehypeKatex from "rehype-katex";
 import rehypeTerms from "./src/terms/rehype.ts";
 import { terminology } from "./src/terms/index.ts";
 import rehypeUnlink from "./src/target/unlink.ts";
+import consoleLanguage from "./src/shiki/console.mjs";
 import {
   EXCLUDED_FROM_PUBLIC,
   orgUrlOf,
@@ -113,6 +114,9 @@ export default defineConfig({
     starlight({
       // The platform's name, beside its icon in the header and in the tab.
       title: "Government Data",
+      // ```console: the terminal examples, their commands coloured as shell
+      // (src/shiki/console.mjs).
+      expressiveCode: { shiki: { langs: [consoleLanguage] } },
       logo: { src: "./src/assets/logo.svg" },
       favicon: "/favicon.ico",
       // English at the root (/docs/, or / in public) and Spanish at es/: the

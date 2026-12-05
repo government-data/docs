@@ -11,16 +11,70 @@ que luego instala cada módulo de la versión, Quality Data entre ellos.
 **Al terminar**, la plataforma corre en el servidor y su primer
 administrador tiene un enlace para elegir su contraseña.
 
-## Antes de empezar
+## Requisitos
 
-- Un servidor Linux (Ubuntu, Debian, Red Hat Enterprise Linux o uno
-  derivado) con Docker y su complemento Compose, los puertos 80 y 443
-  libres y acceso como root (`sudo`) para quien lo instala.
-- Salida a internet desde el servidor por HTTPS, el protocolo web seguro:
-  de ahí descarga sus versiones y actualizaciones. Nada en internet se
-  conecta al servidor.
-- El nombre con el que la gente va a entrar, por ejemplo
-  `datos.example.org`, apuntando al servidor en tu red.
+### Máquinas
+
+Una instalación corre en varias máquinas Linux: el servidor principal,
+donde corre el instalador, y las máquinas que se le unen después desde
+**Configuración**, **Ejecución**. Los tamaños son puntos de partida
+propuestos para una primera instalación, no mediciones: el lago se
+dimensiona según los datos que va a copiar de las fuentes.
+
+| Máquina | Cuántas | Disco | CPU | RAM | La gente entra a ella |
+| ------- | ------- | ----- | --- | --- | --------------------- |
+| Servidor principal | 1 | 500 GB SSD | 8 vCPU | 32 GB | Sí, por el 443 (HTTPS) |
+| Servidor del lago | 1 | 4 × 4 TB | 4 vCPU | 16 GB | No |
+| Worker de Trino | 1 para empezar; más para datos grandes | 100 GB SSD | 8 vCPU | 16 GB | No |
+| Réplica del lago (opcional) | 1, en otra sede | Como el lago | 2 vCPU | 8 GB | No |
+
+Lo que primero se llena en cada una: la memoria del servidor principal
+(tiene más servicios a la vez), la memoria del worker (una consulta corre
+en ella y pasa a su disco cuando no cabe) y el disco del lago (crece con
+cada corte).
+
+### Software, en cada máquina
+
+- **Linux con systemd**: Ubuntu, Debian, Red Hat Enterprise Linux o uno
+  derivado.
+- **Docker Engine 29.4.1 o posterior con su complemento Compose 5.1.3 o
+  posterior.** El instalador rechaza uno más viejo. En el servidor
+  principal, `--install-docker` lo instala en Ubuntu 24.04 o 22.04 o
+  Debian 12 si no lo hay; en los demás casos, instálalo antes.
+- **Acceso como root** (`sudo`) para quien instala.
+- `curl`, `sha256sum` y `base64`, presentes en casi todos los sistemas;
+  una máquina que se une usa además `sed` y `getent`.
+
+### Red y nombres
+
+- **Una red privada entre las máquinas.** La gente solo llega al puerto
+  HTTPS (443) del servidor principal; en él, los puertos 80 y 443 deben
+  estar libres.
+- **La dirección que escribe la gente**, como `datos.example.org`, en tu
+  DNS apuntando al servidor principal.
+- **El nombre de máquina del servidor principal**, que las demás máquinas
+  puedan resolver (DNS o `/etc/hosts`): una máquina que se une se detiene
+  si no lo resuelve.
+- **Salida HTTPS desde el servidor principal** a los puntos de acceso
+  públicos de AWS para S3, ECR e IAM Roles Anywhere: de ahí llegan las
+  versiones y las actualizaciones. Nada en internet se conecta a la
+  instalación.
+- **Desde los workers de Trino, los puertos propios de las bases de datos
+  de origen**, como el 1433 de SQL Server.
+- **Relojes sincronizados** en todas las máquinas (NTP): los certificados
+  internos duran cerca de un día.
+
+### Certificado y cuentas
+
+- **El certificado de la web**, uno de tres: el propio de tu organización
+  (`--tls-cert` y `--tls-key`); uno de Let's Encrypt (`--tls-mode acme`,
+  con DNS público para la dirección y el puerto 80 abierto); o, por
+  defecto, uno que firma la propia CA de la instalación, en la que deben
+  confiar los equipos que abren la plataforma.
+- **El servidor de correo de la organización** (SMTP u Office 365), para
+  enviar a la gente su enlace de activación.
+- **Un usuario de solo lectura en cada base de datos de origen**, para los
+  datos a medir.
 
 ## Correr el instalador
 

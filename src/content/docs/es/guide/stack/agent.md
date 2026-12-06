@@ -23,6 +23,326 @@ plataforma y sus módulos, y nada más puede cambiarlos:
   cuando a esta instalación le toca una versión nueva, la aplica.
 - **añadir** y **quitar** módulos, a partir de sus manifiestos.
 
+## Sus comandos
+
+En el servidor del núcleo, como root, `qd` (el nombre corto de
+`quality-data-agent`) es la línea de comandos del agente. `qd --help`
+lista todos los comandos. Los ejemplos muestran lo que imprime cada uno,
+en inglés como lo imprime el agente; nombres, direcciones e
+identificadores son inventados, y `…` marca lo que se recorta.
+
+```console
+$ sudo qd --version
+quality-data-agent 0.25.2
+```
+
+### Ver cómo está la instalación
+
+#### `qd status`
+
+Lo instalado (la versión de la plataforma y sus módulos), la fase de la
+actualización y su último resultado, y una instalación en curso. Código de
+salida 1 si no hay nada instalado.
+
+```console
+$ sudo qd status
+version:  1.4.0
+phase:    idle
+modules:
+  core 1.4.0
+  docs 0.7.0
+  lake-rustfs 0.8.0
+  observability 0.1.0
+  orchestrator 0.2.0
+  engine-trino 0.1.4
+  bi-superset 0.2.0
+  quality 1.4.0
+  query-trino 0.2.1
+```
+
+#### `qd doctor`
+
+Revisa lo que la instalación necesita: que el dominio y el nombre de
+máquina resuelvan, los certificados de la web e interno, que el núcleo
+responda la versión instalada, la salud de cada módulo. Una revisión que
+falla dice `FAIL` y cómo corregirla. No cambia nada; código de salida 1 si
+una revisión falla.
+
+```console
+$ sudo qd doctor
+PASS  domain: datos.example.org resolves
+PASS  machine name: servidor-1 resolves
+PASS  web certificate: the installation's CA: browsers need that CA trusted (ca.crt), the machines and modules trust it already
+PASS  internal certificate: in place (qd renew renews it when due)
+PASS  core: answers 1.4.0, the installed version
+PASS  modules: every module healthy
+```
+
+#### `qd check [--download]`
+
+Revisa de punta a punta el camino a las versiones publicadas:
+credenciales, el índice firmado, el registro de imágenes y un reporte. Con
+`--download`, además descarga cada paquete de la versión ofrecida y
+comprueba su huella. No instala nada; el primer paso que falla lo termina
+con `check FAIL` y el motivo.
+
+```console
+$ sudo qd check
+settings        /etc/quality-data/agent.toml
+index           index/stable.json, sequence 12, 3 versions, signature verified with the pinned key
+offer           none newer than 1.4.0
+registry        123456789012.dkr.ecr.us-east-1.amazonaws.com (temporary credential received)
+report          reports/qd-01m93q39sv1nbhh1y9ae5gvc05/20261205T150000Z-check-1.4.0.json
+check           PASS
+```
+
+#### `qd config`
+
+Lee y revisa los ajustes del propio agente (`/etc/quality-data/agent.toml`).
+
+```console
+$ sudo qd config
+installation: qd-01m93q39sv1nbhh1y9ae5gvc05
+channel:      Stable
+region:       us-east-1
+bucket:       example-releases
+state file:   /var/lib/quality-data/updater/state.json
+```
+
+### Dar acceso
+
+#### `qd admin-link CORREO [--force]`
+
+Imprime, solo en esa terminal, un enlace de un solo uso para elegir
+contraseña: para el primer administrador, o para un administrador que
+quedó sin acceso. `--force` genera un enlace nuevo para una cuenta que ya
+eligió su contraseña. Si el correo saliente está configurado, el enlace
+también se envía por correo.
+
+```console
+$ sudo qd admin-link ana@example.org
+administrator created, pending: choose the password at
+https://datos.example.org/activate#…
+
+$ sudo qd admin-link ana@example.org
+the account already chose its password: --force issues a link to choose another
+
+$ sudo qd admin-link ana@example.org --force
+choose the password at
+https://datos.example.org/reset-password#…
+```
+
+### Actualizar
+
+#### `qd update [--wait]`
+
+Pide una actualización ya, como **Actualizar ahora** en la aplicación: el
+servicio la empieza en su siguiente ronda, sin importar el modo ni la
+ventana fijados en **Configuración**, **Actualizaciones**. `--wait` espera
+y dice cómo terminó: `updated` (actualizada), `rolled_back` (volvió a la
+versión anterior) o `nothing newer to install` (no hay nada más nuevo).
+Código de salida 1 si no actualizó.
+
+```console
+$ sudo qd update --wait
+update requested (8f0c2a1e-…): the agent starts it at its next round
+updated 1.5.0 (from 1.4.0)
+```
+
+### La configuración de la organización
+
+#### `qd config init DUEÑO/REPO [--replace]`
+
+Nombra el repositorio del que la instalación toma sus versiones de
+configuración. Otro, solo con `--replace`.
+
+```console
+$ sudo qd config init example-org/government-data-config-example
+repository  example-org/government-data-config-example
+```
+
+#### `qd config apply ARCHIVO --sums SHA256SUMS [--dry-run] [--yes]`
+
+Aplica una versión de configuración descargada de ese repositorio
+(`--sha256 HEX` en lugar de `--sums`): comprueba su suma, su repositorio y
+sus archivos, muestra los cambios y pide confirmar (`--yes` en scripts).
+El catálogo la recibe como un borrador que aprueba un responsable de datos
+(directo a main si el catálogo está vacío), y sus tableros se importan una
+vez aprobada. `--dry-run` solo revisa y muestra los cambios. Se rechaza
+mientras hay una actualización en curso.
+
+```console
+$ sudo qd config apply configuration-0.1.0.tar.gz --sums SHA256SUMS --dry-run
+repository  example-org/government-data-config-example
+version     0.1.0
+tag         v0.1.0
+commit      cc07d3b41d3ce8ec811aad1d0dc8952adc8815db
+sha256      539f3cd2ce224b1e9978ba83603a3b208a11a58d08a2ea022c38a1754e0a0372
+files       135
+dry run     checked
+changes     clientes_juridicas/CliIdActivo.yaml
+campaign    campana-inicial: made as a draft once on main (unless one has its name)
+schedule    asesores-semanal: made once on main (unless already made)
+schedule    clientes-naturales-semanal: made once on main (unless already made)
+```
+
+#### `qd config status`
+
+El repositorio y la última versión de configuración aplicada, y en qué va.
+
+```console
+$ sudo qd config status
+repository  example-org/government-data-config-example
+release     0.1.0 done
+main        b9699rgbd6f2luamvbrlce2ji8j58f9c
+dashboards  {"outcome":"imported","module":"bi-superset","uuids":["13d243d5-…", …]}
+```
+
+### Módulos
+
+Se rechazan mientras corre el servicio del agente: detenlo antes y
+arráncalo de nuevo después, como en el primer ejemplo.
+
+#### `qd module add NOMBRE`
+
+Agrega un módulo de la versión instalada, si lo que requiere ya está: su
+ruta, su entrada en el menú de aplicaciones, sus revisiones de salud. Dice
+lo que recibe el módulo: archivos secretos, base de datos, clientes de
+inicio de sesión; solo nombres, nunca un valor.
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add bi-superset
+gets secret files: secret-key, valkey-password
+gets PostgreSQL role bi_superset with databases: bi_superset
+gets an OIDC client people sign in through
+gets an OIDC machine client with the audiences: trino
+add bi-superset: done
+$ sudo systemctl start quality-data-agent
+```
+
+#### `qd module remove NOMBRE`
+
+Quita un módulo y conserva sus datos. Se rechaza si otro módulo requiere
+algo que solo él da.
+
+```console
+$ sudo qd module remove bi-superset
+remove bi-superset: done
+```
+
+#### `qd module rotate NOMBRE`
+
+Valores nuevos para los secretos que el agente emite para un módulo (los
+de sus clientes de inicio de sesión y su base de datos); el secreto de
+inicio de sesión anterior se acepta a lo sumo una hora más, y el módulo se
+recrea con ellos. Una rotación cortada a la mitad se retoma.
+
+```console
+$ sudo qd module rotate bi-superset
+rotate bi-superset: done
+```
+
+#### `qd module purge NOMBRE [--confirm NOMBRE]`
+
+Borra un módulo **y sus datos**: primero lo quita si está instalado, luego
+lo respalda en `/var/lib/quality-data/backups/purge/` (se conserva hasta
+que una persona lo borre), y después sus clientes, permisos, bases de
+datos, volúmenes y carpeta. Pide el nombre del módulo salvo que
+`--confirm` lo dé. Una purga cortada a la mitad se retoma.
+
+```console
+$ sudo qd module purge bi-superset
+purge deletes bi-superset and its data after a backup; type bi-superset to go on: bi-superset
+purge bi-superset: done
+```
+
+### Certificados
+
+#### `qd renew [--force]`
+
+Renueva el certificado interno cuando le quedan menos de 30 días, o ya con
+`--force`. Se rechaza mientras corre el servicio.
+
+```console
+$ sudo qd renew
+not due: certificate 5f3b24ffd509c8ab3b06db20f9627692 until 2027-12-05 18:24:36 UTC (`qd renew --force` renews now)
+
+$ sudo qd renew --force
+renewed: certificate 0a91c4e7b2d3f6085e1c9a7b4d2e6f13 until 2028-12-05 15:02:11 UTC
+```
+
+#### `qd credentials sync`
+
+Copia de nuevo el certificado de máquina del servidor en cada módulo, y
+devuelve los archivos secretos de cada módulo al usuario con el que corren
+sus contenedores. El servicio lo hace solo después de una renovación;
+puede correr mientras tanto.
+
+```console
+$ sudo qd credentials sync
+bi-superset: machine certificate unchanged, 2 secret files, owner uid 1000
+orchestrator: machine certificate copied, 3 secret files, owner uid 65532
+quality: machine certificate unchanged, 4 secret files, owner uid 65532
+```
+
+### Lo que corren el instalador y el servicio
+
+Normalmente nadie los escribe: los corren el
+[instalador](../../install/) y el servicio del sistema.
+
+#### `qd enrol --installation ID`
+
+Crea la clave de registro del servidor, que nunca sale de él, y su
+solicitud de certificado, impresa para firmarla. Si se corre otra vez,
+conserva la clave.
+
+```console
+$ sudo qd enrol --installation qd-01m93q39sv1nbhh1y9ae5gvc05
+key       /etc/quality-data/enrolment/private-key.pem (new, 0600; it never leaves this server)
+request   /etc/quality-data/enrolment/request.csr
+Send the request below to the operator for `qsdk sign-enrolment`;
+put the certificate they return at /etc/quality-data/enrolment/certificate.pem.
+-----BEGIN CERTIFICATE REQUEST-----
+…
+-----END CERTIFICATE REQUEST-----
+```
+
+#### `qd code show CODIGO`
+
+Imprime los campos de un código de instalación, uno por línea; código de
+salida 2 si no es un código válido. No lee ningún archivo.
+
+```console
+$ qd code show CODE
+installation=qd-01m93q39sv1nbhh1y9ae5gvc05
+region=us-east-1
+bucket=example-releases
+trust_anchor_arn=arn:aws:rolesanywhere:us-east-1:123456789012:trust-anchor/…
+profile_arn=arn:aws:rolesanywhere:us-east-1:123456789012:profile/…
+role_arn=arn:aws:iam::123456789012:role/…
+channel=stable
+domain=datos.example.org
+index_key_sha256=…
+```
+
+#### `qd install [--version VERSION]`
+
+Deja la primera versión de la plataforma y la arranca; `--version` elige
+una versión del índice.
+
+```console
+$ sudo qd install
+installed 1.4.0
+```
+
+#### `qd run [--every SEG] [--once]`
+
+El agente como servicio: rondas del motor de actualización hasta que se
+detenga, cada 60 segundos salvo que `--every` diga otra cosa (`--once`:
+una ronda). Sus mensajes van al registro del servicio: `journalctl -u
+quality-data-agent`.
+
 ## Cómo conecta los módulos
 
 - **El núcleo primero.** Al arrancar los módulos, el módulo del núcleo

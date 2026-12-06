@@ -7,7 +7,7 @@ sidebar:
 ---
 
 **Who does this:** anyone who may see the rules exports them. Importing
-deploys, so it needs the right to deploy, which the `quality-steward`
+deploys, so it needs the right to deploy, which the `quality:Steward`
 policy gives ([Take a change to main](../rules-to-main/#who-may-do-which)).
 
 Use it to keep a copy of a dataset's rules outside Quality Data, to carry

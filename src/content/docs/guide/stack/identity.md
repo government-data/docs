@@ -5,7 +5,7 @@ sidebar:
   label: Identity (OpenID Connect)
 ---
 
-**Module:** `quality-data` (the core).
+**Module:** `core`.
 
 ## What it does
 

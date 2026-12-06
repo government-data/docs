@@ -38,7 +38,8 @@ una copia de seguridad.
 
 | Módulo          | Qué es                                                                                          | Tecnologías principales              |
 | --------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `quality-data`  | El núcleo: el inicio de sesión, los permisos, la auditoría, la configuración, y la aplicación Quality Data con su catálogo de reglas | Rust, Traefik, PostgreSQL, Dolt      |
+| `core`          | El núcleo: el inicio de sesión, los permisos, la auditoría, la configuración y las máquinas de la instalación; todo módulo lo requiere | Rust, Traefik, PostgreSQL |
+| `quality`       | Quality Data: la aplicación de calidad de datos, con su catálogo de reglas                      | Rust, PostgreSQL, Dolt               |
 | `lake-rustfs`   | El lago de datos, donde los datos copiados y los resultados de calidad se guardan como tablas   | RustFS, Apache Iceberg               |
 | `query-trino`   | El motor SQL que lee las fuentes y el lago y ejecuta las reglas de calidad                      | Trino                                |
 | `orchestrator`  | El operador que programa los trabajos, y los ejecutores de jobs que los envían a Trino          | El orquestador y sus ejecutores de jobs |
@@ -56,7 +57,7 @@ capacidad, con los mismos protocolos, podría tomar su lugar.
 Cómo se reparten los módulos en las máquinas de una instalación. Una
 instalación corre en tres:
 
-- el **servidor principal**, con Traefik, el núcleo, el orquestador (su
+- el **servidor principal**, con Traefik, el núcleo, Quality Data, el orquestador (su
   operador y sus ejecutores de jobs) y el coordinador de Trino que corre y
   administra, Superset con Valkey, y la
   pila de operación;
@@ -75,12 +76,12 @@ marcados \*, no mediciones.
 <StackFigure name="stack" />
 
 Un corte de calidad va así: el operador lo dispara
-según su programación; el núcleo compila las sentencias del corte a partir
+según su programación; Quality Data compila las sentencias del corte a partir
 de las reglas de la línea principal del catálogo y las firma; un ejecutor
 de jobs del orquestador las trae, verifica la firma y envía cada una a Trino con un token que solo vale
 para ese trabajo; Trino lee la fuente, escribe la copia en bronze, deriva
 silver, evalúa las reglas y escribe los resultados en gold. El ejecutor de
-jobs solo le reporta al núcleo nombres y conteos.
+jobs solo le reporta a Quality Data nombres y conteos.
 
 La [simulación](../simulation/) muestra la misma figura en una página
 propia, más ancha, con espacio para leer la parte de cada tecnología.
@@ -90,7 +91,7 @@ propia, más ancha, con espacio para leer la parte de cada tecnología.
 Cada página dice qué hace la tecnología en Government Data, qué módulo la
 trae, cómo se comunica con el resto y dónde quedan sus datos.
 
-- **Plataforma:** el [núcleo de la plataforma](../core/), cuyo paquete es Quality Data, y [Docker
+- **Plataforma:** el [núcleo de la plataforma](../core/), [Quality Data](../quality/) y [Docker
   Compose](../docker-compose/), que corre cada módulo.
 - **Entrada e identidad:** [Traefik](../traefik/), la única puerta de
   entrada; el [proveedor de identidad OpenID Connect](../identity/) del

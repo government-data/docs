@@ -7,7 +7,7 @@ sidebar:
 ---
 
 **Quién lo hace:** un administrador: una cuenta con el rol
-**Administrador**, o una con la política `quality-admin`. Cada tarjeta de
+**Administrador**, o una con la política `administrator`. Cada tarjeta de
 **Configuración** (el menú de arriba a la derecha) aparece solo para quien
 puede usarla. Las cuentas, los grupos y las políticas están en [Administrar
 usuarios y accesos](../manage-access/).

@@ -9,7 +9,7 @@ sidebar:
 **Quién lo hace:** un administrador: una cuenta con el rol
 **Administrador**, o una cuyas políticas permitan **Administrar usuarios**
 (las cuentas) y **Administrar grupos y políticas** (grupos, políticas y
-asignarlas); entre las políticas listas, `quality-admin` permite las dos.
+asignarlas); entre las políticas listas, `administrator` permite las dos.
 Todo esto está en **Configuración** (el menú de arriba a la derecha),
 **Usuarios y acceso**. La primera cuenta que creas está en [Primeros pasos:
 administrador](../start-admin/); esta página es el recorrido completo.
@@ -35,11 +35,12 @@ ni eliminar.
 
 | Política          | Para                                      | Permite                                                                                                                                         | No permite                                                          |
 | ----------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `quality-steward` | Quien es dueño de las reglas y los cortes | Todas las acciones de calidad de datos: fuentes, mapeo, escribir y aprobar reglas, ejecutar y programar cortes, plazos de las colas, la consola | Ver datos personales: los valores de las fuentes salen enmascarados |
-| `quality-analyst` | Quien atiende las colas                   | Ver todo, datos personales incluidos, y ejecutar cortes                                                                                         | Cambiar fuentes, reglas, programaciones o plazos                    |
-| `quality-viewer`  | Gerencia, dashboards                      | Leer dashboards, cortes y reglas                                                                                                                | Las fuentes y sus registros, datos personales, cambiar nada         |
-| `auditor`         | Control interno                           | Ver todo sin datos personales, y el rastro de auditoría                                                                              | Cambiar nada                                                        |
-| `quality-admin`   | Quien administra la instalación           | Todo, también la Configuración                                                                                                                  | Cambiar o eliminar una cuenta Administrador, sin tener ese rol      |
+| `quality:Steward` | Quien es dueño de las reglas y los cortes | Todas las acciones de calidad de datos: fuentes, mapeo, escribir y aprobar reglas, ejecutar y programar cortes, plazos de las colas, la consola | Ver datos personales: los valores de las fuentes salen enmascarados |
+| `quality:Analyst` | Quien atiende las colas                   | Ver todo, datos personales incluidos, y ejecutar cortes                                                                                         | Cambiar fuentes, reglas, programaciones o plazos                    |
+| `quality:Viewer`  | Gerencia, dashboards                      | Leer dashboards, cortes y reglas                                                                                                                | Las fuentes y sus registros, datos personales, cambiar nada         |
+| `quality:Auditor` | Control interno                           | Ver todo en Quality Data sin datos personales | Cambiar nada                                                        |
+| `auditor`         | Control interno                           | El rastro de auditoría | Cambiar nada                                                        |
+| `administrator`   | Quien administra la instalación           | Todo, también la Configuración                                                                                                                  | Cambiar o eliminar una cuenta Administrador, sin tener ese rol      |
 
 Cada permiso, qué deja hacer y cuál de estas políticas lo tiene está en
 [Permisos](../permissions/).
@@ -48,14 +49,14 @@ Cada permiso, qué deja hacer y cuál de estas políticas lo tiene está en
 
 | Para que un colaborador pueda…                                    | Dale                                                                                    |
 | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Leer dashboards e indicadores                                     | `quality-viewer`                                                                        |
-| Leer todo, con los valores enmascarados, y el rastro de auditoría | `auditor`                                                                               |
-| Atender una cola de remediación y ver los valores de lo que falla | `quality-analyst`                                                                       |
-| Conectar fuentes, mapear tablas, ejecutar y programar cortes      | `quality-steward`                                                                       |
-| Aprobar reglas y mapeos, y fijar los plazos de las colas          | `quality-steward`                                                                       |
+| Leer dashboards e indicadores                                     | `quality:Viewer`                                                                        |
+| Leer todo, con los valores enmascarados, y el rastro de auditoría | `quality:Auditor` y `auditor` |
+| Atender una cola de remediación y ver los valores de lo que falla | `quality:Analyst`                                                                       |
+| Conectar fuentes, mapear tablas, ejecutar y programar cortes      | `quality:Steward`                                                                       |
+| Aprobar reglas y mapeos, y fijar los plazos de las colas          | `quality:Steward`                                                                       |
 | Escribir reglas que aprueba otra persona                          | Una política propia: [Llevar un cambio a main](../rules-to-main/#quién-puede-hacer-qué) |
-| Hacer el trabajo de un responsable de datos y además ver valores  | `quality-steward` y `quality-analyst` juntas                                            |
-| Administrar cuentas, grupos y configuración sin ser Administrador | `quality-admin`                                                                         |
+| Hacer el trabajo de un responsable de datos y además ver valores  | `quality:Steward` y `quality:Analyst` juntas                                            |
+| Administrar cuentas, grupos y configuración sin ser Administrador | `administrator`                                                                         |
 
 Ver valores de las fuentes se explica en [Datos personales y el rastro de
 auditoría](../personal-data-and-audit/).

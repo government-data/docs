@@ -6,8 +6,8 @@ sidebar:
   order: 2.1
 ---
 
-**Who does this:** a data steward, with the `quality-steward` policy. Anyone
-with `quality-analyst` or `auditor` sees the sources and their tables but
+**Who does this:** a data steward, with the `quality:Steward` policy. Anyone
+with `quality:Analyst` or `quality:Auditor` sees the sources and their tables but
 cannot change them. The first time through is in
 [Getting started: data steward](../start-steward/#1-add-the-source); this
 page is the fuller account.
@@ -135,7 +135,7 @@ explains, or keep the source.
 
 | What you see                                                                          | What it means and what to do                                                                                                                                                                               |
 | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No **+** beside **Sources**, and no **Edit** or **Delete**                            | Your policies do not let you manage sources. Ask your administrator for `quality-steward`.                                                                                                                 |
+| No **+** beside **Sources**, and no **Edit** or **Delete**                            | Your policies do not let you manage sources. Ask your administrator for `quality:Steward`.                                                                                                                 |
 | **The source did not accept the connection: check its server, port and credentials.** | The server could not be reached, or refused the user. Check the fields with **Edit**. If they are right, ask the database administrator whether the workers can reach the server and the user can sign in. |
 | **The tables could not be read. Check the source's connection, and refresh.**         | The listing gave up after three attempts. Fix what the message before it says, then **List again**.                                                                                                        |
 | **The source's catalog could not be read.** or **The listing could not finish.**      | The list of tables could not be read. Check with the database administrator that the user can see the schemas, then **List again**. If it persists, tell whoever supports your installation.               |

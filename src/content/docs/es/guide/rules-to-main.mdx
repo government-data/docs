@@ -10,7 +10,7 @@ import FlowDiagram from "../../../../components/FlowDiagram.astro";
 import { taskFlow } from "../../../../components/taskFlows";
 
 **Quién lo hace:** un responsable de datos, con la política
-`quality-steward`, despliega y aprueba. Un autor de reglas cuya política le
+`quality:Steward`, despliega y aprueba. Un autor de reglas cuya política le
 deja editar reglas pero no aprobarlas guarda borradores. Cómo se escribe el
 cambio está en [Escribir, cambiar y probar una regla](../write-a-rule/).
 
@@ -32,11 +32,11 @@ cambio llega allí por uno de dos caminos:
 | Para…                                                                       | La política necesita                                   | Entre las políticas listas |
 | --------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------- |
 | Abrir, leer y probar reglas                                                 | **Ver reglas**                                         | Todas                      |
-| **Guardar como borrador**, **Guardar en el borrador**                       | **Editar reglas**                                      | `quality-steward`          |
-| **Desplegar**, **Aprobar**, **Borrar regla**, restaurar, deshacer, importar | **Aprobar reglas y mapeos** y **Administrar datasets** | `quality-steward`          |
-| **Descartar** un borrador                                                   | **Administrar datasets**                               | `quality-steward`          |
+| **Guardar como borrador**, **Guardar en el borrador**                       | **Editar reglas**                                      | `quality:Steward`          |
+| **Desplegar**, **Aprobar**, **Borrar regla**, restaurar, deshacer, importar | **Aprobar reglas y mapeos** y **Administrar datasets** | `quality:Steward`          |
+| **Descartar** un borrador                                                   | **Administrar datasets**                               | `quality:Steward`          |
 
-`quality-steward` da todo eso, así que un responsable de datos despliega.
+`quality:Steward` da todo eso, así que un responsable de datos despliega.
 En un archivo abierto desde `main`, quien puede desplegar ve **Desplegar**,
 nunca **Guardar como borrador**. Para autores cuyos cambios aprueba otra
 persona, un administrador crea una política propia (**Nueva política**, en

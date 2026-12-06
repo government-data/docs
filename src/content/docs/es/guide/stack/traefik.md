@@ -5,7 +5,7 @@ sidebar:
   label: Traefik
 ---
 
-**Módulo:** `quality-data` (el núcleo).
+**Módulo:** `core`.
 
 ## Qué hace
 

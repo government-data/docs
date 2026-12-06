@@ -7,7 +7,7 @@ sidebar:
 ---
 
 **Quién lo hace:** un responsable de datos, con la política
-`quality-steward`. Las reglas globales son un archivo de reglas como
+`quality:Steward`. Las reglas globales son un archivo de reglas como
 cualquier otro: se escriben, se revisan y se llevan a `main` como en
 [Escribir, cambiar y probar una regla](../write-a-rule/). Qué significa
 cada sección está en [Lenguaje de reglas: lo que el dataset declara una
@@ -141,7 +141,7 @@ campos con el nombre de sus columnas.
 `main` no cambia hasta que se aprueba el borrador, y el reparto se rechaza
 si no quedan exactamente las mismas reglas. Renombrar campos cambia el
 mapeo, así que hace falta poder administrar el dataset, cosa que da
-`quality-steward`.
+`quality:Steward`.
 
 ## Hallazgos y rechazos que pueden aparecer
 

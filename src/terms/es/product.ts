@@ -120,7 +120,7 @@ export const product = [
   ),
   concept(
     "política",
-    "Un conjunto de permisos que un administrador le da a una cuenta o a un grupo. El producto trae unas listas para los roles habituales, como quality-steward y quality-viewer.",
+    "Un conjunto de permisos que un administrador le da a una cuenta o a un grupo. El producto trae unas listas para los roles habituales, como quality:Steward y quality:Viewer.",
     ["políticas"],
   ),
   concept(
@@ -130,7 +130,7 @@ export const product = [
   ),
   concept(
     "datos personales",
-    "Valores de una fuente sobre una persona. Se muestran completos solo a las políticas que permiten Ver datos personales, como quality-analyst; los demás los ven enmascarados, y cada vista completa queda en el rastro de auditoría.",
+    "Valores de una fuente sobre una persona. Se muestran completos solo a las políticas que permiten Ver datos personales, como quality:Analyst; los demás los ven enmascarados, y cada vista completa queda en el rastro de auditoría.",
   ),
   concept(
     "cuenta de servicio",

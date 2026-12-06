@@ -11,9 +11,14 @@ account with the role **Administrator** can do everything without any
 policy. How policies are given, and which to give for each job, is in
 [Manage users and access](../manage-access/).
 
-The five ready-made policies, marked **built-in** in the product:
-**steward** is `quality-steward`, **analyst** `quality-analyst`, **viewer**
-`quality-viewer`, **auditor** `auditor`, and **admin** `quality-admin`.
+The ready-made policies, marked **built-in** in the product. The core's:
+**administrator** `administrator` (everything) and **auditor** `auditor`
+(the audit log). Quality Data's, from its module: **steward**
+`quality:Steward`, **analyst** `quality:Analyst`, **viewer**
+`quality:Viewer`, **auditor** `quality:Auditor` (give it with the core's
+`auditor` for internal control) and **admin** `quality:Admin` (every
+Quality Data permission), and for the advisors' campaigns
+`quality:Advisor`, `quality:OfficeSupervisor` and `quality:Supervisor`.
 
 ## Data quality
 
@@ -47,7 +52,7 @@ such as `pipeline/customers`.
 
 These act on the whole installation, so they take no resource, except
 **Manage secrets**, which can be narrowed to one secret with `secret/`
-followed by its name. Among the ready-made policies only `quality-admin`
+followed by its name. Among the ready-made policies only `administrator`
 holds them, and `auditor` holds **View audit log**.
 
 | Permission                        | What it lets someone do                                                                                                                                        | Auditor | Admin |
@@ -66,8 +71,8 @@ integrations, which can do at most what their owner can.
 
 ## The applications and the apps menu
 
-Each application besides Quality Data brings permissions of its own, named
-after its module, such as `orchestrator:ViewFlows`, and given in policies
+Each application brings permissions of its own, named after its module,
+such as `quality:ViewRules` or `orchestrator:ViewFlows`, and given in policies
 like any other. An application shows in the apps menu, under
 **Applications**, only to whoever holds the permission that opens it; what
 they may do inside is what their other permissions allow. Every
@@ -75,6 +80,7 @@ application signs people in through the core.
 
 | Menu entry              | Opens                                         | Shown to whoever holds   |
 | ----------------------- | --------------------------------------------- | ------------------------ |
+| **Quality**             | Quality Data's web, at `/quality/`            | `quality:ViewRules`      |
 | **Orchestrator**        | The orchestrator's web, at `/orchestrator/`   | `orchestrator:ViewFlows` |
 | **Analytics**           | Apache Superset, at `/bi/`                    | `bi-superset:Author`     |
 | **Lake console**        | The lake's console (RustFS), at `/rustfs/console/` | `lake-rustfs:UseConsole` |
@@ -104,6 +110,6 @@ without the menu entry.
   drafts that someone else approves ([Take a change to
   main](../rules-to-main/#who-may-do-which)).
 - **Values need their own permission.** No ready-made policy but
-  `quality-analyst` and `quality-admin` shows values from sources; give
-  `quality-steward` and `quality-analyst` together to a steward who must
+  `quality:Analyst` and `quality:Admin` shows values from sources; give
+  `quality:Steward` and `quality:Analyst` together to a steward who must
   see them.

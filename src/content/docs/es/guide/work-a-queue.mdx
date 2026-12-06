@@ -9,10 +9,10 @@ sidebar:
 import FlowDiagram from "../../../../components/FlowDiagram.astro";
 import { taskFlow } from "../../../../components/taskFlows";
 
-**Quién lo hace:** un analista, con la política `quality-analyst`, atiende
+**Quién lo hace:** un analista, con la política `quality:Analyst`, atiende
 una cola: la lee, mira registros que fallan con sus valores y corre un
 corte para comprobar una corrección. Un responsable de datos, con
-`quality-steward`, fija el plazo de cada cola. La primera vez está en
+`quality:Steward`, fija el plazo de cada cola. La primera vez está en
 [Primeros pasos: analista](../start-analyst/); esta página es el recorrido
 completo.
 
@@ -60,7 +60,7 @@ de un corte al siguiente.
 ## Para fijar los ANS de remediación
 
 Lo hace un responsable de datos; el formulario aparece solo para las
-políticas que pueden editar el pipeline del dataset, como `quality-steward`.
+políticas que pueden editar el pipeline del dataset, como `quality:Steward`.
 
 1. En el **Dashboard** del dataset, debajo de las gráficas, abre **ANS de
    remediación**. Su nota le dice "dimensión" al campo de agrupación: cada
@@ -94,7 +94,7 @@ los registros de un grupo.
 3. Elige **Probar**. La pestaña **Resultado** muestra los conteos de la
    regla en el último corte del dataset y hasta 10 registros de cada
    resultado, de todo el dataset, no solo de tu grupo, enmascarados. Con
-   `quality-analyst`, **Mostrar valores** los muestra completos con un
+   `quality:Analyst`, **Mostrar valores** los muestra completos con un
    propósito (como **Corrección de datos**), y cada consulta queda en el
    rastro de auditoría.
 

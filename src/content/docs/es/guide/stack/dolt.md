@@ -5,7 +5,7 @@ sidebar:
   label: Dolt
 ---
 
-**Módulo:** `quality-data` (el núcleo).
+**Módulo:** `quality`.
 
 ## Qué hace
 
@@ -32,17 +32,17 @@ cambio](../../rule-history/).
 
 ## Cómo se comunica con el resto
 
-Solo el servidor del núcleo habla con Dolt, por el protocolo de Dolt
+Solo el servidor de Quality Data habla con Dolt, por el protocolo de Dolt
 compatible con MySQL, en una red que los dos no comparten con nadie más. La
 conexión usa TLS con un certificado de cliente de la instalación (ver [TLS
 mutuo](../mtls/)) y una contraseña. Dolt no publica ningún puerto.
 
-Las demás partes de la plataforma nunca leen el catálogo: el núcleo
+Las demás partes de la plataforma nunca leen el catálogo: Quality Data
 compila las reglas en SQL y entrega eso.
 
 ## Dónde quedan sus datos
 
-En un volumen en el servidor del núcleo, con sus bases, usuarios y
+En un volumen del módulo de calidad, en el servidor principal, con sus bases, usuarios y
 permisos. Es crítico: se respalda, y se verifica el respaldo, antes de cada
 actualización. Además, los respaldos propios de Dolt se copian al lago
 según una programación. Sus dos contraseñas se generan al instalar y se

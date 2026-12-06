@@ -138,8 +138,10 @@ export default defineConfig({
       // documentation is not apart. The public site has no app nor session:
       // Starlight's own selectors.
       components: {
+        // In the public header, the released version (v + module.yaml's)
+        // before the GitHub link; the installation has no social links.
         ...(isPublic
-          ? {}
+          ? { SocialIcons: "./src/components/SocialIcons.astro" }
           : {
               ThemeSelect: "./src/components/AppMenu.astro",
               LanguageSelect: "./src/components/Nothing.astro",

@@ -1,0 +1,26 @@
+---
+// The public site's header: the guide's released version (module.yaml's,
+// read at build time, src/version/), then Starlight's own social links. Only
+// the public site uses this override (astro.config.mjs), the one with a
+// GitHub link; the installation's guide shows its version in the footer.
+import Default from "@astrojs/starlight/components/SocialIcons.astro";
+import { versionLabel, versionName } from "../version";
+import { GUIDE_VERSION } from "../version/guide";
+
+const lang = Astro.locals.starlightRoute?.lang === "es" ? "es" : "en";
+---
+
+<span class="qd-header-version" data-qd-header-version={GUIDE_VERSION}>
+  <span class="sr-only">{versionName(lang, GUIDE_VERSION)}</span>
+  <span aria-hidden="true">{versionLabel(GUIDE_VERSION)}</span>
+</span>
+<Default />
+
+<style>
+  .qd-header-version {
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+</style>

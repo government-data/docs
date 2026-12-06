@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GUIDE_VERSION } from "./guide";
-import { footerLine, versionOf } from "./index";
+import { footerLine, versionLabel, versionName, versionOf } from "./index";
 
 const manifest = readFileSync(new URL("../../module.yaml", import.meta.url), "utf8");
 
@@ -20,5 +20,15 @@ describe("the footer's version", () => {
     expect(GUIDE_VERSION).toBe(version);
     expect(footerLine("en", GUIDE_VERSION)).toBe(`Government Data · Guide v${version}`);
     expect(footerLine("es", GUIDE_VERSION)).toBe(`Government Data · Guía v${version}`);
+  });
+});
+
+describe("the header's version", () => {
+  it("is v + module.yaml's, named in the page's language", () => {
+    const version = versionOf(manifest);
+    expect(versionLabel(GUIDE_VERSION)).toBe(`v${version}`);
+    expect(versionLabel("0.8.0")).toBe("v0.8.0");
+    expect(versionName("en", "0.8.0")).toBe("Version 0.8.0");
+    expect(versionName("es", "0.8.0")).toBe("Versión 0.8.0");
   });
 });

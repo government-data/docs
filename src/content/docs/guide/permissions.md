@@ -96,7 +96,7 @@ application signs people in through the core.
 | `orchestrator:ImportFlows`     | Import the flows already on a cluster                                                |                                                         |
 | `bi-superset:Author`           | Open Superset and create charts and dashboards                                       | `bi-superset:Authors`, `bi-superset:Administrators`     |
 | `bi-superset:Administer`       | Administer Superset                                                                  | `bi-superset:Administrators`                            |
-| `lake-rustfs:UseConsole`       | Sign in to the lake's console and read the lake (RustFS's `readonly` policy)         | `lake-rustfs:ConsoleUsers`, `lake-rustfs:Administrators` |
+| `lake-rustfs:UseConsole`       | Sign in to the lake's console and see its buckets, not their data (RustFS's `readonly`) | `lake-rustfs:ConsoleUsers`, `lake-rustfs:Administrators` |
 | `lake-rustfs:Administer`       | Administer the lake's storage in its console (RustFS's `consoleAdmin` policy)        | `lake-rustfs:Administrators`                            |
 | `observability:View` (coming)  | Open Monitoring and see the logs and metrics                                         |                                                         |
 

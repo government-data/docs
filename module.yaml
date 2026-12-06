@@ -23,6 +23,9 @@ menu:
   path:
     en: /docs/
     es: /docs/es/
+  # A file of this package, drawn by the core's menu (lucide, see
+  # icon-LICENSE.txt).
+  icon: icon.svg
 
 # Besides its container's healthcheck (the image's HEALTHCHECK), the web
 # service must have a running container and answer its health page.

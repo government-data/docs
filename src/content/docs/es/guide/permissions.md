@@ -97,7 +97,7 @@ hace entrar a la gente a través del núcleo.
 | `orchestrator:ImportFlows`     | Importar los flujos que ya están en un clúster                                          |                                                         |
 | `bi-superset:Author`           | Abrir Superset y crear gráficos y paneles                                               | `bi-superset:Authors`, `bi-superset:Administrators`     |
 | `bi-superset:Administer`       | Administrar Superset                                                                    | `bi-superset:Administrators`                            |
-| `lake-rustfs:UseConsole`       | Entrar en la consola del lago y leer el lago (la política `readonly` de RustFS)         | `lake-rustfs:ConsoleUsers`, `lake-rustfs:Administrators` |
+| `lake-rustfs:UseConsole`       | Entrar en la consola del lago y ver sus buckets, no sus datos (`readonly` de RustFS) | `lake-rustfs:ConsoleUsers`, `lake-rustfs:Administrators` |
 | `lake-rustfs:Administer`       | Administrar el almacenamiento del lago en su consola (la política `consoleAdmin` de RustFS) | `lake-rustfs:Administrators`                        |
 | `observability:View` (próximamente) | Abrir Monitorización y ver los registros y las métricas                            |                                                         |
 

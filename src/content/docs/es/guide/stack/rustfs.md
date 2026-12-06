@@ -48,7 +48,8 @@ instalación:
 - **La consola.** La consola web propia de RustFS se alcanza a través de
   la puerta del lago, en `/rustfs/console/`, y se abre desde el menú de
   aplicaciones como **Consola del lago**. Las personas entran a través del
-  núcleo: `lake-rustfs:UseConsole` lee el lago, y `lake-rustfs:Administer`
+  núcleo: `lake-rustfs:UseConsole` ve sus buckets pero no sus datos (los datos se
+  leen por Trino, filtrados por dataset y persona), y `lake-rustfs:Administer`
   administra su almacenamiento
   ([Permisos](../../permissions/#las-aplicaciones-y-el-menú-de-aplicaciones)).
 

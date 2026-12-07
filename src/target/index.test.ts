@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isExcluded, orgUrlOf, publicUrlOf, sidebarWithout, targetOf, type SidebarItem } from "./index";
+import { absoluteLinks, isExcluded, orgUrlOf, publicUrlOf, sidebarWithout, targetOf, type SidebarItem } from "./index";
 import rehypeUnlink, { pagePathOf, targetIdOf } from "./unlink";
 
 describe("targetOf", () => {
@@ -88,5 +88,25 @@ describe("unlink", () => {
       { type: "text", value: "gone" },
       a("../b/", "kept"),
     ]);
+  });
+});
+
+describe("absoluteLinks", () => {
+  it("makes relative links absolute from the page's own address", () => {
+    const html =
+      '<a href="../overview/">o</a> <a href="../stack/agent/#modules">a</a> ' +
+      '<a href="../../print/">p</a> <a href="./x/">x</a> <a href="#here">h</a> ' +
+      '<a href="https://example.org/a/">e</a> <a href="/guide/install/">i</a>';
+    expect(absoluteLinks(html, "/guide/platform/")).toBe(
+      '<a href="/guide/overview/">o</a> <a href="/guide/stack/agent/#modules">a</a> ' +
+        '<a href="/print/">p</a> <a href="/guide/platform/x/">x</a> <a href="#here">h</a> ' +
+        '<a href="https://example.org/a/">e</a> <a href="/guide/install/">i</a>',
+    );
+  });
+
+  it("keeps the Spanish pages under es/", () => {
+    expect(absoluteLinks('<a href="../overview/">o</a>', "/es/guide/platform/")).toBe(
+      '<a href="/es/guide/overview/">o</a>',
+    );
   });
 });

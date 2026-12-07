@@ -95,12 +95,16 @@ export default defineConfig({
     }),
   },
 
-  // There is no home page: the documentation starts at the platform's page.
-  // A static build writes each as a page with a meta refresh and a canonical
-  // link (no server-side redirects on GitHub Pages).
+  // The documentation starts at the platform's page. In the installation
+  // `/docs/` and `/docs/es/` redirect to it (its nginx answers them with a
+  // 302). The public site shows that page at `/` and `/es/` instead
+  // (PUBLIC_HOMES, src/content.config.ts): GitHub Pages has no server-side
+  // redirects, and a static one is a blank page until the next one loads.
+  // The moved charts stay redirects (old addresses only).
   redirects: {
-    "/": `${root}guide/platform/`,
-    "/es/": `${root}es/guide/platform/`,
+    ...(isPublic
+      ? {}
+      : { "/": `${root}guide/platform/`, "/es/": `${root}es/guide/platform/` }),
     ...movedCharts(root),
   },
   integrations: [

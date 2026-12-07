@@ -85,3 +85,29 @@ export function sidebarWithout(
     return items.length ? [{ ...item, items }] : [];
   });
 }
+
+/**
+ * The public site's home pages, by id, and the page each one shows. GitHub
+ * Pages has no server-side redirects: a redirect from `/` is a blank page
+ * with a meta refresh, seen until the next page loads. So the public site's
+ * `/` and `/es/` show the platform's page itself, with a canonical link to
+ * its own address (src/content.config.ts). The installation keeps the
+ * redirect, which its nginx answers with a 302. The ids are Starlight's:
+ * `index` for the root's home, the locale alone (`es`) for a locale's.
+ */
+export const PUBLIC_HOMES: Readonly<Record<string, string>> = {
+  index: "guide/platform",
+  es: "es/guide/platform",
+};
+
+/**
+ * `html` with each relative `href` (`../x/`, `./y/`) made absolute as seen
+ * from `pagePath` (`/guide/platform/`): the page's links keep their targets
+ * when it is shown at another address.
+ */
+export function absoluteLinks(html: string, pagePath: string): string {
+  return html.replace(/\bhref="(\.{1,2}\/[^"]*)"/g, (_, href: string) => {
+    const url = new URL(href, `https://site.invalid${pagePath}`);
+    return `href="${url.pathname}${url.search}${url.hash}"`;
+  });
+}

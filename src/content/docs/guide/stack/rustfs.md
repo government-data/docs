@@ -47,7 +47,8 @@ RustFS is open-source object storage, written in Rust, that speaks the
 - **The console.** RustFS's own web console is reached through the lake's
   gate, at `/rustfs/console/`, and opened from the apps menu as **Lake
   console**. People sign in through the core: `lake-rustfs:UseConsole`
-  reads the lake, and `lake-rustfs:Administer` administers its storage
+  sees its buckets but not their data (the data is read through Trino,
+  filtered per dataset and person), and `lake-rustfs:Administer` administers its storage
   ([Permissions](../../permissions/#the-applications-and-the-apps-menu)).
 
 The steps to set these up are in [Mail, sign-in and

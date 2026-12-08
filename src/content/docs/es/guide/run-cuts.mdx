@@ -118,8 +118,10 @@ programación aparece a su lado: **Encolado**, **Reemplazado**, **Bloqueado**
 
 Un corte que falla muestra **Falló** y, a su lado, **Falló al extraer** o
 **Falló al evaluar**, seguido de un motivo técnico corto, en inglés, que
-nombra el paso en que se detuvo. Nunca contiene tus datos. Antes de fallar,
-Quality Data reintenta el paso por su cuenta, tres veces en total.
+nombra el paso en que se detuvo. Cuando el motor rechazó una sentencia,
+sigue **El motor dijo: …** con su mensaje: puede citar un valor de los
+datos. Antes de fallar, Quality Data reintenta el paso por su cuenta, tres
+veces en total.
 
 - **Falló al extraer:** no se pudo copiar la tabla de la fuente. Revisa la
   fuente como en
@@ -135,8 +137,9 @@ Quality Data reintenta el paso por su cuenta, tres veces en total.
   da soporte a tu instalación, con el dataset, la fecha y el motivo que
   aparece.
 
-Todavía nada te avisa de un corte programado que falló: mira **Cortes**
-después de la hora en que debía correr.
+Un corte que falla también dispara la alerta `cut_failed`, que llega por
+correo a los buzones de las alertas de la instalación; quien tiene Grafana
+sigue la ejecución en [Logs y alertas](../logs-and-alerts/).
 
 ## Dónde está el historial
 

@@ -30,9 +30,12 @@ Grafana lee. Nunca necesitas entrar a un servidor para leer un log.
   plataforma (`quality-data-agent`) y el servicio que mantiene inscrita a
   cada máquina unida (`qd-node`) no son contenedores: sus logs se leen del
   diario del sistema (journal) de la máquina y también llegan a Loki.
-- **Cuánto tiempo.** Loki guarda 90 días. En cada máquina, Docker guarda
-  además una copia local corta por contenedor (a lo sumo 5 archivos de
-  20 MB, rotados), así que los logs nunca llenan un disco.
+- **Cuánto tiempo.** Loki guarda 90 días: esa es la historia de los logs.
+  Lo que una máquina guarda en su propio disco es solo un búfer hasta que
+  Loki tiene las líneas: el driver `local` de Docker, a lo sumo 2 archivos
+  de 10 MB por contenedor (unos 20 MB), y el diario del sistema, a lo sumo
+  200 MB. Los logs nunca llenan un disco; las líneas más antiguas se buscan
+  en Loki, no en la máquina.
 
 Cada línea lleva estas **etiquetas**, con las que eliges líneas en Loki:
 

@@ -32,5 +32,8 @@ rol y el servicio. No llevan datos de las fuentes ni datos personales.
 
 ## Dónde quedan sus datos
 
-En el lago ([RustFS](../rustfs/)), en un bucket propio; la réplica del
-lago guarda una copia.
+En el lago ([RustFS](../rustfs/)), en un bucket propio, durante **13
+meses** (395 días, `MIMIR_RETENTION` en el `.env` del módulo); la réplica
+del lago guarda una copia. En su propio volumen Mimir guarda solo su log
+de escritura anticipada, las dos últimas horas y los archivos de trabajo
+de su compactador.

@@ -1,6 +1,6 @@
 ---
 title: Grafana
-description: La aplicación de monitorización de la plataforma, en construcción, con los logs técnicos, las métricas de cada máquina y alertas.
+description: La aplicación de monitorización de la plataforma, con los logs técnicos y las métricas de cada máquina, cuatro tableros y las alertas, enviadas a los buzones de alertas de la instalación.
 sidebar:
   label: Grafana
 ---
@@ -10,43 +10,102 @@ sidebar:
 
 ## Qué hace
 
-**En construcción:** el módulo de observabilidad todavía no está en una
-instalación. Esta página lo describe tal como está diseñado.
-
 Grafana es una aplicación de código abierto para dashboards y alertas. En
 Government Data es para la **operación**, no para los indicadores de
 calidad, que dibuja [Superset](../superset/):
 
-- los **logs técnicos** de cada servicio, leídos de Loki, incluida cada
-  línea de una ejecución en todos los servidores;
-- las **métricas** de cada servidor y servicio, leídas de Mimir: CPU,
-  memoria, discos, red, el reloj, la cola y los ejecutores de jobs;
-- **alertas** cuando un servidor o un servicio necesita atención, enviadas
-  por correo.
+- los **logs técnicos** de cada servicio y de los servicios del host (el
+  agente, `qd-node`) en cada máquina, leídos de Loki;
+- las **métricas** de cada máquina y servicio, leídas de Mimir;
+- **alertas** cuando una máquina, los ejecutores de jobs, un corte o el
+  correo necesitan atención.
 
-Grafana **no lee la base de datos del núcleo**: nunca ve las reglas, los
-resultados ni el log de auditoría. Las gráficas de calidad son de
-Superset.
+Grafana **no lee las bases de datos de la plataforma**: nunca ve las
+reglas, los resultados ni el log de auditoría. Las gráficas de calidad son
+de Superset.
 
-Los dashboards vienen con la instalación y se actualizan con ella.
+Cómo buscar en los logs, seguir un corte fallido o una petición, y qué
+hacer con cada alerta está en [Logs y alertas](../../logs-and-alerts/).
+Esta página dice qué es el módulo.
+
+## Tableros
+
+Vienen con la instalación, en la carpeta **Government Data ·
+Monitorización**, y se actualizan con ella; no se pueden cambiar en
+Grafana. Están solo en español.
+
+| Tablero                | Qué muestra                                                                                                                      |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **Infraestructura**    | Una máquina a la vez: CPU, memoria, red, cada disco, el desfase del reloj, sus recursos en una tabla y sus alertas activas          |
+| **Orquestador**        | La cola de ejecuciones, las ejecuciones por resultado y su duración, las perdidas, los ejecutores de jobs vivos y sus recursos, el retraso de las programaciones, los disparos perdidos y las retenciones |
+| **Operación**          | Los trabajos en la cola por tipo y estado, las ejecuciones terminadas en la última hora, el último mantenimiento hecho o fallido, los certificados de las máquinas |
+| **Logs por ejecución** | Una ejecución de un corte: por qué falló, sus líneas en orden en todos los servicios, sus consultas de Trino; también cada línea de una petición ([cómo usarlo](../../logs-and-alerts/#el-tablero-logs-por-ejecución)) |
+
+Quien puede explorar (ver abajo) también busca cualquier log o métrica en
+**Explorar**.
+
+## Alertas
+
+Grafana revisa sus reglas cada minuto. Están en la carpeta **Government
+Data · Máquinas · Machines**, en tres grupos:
+
+- **machines**: el disco, el pool del lago, la memoria, los errores de
+  red, el reloj, los certificados, una máquina que no envía métricas;
+- **orchestrator**: ningún ejecutor vivo para ejecuciones en cola, una
+  cola atascada, un ejecutor en pausa, disparos programados perdidos;
+- **logs**: errores registrados por un contenedor, un corte fallido (con
+  la causa del motor), correos que no se enviaron.
+
+Cada alerta, cuando se dispara y cuando se resuelve, se **envía por
+correo** a los **Buzones de las alertas** de **Configuración**, **Correo
+saliente**, de la plataforma, y **llega al núcleo**, que guarda las alertas
+activas de cada máquina. Grafana las envía él mismo con el mismo servidor
+SMTP, así que llegan aunque la plataforma esté caída; con Microsoft 365
+(Graph) o sin buzones, las alertas no se envían por correo y solo se ven en
+Grafana, **Alertas**. El agente copia la configuración del correo a Grafana
+pocos minutos después de un cambio. Cada regla, qué significa y qué hacer
+primero: [Alertas](../../logs-and-alerts/#alertas).
+
+## Zona horaria
+
+Cada hora que Grafana muestra, en los tableros, en Explorar y en los
+correos de las alertas, está en la zona horaria de la plataforma
+(**Configuración**, **Plataforma**). El agente aplica un cambio en pocos
+minutos; mientras no haya una zona, Grafana usa la del navegador.
 
 ## Quién entra
 
 Grafana es cliente del inicio de sesión del núcleo: las personas lo abren
-desde el menú de aplicaciones, como **Monitorización**, y entran con su
-propia cuenta. La entrada se muestra a quien tiene `observability:View`
-(ver [Permisos](../../permissions/#las-aplicaciones-y-el-menú-de-aplicaciones)).
-A nadie más se le deja entrar.
+desde el menú de aplicaciones, como **Monitorización**, dentro del marco de
+la plataforma, y entran con su propia cuenta; sigue el tema y el idioma de
+cada persona. Lo que pueden hacer sale de sus permisos:
+
+| Permiso                    | En Grafana                                                                                 | Política lista                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `observability:View`       | Entrar (la entrada del menú), ver los tableros, las reglas de alerta y a dónde llegan       | `observability:Viewers`, `observability:Editors`, `observability:Administrators` |
+| `observability:Edit`       | Además **Explorar** (búsquedas propias en logs y métricas) y los silencios                  | `observability:Editors`, `observability:Administrators`                           |
+| `observability:Administer` | Administrar Grafana                                                                         | `observability:Administrators`                                                    |
+
+A quien no tiene ninguno no se le deja entrar. La sesión de Grafana
+termina con el token de 15 minutos del núcleo y se renueva a través del
+núcleo sin volver a iniciar sesión; quien cerró su sesión en el núcleo, o
+perdió todos los permisos de Grafana, queda fuera en esos 15 minutos. Ver
+[Permisos](../../permissions/#las-aplicaciones-y-el-menú-de-aplicaciones).
 
 ## Cómo se comunica con el resto
 
 | Con                          | Cómo                                                                    |
 | ---------------------------- | ----------------------------------------------------------------------- |
-| Las personas                 | Sus pantallas a través de [Traefik](../traefik/); inicio de sesión en el núcleo por OpenID Connect |
+| Las personas                 | Sus pantallas en `/grafana/` a través de [Traefik](../traefik/); inicio de sesión en el núcleo por OpenID Connect |
 | Loki, Mimir                  | Sus API de consulta, dentro del módulo de observabilidad                |
-| El correo                    | El servidor de correo de la organización, para las alertas              |
+| El núcleo                    | El estado de cada alerta, a la API del núcleo; la configuración del correo y la zona horaria, que el agente lee del núcleo |
+| El correo                    | El servidor SMTP del **Correo saliente** de la plataforma, para las alertas |
 
 ## Dónde quedan sus datos
 
-Grafana guarda su propia configuración, usuarios y estado de alertas. Los
-logs y las métricas que muestra son los de Loki y Mimir, en el lago.
+Grafana guarda sus preferencias, silencios, anotaciones y el estado de las
+alertas en una base de datos en un volumen propio, respaldado antes de cada
+actualización. Sus tableros y reglas de alerta vienen de los archivos del
+módulo; sus usuarios vuelven al iniciar sesión. El historial de los estados
+de las alertas queda en Loki. Los logs y las métricas que muestra son los
+de Loki y Mimir, en el lago.

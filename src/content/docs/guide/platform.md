@@ -19,7 +19,7 @@ platform and each of its applications.
 | **The orchestrator**  | Schedules and tracks the platform's jobs; its job runners send them to Trino. Its own web shows the flows and the runs with their logs | **Orchestrator** | [Orchestrator and job runners](../stack/orchestrator/) |
 | **Analytics**         | Dashboards of the indicators, with Apache Superset                                                      | **Analytics**    | [Apache Superset](../stack/superset/)         |
 | **The data lake**     | Where the platform keeps its copies of the data and its results, as open tables; its console shows the storage | **Lake console** | [RustFS](../stack/rustfs/), [Apache Iceberg](../stack/iceberg/) |
-| **Monitoring** (coming) | Logs and metrics of every machine, and alerts, with Grafana                                           | **Monitoring**   | [Grafana](../stack/grafana/)                  |
+| **Monitoring**        | Logs and metrics of every machine, dashboards and alerts, with Grafana                                  | **Monitoring**   | [Grafana](../stack/grafana/), [Logs and alerts](../logs-and-alerts/) |
 | **The user guide**    | These pages, served inside every installation and also published openly                                | **User guide**   | This guide                                    |
 
 The apps menu, at the top right under **Applications**, shows each person

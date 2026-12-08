@@ -12,8 +12,10 @@ sidebar:
 Grafana Alloy is an open-source collector of logs and metrics. In
 Government Data, each server runs its own Alloy, which:
 
-- reads the logs of every service on that server and sends them to
-  [Loki](../loki/);
+- reads the logs of every container on that server, and of the
+  platform's host services (the agent, `qd-node`) in the system journal,
+  and sends them to [Loki](../loki/), with the machine, the module, the
+  container, the service and the level as labels;
 - reads the server's own metrics, CPU, memory, load, disks, network,
   clock and boot time, and sends them to [Mimir](../mimir/);
 - collects the metrics that services publish, such as Traefik's, and sends
@@ -24,11 +26,14 @@ so a new server shows in [Grafana](../grafana/) once it joins.
 
 ## The least access that works
 
-Alloy runs in a container with no more access than it needs: it reads
-only the disks it watches (Docker's, the database's, the lake's drives…),
-read-only, and the server's network counters, not the rest of the server.
-It keeps a short list of metrics and drops the rest, and no label carries
-a path or a name that a person chose.
+Alloy runs in a read-only container, as an unprivileged user, with no
+more access than it needs: Docker's socket, read-only, to find the
+containers and read their output; the server's filesystem, read-only, for
+the size and free space of each mount and for the system journal's
+entries of the platform's services; the server's network counters. It
+keeps a short list of metrics and drops the rest, and fails a scrape that
+brings too many samples or labels. A service labelled `qd.logs=off`
+sends no logs.
 
 ## How it talks to the rest
 
@@ -36,7 +41,6 @@ a path or a name that a person chose.
 | --------------------------- | ----------------------------------------------------------------------- |
 | Loki, Mimir                 | It pushes over HTTPS with the server's certificate (see [Mutual TLS](../mtls/)) |
 | The services' metrics       | It reads them with the server's certificate                             |
-| The organisation's own log system | Optionally, it can also forward the logs, by syslog or OpenTelemetry |
 
 ## Where its data lives
 

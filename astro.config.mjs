@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
-import { defineConfig } from "astro/config";
+import { defineConfig, passthroughImageService } from "astro/config";
 import starlight from "@astrojs/starlight";
 import { unified } from "@astrojs/markdown-remark";
 import remarkMath from "remark-math";
@@ -76,6 +76,10 @@ export default defineConfig({
   base: isPublic ? "/" : "/docs",
   site: isPublic ? publicUrlOf(process.env.DOCS_PUBLIC_URL) : undefined,
   trailingSlash: "always",
+  // The guide's screenshots (src/assets/guide/) are committed already cropped
+  // and compressed (WebP): served as they are, with no image library (Sharp)
+  // in the build.
+  image: { service: passthroughImageService() },
   build: { format: "directory" },
   // No telemetry nor anything external: the installation may have no internet.
   // The formulas are drawn at build time (KaTeX), its fonts bundled.
@@ -170,11 +174,11 @@ export default defineConfig({
       sidebar: sidebarWithout([
         "guide/platform",
         {
-          // Putting the platform on a server and its agent's commands: for
-          // whoever supports an installation.
+          // Putting the platform on a server, its agent's commands, and reading
+          // its logs and alerts: for whoever supports an installation.
           label: "Installation",
           translations: { es: "Instalación" },
-          items: ["guide/install", "guide/stack/agent"],
+          items: ["guide/install", "guide/stack/agent", "guide/logs-and-alerts"],
         },
         {
           // Quality Data, the data quality application: its own guide.

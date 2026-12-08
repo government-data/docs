@@ -1,0 +1,317 @@
+---
+title: Logs y alertas
+description: "Para quien opera la instalación: dónde están los logs de cada servicio y cómo buscarlos en Grafana, recetas para seguir un corte fallido, una ejecución o una petición entre servicios, el tablero «Logs por ejecución» y las alertas: qué significa cada una y qué hacer primero."
+sidebar:
+  label: Logs y alertas
+---
+
+**Para** quien opera la instalación en el día a día: tienes una cuenta en
+la plataforma y en Grafana (**Monitorización** en el menú de aplicaciones),
+no una consola en los servidores. **Al final** sabrás por qué falló un
+corte, seguirás una ejecución o una petición por todos los servicios y
+sabrás qué te pide cada alerta.
+
+**Quién puede hacerlo:** `observability:View` (política **Lectores de la
+monitorización**) abre los tableros y las alertas; **Explorar**, donde
+escribes tus propias búsquedas, necesita `observability:Edit` (**Editores
+de la monitorización**); los silencios también. Ver
+[Permisos](../permissions/).
+
+## Dónde están los logs
+
+Cada servicio de cada máquina escribe sus logs en un solo lugar, Loki, que
+Grafana lee. Nunca necesitas entrar a un servidor para leer un log.
+
+- **Contenedores.** Cada servicio de cada módulo corre en un contenedor; su
+  salida se recoge en su propia máquina y se envía a Loki en el servidor
+  principal. Los logs de un módulo nuevo llegan con él y se van cuando se
+  quita.
+- **Servicios del sistema.** El agente que instala y actualiza la
+  plataforma (`quality-data-agent`) y el servicio que mantiene inscrita a
+  cada máquina unida (`qd-node`) no son contenedores: sus logs se leen del
+  diario del sistema (journal) de la máquina y también llegan a Loki.
+- **Cuánto tiempo.** Loki guarda 90 días. En cada máquina, Docker guarda
+  además una copia local corta por contenedor (a lo sumo 5 archivos de
+  20 MB, rotados), así que los logs nunca llenan un disco.
+
+Cada línea lleva estas **etiquetas**, con las que eliges líneas en Loki:
+
+| Etiqueta          | Qué contiene                                                    | Ejemplos                                       |
+| ----------------- | --------------------------------------------------------------- | ---------------------------------------------- |
+| `vm`              | La máquina                                                      | `qd-master`, `lake-1`, `trino-worker`          |
+| `compose_project` | El módulo; `host` para los servicios del sistema                | `core`, `quality`, `orchestrator`, `engine-trino`, `host` |
+| `container`       | El contenedor, o el nombre del servicio del sistema             | `quality-server-1`, `core-api-1`, `qd-node`    |
+| `service`         | El servicio dentro de su módulo                                 | `server`, `api`, `runner`                      |
+| `level`           | `trace`, `debug`, `info`, `warn`, `error` o `fatal`             | `error`                                        |
+
+Qué significa cada nivel aquí: **info** es lo que pasó (un corte
+terminado, un ajuste cambiado, un lote de correos enviado); **warn** es un
+fallo que se reintentará, o una petición rechazada; **error** es un fallo
+que se abandona. Una petición que salió bien no deja línea en **info**:
+cuántas hubo y qué tan rápidas fueron está en las métricas, y quién hizo
+qué está en el registro de auditoría.
+
+## Los campos de una línea
+
+La mayoría de los servicios escriben cada línea en JSON, con `time`,
+`level` y `msg` (o `message`). Una línea sobre un trabajo lo nombra con
+estos campos, cuando los tiene:
+
+| Campo        | Qué nombra                                                                                         |
+| ------------ | -------------------------------------------------------------------------------------------------- |
+| `run`        | Una ejecución de un trabajo en un motor (una extracción, una evaluación…), con el id que le da el orquestador |
+| `job`        | El trabajo de quality al que pertenece la ejecución                                                |
+| `chain`      | La cadena de trabajos de un corte (extraer, derivar, evaluar…)                                     |
+| `kind`       | El tipo de trabajo: `extract`, `evaluate`, `derive`, `fingerprint`, `campaign_progress`…           |
+| `dataset`    | El dataset, como `asesores`                                                                        |
+| `cut`        | La fecha del corte, como `2026-12-08`                                                              |
+| `campaign`   | El id de una campaña                                                                               |
+| `request_id` | La petición para la que se escribió la línea (ver [Una petición por su id](#una-petición-por-su-id)) |
+
+Un trabajo que falla dice además qué falló y por qué: `error` (una clase
+corta, como `statement_failed`), `statement` (el paso) y `cause` (el
+mensaje del motor, Trino, en una línea). El runner del motor nombra además
+cada consulta que envió a Trino: `trino_query_id`.
+
+Los logs no llevan contraseñas ni tokens. El mensaje del motor (`cause`)
+puede citar un valor de los datos, como cuando un valor no se puede
+convertir: quien lea los logs de Grafana debe ser alguien que pueda ver
+los datos.
+
+## Buscar en Explorar
+
+1. En el menú de aplicaciones, abre **Monitorización**.
+2. En el menú de Grafana, abre **Explorar**. La fuente de datos es **Loki**.
+3. Pasa el editor de consultas a **Código**, pega una receta de abajo y
+   elige arriba un rango de tiempo (las últimas 24 horas, por ejemplo).
+4. Ejecútala con el botón azul de actualizar, arriba (ejecutar consulta),
+   o con Mayús+Enter. Las líneas más nuevas salen primero; abre una para
+   ver sus campos.
+
+Grafana muestra cada hora en la zona horaria de la plataforma, la de
+**Configuración**, **Plataforma**.
+
+![Explorar con Loki: cada línea con una causa del motor, del dataset asesores](../../../../assets/guide/logs/explore-es.webp)
+
+Una línea que lleva `request_id` o `run` muestra un enlace junto al campo:
+**Every line of this request** busca ese id en todas partes; **Logs por
+ejecución** abre el tablero de la ejecución (abajo).
+
+## Recetas
+
+Cópialas tal cual y cambia lo que está entre ángulos. `{vm=~".+"}` lee
+todas las máquinas y todos los módulos.
+
+### Los errores de un servicio
+
+```text
+{container="quality-server-1", level=~"error|fatal"}
+```
+
+Un módulo entero: `{compose_project="quality", level=~"error|fatal"}`. Los
+fallos que se reintentarán son `warn`: `level=~"warn|error|fatal"`.
+
+### Un corte fallido y su causa
+
+Cada fallo que lleva el mensaje del motor, de cualquier servicio:
+
+```text
+{vm=~".+"} | json | cause != ""
+```
+
+Solo un dataset, y solo los cortes que fallaron:
+
+```text
+{compose_project="quality"} |~ `cut failed` | json | dataset="<dataset>"
+```
+
+La línea nombra la ejecución (`run`) que falló, su `error`, su `statement`
+y la `cause`. Lleva el `run` a la receta siguiente o a **Logs por
+ejecución**.
+
+### Todas las líneas de una ejecución
+
+```text
+{vm=~".+"} |= `"run":"<id de la ejecución>"`
+```
+
+Quality, el orquestador y el runner del motor nombran la ejecución, en la
+máquina en que haya corrido.
+
+### Una consulta de Trino
+
+El runner nombra cada consulta que envió (`trino_query_id`, como
+`20261208_015725_00303_gc2zu`). Las líneas de Trino sobre ella:
+
+```text
+{compose_project=~"engine-trino|query-trino"} |= "<id de la consulta>"
+```
+
+### Una petición por su id
+
+Cada respuesta de la plataforma lleva un encabezado `X-Request-Id`, y el
+cuerpo de un error lleva el mismo id como `trace_id`. Cuando alguien
+reporte un error, pídele ese id (en el navegador: herramientas de
+desarrollo, **Red**, la petición, sus encabezados de respuesta). Luego:
+
+```text
+{vm=~".+"} |= "<id de la petición>"
+```
+
+Eso encuentra las líneas del core, las del módulo y las de Traefik (la
+entrada de la plataforma). El log de acceso de Traefik lo nombra en un
+campo propio; la búsqueda exacta es:
+
+```text
+{container="core-traefik-1"} | json | downstream_X_Request_Id="<id de la petición>"
+```
+
+Traefik registra solo las peticiones que fallaron (estado 400 a 599) o que
+se reintentaron.
+
+### El agente y el servicio de las máquinas
+
+```text
+{compose_project="host", container="quality-data-agent"}
+```
+
+```text
+{compose_project="host", container="qd-node", vm="<máquina>"}
+```
+
+### Un evento de auditoría por su petición
+
+El registro de auditoría dice quién hizo qué; sus eventos guardan el id de
+la petición que los hizo. La pantalla de auditoría aún no lo muestra. Con
+una sesión de administrador, abre en el navegador
+`https://<tu instalación>/api/audit/events?limit=200` (los más nuevos
+primero; `from` y `to` toman segundos Unix para acotar el tiempo) y busca
+el id en la página: el evento con ese `request_id` es el que buscas.
+
+## El tablero «Logs por ejecución»
+
+Un tablero que reúne todo lo de una ejecución.
+
+1. En Grafana, abre **Paneles de control**, carpeta **Government Data ·
+   Monitorización**, **Logs por ejecución**.
+2. Elige arriba el rango de tiempo de modo que cubra el corte (las últimas
+   24 horas, los últimos 7 días).
+3. Acota la lista con **Dataset** y **Corte** (la fecha del corte, como
+   `2026-12-08`), o déjalos vacíos.
+4. En **Ejecuciones**, cada ejecución de quality en el rango, con su
+   resultado (**Terminada** o **Falló**), su tipo, su error y su causa. Elige el id de una
+   ejecución para abrirla. También puedes escribir el id en **Id de la
+   ejecución**.
+5. Lee, de arriba abajo:
+   - **Por qué falló**: las líneas del fallo de quality, del runner y del
+     corte, con el mensaje del motor;
+   - **Líneas de la ejecución, en orden**: cada línea que nombra la
+     ejecución, en quality, el orquestador y el runner;
+   - **Consultas de Trino de la ejecución**: los ids de sus consultas de
+     Trino, y cuál falló;
+   - **Líneas por servicio**: cuántas líneas escribió cada servicio.
+6. **Id de la petición** muestra, al final, cada línea de una petición
+   (`request_id`), en cualquier servicio.
+
+![El tablero «Logs por ejecución» sobre una ejecución fallida: las ejecuciones, por qué falló y sus líneas en orden](../../../../assets/guide/logs/run-logs.webp)
+
+## Alertas
+
+Grafana revisa las reglas de alerta cada minuto. Están en **Alertas**,
+**Alert rules** (Grafana aún no traduce todos sus menús), en la carpeta **Government Data · Máquinas · Machines**; el
+resumen de cada regla está en español y en inglés.
+
+![Las reglas de alerta](../../../../assets/guide/logs/alert-rules-es.webp)
+
+### Qué significa cada una y qué hacer primero
+
+| Regla                                                 | Se dispara cuando                                                                         | Qué hacer primero                                                                                                                                         |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `disk_low`, `disk_critical`                           | Al disco de una máquina le queda menos de 10 % (5 %) libre                                | Busca qué creció (los logs de esa máquina, su tablero **Infraestructura**); avisa a quien da soporte a la instalación antes de que llegue a 0.            |
+| `disk_filling`                                        | Un disco se llenará en menos de 24 horas al ritmo de las últimas 6                        | Como arriba, antes de que quede poco.                                                                                                                     |
+| `lake_pool_filling`, `lake_pool_filling_critical`     | El lago está usado en más de 80 % (90 %) y se llenará en menos de 30 días                 | Planea más discos para el lago ([El pool del lago](../administer-the-installation/#para-definir-el-pool-del-lago)).                                       |
+| `memory_low`, `memory_low_critical`                   | A una máquina le queda menos de 10 % (5 %) de memoria disponible                          | Mira qué contenedor la usa en **Infraestructura**; una máquina que se queda ahí necesita más memoria.                                                      |
+| `network_errors`                                      | Una interfaz de red descarta o falla paquetes                                             | Avisa a quien opera la red, con la máquina y la interfaz.                                                                                                |
+| `clock_offset`, `clock_offset_critical`, `clock_unsynchronised` | El reloj de una máquina se desvía más de 1 s (30 s) o no está sincronizado     | Corrige la sincronización de hora de la máquina (NTP): los certificados y el inicio de sesión fallan con un reloj errado.                                  |
+| `certificate_expiring`, `node_certificate_low`        | El certificado de una máquina vence pronto                                                | Se renueva solo; si esto sigue, la máquina no alcanza al servidor principal: revisa que esté encendida y aprobada en **Configuración**, **Máquinas**.              |
+| `machine_silent`                                      | Una máquina no envía métricas                                                             | Revisa que la máquina esté encendida y se pueda alcanzar.                                                                                                 |
+| `runner_silent`                                       | Hay ejecuciones en cola y ningún runner de ese motor está vivo                            | Revisa que la máquina del motor (`trino-worker`, el servidor principal) esté encendida; los logs del runner (`engine-trino-runner-1`).                    |
+| `queue_stuck`                                         | La ejecución lista más antigua lleva más de 15 minutos esperando                          | Como arriba; un runner puede estar ocupado con una ejecución larga (tablero **Orquestador**).                                                             |
+| `runner_paused`                                       | Un runner dejó de tomar ejecuciones nuevas para proteger su máquina                       | El motivo es `low_disk` o `low_memory`: libera disco o memoria en esa máquina; vuelve a tomar ejecuciones por su cuenta.                                   |
+| `missed_fires`                                        | Se perdieron disparos programados en los últimos 15 minutos                               | El orquestador estuvo caído o atrasado: sus logs (`orchestrator-server-1`); el siguiente disparo corre normal.                                             |
+| `errors_logged`                                       | Un contenedor registró líneas de error o fatales en 5 minutos                             | Busca los errores de ese contenedor (receta de arriba). Justo después de instalar, actualizar o reiniciar puede dispararse y resolverse sola (ver Límites). |
+| `cut_failed`                                          | Falló un corte; nombra el dataset, el corte, el error y la causa del motor                | Abre **Logs por ejecución** en ese dataset y corte. Corrige la fuente (una tabla renombrada, una contraseña cambiada…) y ejecuta el corte otra vez con **Reemplazarlo**. |
+| `mail_failed`                                         | No se enviaron en 15 minutos correos a algunos destinatarios (una campaña, una invitación, un correo de cuenta), con el motivo | Revisa **Configuración**, **Correo saliente** (envía una prueba) y las entregas de la campaña.                                   |
+| `alerting_heartbeat`                                  | Siempre: le dice al core que las alertas funcionan                                        | Nada. No se envía por correo.                                                                                                                             |
+
+![El detalle de una regla: cut_failed](../../../../assets/guide/logs/alert-rule-es.webp)
+
+### A dónde llegan
+
+Cada alerta, cuando se dispara y cuando se resuelve, va:
+
+- **por correo**, a los **Buzones de las alertas** de **Configuración**,
+  **Correo saliente**, bajo **Avisos**, en la plataforma: separados por
+  punto y coma; mejor el buzón de un equipo que el de una persona. Grafana
+  las envía con el mismo servidor SMTP, para que lleguen aunque la
+  plataforma esté caída; con Office 365 (Microsoft Graph) o la lista
+  vacía, las alertas no salen por correo. El agente aplica un cambio en
+  unos minutos. El asunto y el cuerpo van en español y en inglés, con
+  cuándo empezó y terminó cada alerta.
+- **a la plataforma**, que guarda las alertas activas de cada máquina.
+
+![Configuración, Correo saliente: los buzones de las alertas](../../../../assets/guide/logs/mail-alerts-es.webp)
+
+En Grafana, **Alertas**, **Notification configuration**: la pestaña
+**Puntos de contacto** muestra a dónde van (`qd-mail-and-api`: los buzones
+y la plataforma), y **Políticas de notificación** cómo se agrupan: por
+máquina y regla, con un recordatorio cada 12 horas mientras una siga
+activa.
+
+![Los puntos de contacto](../../../../assets/guide/logs/contact-points-es.webp)
+
+### Silencios e historial
+
+- **Silencia una alerta** que ya conoces (un mantenimiento planeado, un
+  disco que se está cambiando): **Alertas**, **Silencios**, un silencio
+  nuevo, con un filtro como `vm = lake-1` o `alertname = disk_low`,
+  una duración y un comentario. Sigue activa en Grafana pero no envía nada
+  hasta que el silencio termine.
+- **Qué se disparó y cuándo**: **Alertas**, **History** (los cambios de
+  estado de cada regla), o el detalle de una regla, pestaña **Historial**.
+
+## Sin Grafana: las ejecuciones del corte en Quality Data
+
+Quien corre los cortes puede no tener Grafana. En Quality Data, el menú
+**⋯** del dataset, **Cortes…** lista cada corte; uno fallido dice en qué
+paso (**Falló al extraer**, **Falló al evaluar**…), su error y, debajo,
+**El motor dijo: …** con el mensaje de Trino, la misma `cause` de los
+logs. Ver [Si una ejecución falla](../run-cuts/#si-una-ejecución-falla).
+
+![Las ejecuciones de un dataset en Quality Data, con el mensaje del motor](../../../../assets/guide/logs/runs-dialog-es.webp)
+
+## Límites conocidos
+
+- Un error que Traefik da por su cuenta (sin ruta, o `502`/`504` cuando un
+  módulo está caído) no lleva id de petición: busca las líneas de Traefik
+  por hora (`{container="core-traefik-1"}`) y los logs del módulo en ese
+  momento.
+- El trabajo que una petición deja para después (la cola, los disparos
+  programados, los correos de una campaña) no queda atado al id de esa
+  petición: síguelo por su `run`, `job`, `dataset`, `cut` o `campaign`.
+- Superset (los tableros, **Análisis**), el propio Grafana, la consola del
+  lago y esta guía no leen ni responden un id de petición.
+- `errors_logged` puede dispararse unos minutos después de instalar,
+  actualizar o reiniciar un servicio (servicios que arrancan mientras otros
+  aún no están listos) y resolverse sola. Si sigue, lee los errores.
+- `errors_logged` deja fuera el propio módulo de observabilidad (Grafana,
+  Loki, Mimir, Alloy): lee sus errores con
+  `{compose_project="observability", level=~"error|fatal"}`.
+
+## A dónde ir después
+
+- [Ejecutar y programar cortes](../run-cuts/): correr un corte otra vez.
+- [Correo, inicio de sesión y actualizaciones](../administer-the-installation/):
+  el correo saliente y las máquinas.
+- [Grafana](../stack/grafana/), [Loki](../stack/loki/) y
+  [Alloy](../stack/alloy/): qué son.

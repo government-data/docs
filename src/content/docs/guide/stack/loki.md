@@ -44,6 +44,6 @@ it is the audit log, in [PostgreSQL](../postgresql/).
 In the lake ([RustFS](../rustfs/)), in a bucket of its own, for **90
 days**; Loki's compactor deletes what is older. Like everything in the
 lake, the replica keeps a copy. On its own volume Loki keeps only its
-write-ahead log and working files. On each machine Docker also keeps a
-short local copy of each container's output (at most 5 files of 20 MB,
-rotated).
+write-ahead log and working files. Each machine keeps only a buffer until
+Loki has the lines: Docker's `local` driver at most 2 files of 10 MB per
+container, and the system journal at most 200 MB.

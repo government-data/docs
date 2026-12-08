@@ -20,6 +20,10 @@ comments and this README are in English.
   `src/terms/`: the site's components, the chart drawing primitives and
   examples (made-up data), the printable book and the glossary tooltips.
 - `astro.config.mjs`: the site and its sidebar (the order of the guide).
+- `src/assets/guide/`: the guide's screenshots, taken on a test installation
+  (test accounts and `@qd.test` addresses, no record values), cropped and
+  compressed to WebP before they are committed: the build serves them as
+  they are.
 - `src/version/`: the guide's version, read from `module.yaml` at build time,
   shown in every page's footer and on the printed book's cover.
 - `src/target/`: the two outputs (`DOCS_TARGET`), the pages the public site
@@ -61,6 +65,11 @@ DOCS_TARGET=public DOCS_PUBLIC_URL=https://guide.example.org \
   DOCS_ORG_URL=https://github.com/example-org pnpm build
 scripts/check-public.sh dist https://guide.example.org
 ```
+
+`pnpm build` (either output) ends with `scripts/check-images.mjs`, which
+fails the build when a page's built HTML holds fewer images than its
+Markdown writes (`![alt](src)`, the alt on one line or several), so an
+image lost on the way to the HTML does not go out unnoticed.
 
 The site's address lives only in the repository variable `DOCS_PUBLIC_URL`:
 no file names it, and `scripts/check-public.sh` fails if one does. The

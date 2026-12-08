@@ -82,9 +82,9 @@ application signs people in through the core.
 | ----------------------- | --------------------------------------------- | ------------------------ |
 | **Quality**             | Quality Data's web, at `/quality/`            | `quality:ViewRules`      |
 | **Orchestrator**        | The orchestrator's web, at `/orchestrator/`   | `orchestrator:ViewFlows` |
-| **Analytics**           | Apache Superset, at `/bi/`                    | `bi-superset:Author`     |
+| **Analytics**           | Apache Superset, at `/bi/`                    | Any of `quality:ViewResults`, `quality:ViewOwnAdvisor`, `quality:ViewOfficeAdvisors`, `bi-superset:Author`, `bi-superset:Administer` |
 | **Lake console**        | The lake's console (RustFS), at `/rustfs/console/` | `lake-rustfs:UseConsole` |
-| **Monitoring** (coming) | Grafana, with the logs and metrics of every machine | `observability:View` |
+| **Monitoring**          | Grafana, at `/grafana/`: the logs and metrics of every machine, and the alerts | `observability:View` |
 | **User guide**          | This guide, at `/docs/`                       | Anyone signed in         |
 
 | Permission                     | What it lets someone do                                                              | Ready-made policy                                       |
@@ -98,10 +98,16 @@ application signs people in through the core.
 | `bi-superset:Administer`       | Administer Superset                                                                  | `bi-superset:Administrators`                            |
 | `lake-rustfs:UseConsole`       | Sign in to the lake's console and see its buckets, not their data (RustFS's `readonly`) | `lake-rustfs:ConsoleUsers`, `lake-rustfs:Administrators` |
 | `lake-rustfs:Administer`       | Administer the lake's storage in its console (RustFS's `consoleAdmin` policy)        | `lake-rustfs:Administrators`                            |
-| `observability:View` (coming)  | Open Monitoring and see the logs and metrics                                         |                                                         |
+| `observability:View`           | Open Monitoring and see its dashboards, alert rules and where alerts are sent        | `observability:Viewers`, `observability:Editors`, `observability:Administrators` |
+| `observability:Edit`           | Also search logs and metrics in Explore, and silence alerts                          | `observability:Editors`, `observability:Administrators` |
+| `observability:Administer`     | Administer Grafana                                                                   | `observability:Administrators`                          |
 
-In Superset, **View results** makes a person a reader of the dashboards,
-without the menu entry.
+In Superset, **View results** makes a person a reader of the dashboards;
+`quality:ViewOwnAdvisor` and `quality:ViewOfficeAdvisors`, a reader of the
+advisors' dashboard alone.
+What Grafana shows is in [Grafana](../stack/grafana/) and
+[Logs and alerts](../logs-and-alerts/); its logs may quote a value of the
+data, so give Monitoring to people who may see the data.
 
 ## Two to remember
 

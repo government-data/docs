@@ -20,7 +20,7 @@ aplicaciones.
 | **El orquestador**   | Programa y sigue los trabajos de la plataforma; sus ejecutores de jobs los envían a Trino. Su propia web muestra los flujos y las ejecuciones con sus registros | **Orquestador** | [Orquestador y ejecutores de jobs](../stack/orchestrator/) |
 | **Analítica**        | Dashboards de los indicadores, con Apache Superset                                                             | **Análisis**               | [Apache Superset](../stack/superset/)         |
 | **El lago de datos** | Donde la plataforma guarda sus copias de los datos y sus resultados, como tablas abiertas; su consola muestra el almacenamiento | **Consola del lago** | [RustFS](../stack/rustfs/), [Apache Iceberg](../stack/iceberg/) |
-| **Monitorización** (próximamente) | Registros y métricas de cada máquina, y alertas, con Grafana                                      | **Monitorización**         | [Grafana](../stack/grafana/)                  |
+| **Monitorización**   | Registros y métricas de cada máquina, tableros y alertas, con Grafana                                          | **Monitorización**         | [Grafana](../stack/grafana/), [Logs y alertas](../logs-and-alerts/) |
 | **La guía de usuario** | Estas páginas, servidas dentro de cada instalación y publicadas también abiertamente                         | **Guía de usuario**        | Esta guía                                     |
 
 El menú de aplicaciones, arriba a la derecha bajo **Aplicaciones**, muestra

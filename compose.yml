@@ -17,8 +17,19 @@ networks:
     name: data-quality-edge
     external: true
 
+# Every service logs with Docker's local driver, kept to 2 files of
+# 10 MB: only a buffer until the observability module's Alloy ships the
+# lines to Loki (sdk decision 0027).
+x-logging: &logging
+  driver: local
+  options: { max-size: "10m", max-file: "2" }
+
 services:
   web:
+    logging: *logging
+    # nginx's own lines are text (`[notice]`); no access log.
+    labels:
+      qd.logs: text
     image: ${IMAGE_WEB:?set IMAGE_WEB to the image by digest}
     restart: unless-stopped
     read_only: true

@@ -112,8 +112,10 @@ again to see the cut move on. A schedule's last outcome shows beside it:
 
 A cut that fails shows **Failed** and, beside it, **Failed extracting** or
 **Failed evaluating**, followed by a short technical reason, in English,
-that names the step where it stopped. It never holds your data. Before
-failing, Quality Data retries the step by itself, three times in all.
+that names the step where it stopped. When the engine refused a
+statement, **The engine said: …** follows, with its message: it may quote a
+value of the data. Before failing, Quality Data retries the step by itself,
+three times in all.
 
 - **Failed extracting:** the source's table could not be copied. Check the
   source as in [Connect a source](../connect-a-source/#to-check-the-connection):
@@ -126,8 +128,9 @@ failing, Quality Data retries the step by itself, three times in all.
   fails again, tell whoever supports your installation, with the dataset,
   the date and the reason shown.
 
-Nothing warns you of a failed scheduled cut yet: look at **Cuts** after the
-time it should have run.
+A failed cut also raises the alert `cut_failed`, mailed to the
+installation's alert mailboxes; whoever has Grafana follows the run in
+[Logs and alerts](../logs-and-alerts/).
 
 ## Where the history is
 

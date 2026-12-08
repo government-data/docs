@@ -83,9 +83,9 @@ hace entrar a la gente a través del núcleo.
 | ------------------------------- | -------------------------------------------------- | ------------------------ |
 | **Calidad**                     | La web de Quality Data, en `/quality/`             | `quality:ViewRules`      |
 | **Orquestador**                 | La web del orquestador, en `/orchestrator/`        | `orchestrator:ViewFlows` |
-| **Análisis**                    | Apache Superset, en `/bi/`                         | `bi-superset:Author`     |
+| **Análisis**                    | Apache Superset, en `/bi/`                         | Cualquiera de `quality:ViewResults`, `quality:ViewOwnAdvisor`, `quality:ViewOfficeAdvisors`, `bi-superset:Author`, `bi-superset:Administer` |
 | **Consola del lago**            | La consola del lago (RustFS), en `/rustfs/console/` | `lake-rustfs:UseConsole` |
-| **Monitorización** (próximamente) | Grafana, con los registros y métricas de cada máquina | `observability:View` |
+| **Monitorización**              | Grafana, en `/grafana/`: los registros y métricas de cada máquina, y las alertas | `observability:View` |
 | **Guía de usuario**             | Esta guía, en `/docs/es/`                          | Cualquiera con sesión    |
 
 | Permiso                        | Qué deja hacer                                                                          | Política lista                                          |
@@ -99,10 +99,16 @@ hace entrar a la gente a través del núcleo.
 | `bi-superset:Administer`       | Administrar Superset                                                                    | `bi-superset:Administrators`                            |
 | `lake-rustfs:UseConsole`       | Entrar en la consola del lago y ver sus buckets, no sus datos (`readonly` de RustFS) | `lake-rustfs:ConsoleUsers`, `lake-rustfs:Administrators` |
 | `lake-rustfs:Administer`       | Administrar el almacenamiento del lago en su consola (la política `consoleAdmin` de RustFS) | `lake-rustfs:Administrators`                        |
-| `observability:View` (próximamente) | Abrir Monitorización y ver los registros y las métricas                            |                                                         |
+| `observability:View`           | Abrir Monitorización y ver sus tableros, las reglas de alerta y a dónde llegan las alertas | `observability:Viewers`, `observability:Editors`, `observability:Administrators` |
+| `observability:Edit`           | Además buscar en los registros y las métricas en Explorar, y silenciar alertas           | `observability:Editors`, `observability:Administrators` |
+| `observability:Administer`     | Administrar Grafana                                                                     | `observability:Administrators`                          |
 
 En Superset, **Ver resultados** hace de una persona lectora de los
-dashboards, sin la entrada del menú.
+dashboards; `quality:ViewOwnAdvisor` y `quality:ViewOfficeAdvisors`,
+lectora solo del dashboard de asesores. Lo que muestra Grafana está en
+[Grafana](../stack/grafana/) y en [Logs y alertas](../logs-and-alerts/);
+sus registros pueden citar un valor de los datos, así que da
+Monitorización a personas que puedan ver los datos.
 
 ## Dos cosas para recordar
 

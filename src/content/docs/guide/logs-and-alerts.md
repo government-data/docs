@@ -1,0 +1,310 @@
+---
+title: Logs and alerts
+description: For whoever runs the installation, where every service's logs are and how to search them in Grafana, recipes to follow a failed cut, a run or a request across services, the "Logs por ejecución" dashboard, and the alerts, what each one means and what to do first.
+sidebar:
+  label: Logs and alerts
+---
+
+**For** whoever runs the installation day to day: you have an account on
+the platform and Grafana (**Monitoring** in the apps menu), not a shell on
+the servers. **At the end** you can find why a cut failed, follow one run
+or one request across every service, and know what each alert asks of you.
+
+**Who can do this:** `observability:View` (policy **Monitoring viewers**)
+opens dashboards and alerts; **Explore**, where you type your own searches,
+needs `observability:Edit` (**Monitoring editors**); silences need it too.
+See [Permissions](../permissions/).
+
+## Where the logs are
+
+Every service of every machine writes its logs to one place, Loki, which
+Grafana reads. You never need to open a server to read a log.
+
+- **Containers.** Every service of every module runs in a container, and
+  its output is collected on its own machine and sent to Loki on the main
+  server. A new module's logs come with it, and go when it is removed.
+- **Host services.** The agent that installs and updates the platform
+  (`quality-data-agent`) and the service that keeps each joined machine
+  enrolled (`qd-node`) are not containers; their logs are read from the
+  machine's system journal and land in Loki as well.
+- **How long.** Loki keeps 90 days: that is the logs' history. What a
+  machine keeps on its own disk is only a buffer until Loki has the lines:
+  Docker's `local` driver at most 2 files of 10 MB per container (about
+  20 MB), and the system journal at most 200 MB. Logs never fill a disk;
+  look for older lines in Loki, not on the machine.
+
+Every line carries these **labels**, which is how you pick lines in Loki:
+
+| Label             | What it holds                                                                          | Examples                                       |
+| ----------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `vm`              | The machine                                                                            | `qd-master`, `lake-1`, `trino-worker`          |
+| `compose_project` | The module; `host` for the host services                                               | `core`, `quality`, `orchestrator`, `engine-trino`, `host` |
+| `container`       | The container, or the host service's name                                              | `quality-server-1`, `core-api-1`, `qd-node`    |
+| `service`         | The service inside its module                                                          | `server`, `api`, `runner`                      |
+| `level`           | `trace`, `debug`, `info`, `warn`, `error` or `fatal`                                   | `error`                                        |
+
+What each level means here: **info** is what happened (a cut done, a
+setting changed, an e-mail batch sent); **warn** is a failure that will be
+retried, or a request refused; **error** is a failure given up. A request
+that went well leaves no line at **info**: how many there were and how fast
+they were is in the metrics, and who did what is in the audit log.
+
+## The fields of a line
+
+Most services write each line as JSON, with `time`, `level` and `msg` (or
+`message`). A line about a piece of work names it with these fields, when
+it has them:
+
+| Field        | What it names                                                                                       |
+| ------------ | --------------------------------------------------------------------------------------------------- |
+| `run`        | One run of a job on an engine (an extract, an evaluation…), the id the orchestrator gives it         |
+| `job`        | The quality job a run belongs to                                                                    |
+| `chain`      | The chain of jobs of one cut (extract, derive, evaluate…)                                           |
+| `kind`       | The kind of job: `extract`, `evaluate`, `derive`, `fingerprint`, `campaign_progress`…               |
+| `dataset`    | The dataset, as `asesores`                                                                          |
+| `cut`        | The cut's date, as `2026-12-08`                                                                     |
+| `campaign`   | A campaign's id                                                                                     |
+| `request_id` | The request the line was written for (see [A request by its id](#a-request-by-its-id))              |
+
+A failed piece of work also says what failed and why: `error` (a short
+class, such as `statement_failed`), `statement` (the step) and `cause` (the
+message of the engine, Trino, on one line). The engine's runner also names
+each query it sent to Trino: `trino_query_id`.
+
+Logs carry no passwords or tokens. The engine's message (`cause`) may quote
+a value of the data, as when a value cannot be converted: who may read
+Grafana's logs should be someone who may see the data.
+
+## Search in Explore
+
+1. In the apps menu, open **Monitoring**.
+2. In Grafana's menu, open **Explore**. The data source is **Loki**.
+3. Switch the query editor to **Code**, paste a recipe from below, and
+   choose a time range at the top (the last 24 hours, for instance).
+4. Run it with the blue refresh button at the top (**Run query**), or
+   Shift+Enter. The newest lines come first; open one to see its fields.
+
+Grafana shows every time in the platform's time zone, the one set in
+**Settings**, **Platform**.
+
+![Explore with Loki: every line with a cause from the engine, of the dataset asesores](../../../assets/guide/logs/explore-en.webp)
+
+A line that carries a `request_id` or a `run` shows a link beside the
+field: **Every line of this request** searches that id everywhere;
+**Logs por ejecución** opens the run's dashboard (below).
+
+## Recipes
+
+Copy them as they are and change what is in angle brackets. `{vm=~".+"}`
+reads every machine and every module.
+
+### The errors of a service
+
+```text
+{container="quality-server-1", level=~"error|fatal"}
+```
+
+A whole module: `{compose_project="quality", level=~"error|fatal"}`.
+Failures that will be retried are `warn`: `level=~"warn|error|fatal"`.
+
+### A failed cut and its cause
+
+Every failure that carries the engine's message, of any service:
+
+```text
+{vm=~".+"} | json | cause != ""
+```
+
+Only one dataset, and only the cuts that failed:
+
+```text
+{compose_project="quality"} |~ `cut failed` | json | dataset="<dataset>"
+```
+
+The line names the `run` that failed, its `error`, its `statement` and
+the `cause`. Take the `run` to the next recipe, or to **Logs por
+ejecución**.
+
+### Every line of a run
+
+```text
+{vm=~".+"} |= `"run":"<run id>"`
+```
+
+Quality, the orchestrator and the engine's runner all name the run, on
+whatever machine it ran.
+
+### A Trino query
+
+The runner names each query it sent (`trino_query_id`, as
+`20261208_015725_00303_gc2zu`). Trino's own lines about it:
+
+```text
+{compose_project=~"engine-trino|query-trino"} |= "<trino query id>"
+```
+
+### A request by its id
+
+Every answer of the platform carries an `X-Request-Id` header, and an
+error's body carries the same id as `trace_id`. When someone reports an
+error, ask for that id (in the browser: developer tools, **Network**, the
+request, its response headers). Then:
+
+```text
+{vm=~".+"} |= "<request id>"
+```
+
+That finds the core's lines, the module's lines and Traefik's (the
+platform's entry point). Traefik's access log names it in its own field;
+the exact search is:
+
+```text
+{container="core-traefik-1"} | json | downstream_X_Request_Id="<request id>"
+```
+
+Traefik logs only requests that failed (status 400 to 599) or were retried.
+
+### The agent and the machines' service
+
+```text
+{compose_project="host", container="quality-data-agent"}
+```
+
+```text
+{compose_project="host", container="qd-node", vm="<machine>"}
+```
+
+### An audit event by its request
+
+The audit log says who did what; its events keep the id of the request
+that made them. The audit screen does not show it yet. Signed in as an
+administrator, open in the browser
+`https://<your installation>/api/audit/events?limit=200` (newest first;
+`from` and `to` take Unix seconds to narrow the time) and search the page
+for the id: the event with that `request_id` is the one.
+
+## The "Logs por ejecución" dashboard
+
+A dashboard that puts together everything about one run. It is in
+Spanish only.
+
+1. In Grafana, open **Dashboards**, folder **Government Data ·
+   Monitorización**, **Logs por ejecución**.
+2. Choose the time range at the top so it covers the cut (the last 24
+   hours, the last 7 days).
+3. Narrow the list with **Dataset** and **Corte** (the cut's date, as
+   `2026-12-08`), or leave them empty.
+4. In **Ejecuciones**, every run of quality in the range, with its
+   outcome (**Terminada**, done, or **Falló**, failed), its kind, its
+   error and cause. Choose a run's id to
+   open it. You can also type the id in **Id de la ejecución**.
+5. Read, from the top:
+   - **Por qué falló**: the failure's lines of quality, the runner and the
+     cut, with the engine's message;
+   - **Líneas de la ejecución, en orden**: every line that names the run,
+     in quality, the orchestrator and the runner;
+   - **Consultas de Trino de la ejecución**: the ids of its Trino queries,
+     and which one failed;
+   - **Líneas por servicio**: how many lines each service wrote.
+6. **Id de la petición** shows, at the bottom, every line of one request
+   (`request_id`), in any service.
+
+![The "Logs por ejecución" dashboard on a failed run: the runs, why it failed, and its lines in order](../../../assets/guide/logs/run-logs.webp)
+
+## Alerts
+
+Grafana checks the alert rules every minute. They are in **Alerting**,
+**Alert rules**, in the folder **Government Data · Máquinas · Machines**; each
+rule's summary is in Spanish and English.
+
+![The alert rules](../../../assets/guide/logs/alert-rules-en.webp)
+
+### What each one means and what to do first
+
+| Rule                                                  | Fires when                                                                                     | What to do first                                                                                                                                    |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `disk_low`, `disk_critical`                           | A machine's disk has under 10 % (5 %) free                                                     | Find what grew (the logs of that machine, its dashboard **Infraestructura**); tell whoever supports the installation before it reaches 0.            |
+| `disk_filling`                                        | A disk will be full within 24 hours at the last 6 hours' rate                                  | As above, before it is low.                                                                                                                         |
+| `lake_pool_filling`, `lake_pool_filling_critical`     | The lake is over 80 % (90 %) used and will be full within 30 days                              | Plan more lake disks ([The lake's pool](../administer-the-installation/#to-define-the-lakes-pool)).                                                  |
+| `memory_low`, `memory_low_critical`                   | A machine has under 10 % (5 %) of its memory available                                         | See which container uses it in **Infraestructura**; a machine that stays there needs more memory.                                                    |
+| `network_errors`                                      | A network interface drops or fails packets                                                     | Tell whoever runs the network, with the machine and interface named.                                                                                |
+| `clock_offset`, `clock_offset_critical`, `clock_unsynchronised` | A machine's clock is off by over 1 s (30 s) or not synchronised                       | Fix the machine's time synchronisation (NTP): certificates and sign-in fail with a wrong clock.                                                      |
+| `certificate_expiring`, `node_certificate_low`        | A machine's certificate expires soon                                                           | It is renewed by itself; if this stays, the machine cannot reach the main server: check it is on and approved in **Settings**, **Machines**.                 |
+| `machine_silent`                                      | A machine sends no metrics                                                                     | Check that the machine is on and reachable.                                                                                                         |
+| `runner_silent`                                       | Runs are queued and no runner of that engine is alive                                          | Check the engine's machine (`trino-worker`, the main server) is on; the runner's logs (`engine-trino-runner-1`).                                    |
+| `queue_stuck`                                         | The oldest ready run has waited over 15 minutes                                                | As above; a runner may be busy with a long run (dashboard **Orquestador**).                                                                          |
+| `runner_paused`                                       | A runner stopped taking new runs to protect its machine                                      | The reason is `low_disk` or `low_memory`: free disk or memory on that machine; it takes runs again by itself.                                                                                              |
+| `missed_fires`                                        | Scheduled fires were missed in the last 15 minutes                                             | The orchestrator was down or late: its logs (`orchestrator-server-1`); the next fire runs normally.                                                  |
+| `errors_logged`                                       | A container logged error or fatal lines in 5 minutes                                           | Search that container's errors (recipe above). Right after an install, update or restart it may fire and clear by itself (see Known limits).          |
+| `cut_failed`                                          | A cut failed; names the dataset, the cut, the error and the engine's cause                     | Open **Logs por ejecución** on that dataset and cut. Fix the source (a table renamed, a password changed…) and run the cut again with **Replace it**.  |
+| `mail_failed`                                         | E-mails to some recipients were not sent in 15 minutes (a campaign, an invitation, an account e-mail), with the reason | Check **Settings**, **Outgoing mail** (send a test) and the campaign's deliveries.                                                         |
+| `alerting_heartbeat`                                  | Always: it tells the core that alerting is alive                                               | Nothing. It is not mailed.                                                                                                                         |
+
+![A rule's detail: cut_failed](../../../assets/guide/logs/alert-rule-en.webp)
+
+### Where they are sent
+
+Each alert, when it fires and when it is resolved, goes:
+
+- **by e-mail**, to the **Alert mailboxes** in the platform's
+  **Settings**, **Outgoing mail**, under **Alerts**: separated by
+  semicolons; better a team's mailbox than a person's. Grafana sends them
+  with the same SMTP server, so they arrive even if the platform is down;
+  with Office 365 (Microsoft Graph) or the list empty, alerts are not
+  mailed. The agent applies a change within minutes. The subject and the
+  body are in Spanish and English, with when each alert began and ended.
+- **to the platform**, which keeps the alerts that are firing per machine.
+
+![Settings, Outgoing mail: the alert mailboxes](../../../assets/guide/logs/mail-alerts-en.webp)
+
+In Grafana, **Alerting**, **Notification configuration**: the tab
+**Contact points** shows where they go (`qd-mail-and-api`: the mailboxes
+and the platform), and **Notification policies** how they are grouped:
+by machine and rule, a repeat every 12 hours while one keeps firing.
+
+![The contact points](../../../assets/guide/logs/contact-points-en.webp)
+
+### Silences and history
+
+- **Silence an alert** you already know about (a planned maintenance, a
+  disk being replaced): **Alerting**, **Silences**, **New silence**, with
+  a matcher such as `vm = lake-1` or `alertname = disk_low`, a duration and
+  a comment. It keeps firing in Grafana but sends nothing until the
+  silence ends.
+- **What fired and when**: **Alerting**, **History** (each rule's state
+  changes), or a rule's detail, **History**.
+
+## Without Grafana: the cut's runs in Quality Data
+
+Whoever runs the cuts may not have Grafana. In Quality Data, the dataset's
+**⋯** menu, **Cuts…** lists each cut; a failed one says at which step
+(**Failed extracting**, **Failed evaluating**…), its error, and under it
+**The engine said: …** with Trino's message, the same `cause` as in the
+logs. See [When a run fails](../run-cuts/#when-a-run-fails).
+
+![The runs of a dataset in Quality Data, with the engine's message](../../../assets/guide/logs/runs-dialog-en.webp)
+
+## Known limits
+
+- An error that Traefik gives by itself (no route, or `502`/`504` when a
+  module is down) carries no request id: search Traefik's lines by time
+  (`{container="core-traefik-1"}`) and the module's logs at that moment.
+- Work a request hands on to be done later (the queue, scheduled fires,
+  a campaign's e-mails) is not tied to that request's id: follow it by its
+  `run`, `job`, `dataset`, `cut` or `campaign`.
+- Superset (the dashboards, **Analytics**), Grafana itself, the lake's
+  console and this guide neither read nor answer a request id.
+- `errors_logged` may fire for a few minutes after an install, an update
+  or a service restart (services starting while others are not ready yet),
+  and clear by itself. If it stays, read the errors.
+- `errors_logged` leaves out the observability module itself (Grafana,
+  Loki, Mimir, Alloy): read its errors with
+  `{compose_project="observability", level=~"error|fatal"}`.
+
+## Where next
+
+- [Run and schedule cuts](../run-cuts/): running a cut again.
+- [Mail, sign-in and updates](../administer-the-installation/): outgoing
+  mail and the machines.
+- [Grafana](../stack/grafana/), [Loki](../stack/loki/) and
+  [Alloy](../stack/alloy/): what they are.

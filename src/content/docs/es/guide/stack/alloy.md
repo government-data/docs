@@ -12,8 +12,10 @@ sidebar:
 Grafana Alloy es un recolector de logs y métricas de código abierto. En
 Government Data, cada servidor corre su propio Alloy, que:
 
-- lee los logs de cada servicio de ese servidor y los envía a
-  [Loki](../loki/);
+- lee los logs de cada contenedor de ese servidor, y de los servicios
+  del host de la plataforma (el agente, `qd-node`) en el diario del
+  sistema, y los envía a [Loki](../loki/), con la máquina, el módulo, el
+  contenedor, el servicio y el nivel como etiquetas;
 - lee las métricas del propio servidor, CPU, memoria, carga, discos, red,
   reloj y hora de arranque, y las envía a [Mimir](../mimir/);
 - recoge las métricas que publican los servicios, como las de Traefik, y
@@ -25,11 +27,15 @@ cuanto se une.
 
 ## El menor acceso que funciona
 
-Alloy corre en un contenedor sin más acceso del que necesita: lee solo los
-discos que vigila (el de Docker, el de la base de datos, los discos del
-lago…), en solo lectura, y los contadores de red del servidor, no el resto
-del servidor. Guarda una lista corta de métricas y descarta las demás, y
-ninguna etiqueta lleva una ruta o un nombre que haya elegido una persona.
+Alloy corre en un contenedor de solo lectura, con un usuario sin
+privilegios y sin más acceso del que necesita: el socket de Docker, en
+solo lectura, para hallar los contenedores y leer su salida; el sistema de
+archivos del servidor, en solo lectura, para el tamaño y el espacio libre
+de cada montaje y para las entradas del diario del sistema de los
+servicios de la plataforma; los contadores de red del servidor. Guarda una
+lista corta de métricas y descarta las demás, y rechaza una lectura que
+traiga demasiadas muestras o etiquetas. Un servicio con la etiqueta
+`qd.logs=off` no envía logs.
 
 ## Cómo se comunica con el resto
 
@@ -37,7 +43,6 @@ ninguna etiqueta lleva una ruta o un nombre que haya elegido una persona.
 | -------------------------------------- | --------------------------------------------------------------------- |
 | Loki, Mimir                            | Les envía por HTTPS con el certificado del servidor (ver [TLS mutuo](../mtls/)) |
 | Las métricas de los servicios          | Las lee con el certificado del servidor                               |
-| El sistema de logs propio de la organización | Opcionalmente, también puede reenviarle los logs, por syslog u OpenTelemetry |
 
 ## Dónde quedan sus datos
 

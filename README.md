@@ -66,6 +66,11 @@ DOCS_TARGET=public DOCS_PUBLIC_URL=https://guide.example.org \
 scripts/check-public.sh dist https://guide.example.org
 ```
 
+`pnpm build` (either output) ends with `scripts/check-images.mjs`, which
+fails the build when a page's built HTML holds fewer images than its
+Markdown writes (`![alt](src)`, the alt on one line or several), so an
+image lost on the way to the HTML does not go out unnoticed.
+
 The site's address lives only in the repository variable `DOCS_PUBLIC_URL`:
 no file names it, and `scripts/check-public.sh` fails if one does. The
 organisation's address lives only in `DOCS_ORG_URL`, so renaming the

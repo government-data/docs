@@ -403,7 +403,11 @@ quality-data-agent`.
 - **Máquinas unidas.** Cada máquina unida tiene un pequeño agente de nodo:
   una vez aprobada la máquina, recibe los archivos de su rol, conservando
   los scripts ejecutables, y arranca los servicios del rol en más o menos
-  un minuto.
+  un minuto. Cada minuto le pregunta al núcleo si su rol cambió (una
+  actualización, o la vuelta atrás) y, si es así, lo toma de inmediato;
+  recrea los contenedores de un módulo solo cuando cambiaron los archivos
+  de ese módulo, y le dice al núcleo qué corre y si cada servicio está
+  sano.
 
 ## Cómo va una actualización
 
@@ -419,20 +423,64 @@ quality-data-agent`.
    hay actualización.
 5. Aplica la nueva versión **por pasos**. Antes de cada paso anota dónde
    va, así que tras un corte de luz sigue donde quedó, y cada paso puede
-   correr dos veces.
-6. Revisa la salud de cada módulo. Si la nueva versión no arranca, **vuelve**
-   a la anterior por sí solo. Si la anterior tampoco arranca, **restaura el
-   respaldo**: cada base de datos exactamente como se respaldó. Si aun eso
-   falla, deja todos los módulos detenidos y la actualización queda
-   **crítica**: una persona corrige la causa y corre
+   correr dos veces. Solo se recrean los módulos que **cambiaron**: aquellos
+   cuyo paquete, imágenes, ajustes (`.env`) o secretos difieren de aquello
+   con lo que se crearon sus contenedores. Los demás siguen corriendo sin
+   tocarse; un módulo cuyas entradas no cambiaron no se reinicia porque
+   otro sí (lo que un módulo toma de otro, una dirección o el secreto de
+   un cliente, se escribe en sus propios ajustes, así que cuenta como un
+   cambio suyo). Una actualización que solo cambia la guía reinicia solo
+   la guía. La primera actualización después de reemplazar el propio
+   agente recrea todos los módulos una vez.
+6. Revisa la salud de cada módulo. Un módulo recreado que se cae y
+   reinicia en pocos segundos detiene la actualización de inmediato.
+   Luego espera a las **máquinas unidas** (un lago, un trabajador de
+   Trino): el agente de nodo de cada una le pregunta al núcleo cada minuto
+   qué debe correr su rol, toma una versión nueva en menos de un minuto,
+   arranca sus servicios esperando sus chequeos de salud y lo informa. La
+   actualización queda **Actualizada** solo cuando cada máquina aprobada de
+   un rol que declara un módulo instalado corre la nueva versión con todos
+   sus servicios sanos. Una máquina que informa un servicio que no está
+   sano, que no ha llamado al núcleo en 3 minutos o que no corre la nueva
+   versión en 10 minutos la hace volver. Una máquina que se está retirando
+   (drenando) nunca la bloquea. Una máquina cuyo agente de nodo es más
+   antiguo y no informa no se espera: toma la versión en su propia ronda,
+   hasta 6 horas después, y el resultado lo dice (reemplace su `qd-node`:
+   nada lo actualiza por sí solo).
+7. Si la nueva versión no arranca, **vuelve** a la anterior por sí solo,
+   recreando solo los módulos que había levantado con la nueva, y espera a
+   que las máquinas unidas también vuelvan (lo hacen en menos de un
+   minuto; lo que no, lo dice el resultado). Si la anterior tampoco
+   arranca, **restaura el respaldo**: cada base de datos exactamente como
+   se respaldó. Si aun eso falla, deja todos los módulos detenidos y la
+   actualización queda **crítica**: una persona corrige la causa y corre
    [`qd restore`](#qd-restore-respaldo).
-7. Escribe un **informe** corto: versiones, pasos, duraciones y errores,
+8. Escribe un **informe** corto: versiones, pasos, duraciones y errores,
    nunca datos de la organización.
 
 Cuándo se instalan las actualizaciones, con aprobación, automáticamente
 dentro de una ventana o a mano en el servidor, se elige en la aplicación,
 como se describe en [Correo, inicio de sesión y
 actualizaciones](../../administer-the-installation/#para-instalar-actualizaciones).
+
+### Reemplazar el `qd-node` de una máquina unida
+
+`qd-node` no se actualiza solo: una máquina unida antes de esta versión
+conserva su agente de nodo anterior, que toma una versión nueva solo en su
+ronda de horas y no informa (el resultado de cada actualización la
+nombra). Para reemplazarlo, en esa máquina, como root:
+
+```sh
+. /etc/qd-node/qd-node.env
+curl -sS --cacert /var/lib/qd-node/ca.crt \
+  -o /usr/local/bin/qd-node.new "${QD_PUBLIC_URL%/api}/api/install/qd-node"
+chmod 755 /usr/local/bin/qd-node.new
+mv -f /usr/local/bin/qd-node.new /usr/local/bin/qd-node
+systemctl restart qd-node
+```
+
+Su primera ronda después de eso recrea una vez los contenedores de la
+máquina.
 
 ## Cómo se comunica con el resto
 

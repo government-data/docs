@@ -109,7 +109,11 @@ En **Configuración**, elige **Actualizaciones**: la **Versión instalada**,
 su **Estado**, la **Versión nueva** si la hay con sus **Novedades**, y el
 **Historial**. Antes de instalar, Quality Data espera a que terminen las
 ejecuciones, respalda su base de datos y, si la versión nueva no arranca,
-vuelve sola a la anterior. Durante unos minutos no responde. Si
+vuelve sola a la anterior. Solo reinicia las partes que cambiaron; si la
+versión cambia una parte que corre en una máquina unida (el lago, un
+trabajador de Trino), no se da por instalada hasta que esa máquina la
+corre sana, y si no lo logra vuelve atrás también ahí. Mientras reinicia
+una parte, esa parte no responde. Si
 **Actualizaciones** dice _Falló y no pudo volver atrás_, Quality Data
 queda detenida: avisa a quien da soporte a tu instalación, que corrige la
 causa y corre [`qd restore`](../stack/agent/#qd-restore-respaldo) en el

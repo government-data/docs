@@ -395,6 +395,10 @@ messages go to the service's log: `journalctl -u quality-data-agent`.
 - **Joined machines.** Each joined machine has a small node agent: once
   the machine is approved, it gets its role's files, keeping scripts
   executable, and starts the role's services within about a minute.
+  Every minute it asks the core whether its role changed (an update, or
+  going back) and, if so, takes it at once; it recreates a module's
+  containers only when that module's files changed, and tells the core
+  what it runs and whether each service is healthy.
 
 ## How an update goes
 
@@ -409,19 +413,61 @@ messages go to the service's log: `journalctl -u quality-data-agent`.
    up, there is no update.
 5. It applies the new version **in steps**. Before each step it writes
    down where it is, so after a power cut it resumes, and every step can
-   run twice.
-6. It checks each module's health. If the new version does not come up, it
-   **goes back** to the previous one by itself. If the previous one does not
-   come up either, it **restores the backup**: every database exactly as it
-   was backed up. If even that fails, every module is left stopped and the
-   update is **critical**: a person fixes the cause and runs
-   [`qd restore`](#qd-restore-backup).
-7. It writes a short **report**: versions, steps, durations and errors,
+   run twice. Only the modules that **changed** are recreated: those whose
+   package, images, settings (`.env`) or secrets differ from what their
+   containers were created from. The others keep running untouched; a
+   module whose inputs did not change is not restarted because another
+   one was (what a module takes from another, an address or a client's
+   secret, is written into its own settings, so it counts as its own
+   change). An update that changes only the guide restarts only the
+   guide. The first update after the agent itself is replaced recreates
+   every module once.
+6. It checks each module's health. A recreated module that crashes and
+   restarts within a few seconds stops the update at once. Then it waits
+   for the **joined machines** (a lake, a Trino worker): each one's node
+   agent asks the core every minute what its role should run, takes a new
+   version within a minute, starts its services waiting for their health
+   checks and reports back. The update is **Updated** only when every
+   approved machine of a role an installed module declares runs the new
+   version with every service healthy. A machine that reports a service
+   that is not healthy, that has not called the core for 3 minutes, or
+   that does not run the new version within 10 minutes makes it go back.
+   A machine being retired (draining) never blocks. A machine whose node
+   agent is older and does not report is not waited for: it takes the
+   version at its own round, up to 6 hours later, and the outcome says
+   so (replace its `qd-node`: nothing updates it by itself).
+7. If the new version does not come up, it **goes back** to the previous
+   one by itself, recreating only the modules it had brought up with the
+   new version, and waits for the joined machines to follow back (they
+   do within a minute; what does not is told in the outcome). If the
+   previous one does not come up either, it **restores the backup**: every
+   database exactly as it was backed up. If even that fails, every module
+   is left stopped and the update is **critical**: a person fixes the
+   cause and runs [`qd restore`](#qd-restore-backup).
+8. It writes a short **report**: versions, steps, durations and errors,
    never any data of the organisation.
 
 When updates install, with approval, automatically within a window, or by
 hand on the server, is chosen in the application, as described in [Mail,
 sign-in and updates](../../administer-the-installation/#to-install-updates).
+
+### Replace a joined machine's `qd-node`
+
+`qd-node` does not update itself: a machine joined before this version
+keeps its older node agent, which takes a new version only at its round of
+hours and does not report (the outcome of each update names it). To
+replace it, on that machine, as root:
+
+```sh
+. /etc/qd-node/qd-node.env
+curl -sS --cacert /var/lib/qd-node/ca.crt \
+  -o /usr/local/bin/qd-node.new "${QD_PUBLIC_URL%/api}/api/install/qd-node"
+chmod 755 /usr/local/bin/qd-node.new
+mv -f /usr/local/bin/qd-node.new /usr/local/bin/qd-node
+systemctl restart qd-node
+```
+
+Its first round after that recreates the machine's containers once.
 
 ## How it talks to the rest
 

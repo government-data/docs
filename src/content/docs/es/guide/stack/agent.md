@@ -64,7 +64,9 @@ modules:
 
 Revisa lo que la instalación necesita: que el dominio y el nombre de
 máquina resuelvan, los certificados de la web e interno, que el núcleo
-responda la versión instalada, la salud de cada módulo. Una revisión que
+responda la versión instalada de su módulo (una versión de la plataforma
+que solo cambia otros módulos deja la del núcleo como estaba), la salud de
+cada módulo. Una revisión que
 falla dice `FAIL` y cómo corregirla. No cambia nada; código de salida 1 si
 una revisión falla.
 
@@ -147,6 +149,44 @@ Código de salida 1 si no actualizó.
 $ sudo qd update --wait
 update requested (8f0c2a1e-…): the agent starts it at its next round
 updated 1.5.0 (from 1.4.0)
+```
+
+#### `qd restore [RESPALDO]`
+
+La salida de una actualización **crítica**. Si la versión nueva no
+responde, el agente vuelve a la anterior; si esa tampoco responde,
+restaura el respaldo tomado antes de actualizar; si aun eso falla, detiene
+todos los módulos, la actualización queda `critical` y no pasa nada más
+por sí solo. `qd status` dice entonces por qué y nombra este comando.
+
+Una vez corregida la causa (la dicen el `why:` de `qd status` y
+`journalctl -u quality-data-agent`), detén el servicio, corre
+`qd restore` y vuelve a iniciar el servicio. Pone de nuevo los módulos de
+la versión anterior y restaura el respaldo anotado con la actualización:
+cada base de datos se borra y se crea otra vez desde su volcado, así que
+no queda nada de lo que la versión nueva creó en ella, y luego los
+volúmenes y llaves de los módulos; después arranca todos los módulos y los
+revisa. Antes de borrar nada lee de nuevo cada volcado completo; un
+respaldo que no se lee no cambia nada. `RESPALDO` restaura otro respaldo,
+por su nombre bajo `/var/lib/quality-data/backups/`. Se niega si la
+actualización no está crítica, y mientras el servicio corre. Código de
+salida 1 si no terminó restaurada; se puede correr de nuevo.
+
+```console
+$ sudo qd status
+version:  1.4.0
+phase:    critical (to 1.5.0)
+last:     Critical 1.5.0 (from 1.4.0) at 2026-12-09T03:30:12+00:00
+why:      the new version did not answer: …; restoring the backup did not work either (…)
+backup:   /var/lib/quality-data/backups/20261209T032257456Z
+action:   every module is stopped and a person is needed. Once the cause (see `last` and the agent's journal) is fixed: systemctl stop quality-data-agent && qd restore && systemctl start quality-data-agent
+          (qd restore BACKUP restores another backup of /var/lib/quality-data/backups)
+…
+$ sudo systemctl stop quality-data-agent
+$ sudo qd restore
+restored: a person retried the restore after it went critical. The backup taken before updating (/var/lib/quality-data/backups/20261209T032257456Z) was restored and 1.4.0 is back.
+start the service again: systemctl start quality-data-agent
+$ sudo systemctl start quality-data-agent
 ```
 
 ### La configuración de la organización
@@ -381,7 +421,11 @@ quality-data-agent`.
    va, así que tras un corte de luz sigue donde quedó, y cada paso puede
    correr dos veces.
 6. Revisa la salud de cada módulo. Si la nueva versión no arranca, **vuelve**
-   a la anterior por sí solo.
+   a la anterior por sí solo. Si la anterior tampoco arranca, **restaura el
+   respaldo**: cada base de datos exactamente como se respaldó. Si aun eso
+   falla, deja todos los módulos detenidos y la actualización queda
+   **crítica**: una persona corrige la causa y corre
+   [`qd restore`](#qd-restore-respaldo).
 7. Escribe un **informe** corto: versiones, pasos, duraciones y errores,
    nunca datos de la organización.
 

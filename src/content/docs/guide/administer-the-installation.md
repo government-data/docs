@@ -104,7 +104,10 @@ In **Settings**, choose **Updates**: the **Installed version**, its
 **Status**, any **New version** with **What's new**, and the **History**.
 Before installing, Quality Data waits for running jobs, backs up its
 database and, if the new version does not start, goes back to the previous
-one by itself. It does not respond for a few minutes.
+one by itself. It does not respond for a few minutes. If **Updates** says
+_It failed and could not go back_, Quality Data is stopped: tell whoever
+supports your installation, who fixes the cause and runs
+[`qd restore`](../stack/agent/#qd-restore-backup) on the server.
 
 - **Now:** choose **Update now**, read the dialog and choose **Update**.
   **You should see** _Request sent: it starts in less than a minute_, and

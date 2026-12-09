@@ -62,8 +62,9 @@ modules:
 #### `qd doctor`
 
 Checks what the installation needs: the domain and the machine name
-resolve, the web's and the internal certificates, the core answering the
-installed version, every module's health. A check that fails says `FAIL`
+resolve, the web's and the internal certificates, the core answering its
+module's installed version (a platform version that changes only other
+modules leaves the core's as it was), every module's health. A check that fails says `FAIL`
 and how to put it right. Changes nothing; exit status 1 when a check
 fails.
 
@@ -144,6 +145,44 @@ service starts it at its next round, whatever the mode and window set in
 $ sudo qd update --wait
 update requested (8f0c2a1e-…): the agent starts it at its next round
 updated 1.5.0 (from 1.4.0)
+```
+
+#### `qd restore [BACKUP]`
+
+The way out of a **critical** update. If the new version does not answer,
+the agent goes back to the previous one; if that does not answer either,
+it restores the backup taken before updating; if even that fails, it
+stops every module, the update is `critical` and nothing more happens by
+itself. `qd status` then says why and names this command.
+
+Once the cause is fixed (`qd status`'s `why:` and
+`journalctl -u quality-data-agent` tell it), stop the service, run
+`qd restore`, and start the service again. It puts the previous version's
+modules back and restores the backup recorded with the update: each
+database is dropped and made again from its dump, so nothing the newer
+version created in it is left, then the modules' volumes and keys; then
+it starts every module and checks them. Before dropping anything it reads
+every dump back whole; a backup that does not read back changes nothing.
+`BACKUP` restores another backup instead, by its name under
+`/var/lib/quality-data/backups/`. It refuses unless the update is
+critical, and while the service runs. Exit status 1 unless it ended
+restored; it can be run again.
+
+```console
+$ sudo qd status
+version:  1.4.0
+phase:    critical (to 1.5.0)
+last:     Critical 1.5.0 (from 1.4.0) at 2026-12-09T03:30:12+00:00
+why:      the new version did not answer: …; restoring the backup did not work either (…)
+backup:   /var/lib/quality-data/backups/20261209T032257456Z
+action:   every module is stopped and a person is needed. Once the cause (see `last` and the agent's journal) is fixed: systemctl stop quality-data-agent && qd restore && systemctl start quality-data-agent
+          (qd restore BACKUP restores another backup of /var/lib/quality-data/backups)
+…
+$ sudo systemctl stop quality-data-agent
+$ sudo qd restore
+restored: a person retried the restore after it went critical. The backup taken before updating (/var/lib/quality-data/backups/20261209T032257456Z) was restored and 1.4.0 is back.
+start the service again: systemctl start quality-data-agent
+$ sudo systemctl start quality-data-agent
 ```
 
 ### The organisation's configuration
@@ -372,7 +411,11 @@ messages go to the service's log: `journalctl -u quality-data-agent`.
    down where it is, so after a power cut it resumes, and every step can
    run twice.
 6. It checks each module's health. If the new version does not come up, it
-   **goes back** to the previous one by itself.
+   **goes back** to the previous one by itself. If the previous one does not
+   come up either, it **restores the backup**: every database exactly as it
+   was backed up. If even that fails, every module is left stopped and the
+   update is **critical**: a person fixes the cause and runs
+   [`qd restore`](#qd-restore-backup).
 7. It writes a short **report**: versions, steps, durations and errors,
    never any data of the organisation.
 

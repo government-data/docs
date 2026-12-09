@@ -26,9 +26,13 @@ RustFS is open-source object storage, written in Rust, that speaks the
 
 ## How it is set up
 
-- **The main lake** is one server, or a **pool** of at least four servers
-  whose drives share the data, so it keeps working when a drive or a
-  server fails.
+- **The main lake** keeps its data on its servers' drives, formatted when
+  each server joins. Its first server is the **main** pool; it grows by
+  **pools** of new servers added beside it, and a pool other than the main
+  one can be taken out, the lake moving its data onto the others first
+  ([To add a pool to the lake](../../administer-the-installation/#to-add-a-pool-to-the-lake)).
+  Within a pool the drives share the data, so it keeps working when a
+  drive fails.
 - **The replica** is a separate server. The main lake copies the
   installation's warehouse into it, where each object is kept for 30 days
   and nobody, not even an administrator, can delete it or shorten that.
@@ -37,7 +41,7 @@ RustFS is open-source object storage, written in Rust, that speaks the
   connections with a certificate of the installation (see [Mutual
   TLS](../mtls/)).
 - **The lake admin service** of the module answers the core alone: the
-  lake's health, its warehouses and their replication. From the lake's
+  lake's health, its pools, its warehouses and their replication. From the lake's
   root keys it makes and keeps an admin user of its own for that work. The
   core holds no code of RustFS's own; another lake module could serve the
   same protocol.

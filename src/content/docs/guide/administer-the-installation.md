@@ -104,7 +104,11 @@ In **Settings**, choose **Updates**: the **Installed version**, its
 **Status**, any **New version** with **What's new**, and the **History**.
 Before installing, Quality Data waits for running jobs, backs up its
 database and, if the new version does not start, goes back to the previous
-one by itself. It does not respond for a few minutes. If **Updates** says
+one by itself. It restarts only the parts that changed; when the version
+changes a part that runs on a joined machine (the lake, a Trino worker),
+it is not installed until that machine runs it healthy, and if it cannot,
+it goes back there too. While a part restarts, that part does not
+respond. If **Updates** says
 _It failed and could not go back_, Quality Data is stopped: tell whoever
 supports your installation, who fixes the cause and runs
 [`qd restore`](../stack/agent/#qd-restore-backup) on the server.

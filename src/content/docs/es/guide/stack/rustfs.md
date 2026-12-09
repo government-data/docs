@@ -27,9 +27,14 @@ instalación:
 
 ## Cómo se organiza
 
-- **El lago principal** es un servidor, o un **pool** de al menos cuatro
-  servidores cuyos discos comparten los datos, así que sigue funcionando
-  cuando falla un disco o un servidor.
+- **El lago principal** guarda sus datos en los discos de sus servidores,
+  formateados cuando cada servidor se une. Su primer servidor es el pool
+  **main**; crece por **pools** de servidores nuevos añadidos a su lado, y
+  un pool distinto del principal se puede sacar, después de que el lago
+  mueva sus datos a los otros
+  ([Para añadir un pool al lago](../../administer-the-installation/#para-añadir-un-pool-al-lago)).
+  Dentro de un pool los discos comparten los datos, así que sigue
+  funcionando cuando falla un disco.
 - **La réplica** es un servidor aparte. El lago principal copia en ella el
   almacén de la instalación, donde cada objeto se guarda 30 días y nadie, ni
   siquiera un administrador, puede borrarlo ni acortar ese plazo. El lago
@@ -38,7 +43,7 @@ instalación:
   conexiones con un certificado de la instalación (ver [TLS
   mutuo](../mtls/)).
 - **El servicio de administración del lago** del módulo solo le responde
-  al núcleo: la salud del lago, sus almacenes y su replicación. A partir
+  al núcleo: la salud del lago, sus pools, sus almacenes y su replicación. A partir
   de las claves raíz del lago crea y conserva un usuario administrador
   propio para ese trabajo. El núcleo no tiene código propio de RustFS;
   otro módulo de lago podría servir el mismo protocolo.

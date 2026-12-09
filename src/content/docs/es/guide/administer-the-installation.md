@@ -131,7 +131,7 @@ servidor.
 
 ## Para añadir una máquina
 
-En **Configuración**, **Ejecución**, elige **Añadir una máquina** y escoge
+En **Configuración**, **Máquinas**, elige **Añadir una máquina** y escoge
 el **Rol**. La lista tiene los roles que declaran los módulos instalados,
 como **lake** (el servidor del lago, del módulo del lago) y
 **trino-worker** (un worker de Trino, del módulo de consulta); sin ninguno
@@ -167,48 +167,59 @@ lago con esas claves: **Deberías ver** que responde con las claves
 guardadas, y cuántos de sus discos están en línea y fuera de línea. No se
 cambia nada en el lago.
 
-## Para definir el pool del lago
+## Para añadir un pool al lago
 
-Un lago crece por pools de al menos cuatro servidores. Antes de instalar
-cualquiera de ellos, en **Configuración**, **Lago**, bajo **El pool del
-lago**, escribe en **Servidores** sus nombres, uno por línea, en orden
-(letras minúsculas, dígitos y guiones; cada uno debe resolverse en el DNS
-desde los demás), y en **Discos por servidor** cuántos discos tiene cada uno
-(los mismos en todos). Elige **Guardar el pool**. **Deberías ver** _El pool
-main quedó guardado._ y una tabla de los servidores, cada uno _Aún no se ha
-unido_. Para un servidor, elige **Comando**, escribe las rutas montadas de
-sus discos (tantas como dice el pool) o déjalo vacío, y elige **Obtener el
-comando**: se muestra una sola vez, como al añadir una máquina, y nombra a
-ese servidor; solo se une con ese nombre. Cuando un servidor se ha unido,
-la tabla muestra su estado y los servidores y discos del pool ya no
-cambian. El primer pool siempre es **main**; aún no es posible añadir un
-segundo.
+El lago guarda sus datos en los discos de sus máquinas: cada servidor del
+lago formatea sus discos de datos vacíos al unirse y se los da al lago. La
+primera máquina del lago es su pool **main**; crece añadiendo pools a su
+lado, de servidores nuevos del lago con el mismo número de discos cada uno.
+Solo se puede añadir un pool cuando la máquina principal se unió con dos
+discos o más.
 
-## Para instalar los servidores del pool del lago
+En **Configuración**, **Lago**, bajo **Los pools del lago**, elige **Añadir
+un pool**. En **Nombre del pool** escribe un nombre (minúsculas, dígitos y
+guiones; no `main`; se conserva para siempre) y en **Máquinas** los nombres
+que tendrán los servidores nuevos, separados por comas. Un pool de una
+máquina necesita dos discos o más; varias máquinas llevan un mismo nombre
+con números consecutivos, como `lake-3, lake-4`. Elige **Obtener los
+comandos**. **Deberías ver** un comando por máquina, cada uno mostrado una
+sola vez y que sirve una vez, hasta la hora que indica; cópialos antes de
+**Ya lo copié, cerrar**. Quien da soporte a tu instalación ejecuta cada
+comando como root en el servidor de ese nombre. Cada máquina queda
+esperando aprobación en **Configuración**, **Máquinas**; el pool entra al
+lago cuando todas sus máquinas están aprobadas, y cada máquina del lago se
+reinicia con él en un minuto.
 
-Quien da soporte a tu instalación ejecuta el comando de cada servidor en
-ese servidor, como root, un servidor tras otro. El pool se forma cuando
-todos están arriba. El **último** servidor de la lista crea el usuario
-administrador del lago y muestra sus claves una sola vez, como en "Para
-guardar las claves del administrador del lago principal": ejecuta su
-comando al final. Si se ejecutó antes de que los demás estuvieran arriba,
-lo dice: cuando todos estén arriba, obtén su comando de nuevo y ejecútalo.
-Los demás servidores dicen qué servidor crea el usuario.
+Hasta entonces la tabla muestra el pool esperando, y por qué: a sus
+máquinas (elige **Comandos de unión** para tener comandos nuevos de las
+máquinas que aún no se unieron), a un pool anterior, o porque los discos
+de sus máquinas difieren. Una vez en el lago, **Deberías ver** _En el
+lago_, sus discos y su espacio tal como lo mide el lago (bruto, antes de
+las copias que el lago guarda de cada objeto).
 
-Cada comando busca en el DNS las direcciones de los otros servidores al
-ejecutarse, y deja que solo esas direcciones lleguen al puerto del servidor
-para sus pares. Por eso, obtén de nuevo el comando de cada servidor y
-ejecútalo cuando:
+## Para sacar un pool del lago
 
-- cambia la dirección de un servidor, en todos los demás;
-- la réplica del lago se une después de los servidores del pool, en todos,
-  para que cada uno copie hacia ella;
-- un servidor se reinicia, en ese servidor: hasta que esta versión
-  conserve sus reglas tras un reinicio, el puerto vuelve a quedar abierto a
-  cualquier dirección, aunque solo para máquinas con un certificado de tu
-  instalación.
+Un pool distinto del principal se puede sacar sin perder sus datos: el
+lago mueve cada objeto del pool a los otros pools sin dejar de servir. Los
+otros pools necesitan espacio para ellos.
 
-Ejecutar un comando de nuevo no cambia nada de lo que ya está en su sitio.
+1. En **Configuración**, **Lago**, bajo **Los pools del lago**, elige
+   **Retirar datos** en la fila del pool y confirma. **Deberías ver** _Se
+   inició la retirada de …_ y, mientras avanza, cuántos objetos y bytes se
+   han movido; la página le pregunta al lago de nuevo cada 10 segundos.
+   **Cancelar retirada** la detiene: el pool vuelve a servir y lo que se
+   movió queda donde fue. Si falla, iníciala de nuevo o cancélala.
+2. Cuando la fila diga _Retirada completa_, elige **Quitar del lago** y
+   confirma. No se puede deshacer. **Deberías ver** _… está fuera del
+   lago._ En un minuto cada otra máquina del lago se reinicia sin el pool,
+   y las máquinas del pool detienen el lago y esperan.
+3. En **Configuración**, **Máquinas**, retira las máquinas del pool. Una
+   máquina de un pool que sigue en el lago no se retira: primero se saca su
+   pool.
+
+El pool principal no se saca aquí. Cada cambio queda en el registro de
+auditoría, como `lake:pool:decommission`, `lake:pool:decommission-canceled`
+y `lake:pool:removed` sobre `lake/pool:<nombre>`.
 
 ## Para guardar las claves del administrador de la réplica del lago
 
@@ -225,7 +236,7 @@ a mostrar, ni aquí ni en ningún sitio; pegar las claves de nuevo las
 reemplaza.
 
 Sobre el formulario, **La réplica** dice si Quality Data llega a la réplica
-con esas claves: una vez aprobada la réplica en **Ejecución** y guardadas
+con esas claves: una vez aprobada la réplica en **Máquinas** y guardadas
 las claves, **Deberías ver** el nombre de la réplica, que responde con las
 claves guardadas y cuántos de sus discos están en línea y fuera de línea.
 Elige **Consultar de nuevo** para consultarla ahora. No se cambia nada en
@@ -251,7 +262,7 @@ sus claves_. Elige **Consultar de nuevo** para leerlo ahora.
 
 Las máquinas que hacen el trabajo pesado se unen a la instalación desde su
 propio servidor, que monta quien da soporte a tu instalación con el comando
-de arriba. En **Configuración**, **Ejecución** las lista. Una nueva aparece **Pendiente de
+de arriba. En **Configuración**, **Máquinas** las lista. Una nueva aparece **Pendiente de
 aprobación** y no recibe trabajo hasta que eliges **Aprobar**. Una vez aprobada, la
 máquina recibe los archivos de su rol desde su módulo y arranca por sí sola
 los servicios de su rol, en más o menos un minuto. **Vaciar**
@@ -260,26 +271,28 @@ saca para siempre, después de confirmar.
 
 ## Problemas
 
-| Lo que ves                                                                                                    | Qué significa y qué hacer                                                                                                                        |
-| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| No hay tarjeta de correo, directorio o inicio de sesión externo en **Configuración**                          | Tus políticas no permiten configurarlos.                                                                                                         |
-| **Conexión correcta, pero el filtro no encontró a ese usuario.**                                              | Revisa el **Filtro de usuario** y la **Base de búsqueda (DN)**.                                                                                  |
-| Un colaborador del directorio recibe **Correo o contraseña incorrectos.** con la contraseña correcta          | Ninguno de sus grupos directos está en **Grupos de administradores** ni en los **Grupos del directorio** de un grupo.                            |
-| **El directorio no responde. Inténtalo más tarde.**, en **Iniciar sesión**                                    | Quality Data no llega al directorio: revisa la **URL del servidor** y la red.                                                                    |
-| **No se pudo entrar con el proveedor. …**                                                                     | Casi siempre ninguna cuenta tiene ese correo: la persona entra con contraseña y vincula el proveedor.                                            |
-| **Actualizaciones** dice **Sin servicio** o **No responde**                                                   | El servicio de actualizaciones del servidor no está corriendo. Avísale a quien da soporte a tu instalación.                                      |
-| **Actualizaciones** dice **Esta instalación no se actualiza desde aquí …**                                    | Se actualiza de otra forma: pregúntale a quien da soporte a tu instalación.                                                                      |
-| **Esta instalación aún no tiene autoridad de certificación: ninguna máquina puede unirse.**, en **Ejecución** | Todavía no se pueden unir máquinas. Pregúntale a quien da soporte a tu instalación.                                                              |
-| **Cada disco es una ruta absoluta …**, bajo **Discos**                                                        | Una ruta empieza por `/` y solo lleva letras, dígitos, `.`, `_`, `-` y `/`, como `/srv/disk1`.                                                   |
-| **El secreto son los 64 dígitos hexadecimales que join.sh mostró …**, bajo **Secreto**                        | Pega el secreto entero, tal como se mostró, sin otros caracteres.                                                                                |
-| Las claves del administrador de la réplica se perdieron antes de pegarlas                                     | El comando no las vuelve a mostrar. Pregúntale a quien da soporte a tu instalación.                                                              |
-| **… rechaza las claves guardadas …**, bajo **La réplica**                                                     | Las claves pegadas no son las de la réplica: pega de nuevo las que mostró su comando.                                                            |
-| **No se pudo llegar a …**, bajo **La réplica**                                                                | Quality Data no llega al servidor de la réplica. Avísale a quien da soporte a tu instalación lo que dice.                                        |
-| **Hay más de una réplica aprobada …**, bajo **La réplica**                                                    | Retira en **Ejecución** las máquinas que no son la réplica.                                                                                      |
-| **El lago principal rechaza las claves guardadas …**, bajo **El lago principal**                              | Las claves pegadas no son las del lago principal: pega de nuevo las que se mostraron al levantar su stack.                                       |
-| **No se pudo llegar al lago principal …**, bajo **El lago principal**                                         | Quality Data no llega al lago. Avísale a quien da soporte a tu instalación lo que dice.                                                          |
-| **Esta instalación no llega a ningún lago …**, bajo **El lago principal**                                     | Avísale a quien da soporte a tu instalación.                                                                                                     |
-| **Falló en …**, bajo **La replicación**                                                                       | El paso nombrado fue rechazado o no se alcanzó. Se vuelve a intentar cada hora; si sigue, avisa a quien da soporte a tu instalación lo que dice. |
+| Lo que ves                                                                                                   | Qué significa y qué hacer                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| No hay tarjeta de correo, directorio o inicio de sesión externo en **Configuración**                         | Tus políticas no permiten configurarlos.                                                                                                                     |
+| **Conexión correcta, pero el filtro no encontró a ese usuario.**                                             | Revisa el **Filtro de usuario** y la **Base de búsqueda (DN)**.                                                                                              |
+| Un colaborador del directorio recibe **Correo o contraseña incorrectos.** con la contraseña correcta         | Ninguno de sus grupos directos está en **Grupos de administradores** ni en los **Grupos del directorio** de un grupo.                                        |
+| **El directorio no responde. Inténtalo más tarde.**, en **Iniciar sesión**                                   | Quality Data no llega al directorio: revisa la **URL del servidor** y la red.                                                                                |
+| **No se pudo entrar con el proveedor. …**                                                                    | Casi siempre ninguna cuenta tiene ese correo: la persona entra con contraseña y vincula el proveedor.                                                        |
+| **Actualizaciones** dice **Sin servicio** o **No responde**                                                  | El servicio de actualizaciones del servidor no está corriendo. Avísale a quien da soporte a tu instalación.                                                  |
+| **Actualizaciones** dice **Esta instalación no se actualiza desde aquí …**                                   | Se actualiza de otra forma: pregúntale a quien da soporte a tu instalación.                                                                                  |
+| **Esta instalación aún no tiene autoridad de certificación: ninguna máquina puede unirse.**, en **Máquinas** | Todavía no se pueden unir máquinas. Pregúntale a quien da soporte a tu instalación.                                                                          |
+| **El lago aún no puede recibir un pool …**, en **Añadir un pool**                                            | La primera máquina del lago se unió con un disco. Un lago de un disco solo crece copiándolo a un lago nuevo: pregúntale a quien da soporte a tu instalación. |
+| **Esta máquina es un nodo de un pool que sigue en el lago …**, en **Retirar**                                | Saca primero su pool: retira sus datos y quítalo del lago, en **Configuración**, **Lago**.                                                                   |
+| **El lago lo rechazó: …**, bajo **Los pools del lago**                                                       | El lago dijo por qué: por ejemplo, el pool ya se está retirando, o a los otros pools les falta espacio.                                                      |
+| **El secreto son los 64 dígitos hexadecimales que join.sh mostró …**, bajo **Secreto**                       | Pega el secreto entero, tal como se mostró, sin otros caracteres.                                                                                            |
+| Las claves del administrador de la réplica se perdieron antes de pegarlas                                    | El comando no las vuelve a mostrar. Pregúntale a quien da soporte a tu instalación.                                                                          |
+| **… rechaza las claves guardadas …**, bajo **La réplica**                                                    | Las claves pegadas no son las de la réplica: pega de nuevo las que mostró su comando.                                                                        |
+| **No se pudo llegar a …**, bajo **La réplica**                                                               | Quality Data no llega al servidor de la réplica. Avísale a quien da soporte a tu instalación lo que dice.                                                    |
+| **Hay más de una réplica aprobada …**, bajo **La réplica**                                                   | Retira en **Máquinas** las máquinas que no son la réplica.                                                                                                   |
+| **El lago principal rechaza las claves guardadas …**, bajo **El lago principal**                             | Las claves pegadas no son las del lago principal: pega de nuevo las que se mostraron al levantar su stack.                                                   |
+| **No se pudo llegar al lago principal …**, bajo **El lago principal**                                        | Quality Data no llega al lago. Avísale a quien da soporte a tu instalación lo que dice.                                                                      |
+| **Esta instalación no llega a ningún lago …**, bajo **El lago principal**                                    | Avísale a quien da soporte a tu instalación.                                                                                                                 |
+| **Falló en …**, bajo **La replicación**                                                                      | El paso nombrado fue rechazado o no se alcanzó. Se vuelve a intentar cada hora; si sigue, avisa a quien da soporte a tu instalación lo que dice.             |
 
 ## A dónde ir después
 

@@ -104,7 +104,9 @@ sudo ./install.sh --code CODIGO \
   (`--domain`). No es un secreto.
 - `--admin-email` crea el primer administrador con ese correo e imprime,
   solo en esa terminal, su enlace de un solo uso para elegir la
-  contraseña; `--timezone` fija la zona horaria de la plataforma (un
+  contraseña. Lo imprime una sola vez: si vuelves a correr el comando no
+  imprime otro (el que ya entregaste sigue sirviendo); agrega
+  `--admin-link`, o corre `qd admin-link CORREO`, para obtener uno nuevo; `--timezone` fija la zona horaria de la plataforma (un
   nombre IANA, como `America/Bogota` o `UTC`); `--install-docker` instala
   Docker en Ubuntu 24.04 o 22.04 o Debian 12 si el servidor no lo tiene.
   Las tres son opcionales.

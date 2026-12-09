@@ -99,7 +99,10 @@ sudo ./install.sh --code CODE \
   nothing to ask for. It carries the installation's identifier and the address people type (`--domain`). It
   is not a secret.
 - `--admin-email` creates the first administrator with that address and
-  prints, in that terminal only, its one-time link to choose the password;
+  prints, in that terminal only, its one-time link to choose the password.
+  It prints it once: running the command again prints no new link (the one
+  handed out stays valid); add `--admin-link`, or run
+  `qd admin-link ADDRESS`, to get a new one;
   `--timezone` sets the platform's time zone (an IANA name, such
   as `America/Bogota` or `UTC`); `--install-docker` installs Docker on
   Ubuntu 24.04 or 22.04 or Debian 12 when the server has none. All three

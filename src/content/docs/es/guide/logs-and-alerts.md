@@ -182,6 +182,53 @@ se reintentaron.
 {compose_project="host", container="qd-node", vm="<máquina>"}
 ```
 
+### Una actualización, paso a paso
+
+El agente escribe una línea al empezar cada fase de una actualización
+(`phase`: `draining`, `backing_up`, `applying`, `verifying`,
+`rolling_back`, `restoring`), con lo que tardó la anterior (`ended`,
+`duration_ms`); una línea por paso, con su `duration_ms`: cada paquete
+descargado y cada imagen descargada, cada base volcada y cada volumen
+copiado, el paquete de cada módulo puesto, sus contenedores recreados,
+dejados como estaban o arrancados de nuevo, la salud del servidor
+principal, cada máquina unida que ya ejecuta la versión nueva (`machine`);
+y el resultado (`phase="done"`, `kind`). Son decenas de líneas por
+actualización; mientras espera (trabajo en curso, máquinas que arrancan)
+escribe como mucho una línea cada 30 segundos.
+
+Elige el rango de tiempo de la actualización (desde **Actualizar ahora**
+hasta su resultado) y lee todas las líneas del agente; los cambios de fase,
+los pasos de la instalación y el resultado nombran la versión:
+
+```text
+{compose_project="host", container="quality-data-agent"}
+{compose_project="host", container="quality-data-agent"} | json | version="<versión>"
+```
+
+Solo los pasos lentos, o solo lo que salió mal:
+
+```text
+{compose_project="host", container="quality-data-agent"} | json | duration_ms > 10000
+{compose_project="host", container="quality-data-agent", level=~"warn|error"}
+```
+
+Cuando un módulo no arranca o no queda sano, el agente lee las últimas 50
+líneas de cada uno de sus contenedores que fallan y las registra en `warn`
+(`module`, `container`, `state`, `lines`), aunque el contenedor haya vivido
+solo unos segundos y no haya llegado a Loki por sí mismo. Esas mismas
+líneas cierran el resultado de la actualización (`qd status`, la página
+**Actualizaciones**).
+
+El agente de nodo de una máquina unida escribe una línea por ronda
+(`phase` = `role_round`, `revision`, `modules`, `duration_ms`), una por
+módulo levantado o recreado (`step`, `duration_ms`) y, cuando los
+servicios de un módulo no levantan, la causa y las últimas líneas de sus
+contenedores que fallan:
+
+```text
+{compose_project="host", container="qd-node", vm="<máquina>"} | json | phase="role_round" or module!=""
+```
+
 ### Un evento de auditoría por su petición
 
 El registro de auditoría dice quién hizo qué; sus eventos guardan el id de

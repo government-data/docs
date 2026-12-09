@@ -60,6 +60,11 @@ modules:
   query-trino 0.2.1
 ```
 
+Cuando la última actualización no terminó **Actualizada**, `why:` dice qué
+falló: el módulo y el servicio, y después las últimas líneas de cada
+contenedor que falló (ver [Cuando una actualización
+falla](#cuando-una-actualización-falla)).
+
 #### `qd doctor`
 
 Revisa lo que la instalación necesita: que el dominio y el nombre de
@@ -457,6 +462,30 @@ quality-data-agent`.
    [`qd restore`](#qd-restore-respaldo).
 8. Escribe un **informe** corto: versiones, pasos, duraciones y errores,
    nunca datos de la organización.
+
+### Cuando una actualización falla
+
+El resultado nombra el módulo y el servicio que no levantó o no quedó
+sano, y la causa en palabras de la herramienta que la dijo (las líneas de
+error de Docker Compose, no las de su avance). Después vienen las
+**últimas líneas de cada contenedor que falló** (hasta dos por módulo, las
+últimas 50 líneas, como mucho 2 KB cada uno), en el servidor principal o
+en la máquina unida que las informó: una base que rechaza sus datos, un
+servicio que se cae al arrancar. Esas líneas se leen cuando ocurre la
+falla, así que incluso un contenedor que vivió unos segundos dice por qué.
+
+Antes de guardarlas se enmascara lo que parece una credencial o un dato
+personal: el valor después de una palabra como `password`, `secret`,
+`token`, `authorization` o `cookie`, una contraseña dentro de una URL, una
+credencial bearer o basic, un JWT, las líneas de una clave privada y las
+direcciones de correo. Un servicio que imprima un secreto de otra forma
+lo seguiría mostrando: el resultado solo lo leen los administradores.
+
+El resultado se ve en `qd status` (`why:`), en la página
+**Actualizaciones** (la causa, y debajo, plegadas, las líneas de los
+contenedores), en el informe por correo de la actualización y en el log
+del agente, con una línea por fase y por paso de la actualización (ver
+[Logs y alertas](../../logs-and-alerts/#una-actualización-paso-a-paso)).
 
 Cuándo se instalan las actualizaciones, con aprobación, automáticamente
 dentro de una ventana o a mano en el servidor, se elige en la aplicación,

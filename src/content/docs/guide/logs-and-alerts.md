@@ -174,6 +174,51 @@ Traefik logs only requests that failed (status 400 to 599) or were retried.
 {compose_project="host", container="qd-node", vm="<machine>"}
 ```
 
+### An update, step by step
+
+The agent writes one line when each phase of an update begins (`phase`:
+`draining`, `backing_up`, `applying`, `verifying`, `rolling_back`,
+`restoring`), with how long the one before took (`ended`,
+`duration_ms`); one line per step, with its `duration_ms`: each package
+downloaded and each image pulled, each database dumped and each volume
+copied, each module's package put, its containers recreated, kept or
+started again, the master's health, each joined machine running the new
+version (`machine`); and the outcome (`phase="done"`, `kind`). Tens of
+lines per update; while it waits (work still running, machines still
+starting) at most one line every 30 seconds.
+
+Pick the update's time range (from **Update now** to its outcome) and read
+every line of the agent; the phase changes, the steps of applying and the
+outcome name the version:
+
+```text
+{compose_project="host", container="quality-data-agent"}
+{compose_project="host", container="quality-data-agent"} | json | version="<version>"
+```
+
+Only the slow steps, or only what went wrong:
+
+```text
+{compose_project="host", container="quality-data-agent"} | json | duration_ms > 10000
+{compose_project="host", container="quality-data-agent", level=~"warn|error"}
+```
+
+When a module does not start or is not healthy, the agent reads the last
+50 lines of each of its failing containers and logs them at `warn`
+(`module`, `container`, `state`, `lines`), even when the container lived
+only seconds and never reached Loki itself. The same lines end the
+update's outcome (`qd status`, the **Updates** page).
+
+A joined machine's node agent writes one line per round (`phase` =
+`role_round`, `revision`, `modules`, `duration_ms`), one per module
+brought up or recreated (`step`, `duration_ms`), and, when a module's
+services do not come up, the cause and its failing containers' last
+lines:
+
+```text
+{compose_project="host", container="qd-node", vm="<machine>"} | json | phase="role_round" or module!=""
+```
+
 ### An audit event by its request
 
 The audit log says who did what; its events keep the id of the request

@@ -59,6 +59,10 @@ modules:
   query-trino 0.2.1
 ```
 
+When the last update did not end **Updated**, `why:` says what failed: the
+module and service, and then the last lines of each container that failed
+(see [When an update fails](#when-an-update-fails)).
+
 #### `qd doctor`
 
 Checks what the installation needs: the domain and the machine name
@@ -446,6 +450,29 @@ messages go to the service's log: `journalctl -u quality-data-agent`.
    cause and runs [`qd restore`](#qd-restore-backup).
 8. It writes a short **report**: versions, steps, durations and errors,
    never any data of the organisation.
+
+### When an update fails
+
+The outcome names the module and the service that did not come up or is
+not healthy, and the cause in the words of the tool that said it
+(Docker Compose's error lines, not its progress lines). Then come the
+**last lines of each failing container** (up to two per module, the last
+50 lines, at most 2 KB each), on the main server or on the joined machine
+that reported them: a database refusing its data, a service that crashes
+at start. Those lines are read when the failure happens, so even a
+container that lived a few seconds says why.
+
+Before they are kept, what looks like a credential or personal data is
+masked: a value after a word such as `password`, `secret`, `token`,
+`authorization` or `cookie`, a password inside a URL, a bearer or basic
+credential, a JWT, a private key's lines, and e-mail addresses. A service
+that prints a secret in another shape would still show it: the outcome is
+read only by administrators.
+
+The outcome is shown by `qd status` (`why:`), on the **Updates** page
+(the cause, and the containers' lines folded below it), in the update's
+e-mail report, and in the agent's log, with one line per phase and step
+of the update (see [Logs and alerts](../../logs-and-alerts/#an-update-step-by-step)).
 
 When updates install, with approval, automatically within a window, or by
 hand on the server, is chosen in the application, as described in [Mail,

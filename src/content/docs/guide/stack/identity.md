@@ -39,6 +39,31 @@ updates](../../administer-the-installation/).
 - A quality job gets a token that is valid for **that job only**, which
   [Trino](../trino/) checks before it runs the job's statements.
 
+## Limits on signing in
+
+Behind a company's NAT a whole office reaches the installation from one
+address, so the limits are sized for that: one person's password is
+protected by the limits on their account, not on the office's address.
+Every limit counts over one minute (`LOGIN_RATE_LIMIT_WINDOW_SECS`, 60) and
+answers `429 Too many attempts` with a `Retry-After` header saying how many
+seconds to wait.
+
+| What                                          | Limit                                   | Variable in the core's `.env`        |
+| --------------------------------------------- | --------------------------------------- | ------------------------------------ |
+| Sign-ins from one address                     | 300 a minute                            | `LOGIN_RATE_LIMIT_IP_MAX_REQUESTS`   |
+| Sign-ins to one account (e-mail)              | 10 a minute                             | `LOGIN_RATE_LIMIT_MAX_REQUESTS`      |
+| Uses of one activation or password-reset link | 10 a minute                             | `LINK_RATE_LIMIT_MAX_REQUESTS`       |
+| Password-reset e-mails asked for one address  | 10 a minute                             | `LINK_RATE_LIMIT_MAX_REQUESTS`       |
+| Activation and reset links from one address   | 300 a minute, counted apart from sign-ins | `LOGIN_RATE_LIMIT_IP_MAX_REQUESTS` |
+| An account after wrong passwords              | locked after 5, from 1 minute doubling up to 1 hour | `ADMIN_LOCKOUT_MAX_ATTEMPTS`, `ADMIN_LOCKOUT_BASE_SECONDS`, `ADMIN_LOCKOUT_MAX_SECONDS` |
+| An address after wrong passwords in a row     | locked after 50 with no sign-in between, same delays | `ADMIN_LOCKOUT_IP_MAX_ATTEMPTS` |
+
+So the advisors a campaign invites can activate their accounts and sign in
+from the same office at once. The address is the client's as
+[Traefik](../traefik/) sees it: Traefik drops any `X-Forwarded-For` a
+client sends and writes the real one. With mail set up, a locked
+account receives an e-mail saying so.
+
 ## How it talks to the rest
 
 | With             | How                                                                         |

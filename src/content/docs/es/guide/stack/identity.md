@@ -41,6 +41,31 @@ actualizaciones](../../administer-the-installation/).
   trabajo**, que [Trino](../trino/) revisa antes de ejecutar sus
   sentencias.
 
+## Límites al iniciar sesión
+
+Detrás del NAT de una empresa, una oficina entera llega a la instalación
+desde una sola dirección, y los límites están pensados para eso: la
+contraseña de una persona la protegen los límites de su cuenta, no los de
+la dirección de la oficina. Cada límite cuenta por minuto
+(`LOGIN_RATE_LIMIT_WINDOW_SECS`, 60) y responde `429 Too many attempts` con
+un encabezado `Retry-After` que dice cuántos segundos esperar.
+
+| Qué                                                   | Límite                                                  | Variable en el `.env` del núcleo     |
+| ----------------------------------------------------- | ------------------------------------------------------- | ------------------------------------ |
+| Inicios de sesión desde una dirección                 | 300 por minuto                                          | `LOGIN_RATE_LIMIT_IP_MAX_REQUESTS`   |
+| Inicios de sesión en una cuenta (correo)              | 10 por minuto                                           | `LOGIN_RATE_LIMIT_MAX_REQUESTS`      |
+| Usos de un enlace de activación o de cambio de contraseña | 10 por minuto                                       | `LINK_RATE_LIMIT_MAX_REQUESTS`       |
+| Correos de cambio de contraseña pedidos para un correo | 10 por minuto                                          | `LINK_RATE_LIMIT_MAX_REQUESTS`       |
+| Enlaces de activación y cambio desde una dirección    | 300 por minuto, contados aparte de los inicios de sesión | `LOGIN_RATE_LIMIT_IP_MAX_REQUESTS`  |
+| Una cuenta tras contraseñas erradas                   | se bloquea a las 5, desde 1 minuto y el doble cada vez, hasta 1 hora | `ADMIN_LOCKOUT_MAX_ATTEMPTS`, `ADMIN_LOCKOUT_BASE_SECONDS`, `ADMIN_LOCKOUT_MAX_SECONDS` |
+| Una dirección tras contraseñas erradas seguidas       | se bloquea a las 50 sin un inicio de sesión entre ellas, con los mismos tiempos | `ADMIN_LOCKOUT_IP_MAX_ATTEMPTS` |
+
+Así, los asesores que invita una campaña pueden activar su cuenta e
+iniciar sesión desde la misma oficina a la vez. La dirección es la del
+cliente tal como la ve [Traefik](../traefik/): Traefik descarta cualquier
+`X-Forwarded-For` que mande el cliente y escribe la real. Con el correo
+configurado, una cuenta bloqueada recibe un correo que lo dice.
+
 ## Cómo se comunica con el resto
 
 | Con                | Cómo                                                                                       |

@@ -36,6 +36,11 @@ $ sudo qd --version
 quality-data-agent 0.25.2
 ```
 
+`qd version` imprime la misma línea. El agente se reemplaza por el que
+trae cada versión de la plataforma (ver [El agente y `qd-node` se
+actualizan solos](#el-agente-y-qd-node-se-actualizan-solos)), así que su
+versión sigue a la de la plataforma.
+
 ### Ver cómo está la instalación
 
 #### `qd status`
@@ -47,6 +52,7 @@ salida 1 si no hay nada instalado.
 ```console
 $ sudo qd status
 version:  1.4.0
+agent:    0.25.2 (replaced itself at 2026-12-09T15:02:11Z, from 0.25.1)
 phase:    idle
 modules:
   core 1.4.0
@@ -64,6 +70,12 @@ Cuando la última actualización no terminó **Actualizada**, `why:` dice qué
 falló: el módulo y el servicio, y después las últimas líneas de cada
 contenedor que falló (ver [Cuando una actualización
 falla](#cuando-una-actualización-falla)).
+
+`agent:` es la versión del propio agente y, si se reemplazó a sí mismo,
+desde cuál. Debajo, `a release's agent is on trial` mientras el primer
+arranque de un agente nuevo no ha terminado, y `the release's agent X did
+not take over: …` cuando se volvió a poner el anterior (ver [Si el nuevo
+no arranca](#si-el-nuevo-no-arranca)).
 
 #### `qd doctor`
 
@@ -448,10 +460,14 @@ quality-data-agent`.
    sus servicios sanos. Una máquina que informa un servicio que no está
    sano, que no ha llamado al núcleo en 3 minutos o que no corre la nueva
    versión en 10 minutos la hace volver. Una máquina que se está retirando
-   (drenando) nunca la bloquea. Una máquina cuyo agente de nodo es más
-   antiguo y no informa no se espera: toma la versión en su propia ronda,
-   hasta 6 horas después, y el resultado lo dice (reemplace su `qd-node`:
-   nada lo actualiza por sí solo).
+   (drenando) nunca la bloquea. Una máquina cuyo `qd-node` se está
+   reemplazando por el nuevo del núcleo (ver abajo) se espera como las
+   demás. Una máquina cuyo agente de nodo es más antiguo y no informa no
+   se espera: toma la versión en su propia ronda, hasta 6 horas después,
+   y el resultado lo dice (reemplace su `qd-node` una vez a mano, ver
+   [Reemplazar una vez un `qd-node`
+   antiguo](#reemplazar-una-vez-un-qd-node-antiguo); desde entonces se
+   reemplaza solo).
 7. Si la nueva versión no arranca, **vuelve** a la anterior por sí solo,
    recreando solo los módulos que había levantado con la nueva, y espera a
    que las máquinas unidas también vuelvan (lo hacen en menos de un
@@ -462,6 +478,96 @@ quality-data-agent`.
    [`qd restore`](#qd-restore-respaldo).
 8. Escribe un **informe** corto: versiones, pasos, duraciones y errores,
    nunca datos de la organización.
+
+### El agente y `qd-node` se actualizan solos
+
+Ni el agente ni el `qd-node` de las máquinas unidas se reemplazan a mano:
+cada versión de la plataforma trae ambos, y los toman como parte de la
+actualización.
+
+**El agente.** El índice firmado nombra, para cada versión de la
+plataforma, el agente que trae: su versión y, por arquitectura de
+procesador, el SHA-256 del binario. Mientras prepara la actualización, el
+agente descarga el binario de su propia arquitectura y lo comprueba contra
+el índice, como los paquetes. Cuando le toca empezar la actualización,
+antes de drenar o respaldar nada, el agente:
+
+1. corre `version` del binario nuevo, que debe responder en 30 segundos;
+2. se guarda a sí mismo como `quality-data-agent.prev`, anota que el
+   nuevo está a prueba y pone el nuevo en su lugar
+   (`/var/lib/quality-data/agent/quality-data-agent`);
+3. se detiene, y systemd arranca el nuevo de inmediato.
+
+El agente nuevo retoma la actualización donde la dejó el estado: lee la
+misma versión preparada, drena, respalda y aplica como siempre. Su
+servicio cuenta como arrancado solo cuando tomó el candado de la
+actualización y leyó su estado (`Type=notify`); ahí termina la prueba. El
+registro del servicio dice ambos lados:
+
+```console
+$ journalctl -u quality-data-agent
+… the release's agent answers agent=0.25.2 said=quality-data-agent 0.25.2
+… the agent starts version=0.25.2 sha256=3f1c0a9e2b7d exe=/var/lib/quality-data/agent/quality-data-agent
+… this binary is on trial: it is kept once its start went well
+… the agent replaced itself: the new binary runs from=0.25.1 to=0.25.2
+```
+
+Un agente que ya es el que trae la versión, o uno más nuevo, se conserva.
+Una entrega de configuración (`qd config apply`) nunca se interrumpe: el
+agente se reemplaza solo entre rondas, cuando no tiene trabajo en curso.
+
+**`qd-node`.** La imagen del núcleo trae el `qd-node` de su versión, y el
+núcleo le dice a cada máquina unida, por el mismo canal con TLS mutuo en
+el que la máquina ya confía, el SHA-256 de ese binario junto con el estado
+del rol. Un `qd-node` que corre otro lo descarga del núcleo
+(`/internal/machines/qd-node`), comprueba el SHA-256, corre su `version`,
+se guarda a sí mismo como `/var/lib/qd-node/self-update/qd-node.prev`,
+pone el nuevo en lugar de `/usr/local/bin/qd-node` y se detiene para que
+systemd lo arranque. El nuevo se conserva una vez que llegó al núcleo.
+Informa su versión al núcleo con el estado del rol, así que el despliegue
+de las máquinas (`GET /updater/v1/machines/rollout`) lista el `node` de
+cada máquina (versión, SHA-256, si se reemplaza solo) y el ofrecido
+(`node_offered`). Mientras el `qd-node` de una máquina no es todavía el
+del núcleo, la actualización la espera (está **actualizándose**, no se
+deja de lado).
+
+Su registro, en la máquina (`journalctl -u qd-node`), dice `qd-node
+replaced itself: the new binary runs`.
+
+#### Si el nuevo no arranca
+
+La unidad del agente corre un pequeño guardián
+(`/usr/local/lib/quality-data/quality-data-agent-guard`) antes de cada
+arranque y después de cada parada. Cuenta los arranques del binario nuevo;
+un agente nuevo que no dijo que estaba listo tras **dos arranques** (se
+cayó, o no terminó de arrancar en 5 minutos) se cambia por el anterior en
+el tercer arranque, y el guardián anota por qué. El agente anterior
+arranca, registra `the release's agent did not take over, the previous
+agent runs again: …` y termina esa actualización **fallida**, sin nada
+cambiado:
+
+```console
+$ sudo qd status
+version:  1.4.0
+agent:    0.25.1
+          the release's agent 0.25.2 did not take over: it started 2 times without saying it was ready (last start: exit-code, exited 1)
+phase:    idle
+…
+why:      the release's agent 0.25.2 did not take over: it started 2 times without saying it was ready (last start: exit-code, exited 1); the previous agent runs, nothing was changed
+```
+
+Un binario nuevo que no responde su `version` nunca se pone en su lugar:
+la actualización falla igual, con lo que dijo el binario. Ese agente no se
+vuelve a intentar; una versión posterior de la plataforma con otro agente
+sí.
+
+`qd-node` hace lo mismo en cada máquina unida (su guardián es
+`/var/lib/qd-node/self-update/guard`, que `qd-node` mismo pone en su
+unidad con `/etc/systemd/system/qd-node.service.d/self-update.conf`). El
+`qd-node` anterior informa la falla al núcleo, y la actualización vuelve
+atrás con la máquina nombrada en su resultado: `its qd-node did not take
+the core's (…): …; it runs qd-node … again`. Ese `qd-node` no se vuelve a
+intentar hasta que el núcleo ofrezca otro.
 
 ### Cuando una actualización falla
 
@@ -492,12 +598,13 @@ dentro de una ventana o a mano en el servidor, se elige en la aplicación,
 como se describe en [Correo, inicio de sesión y
 actualizaciones](../../administer-the-installation/#para-instalar-actualizaciones).
 
-### Reemplazar el `qd-node` de una máquina unida
+### Reemplazar una vez un `qd-node` antiguo
 
-`qd-node` no se actualiza solo: una máquina unida antes de esta versión
-conserva su agente de nodo anterior, que toma una versión nueva solo en su
-ronda de horas y no informa (el resultado de cada actualización la
-nombra). Para reemplazarlo, en esa máquina, como root:
+Una máquina unida con un `qd-node` anterior al que se reemplaza solo lo
+conserva: ese agente de nodo toma una versión nueva solo en su ronda de
+horas, no informa y no se reemplaza (el resultado de cada actualización
+la nombra, como **legacy**). Reemplácelo una vez a mano; desde entonces
+sigue al núcleo por sí solo. En esa máquina, como root:
 
 ```sh
 . /etc/qd-node/qd-node.env
@@ -509,7 +616,12 @@ systemctl restart qd-node
 ```
 
 Su primera ronda después de eso recrea una vez los contenedores de la
-máquina.
+máquina, y él mismo agrega su vuelta atrás a su unidad.
+
+Un agente anterior al que se reemplaza solo se cambia igual, una vez:
+corra el instalador de la versión instalada (`install.sh --agent`), que
+pone el agente en `/var/lib/quality-data/agent/`, el guardián en
+`/usr/local/lib/quality-data/` y la unidad nueva.
 
 ## Cómo se comunica con el resto
 
@@ -528,6 +640,13 @@ el servidor de una instalación.**
 
 ## Dónde quedan sus datos
 
-En su propio directorio en el servidor: la llave y el certificado de la
-instalación, el estado de la actualización en curso, los paquetes y los
-respaldos tomados antes de cada actualización.
+En su propio directorio en el servidor (`/var/lib/quality-data`): la
+llave y el certificado de la instalación, el estado de la actualización en
+curso, los paquetes, los agentes descargados de las versiones
+(`updater/agents/`) y los respaldos tomados antes de cada actualización.
+El binario del propio agente y sus registros están en `agent/`:
+`quality-data-agent` (el comando `qd` y
+`/usr/local/bin/quality-data-agent` apuntan a él),
+`quality-data-agent.prev` (el anterior al último reemplazo), `pending`
+(una prueba en curso), `replaced` (el último reemplazo) y `rolled-back`
+(el último agente que no tomó el relevo, y por qué).

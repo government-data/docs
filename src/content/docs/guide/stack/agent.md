@@ -35,6 +35,11 @@ $ sudo qd --version
 quality-data-agent 0.25.2
 ```
 
+`qd version` prints the same line. The agent replaces itself with the one
+each platform version carries (see [The agent and `qd-node` update
+themselves](#the-agent-and-qd-node-update-themselves)), so its version
+follows the platform's.
+
 ### See how the installation is
 
 #### `qd status`
@@ -46,6 +51,7 @@ nothing is installed.
 ```console
 $ sudo qd status
 version:  1.4.0
+agent:    0.25.2 (replaced itself at 2026-12-09T15:02:11Z, from 0.25.1)
 phase:    idle
 modules:
   core 1.4.0
@@ -62,6 +68,12 @@ modules:
 When the last update did not end **Updated**, `why:` says what failed: the
 module and service, and then the last lines of each container that failed
 (see [When an update fails](#when-an-update-fails)).
+
+`agent:` is the agent's own version, and when it replaced itself, from
+which one. Below it, `a release's agent is on trial` while a new agent's
+first start is not over, and `the release's agent X did not take over: …`
+when one was put back (see [If the new one does not
+start](#if-the-new-one-does-not-start)).
 
 #### `qd doctor`
 
@@ -436,10 +448,14 @@ messages go to the service's log: `journalctl -u quality-data-agent`.
    version with every service healthy. A machine that reports a service
    that is not healthy, that has not called the core for 3 minutes, or
    that does not run the new version within 10 minutes makes it go back.
-   A machine being retired (draining) never blocks. A machine whose node
-   agent is older and does not report is not waited for: it takes the
-   version at its own round, up to 6 hours later, and the outcome says
-   so (replace its `qd-node`: nothing updates it by itself).
+   A machine being retired (draining) never blocks. A machine whose
+   `qd-node` is replacing itself with the core's new one (see below) is
+   waited for like the others. A machine whose node agent is older and
+   does not report is not waited for: it takes the version at its own
+   round, up to 6 hours later, and the outcome says so (replace its
+   `qd-node` once by hand, see [Replace an old
+   `qd-node`](#replace-an-old-qd-node-once); from then on it replaces
+   itself).
 7. If the new version does not come up, it **goes back** to the previous
    one by itself, recreating only the modules it had brought up with the
    new version, and waits for the joined machines to follow back (they
@@ -450,6 +466,93 @@ messages go to the service's log: `journalctl -u quality-data-agent`.
    cause and runs [`qd restore`](#qd-restore-backup).
 8. It writes a short **report**: versions, steps, durations and errors,
    never any data of the organisation.
+
+### The agent and `qd-node` update themselves
+
+Neither the agent nor the joined machines' `qd-node` is replaced by hand:
+each platform version carries both, and they take them as part of the
+update.
+
+**The agent.** The signed index names, for each platform version, the
+agent it carries: its version and, per processor architecture, the
+binary's SHA-256. While it prepares the update the agent downloads the
+binary for its own architecture and checks it against the index, like the
+packages. When the update is due to start, before it drains or backs up
+anything, the agent:
+
+1. runs the new binary's `version`, which must answer within 30 seconds;
+2. keeps itself as `quality-data-agent.prev`, writes down that the new
+   one is on trial, and puts the new one in its place
+   (`/var/lib/quality-data/agent/quality-data-agent`);
+3. stops, and systemd starts the new one at once.
+
+The new agent resumes the update where the state left it: it reads the
+same prepared version, drains, backs up and applies as usual. Its service
+counts as started only once it has taken the update's lock and read its
+state (`Type=notify`); then the trial is over. The service's log says
+both sides:
+
+```console
+$ journalctl -u quality-data-agent
+… the release's agent answers agent=0.25.2 said=quality-data-agent 0.25.2
+… the agent starts version=0.25.2 sha256=3f1c0a9e2b7d exe=/var/lib/quality-data/agent/quality-data-agent
+… this binary is on trial: it is kept once its start went well
+… the agent replaced itself: the new binary runs from=0.25.1 to=0.25.2
+```
+
+An agent that is already the one the version carries, or newer, is kept.
+A configuration release (`qd config apply`) is never interrupted: the
+agent replaces itself only between rounds, when it holds no work.
+
+**`qd-node`.** The core's image carries the `qd-node` of its version, and
+the core tells each joined machine, over the same mutual-TLS channel the
+machine already trusts, that binary's SHA-256 with the role's state. A
+`qd-node` that runs another one downloads it from the core
+(`/internal/machines/qd-node`), checks the SHA-256, runs its `version`,
+keeps itself as `/var/lib/qd-node/self-update/qd-node.prev`, puts the new
+one in place of `/usr/local/bin/qd-node` and stops for systemd to start
+it. The new one is kept once it reached the core. It reports its version
+to the core with the role's state, so the machines' rollout
+(`GET /updater/v1/machines/rollout`) lists each machine's `node`
+(version, SHA-256, whether it replaces itself) and the one offered
+(`node_offered`). While a machine's `qd-node` is not yet the core's, the
+update waits for it (it is **updating**, not left aside).
+
+Its log, on the machine (`journalctl -u qd-node`), says `qd-node
+replaced itself: the new binary runs`.
+
+#### If the new one does not start
+
+The agent's unit runs a small guard
+(`/usr/local/lib/quality-data/quality-data-agent-guard`) before each start
+and after each stop. It counts the new binary's starts; a new agent that
+did not say it was ready after **two starts** (it crashed, or did not
+finish starting within 5 minutes) is replaced by the previous one at the
+third start, and the guard writes down why. The previous agent starts,
+logs `the release's agent did not take over, the previous agent runs
+again: …`, and ends that update **failed**, with nothing changed:
+
+```console
+$ sudo qd status
+version:  1.4.0
+agent:    0.25.1
+          the release's agent 0.25.2 did not take over: it started 2 times without saying it was ready (last start: exit-code, exited 1)
+phase:    idle
+…
+why:      the release's agent 0.25.2 did not take over: it started 2 times without saying it was ready (last start: exit-code, exited 1); the previous agent runs, nothing was changed
+```
+
+A new binary that does not answer its `version` is never put in place:
+the update fails the same way, with what the binary said. That agent is
+not tried again; a later platform version with another agent is.
+
+`qd-node` does the same on each joined machine (its guard is
+`/var/lib/qd-node/self-update/guard`, set in its unit by `qd-node` itself
+through `/etc/systemd/system/qd-node.service.d/self-update.conf`). The
+previous `qd-node` reports the failure to the core, and the update goes
+back with the machine named in its outcome: `its qd-node did not take the
+core's (…): …; it runs qd-node … again`. That `qd-node` is not tried
+again until the core offers another one.
 
 ### When an update fails
 
@@ -478,12 +581,13 @@ When updates install, with approval, automatically within a window, or by
 hand on the server, is chosen in the application, as described in [Mail,
 sign-in and updates](../../administer-the-installation/#to-install-updates).
 
-### Replace a joined machine's `qd-node`
+### Replace an old `qd-node` once
 
-`qd-node` does not update itself: a machine joined before this version
-keeps its older node agent, which takes a new version only at its round of
-hours and does not report (the outcome of each update names it). To
-replace it, on that machine, as root:
+A machine joined with a `qd-node` older than the one that replaces itself
+keeps it: that node agent takes a new version only at its round of hours,
+does not report, and does not replace itself (the outcome of each update
+names it, as **legacy**). Replace it once by hand; from then on it follows
+the core by itself. On that machine, as root:
 
 ```sh
 . /etc/qd-node/qd-node.env
@@ -494,7 +598,13 @@ mv -f /usr/local/bin/qd-node.new /usr/local/bin/qd-node
 systemctl restart qd-node
 ```
 
-Its first round after that recreates the machine's containers once.
+Its first round after that recreates the machine's containers once, and
+it adds its fall back to its unit by itself.
+
+An agent older than the one that replaces itself is replaced the same
+way once: run the installer of the version installed (`install.sh
+--agent`), which puts the agent in `/var/lib/quality-data/agent/`, the
+guard in `/usr/local/lib/quality-data/` and the new unit.
 
 ## How it talks to the rest
 
@@ -513,6 +623,12 @@ installation's server**.
 
 ## Where its data lives
 
-In its own directory on the server: the installation's key and
-certificate, the state of the update in progress, the packages and the
-backups taken before each update.
+In its own directory on the server (`/var/lib/quality-data`): the
+installation's key and certificate, the state of the update in progress,
+the packages, the agents downloaded from versions
+(`updater/agents/`) and the backups taken before each update. The agent's
+own binary and its records live in `agent/`: `quality-data-agent` (the
+command `qd` and `/usr/local/bin/quality-data-agent` point to it),
+`quality-data-agent.prev` (the one before the last replacement),
+`pending` (a trial in progress), `replaced` (the last replacement) and
+`rolled-back` (the last agent that did not take over, and why).

@@ -203,6 +203,28 @@ start the service again: systemctl start quality-data-agent
 $ sudo systemctl start quality-data-agent
 ```
 
+#### `qd postgres [drop-old]`
+
+Which Docker volume holds PostgreSQL's data and, after an update that
+moved PostgreSQL to a new major (see [A new PostgreSQL
+major](#a-new-postgresql-major)), the old major's volume kept untouched:
+how many days it has been kept, and how the last upgrade ended.
+`drop-old` removes the kept volumes (and one left by an update that went
+back), never the one in use; it refuses while an update is under way,
+because going back may need them. Nothing removes them by itself: remove
+them once the new major has run long enough for you, and the disk they
+take is not needed.
+
+```console
+$ sudo qd postgres
+in use:   core_pgdata_pg17 (PostgreSQL 17) since 2027-03-02T03:14:09+00:00
+kept:     core_pgdata (PostgreSQL 16) for 21 days
+last:     Switched at 2027-03-02T03:14:09+00:00: PostgreSQL 16 → 17 by dump and reload in 4 min 12 s: 6 databases, 182 tables, 2104387 rows and 96 sequences checked equal; …
+drop:     qd postgres drop-old removes the kept and left volumes
+$ sudo qd postgres drop-old
+removed core_pgdata (PostgreSQL 16)
+```
+
 ### The organisation's configuration
 
 #### `qd config init OWNER/REPO [--replace]`
@@ -487,6 +509,46 @@ The outcome is shown by `qd status` (`why:`), on the **Updates** page
 (the cause, and the containers' lines folded below it), in the update's
 e-mail report, and in the agent's log, with one line per phase and step
 of the update (see [Logs and alerts](../../logs-and-alerts/#an-update-step-by-step)).
+
+### A new PostgreSQL major
+
+The core declares the major of the PostgreSQL it runs. When a version
+moves it to a newer major (16 to 17, say), PostgreSQL cannot open the
+old data directory, so the agent moves the data itself, after the new
+version's packages are put and before anything starts on it:
+
+1. It checks the disk: the data again in the new major plus its dump,
+   about **twice the data**, with room to spare. Without it, the update
+   is refused and the old version keeps running.
+2. It stops **every module**, so nothing writes, and starts the old major
+   alone, without a network, on its volume.
+3. It counts what that server holds, then dumps everything with
+   `pg_dumpall` (roles, passwords, every database, grants, settings) and
+   stops it. From here the old volume is never written again.
+4. It makes a **new volume** (`core_pgdata_pg17`), creates the new major's
+   cluster in it with the old one's encoding and locale and its access
+   rules, loads the dump (the first error stops it) and analyzes it.
+5. It counts again and compares: each table's rows and a checksum of
+   their contents, every sequence, the number of objects of each kind,
+   the grants, the roles and the databases. An extension created at
+   another version by the new major is only told.
+6. Only if everything is equal does it **switch**: the core's settings
+   name the new volume and PostgreSQL starts on it. Then the update goes
+   on as any other.
+
+The update's outcome says what it moved and how long it took; the
+agent's log has one line per step with its duration
+(`phase=upgrading_database`). The time is mostly the dump and the load: plan on
+minutes per gigabyte of data, during which nothing answers.
+
+If any step fails, the new volume is removed and the data stays where it
+was: the update goes back to the previous version as any failed update
+does. If the new version fails after the switch, going back points
+PostgreSQL at the **old volume** again, exactly as it was before the
+update, without restoring anything; what was written on the new major in
+those minutes stays only in its volume, which is left aside. The old
+volume is kept until a person removes it with
+[`qd postgres drop-old`](#qd-postgres-drop-old).
 
 ### Withdrawn, unsupported and urgent versions
 

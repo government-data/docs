@@ -190,8 +190,9 @@ El agente escribe una línea al empezar cada fase de una actualización
 `duration_ms`); una línea por paso, con su `duration_ms`: cada paquete
 descargado y cada imagen descargada, cada base volcada y cada volumen
 copiado, el paquete de cada módulo puesto, sus contenedores recreados,
-dejados como estaban o arrancados de nuevo, la salud del servidor
-principal, cada máquina unida que ya ejecuta la versión nueva (`machine`);
+dejados como estaban o arrancados de nuevo, cada paso de una migración
+de PostgreSQL a una versión mayor nueva (`phase="upgrading_database"`,
+`step`), la salud del servidor principal, cada máquina unida que ya ejecuta la versión nueva (`machine`);
 y el resultado (`phase="done"`, `kind`). Son decenas de líneas por
 actualización; mientras espera (trabajo en curso, máquinas que arrancan)
 escribe como mucho una línea cada 30 segundos.

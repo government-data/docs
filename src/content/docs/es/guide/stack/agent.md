@@ -65,18 +65,32 @@ falló: el módulo y el servicio, y después las últimas líneas de cada
 contenedor que falló (ver [Cuando una actualización
 falla](#cuando-una-actualización-falla)).
 
+Cuando quien publica retiró la versión instalada o terminó su soporte,
+`support:` lo dice con la versión a la que actualizar, y `urgent:` nombra
+una versión ofrecida que no espera la ventana (ver [Versiones retiradas,
+sin soporte y urgentes](#versiones-retiradas-sin-soporte-y-urgentes)):
+
+```console
+support:  WARN 1.4.1 was withdrawn by its publisher: loses rows on a reload; update to 1.4.2 (qd update)
+urgent:   1.4.2 does not wait for the window (automatic mode)
+```
+
 #### `qd doctor`
 
 Revisa lo que la instalación necesita: que el dominio y el nombre de
 máquina resuelvan, los certificados de la web e interno, que el núcleo
 responda la versión instalada de su módulo (una versión de la plataforma
 que solo cambia otros módulos deja la del núcleo como estaba), la salud de
-cada módulo; y los parches del propio servidor: `WARN` cuando necesita
+cada módulo, si la versión instalada sigue con soporte y los parches del
+propio servidor. Una revisión que falla dice `FAIL` y cómo corregirla;
+`support` dice `WARN` cuando quien publica retiró la versión instalada o
+terminó su soporte, con la versión a la que actualizar (según el índice
+que el servicio leyó en su última revisión, hace a lo sumo una hora);
+`reboot` y `security updates` dicen `WARN` cuando el servidor necesita
 reiniciar o tiene actualizaciones de seguridad pendientes, o no son
 automáticas (ver [Actualizaciones de
-seguridad](../../security-updates/)). Una revisión que
-falla dice `FAIL` y cómo corregirla. No cambia nada; código de salida 1 si
-una revisión falla (un `WARN` no).
+seguridad](../../security-updates/)). No cambia nada; código de salida 1
+si una revisión falla (un `WARN` no).
 
 ```console
 $ sudo qd doctor
@@ -88,6 +102,7 @@ PASS  core: answers 1.4.0, the installed version
 PASS  modules: every module healthy
 PASS  reboot: none pending
 WARN  security updates: 3 waiting: unattended-upgrades applies them within a day or apply them now (apt-get update && apt-get upgrade)
+PASS  support: 1.4.0 is supported until 2027-06-30
 ```
 
 #### `qd check [--download]`
@@ -198,6 +213,58 @@ restored: a person retried the restore after it went critical. The backup taken 
 start the service again: systemctl start quality-data-agent
 $ sudo systemctl start quality-data-agent
 ```
+
+#### `qd postgres [drop-old]`
+
+Qué volumen de Docker guarda los datos de PostgreSQL y, después de una
+actualización que llevó PostgreSQL a una versión mayor nueva (ver [Una
+versión mayor nueva de PostgreSQL](#una-versión-mayor-nueva-de-postgresql)),
+el volumen de la versión anterior, guardado sin tocar: cuántos días lleva
+guardado y cómo terminó la última migración. `drop-old` borra los
+volúmenes guardados (y el que dejó una actualización que volvió atrás),
+nunca el que está en uso; se niega mientras haya una actualización en
+curso, porque volver atrás puede necesitarlos. Nada los borra solo:
+bórralos cuando la versión nueva lleve corriendo el tiempo que consideres
+y el disco que ocupan haga falta.
+
+```console
+$ sudo qd postgres
+in use:   core_pgdata_pg17 (PostgreSQL 17) since 2027-03-02T03:14:09+00:00
+kept:     core_pgdata (PostgreSQL 16) for 21 days
+last:     Switched at 2027-03-02T03:14:09+00:00: PostgreSQL 16 → 17 by dump and reload in 4 min 12 s: 6 databases, 182 tables, 2104387 rows and 96 sequences checked equal; …
+drop:     qd postgres drop-old removes the kept and left volumes
+$ sudo qd postgres drop-old
+removed core_pgdata (PostgreSQL 16)
+```
+
+### Respaldar
+
+Qué guarda un respaldo, cómo guardar cada respaldo fuera del servidor y
+cómo restaurar en un servidor nuevo está en
+[Respaldos y recuperación](../../backups/).
+
+#### `qd backup [now]`, `status`, `list`, `verify NOMBRE`
+
+Un respaldo ahora, como el de antes de una actualización, y luego su copia
+fuera del servidor si hay un destino definido; mientras el servicio corre,
+el servicio lo toma en su siguiente ronda. `status` muestra el destino, el
+id de la llave y qué respaldos están copiados; `list` las copias en el
+bucket; `verify` lee una y la revisa.
+
+#### `qd backup remote set|check`, `qd backup key show|import`
+
+El bucket compatible con S3 al que van las copias (el secreto de su llave
+de acceso se lee de la entrada estándar) y la llave con que se cifran:
+`show` la imprime, para guardarla fuera del servidor; `import` la recibe
+en un servidor nuevo.
+
+#### `qd restore --from-remote NOMBRE`
+
+Devuelve una copia de fuera del servidor, casi siempre a un servidor nuevo
+instalado con la versión de la copia y los mismos nombres, con el servicio
+detenido: la copia se lee y se revisa, se restauran cada base de datos,
+volumen y llave, la CA restaurada firma de nuevo la máquina y el agente, y
+arrancan los módulos.
 
 ### La configuración de la organización
 
@@ -492,6 +559,81 @@ contenedores), en el informe por correo de la actualización y en el log
 del agente, con una línea por fase y por paso de la actualización (ver
 [Logs y alertas](../../logs-and-alerts/#una-actualización-paso-a-paso)).
 
+### Una versión mayor nueva de PostgreSQL
+
+El core declara la versión mayor del PostgreSQL que corre. Cuando una
+versión la sube (de 16 a 17, por ejemplo), PostgreSQL no puede abrir el
+directorio de datos anterior, así que el agente mueve los datos él mismo,
+después de poner los paquetes de la versión nueva y antes de arrancar nada
+sobre ella:
+
+1. Revisa el disco: los datos otra vez en la versión nueva más su volcado,
+   cerca del **doble de los datos**, con margen. Si no alcanza, rechaza la
+   actualización y la versión anterior sigue corriendo.
+2. Detiene **todos los módulos**, para que nada escriba, y arranca la
+   versión anterior sola, sin red, sobre su volumen.
+3. Cuenta lo que tiene ese servidor, lo vuelca entero con `pg_dumpall`
+   (roles, contraseñas, todas las bases de datos, permisos, ajustes) y lo
+   detiene. Desde aquí el volumen anterior no se vuelve a escribir.
+4. Crea un **volumen nuevo** (`core_pgdata_pg17`), crea en él el clúster
+   de la versión nueva con la codificación, la configuración regional y
+   las reglas de acceso del anterior, carga el volcado (el primer error lo
+   detiene) y lo analiza.
+5. Cuenta otra vez y compara: las filas de cada tabla y una suma de
+   verificación de su contenido, cada secuencia, cuántos objetos hay de
+   cada tipo, los permisos, los roles y las bases de datos. Una extensión
+   que la versión nueva crea en otra versión solo se informa.
+6. Solo si todo es igual **cambia**: los ajustes del core nombran el
+   volumen nuevo y PostgreSQL arranca sobre él. Después la actualización
+   sigue como cualquier otra.
+
+El resultado de la actualización dice qué movió y cuánto tardó; el log del
+agente tiene una línea por paso con su duración
+(`phase=upgrading_database`). El tiempo es sobre todo el volcado y la carga:
+cuenta con minutos por gigabyte de datos, durante los que nada responde.
+
+Si falla cualquier paso, el volumen nuevo se borra y los datos quedan
+donde estaban: la actualización vuelve a la versión anterior como
+cualquier actualización fallida. Si la versión nueva falla después del
+cambio, volver atrás apunta PostgreSQL otra vez al **volumen anterior**,
+exactamente como estaba antes de la actualización, sin restaurar nada; lo
+que se escribió en la versión nueva en esos minutos queda solo en su
+volumen, que se deja aparte. El volumen anterior se guarda hasta que una
+persona lo borra con [`qd postgres drop-old`](#qd-postgres-drop-old).
+
+### Versiones retiradas, sin soporte y urgentes
+
+Quien publica puede **retirar** una versión (`qsdk withdraw`, abajo) o
+fijar su **último día de soporte** (`qsdk support`). El agente lee ambas
+cosas en el índice firmado en cada revisión (cada hora, o al momento con
+`qd update` o `qd check`):
+
+- Una versión retirada **no se vuelve a ofrecer**, ni la toma una
+  instalación nueva, aunque se la nombre.
+- A una instalación que **corre** una versión retirada se le avisa: `qd
+  status` (`support:`), `qd doctor` (`WARN support`), la página
+  **Actualizaciones** y el aviso sobre todas las pantallas para los
+  administradores, con el motivo de quien publica y la versión más nueva a
+  la que puede actualizar. Esa versión se le ofrece aunque su despliegue
+  gradual todavía no la alcance.
+- Una versión pasado su último día de soporte queda **sin soporte**: se
+  avisa igual, como advertencia. Se sigue ofreciendo como paso hacia una
+  versión más nueva.
+- Una versión **urgente** (quien publica la marca así), y toda
+  actualización que sale de una versión retirada, no espera: en modo
+  **Automática** empieza en la siguiente ronda, fuera de la ventana y
+  aunque haya una programación por correr pronto. Igual espera a que
+  termine lo que corre y respalda antes. Nunca pasa por encima de una
+  persona: en modo **Con aprobación** o **Manual** la espera, como cuando un
+  administrador pausó las actualizaciones o la versión ya falló aquí una
+  vez.
+
+Antes de drenar nada, el agente también revisa que cada módulo de la
+versión nueva acepte el núcleo que esa versión trae (el `requires.core` de
+su manifiesto, como hace `qd module add`). Si uno no lo acepta, no se toca
+nada y el resultado nombra el módulo, las versiones del núcleo que acepta
+y la que recibiría.
+
 Cuándo se instalan las actualizaciones, con aprobación, automáticamente
 dentro de una ventana o a mano en el servidor, se elige en la aplicación,
 como se describe en [Correo, inicio de sesión y
@@ -528,8 +670,59 @@ máquina.
 
 `qsdk` es una línea de comandos aparte, para quien publica versiones y
 maneja los enrolamientos: firma la solicitud de enrolamiento de una
-instalación, revoca una instalación y publica un módulo. **Nunca corre en
-el servidor de una instalación.**
+instalación, revoca una instalación, publica una versión de la plataforma,
+y retira una o fija el fin de su soporte. **Nunca corre en el servidor de
+una instalación.** Las credenciales de AWS vienen del entorno (el rol de
+publicación).
+
+### `qsdk withdraw`
+
+```sh
+qsdk withdraw --channel stable --bucket BUCKET --region REGION --kms-key KEY \
+  [--index-key index-key.pem] --reason "pierde filas al recargar" [--purge] 1.4.1
+```
+
+Saca del canal una versión publicada. Su entrada queda en el índice
+firmado, marcada **retirada** con el motivo y **pausada**, así que los
+agentes de cualquier edad la saltan; el índice siguiente se firma con la
+llave de KMS y se verifica con la llave del índice antes de escribirlo.
+Desde entonces:
+
+- a ninguna instalación se le ofrece, y `qsdk publish` rechaza su número:
+  publica el arreglo con una versión nueva;
+- a las instalaciones que la corren se les avisa en su siguiente revisión,
+  con el motivo y la versión a la que ir (ver [Versiones retiradas, sin
+  soporte y urgentes](#versiones-retiradas-sin-soporte-y-urgentes)).
+
+Con `--purge`, después se borran sus paquetes que ninguna versión todavía
+ofrecida nombra (un paquete compartido con otra versión se conserva y se
+lista). El bucket guarda los paquetes borrados como versiones antiguas 30
+días. Una instalación que corre una versión purgada no puede añadir un
+módulo en esa versión: primero actualiza. Corrido de nuevo sobre una
+versión retirada, `withdraw --purge` solo purga.
+
+```console
+index     index/stable.json sequence 14, 1.4.1 withdrawn and paused, signed and verified
+package   packages/core/1.4.1.tar.gz (deleted)
+package   packages/docs/0.8.3.tar.gz (kept: a version still offered names it)
+```
+
+### `qsdk support`
+
+```sh
+qsdk support --channel stable --bucket BUCKET --region REGION --kms-key KEY \
+  [--index-key index-key.pem] --until 2027-06-30 1.4.0
+```
+
+Fija el **último día de soporte** de la versión (UTC), o lo quita con
+`--until none`. Desde el día siguiente, a las instalaciones que la corren
+se les avisa que no tiene soporte y que actualicen. El archivo de una
+versión también puede traerlo al publicarla
+(`supported_until = "2027-06-30"`).
+
+Retirar y terminar el soporte solo cambian el índice firmado: un agente
+más viejo lo sigue leyendo, salta una versión retirada (está pausada) e
+ignora lo que no conoce.
 
 ## Dónde quedan sus datos
 

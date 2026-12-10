@@ -181,6 +181,7 @@ export default defineConfig({
           items: [
             "guide/install",
             "guide/stack/agent",
+            "guide/backups",
             "guide/logs-and-alerts",
             "guide/security-updates",
           ],

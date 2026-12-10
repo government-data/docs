@@ -108,10 +108,20 @@ one by itself. It restarts only the parts that changed; when the version
 changes a part that runs on a joined machine (the lake, a Trino worker),
 it is not installed until that machine runs it healthy, and if it cannot,
 it goes back there too. While a part restarts, that part does not
-respond. If **Updates** says
+respond. A version that moves PostgreSQL to a new major stops everything
+while the agent moves the data and checks it, minutes per gigabyte (see
+[A new PostgreSQL major](../stack/agent/#a-new-postgresql-major)). If **Updates** says
 _It failed and could not go back_, Quality Data is stopped: tell whoever
 supports your installation, who fixes the cause and runs
 [`qd restore`](../stack/agent/#qd-restore-backup) on the server.
+
+When the publisher **withdrew** the installed version, or its **support**
+ended, **Updates** says so under **Support**, with the reason and the
+version to update to, and a notice above every screen reminds
+administrators; update as soon as you can. A version marked **urgent**
+installs by itself without waiting for the window in **Automatic** mode;
+with **With approval** or **Manual**, install it yourself (see [Withdrawn,
+unsupported and urgent versions](../stack/agent/#withdrawn-unsupported-and-urgent-versions)).
 
 - **Now:** choose **Update now**, read the dialog and choose **Update**.
   **You should see** _Request sent: it starts in less than a minute_, and

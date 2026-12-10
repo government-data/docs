@@ -110,6 +110,10 @@ sudo ./install.sh --code CODIGO \
   nombre IANA, como `America/Bogota` o `UTC`); `--install-docker` instala
   Docker en Ubuntu 24.04 o 22.04 o Debian 12 si el servidor no lo tiene.
   Las tres son opcionales.
+- El instalador configura las actualizaciones automáticas de seguridad
+  del servidor (solo el origen de seguridad, sin reinicio automático, sin
+  tocar Docker; ver [Actualizaciones de seguridad](../security-updates/));
+  `--security-updates off` las deja a tus propias herramientas.
 - La primera vez se detiene con código de salida 10 e imprime la
   solicitud de certificado del servidor. La firmas en tu
   máquina (`qsdk sign-enrolment`) y corres el mismo comando otra vez agregando `--certificate certificate.pem`.

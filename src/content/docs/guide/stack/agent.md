@@ -68,9 +68,12 @@ module and service, and then the last lines of each container that failed
 Checks what the installation needs: the domain and the machine name
 resolve, the web's and the internal certificates, the core answering its
 module's installed version (a platform version that changes only other
-modules leaves the core's as it was), every module's health. A check that fails says `FAIL`
+modules leaves the core's as it was), every module's health; and the
+server's own patches: `WARN` when it needs a reboot or has security
+updates waiting, or they are not automatic (see [Security
+updates](../../security-updates/)). A check that fails says `FAIL`
 and how to put it right. Changes nothing; exit status 1 when a check
-fails.
+fails (a `WARN` does not).
 
 ```console
 $ sudo qd doctor
@@ -80,6 +83,8 @@ PASS  web certificate: the installation's CA: browsers need that CA trusted (ca.
 PASS  internal certificate: in place (qd renew renews it when due)
 PASS  core: answers 1.4.0, the installed version
 PASS  modules: every module healthy
+PASS  reboot: none pending
+WARN  security updates: 3 waiting: unattended-upgrades applies them within a day or apply them now (apt-get update && apt-get upgrade)
 ```
 
 #### `qd check [--download]`

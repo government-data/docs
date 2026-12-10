@@ -184,6 +184,7 @@ export default defineConfig({
             "guide/backups",
             "guide/logs-and-alerts",
             "guide/security-updates",
+            "guide/release-origin",
           ],
         },
         {

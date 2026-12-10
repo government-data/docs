@@ -1,0 +1,48 @@
+---
+// The public site's theme before the page paints, in place of Starlight's
+// ThemeProvider: light until the reader chooses. Starlight keeps the choice
+// in `starlight-theme` (light, dark, or empty for the system's); a key never
+// written (null) is the light theme here, not the system's, as Starlight
+// would. The installation keeps Starlight's own: there the core's shell owns
+// the same key and its empty value follows the system, as the shell does.
+import { Icon } from "@astrojs/starlight/components";
+---
+
+{/* Inlined, as Starlight's, so the page never shows the other theme first. */}
+<script is:inline>
+  window.StarlightThemeProvider = (() => {
+    let stored = null;
+    try {
+      stored = localStorage.getItem("starlight-theme");
+    } catch {}
+    const chosen = stored === null ? "light" : stored || "auto";
+    const shown =
+      chosen === "auto"
+        ? window.matchMedia("(prefers-color-scheme: light)").matches
+          ? "light"
+          : "dark"
+        : chosen;
+    document.documentElement.dataset.theme = shown === "light" ? "light" : "dark";
+    return {
+      chosen,
+      updatePickers(theme = chosen) {
+        document.querySelectorAll("starlight-theme-select").forEach((picker) => {
+          const select = picker.querySelector("select");
+          if (select) select.value = theme;
+          const tmpl = document.querySelector("#theme-icons");
+          const newIcon = tmpl && tmpl.content.querySelector("." + theme);
+          if (newIcon) {
+            const oldIcon = picker.querySelector("svg.label-icon");
+            if (oldIcon) oldIcon.replaceChildren(...newIcon.cloneNode(true).childNodes);
+          }
+        });
+      },
+    };
+  })();
+</script>
+
+<template id="theme-icons">
+  <Icon name="sun" class="light" />
+  <Icon name="moon" class="dark" />
+  <Icon name="laptop" class="auto" />
+</template>

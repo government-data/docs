@@ -1,0 +1,82 @@
+---
+// The public site's theme selector, in place of Starlight's: light, dark or
+// the system's, in the page's language (Starlight's own texts). Light until
+// the reader chooses: ThemeProvider.astro applies it before the page paints;
+// this only shows it and stores a choice. Starlight's selector would store
+// "the system's" on the first visit, so the light default would not hold.
+import Select from "@astrojs/starlight/components/Select.astro";
+---
+
+<starlight-theme-select>
+  <Select
+    icon="sun"
+    label={Astro.locals.t("themeSelect.accessibleLabel")}
+    options={[
+      { label: Astro.locals.t("themeSelect.light"), selected: true, value: "light" },
+      { label: Astro.locals.t("themeSelect.dark"), selected: false, value: "dark" },
+      { label: Astro.locals.t("themeSelect.auto"), selected: false, value: "auto" },
+    ]}
+    width="6.25em"
+  />
+</starlight-theme-select>
+
+{/* Inlined, as Starlight's: the selector shows the choice before it paints. */}
+<script is:inline>
+  StarlightThemeProvider.updatePickers();
+</script>
+
+<script>
+  declare const StarlightThemeProvider: { updatePickers(theme?: string): void };
+  type Theme = "auto" | "dark" | "light";
+  const storageKey = "starlight-theme";
+
+  /** The choice: never made (null) is light; empty is the system's. */
+  function loadTheme(): Theme {
+    let v: string | null = null;
+    try {
+      v = localStorage.getItem(storageKey);
+    } catch {
+      // No storage: the default.
+    }
+    if (v === null) return "light";
+    return v === "light" || v === "dark" ? v : "auto";
+  }
+
+  const system = (): "light" | "dark" =>
+    matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+
+  function show(theme: Theme): void {
+    StarlightThemeProvider.updatePickers(theme);
+    document.documentElement.dataset.theme = theme === "auto" ? system() : theme;
+  }
+
+  function choose(theme: Theme): void {
+    try {
+      localStorage.setItem(storageKey, theme === "auto" ? "" : theme);
+    } catch {
+      // Without storage, it lasts until the next page.
+    }
+    show(theme);
+  }
+
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+    if (loadTheme() === "auto") show("auto");
+  });
+  // Chosen in another tab of the site: this one follows.
+  addEventListener("storage", (e) => {
+    if (e.key === storageKey || e.key === null) show(loadTheme());
+  });
+
+  class QdThemeSelect extends HTMLElement {
+    constructor() {
+      super();
+      show(loadTheme());
+      this.querySelector("select")?.addEventListener("change", (e) => {
+        const v = (e.currentTarget as HTMLSelectElement).value;
+        choose(v === "light" || v === "dark" ? v : "auto");
+      });
+    }
+  }
+  if (!customElements.get("starlight-theme-select"))
+    customElements.define("starlight-theme-select", QdThemeSelect);
+</script>

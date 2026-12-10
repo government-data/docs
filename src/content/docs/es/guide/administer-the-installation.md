@@ -113,11 +113,23 @@ vuelve sola a la anterior. Solo reinicia las partes que cambiaron; si la
 versión cambia una parte que corre en una máquina unida (el lago, un
 trabajador de Trino), no se da por instalada hasta que esa máquina la
 corre sana, y si no lo logra vuelve atrás también ahí. Mientras reinicia
-una parte, esa parte no responde. Si
+una parte, esa parte no responde. Una versión que sube PostgreSQL a una
+versión mayor nueva detiene todo mientras el agente mueve los datos y los
+revisa, minutos por gigabyte (ver [Una versión mayor nueva de
+PostgreSQL](../stack/agent/#una-versión-mayor-nueva-de-postgresql)). Si
 **Actualizaciones** dice _Falló y no pudo volver atrás_, Quality Data
 queda detenida: avisa a quien da soporte a tu instalación, que corrige la
 causa y corre [`qd restore`](../stack/agent/#qd-restore-respaldo) en el
 servidor.
+
+Cuando quien publica **retiró** la versión instalada, o terminó su
+**soporte**, **Actualizaciones** lo dice en **Soporte**, con el motivo y la
+versión a la que actualizar, y un aviso sobre todas las pantallas lo
+recuerda a los administradores; actualiza cuanto antes. Una versión marcada
+**urgente** se instala sola sin esperar la ventana en modo **Automática**;
+en modo **Con aprobación** o **Manual**, instálala tú (ver [Versiones
+retiradas, sin soporte y
+urgentes](../stack/agent/#versiones-retiradas-sin-soporte-y-urgentes)).
 
 - **Ahora:** elige **Actualizar ahora**, lee el diálogo y elige
   **Actualizar**. **Deberías ver** _Pedido enviado: empieza en menos de un

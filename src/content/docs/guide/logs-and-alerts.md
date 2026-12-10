@@ -182,8 +182,9 @@ The agent writes one line when each phase of an update begins (`phase`:
 `duration_ms`); one line per step, with its `duration_ms`: each package
 downloaded and each image pulled, each database dumped and each volume
 copied, each module's package put, its containers recreated, kept or
-started again, the master's health, each joined machine running the new
-version (`machine`); and the outcome (`phase="done"`, `kind`). Tens of
+started again, each step of a PostgreSQL major upgrade
+(`phase="upgrading_database"`, `step`), the master's health, each joined
+machine running the new version (`machine`); and the outcome (`phase="done"`, `kind`). Tens of
 lines per update; while it waits (work still running, machines still
 starting) at most one line every 30 seconds.
 

@@ -98,10 +98,11 @@ propio servidor. Una revisión que falla dice `FAIL` y cómo corregirla;
 `support` dice `WARN` cuando quien publica retiró la versión instalada o
 terminó su soporte, con la versión a la que actualizar (según el índice
 que el servicio leyó en su última revisión, hace a lo sumo una hora);
-`reboot` y `security updates` dicen `WARN` cuando el servidor necesita
-reiniciar o tiene actualizaciones de seguridad pendientes, o no son
-automáticas (ver [Actualizaciones de
-seguridad](../../security-updates/)). No cambia nada; código de salida 1
+`docker`, `reboot` y `security updates` dicen `WARN`, para TI del
+servidor (las actualizaciones de su sistema operativo son de TI), cuando
+Docker está fuera de las versiones soportadas, el servidor necesita
+reiniciar o tiene actualizaciones de seguridad pendientes (ver
+[Actualizaciones de seguridad](../../security-updates/)). No cambia nada; código de salida 1
 si una revisión falla (un `WARN` no).
 
 ```console
@@ -112,8 +113,9 @@ PASS  web certificate: the installation's CA: browsers need that CA trusted (ca.
 PASS  internal certificate: in place (qd renew renews it when due)
 PASS  core: answers 1.4.0, the installed version
 PASS  modules: every module healthy
+PASS  docker: Docker Engine 29.10.0, Compose 5.8.0
 PASS  reboot: none pending
-WARN  security updates: 3 waiting: unattended-upgrades applies them within a day or apply them now (apt-get update && apt-get upgrade)
+WARN  security updates: 3 OS security update(s) waiting, for IT to apply (managed by your IT's process, not by Quality Data)
 PASS  support: 1.4.0 is supported until 2027-06-30
 ```
 

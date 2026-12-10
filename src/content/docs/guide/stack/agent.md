@@ -95,9 +95,10 @@ the installed version is still supported, and the server's own patches.
 A check that fails says `FAIL` and how to put it right; `support` says
 `WARN` when the publisher withdrew the installed version or its support
 ended, with the version to update to (as the service read the index at
-its last check, at most an hour ago); `reboot` and `security updates`
-say `WARN` when the server needs a reboot or has security updates
-waiting, or they are not automatic (see [Security
+its last check, at most an hour ago); `docker`, `reboot` and `security
+updates` say `WARN`, for the server's IT (its operating system updates are
+IT's), when Docker is outside the supported versions, the server needs a
+reboot or has security updates waiting (see [Security
 updates](../../security-updates/)). Changes nothing; exit status 1 when a
 check fails (a `WARN` does not).
 
@@ -109,8 +110,9 @@ PASS  web certificate: the installation's CA: browsers need that CA trusted (ca.
 PASS  internal certificate: in place (qd renew renews it when due)
 PASS  core: answers 1.4.0, the installed version
 PASS  modules: every module healthy
+PASS  docker: Docker Engine 29.10.0, Compose 5.8.0
 PASS  reboot: none pending
-WARN  security updates: 3 waiting: unattended-upgrades applies them within a day or apply them now (apt-get update && apt-get upgrade)
+WARN  security updates: 3 OS security update(s) waiting, for IT to apply (managed by your IT's process, not by Quality Data)
 PASS  support: 1.4.0 is supported until 2027-06-30
 ```
 

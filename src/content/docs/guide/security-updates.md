@@ -1,14 +1,14 @@
 ---
 title: Vulnerabilities and security updates
-description: For whoever supports an installation or publishes its versions, how the platform keeps its images and its servers patched, the vulnerability scan every version passes before it is published, the servers' automatic security updates, and what qd doctor says when a reboot or an update is pending.
+description: For whoever supports an installation or publishes its versions, how the platform keeps its images patched, the vulnerability scan every version passes before it is published, why the servers' operating system updates belong to IT, what qd doctor reports to IT, and what to watch when IT updates Docker or reboots a server.
 sidebar:
   label: Security updates
 ---
 
 **For** whoever supports an installation (a shell on its servers) and
 whoever publishes its versions. **At the end** you know what is checked
-before a version reaches an installation, what the servers patch by
-themselves, and what is left for you to do.
+before a version reaches an installation, what the platform reports about
+its servers, and what is left to the company's IT.
 
 ## Two layers
 
@@ -16,8 +16,10 @@ themselves, and what is left for you to do.
   ships, such as PostgreSQL, Traefik, Trino or Grafana) are checked for
   known vulnerabilities before a version is published, and again in each
   module's CI.
-- **The servers' operating system** applies its own security updates every
-  day, by itself, without restarting.
+- **The servers' operating system** (its packages, its kernel, Docker
+  itself) is patched by the company's IT, with its own process: the
+  platform does not install, configure or apply operating system updates.
+  It reports what it sees so IT can act.
 
 ## Images: scanned before a version is published
 
@@ -69,43 +71,60 @@ with `cargo deny`, npm with `pnpm audit`, Python with `pip-audit`), and
 Renovate proposes the updates, grouped once a week, and a security fix at
 once; none is merged by itself.
 
-## Servers: automatic security updates
+## Servers: the operating system is IT's
 
 The installer (`install.sh`, on the main server) and the join command (on
-every joined machine) set up the operating system's own security updates
-on Ubuntu and Debian:
+every joined machine) do not touch the operating system's updates: no
+`unattended-upgrades`, no apt or `needrestart` settings, no package held.
+The only thing they install from apt is Docker, and only when asked
+(`--install-docker`, on a server without it), at the versions they pin.
 
-- **Security updates only**, from the distribution's security origin, once
-  a day (`unattended-upgrades`). Other updates are yours, in a maintenance
-  window.
-- **No automatic reboot.** An update that needs one (a new kernel or C
-  library) waits for you; `qd doctor` says so.
-- **Docker never moves by itself.** Docker's packages (the engine, its
-  command line, containerd and the Compose plugin, also the distribution's
-  `docker.io`, `containerd` and `runc`) are left out of the automatic
-  updates; those the installer installed are held at the versions it pins.
-  A restart of Docker would stop every service of the platform.
-- The settings are in `/etc/apt/apt.conf.d/52quality-data-security-updates`.
+Security updates, other updates, reboots and Docker's own upgrades follow
+the company's process (its patching tool, its maintenance windows). Older
+commands that still carry `--security-updates on|off` (installer) or
+`QD_JOIN_SECURITY_UPDATES` (join command) keep working: the option is
+ignored, with a one-line notice.
 
-A server patched by the company's own tools keeps them: run the installer
-with `--security-updates off`, or the join command with
-`QD_JOIN_SECURITY_UPDATES=off` set. On another distribution the
-installer says the updates are yours and changes nothing.
+## What qd doctor reports to IT
 
-## What qd doctor says
+`sudo qd doctor` on the main server adds three lines for IT. They are
+information: they say `WARN` at most, never `FAIL`, and the platform
+applies nothing.
 
-`sudo qd doctor` on the main server adds two lines:
-
+- **docker**: WARN when the Docker Engine or its Compose plugin is older
+  than the supported one (Engine 29.4.1, Compose 5.1.3) or of another
+  major version than the one the platform is verified with (Engine 29.x,
+  Compose 5.x), or when Docker does not answer. An operating system
+  upgrade that moves Docker out of that range shows here.
 - **reboot**: WARN when an update asked for a restart
-  (`/var/run/reboot-required`), naming the packages that asked. Restart
-  the server in a maintenance window: the platform's services start again
-  by themselves.
+  (`/var/run/reboot-required`), naming the packages that asked, for IT to
+  schedule.
 - **security updates**: WARN when security updates are waiting (counted
-  from what apt would install now), or when they are not automatic on this
-  server. They apply within a day; to apply them at once:
-  `sudo apt-get update && sudo apt-get upgrade`.
+  from what apt would install now, with the package lists the server has),
+  for IT to apply.
 
-A WARN does not make `qd doctor` fail; only a FAIL does.
+On a server without apt, `security updates` says it was not checked.
+Joined machines are not reported by `qd doctor` yet: check them with the
+same commands on each machine (`docker version`, `ls
+/var/run/reboot-required`, `apt list --upgradable`).
+
+## When IT updates Docker or reboots a server
+
+- **Reboot**: the agent (`quality-data-agent.service`, main server) and the
+  node agent (`qd-node.service`, joined machines) are systemd services
+  enabled at boot, started after Docker. The platform's containers have
+  `restart: unless-stopped`, so Docker starts them again when it comes
+  back. Reboot in a maintenance window, outside the cuts' schedules: while
+  the main server is down the web, the APIs and the schedules stop, and
+  work under way is interrupted. Reboot joined machines one at a time;
+  while the lake's machine is down nothing reads or writes the lake.
+- **Docker upgrade**: restarting Docker stops every container of that
+  server until it is back (`systemctl restart docker` or a package
+  upgrade's restart). Keep Docker's enabled at boot (`systemctl is-enabled
+  docker`), stay on the supported major version, and run `sudo qd doctor`
+  afterwards: `docker` and `modules` should say `PASS`.
+- A container stopped by hand (`docker stop`) stays stopped after a
+  restart of Docker: `restart: unless-stopped` honours it.
 
 ## Where next
 

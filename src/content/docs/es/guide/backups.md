@@ -68,7 +68,11 @@ sin que tengas que configurar nada:
   contra la lista de **certificados revocados** que el núcleo entrega a
   cada máquina del lago (se vuelve a leer antes de un minuto tras un
   cambio). Sin esa lista el camino rechaza a todos, así que el
-  certificado de un maestro perdido nunca se cuela.
+  certificado de un maestro perdido nunca se cuela. La lista nombra
+  seriales y también máquinas que el núcleo firmó de nuevo (la máquina y
+  el agente de un maestro restaurado): todo certificado de esa máquina
+  que empiece antes del nuevo se rechaza, también uno que el núcleo
+  restaurado nunca vio.
 
 El bucket está bajo **S3 Object Lock, modo COMPLIANCE, 30 días**: cada
 versión de una copia se conserva al menos 30 días desde que se escribió,
@@ -212,13 +216,22 @@ Cuando se pierde el maestro y no la máquina del lago:
    Un kit de otra instalación, máquina o dominio, o una copia sellada con
    otra llave, se rechaza antes de instalar nada.
 
-   El servidor nuevo recibe un certificado de agente nuevo, y el del kit
-   (el del maestro perdido) queda **revocado**: el núcleo registra su
-   serial, lo rechaza desde entonces y lo entrega a las máquinas del lago,
-   cuya puerta lo rechaza en el camino de los respaldos antes de dos
-   minutos. El usuario del lago de los respaldos conserva su nombre con un
-   secreto nuevo. Así, quien tenga el kit anterior ya no llega a las
-   copias.
+   El servidor nuevo recibe un certificado de agente y uno de máquina
+   nuevos, y **todo certificado del maestro perdido queda revocado**: el
+   del kit, y también cualquiera que el maestro perdido obtuvo después de
+   tomada la copia que restauraste (una renovación entre la copia y la
+   pérdida), que el núcleo restaurado nunca vio. El núcleo registra, para
+   la máquina del maestro y su agente, que todo certificado firmado antes
+   de los nuevos está revocado, los rechaza desde entonces y lo entrega a
+   cada máquina: antes de dos minutos la puerta del lago los rechaza en el
+   camino de los respaldos, y las puertas de la observabilidad (los envíos
+   y lecturas de Loki y Mimir, el receptor OTLP de Alloy) y los puertos de
+   métricas de los servicios también. Los certificados del servidor nuevo,
+   y sus renovaciones posteriores, pasan. El usuario del lago de los
+   respaldos conserva su nombre con un secreto nuevo. Así, quien tenga el
+   kit anterior, o un certificado sacado del servidor perdido, ya no llega
+   a las copias ni envía o lee los registros y métricas de la
+   instalación.
 
 4. Comprueba con `qd doctor`. Las máquinas unidas (el lago, los workers
    de Trino) siguen funcionando sin volver a unirse: confían en la misma

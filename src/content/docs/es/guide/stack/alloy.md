@@ -43,6 +43,13 @@ traiga demasiadas muestras o etiquetas. Un servicio con la etiqueta
 | -------------------------------------- | --------------------------------------------------------------------- |
 | Loki, Mimir                            | Les envía por HTTPS con el certificado del servidor (ver [TLS mutuo](../mtls/)) |
 | Las métricas de los servicios          | Las lee con el certificado del servidor                               |
+| Los contenedores del servidor          | Envían métricas OTLP (las del lago) a una pequeña puerta junto a Alloy, que exige un certificado de la instalación no revocado y se las pasa a Alloy por el loopback del servidor |
+
+El receptor de Alloy, los puertos de métricas de los servicios y la puerta
+delante de Loki y Mimir rechazan un certificado que la instalación revocó
+(uno reemplazado, o el de un maestro perdido tras una
+[restauración](../../backups/)), según la lista que el núcleo entrega a
+cada servidor: rechazado antes de dos minutos desde la revocación.
 
 ## Dónde quedan sus datos
 

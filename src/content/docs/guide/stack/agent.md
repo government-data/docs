@@ -189,6 +189,32 @@ start the service again: systemctl start quality-data-agent
 $ sudo systemctl start quality-data-agent
 ```
 
+### Back up
+
+What a backup holds, how to keep every backup off the server and how to
+restore on a new server are in [Backups and recovery](../../backups/).
+
+#### `qd backup [now]`, `status`, `list`, `verify NAME`
+
+A backup now, as the one before an update, then its off-host copy when a
+target is set; while the service runs, the service takes it at its next
+round. `status` shows the target, the key's id and which backups are
+copied; `list` the copies in the bucket; `verify` reads one back and
+checks it.
+
+#### `qd backup remote set|check`, `qd backup key show|import`
+
+The S3-compatible bucket the copies go to (its access key's secret read
+from standard input) and the key they are encrypted with: `show` prints
+it, to keep off the server; `import` takes it on a new server.
+
+#### `qd restore --from-remote NAME`
+
+Puts an off-host copy back, most often on a new server installed at the
+copy's version with the same names, the service stopped: the copy read
+back and checked, every database, volume and key restored, the machine
+and the agent signed again by the restored CA, the modules started.
+
 ### The organisation's configuration
 
 #### `qd config init OWNER/REPO [--replace]`

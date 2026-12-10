@@ -194,6 +194,35 @@ start the service again: systemctl start quality-data-agent
 $ sudo systemctl start quality-data-agent
 ```
 
+### Respaldar
+
+Qué guarda un respaldo, cómo guardar cada respaldo fuera del servidor y
+cómo restaurar en un servidor nuevo está en
+[Respaldos y recuperación](../../backups/).
+
+#### `qd backup [now]`, `status`, `list`, `verify NOMBRE`
+
+Un respaldo ahora, como el de antes de una actualización, y luego su copia
+fuera del servidor si hay un destino definido; mientras el servicio corre,
+el servicio lo toma en su siguiente ronda. `status` muestra el destino, el
+id de la llave y qué respaldos están copiados; `list` las copias en el
+bucket; `verify` lee una y la revisa.
+
+#### `qd backup remote set|check`, `qd backup key show|import`
+
+El bucket compatible con S3 al que van las copias (el secreto de su llave
+de acceso se lee de la entrada estándar) y la llave con que se cifran:
+`show` la imprime, para guardarla fuera del servidor; `import` la recibe
+en un servidor nuevo.
+
+#### `qd restore --from-remote NOMBRE`
+
+Devuelve una copia de fuera del servidor, casi siempre a un servidor nuevo
+instalado con la versión de la copia y los mismos nombres, con el servicio
+detenido: la copia se lee y se revisa, se restauran cada base de datos,
+volumen y llave, la CA restaurada firma de nuevo la máquina y el agente, y
+arrancan los módulos.
+
 ### La configuración de la organización
 
 #### `qd config init DUEÑO/REPO [--replace]`

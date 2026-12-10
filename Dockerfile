@@ -21,7 +21,15 @@ COPY src ./src
 COPY scripts/check-images.mjs ./scripts/
 RUN pnpm run build
 
-FROM nginxinc/nginx-unprivileged:1.28-alpine@sha256:7377697a821c131a924a7105fafbe7414db4e9fcc77a6f08f776f33f141ec3f8 AS runtime
+FROM nginxinc/nginx-unprivileged:1.31-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e AS runtime
+# nginx's mainline line: the stable 1.28 and 1.30 images still carry an nginx
+# with CRITICAL fixes only in later releases. Alpine's packages with fixes the
+# base has not taken yet (brotli-libs, libssl3/libcrypto3 when found): the
+# system upgraded from the base's Alpine release, as root, then back to the
+# image's non-root user (nginx.org's nginx stays the base's).
+USER root
+RUN apk upgrade --no-cache
+USER 101
 # Owned by the image's non-root user (uid 101), which reads them.
 COPY --chown=nginx:nginx infra/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --chown=nginx:nginx infra/headers.inc /etc/nginx/conf.d/headers.inc

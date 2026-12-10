@@ -1,14 +1,14 @@
 ---
 title: Vulnerabilidades y actualizaciones de seguridad
-description: "Para quien da soporte a una instalación o publica sus versiones: cómo la plataforma mantiene parchadas sus imágenes y sus servidores, el análisis de vulnerabilidades que pasa cada versión antes de publicarse, las actualizaciones automáticas de seguridad de los servidores y lo que dice qd doctor cuando falta un reinicio o una actualización."
+description: "Para quien da soporte a una instalación o publica sus versiones: cómo la plataforma mantiene parchadas sus imágenes, el análisis de vulnerabilidades que pasa cada versión antes de publicarse, por qué las actualizaciones del sistema operativo de los servidores son de TI, lo que qd doctor le reporta a TI y qué vigilar cuando TI actualiza Docker o reinicia un servidor."
 sidebar:
   label: Actualizaciones de seguridad
 ---
 
 **Para** quien da soporte a una instalación (una consola en sus servidores)
 y quien publica sus versiones. **Al final** sabes qué se revisa antes de que
-una versión llegue a una instalación, qué parchan los servidores por sí
-solos y qué queda en tus manos.
+una versión llegue a una instalación, qué reporta la plataforma sobre sus
+servidores y qué queda a cargo de TI de la empresa.
 
 ## Dos capas
 
@@ -16,8 +16,10 @@ solos y qué queda en tus manos.
   que trae, como PostgreSQL, Traefik, Trino o Grafana) se revisan en busca
   de vulnerabilidades conocidas antes de publicar una versión, y otra vez en
   la integración continua (CI) de cada módulo.
-- **El sistema operativo de los servidores** aplica sus propias
-  actualizaciones de seguridad cada día, solo, sin reiniciar.
+- **El sistema operativo de los servidores** (sus paquetes, su kernel, el
+  propio Docker) lo parcha TI de la empresa, con su propio proceso: la
+  plataforma no instala, configura ni aplica actualizaciones del sistema
+  operativo. Reporta lo que ve para que TI actúe.
 
 ## Imágenes: analizadas antes de publicar una versión
 
@@ -70,45 +72,65 @@ audit`, Python con `pip-audit`), y Renovate propone las actualizaciones,
 agrupadas una vez por semana, y una corrección de seguridad de inmediato;
 ninguna se fusiona sola.
 
-## Servidores: actualizaciones automáticas de seguridad
+## Servidores: el sistema operativo es de TI
 
 El instalador (`install.sh`, en el servidor principal) y el comando para
-unir máquinas (en cada máquina unida) configuran las actualizaciones de
-seguridad del propio sistema operativo en Ubuntu y Debian:
+unir máquinas (en cada máquina unida) no tocan las actualizaciones del
+sistema operativo: ni `unattended-upgrades`, ni configuración de apt o de
+`needrestart`, ni paquetes retenidos. Lo único que instalan desde apt es
+Docker, y solo si se pide (`--install-docker`, en un servidor que no lo
+tiene), en las versiones que fijan.
 
-- **Solo actualizaciones de seguridad**, del origen de seguridad de la
-  distribución, una vez al día (`unattended-upgrades`). Las demás
-  actualizaciones son tuyas, en una ventana de mantenimiento.
-- **Sin reinicio automático.** Una actualización que lo necesita (un kernel
-  o una biblioteca de C nuevos) te espera; `qd doctor` lo dice.
-- **Docker nunca cambia solo.** Los paquetes de Docker (el motor, su línea
-  de comandos, containerd y el complemento Compose, también `docker.io`,
-  `containerd` y `runc` de la distribución) quedan fuera de las
-  actualizaciones automáticas; los que instaló el instalador quedan
-  retenidos en las versiones que fija. Reiniciar Docker detendría todos los
-  servicios de la plataforma.
-- La configuración está en
-  `/etc/apt/apt.conf.d/52quality-data-security-updates`.
+Las actualizaciones de seguridad, las demás actualizaciones, los
+reinicios y las actualizaciones del propio Docker siguen el proceso de la
+empresa (su herramienta de parches, sus ventanas de mantenimiento). Los
+comandos anteriores que aún traen `--security-updates on|off` (instalador)
+o `QD_JOIN_SECURITY_UPDATES` (comando para unir) siguen funcionando: la
+opción se ignora, con un aviso de una línea.
 
-Un servidor que parchan las herramientas propias de la empresa las
-conserva: ejecuta el instalador con `--security-updates off`, o el comando
-para unir con `QD_JOIN_SECURITY_UPDATES=off`. En otra distribución el
-instalador dice que las actualizaciones son tuyas y no cambia nada.
+## Lo que qd doctor le reporta a TI
 
-## Lo que dice qd doctor
+`sudo qd doctor` en el servidor principal agrega tres líneas para TI. Son
+información: dicen `WARN` como mucho, nunca `FAIL`, y la plataforma no
+aplica nada.
 
-`sudo qd doctor` en el servidor principal agrega dos líneas:
-
+- **docker**: WARN cuando el Docker Engine o su complemento Compose es más
+  antiguo que el soportado (Engine 29.4.1, Compose 5.1.3) o de otra
+  versión mayor que aquella con la que se verifica la plataforma (Engine
+  29.x, Compose 5.x), o cuando Docker no responde. Una actualización del
+  sistema operativo que saca a Docker de ese rango se ve aquí.
 - **reboot**: WARN cuando una actualización pidió reiniciar
-  (`/var/run/reboot-required`), nombrando los paquetes que lo pidieron.
-  Reinicia el servidor en una ventana de mantenimiento: los servicios de la
-  plataforma vuelven a arrancar solos.
+  (`/var/run/reboot-required`), nombrando los paquetes que lo pidieron,
+  para que TI lo programe.
 - **security updates**: WARN cuando hay actualizaciones de seguridad
-  pendientes (contadas con lo que apt instalaría ahora), o cuando no son
-  automáticas en este servidor. Se aplican en menos de un día; para
-  aplicarlas ya: `sudo apt-get update && sudo apt-get upgrade`.
+  pendientes (contadas con lo que apt instalaría ahora, con las listas de
+  paquetes que tiene el servidor), para que TI las aplique.
 
-Un WARN no hace fallar a `qd doctor`; solo un FAIL.
+En un servidor sin apt, `security updates` dice que no se revisó.
+`qd doctor` aún no reporta las máquinas unidas: revísalas con los mismos
+comandos en cada máquina (`docker version`, `ls
+/var/run/reboot-required`, `apt list --upgradable`).
+
+## Cuando TI actualiza Docker o reinicia un servidor
+
+- **Reinicio**: el agente (`quality-data-agent.service`, servidor
+  principal) y el agente de nodo (`qd-node.service`, máquinas unidas) son
+  servicios de systemd habilitados al arranque, que inician después de
+  Docker. Los contenedores de la plataforma tienen `restart:
+  unless-stopped`, así que Docker los vuelve a iniciar cuando regresa.
+  Reinicia en una ventana de mantenimiento, fuera de los horarios de los
+  cortes: mientras el servidor principal está abajo se detienen la web,
+  las API y las programaciones, y el trabajo en curso se interrumpe.
+  Reinicia las máquinas unidas de una en una; mientras la máquina del lago
+  está abajo nadie lee ni escribe en el lago.
+- **Actualización de Docker**: reiniciar Docker detiene todos los
+  contenedores de ese servidor hasta que vuelve (`systemctl restart
+  docker` o el reinicio que hace la actualización del paquete). Mantén
+  Docker habilitado al arranque (`systemctl is-enabled docker`), quédate
+  en la versión mayor soportada y corre `sudo qd doctor` después: `docker`
+  y `modules` deben decir `PASS`.
+- Un contenedor detenido a mano (`docker stop`) sigue detenido después de
+  reiniciar Docker: `restart: unless-stopped` lo respeta.
 
 ## Siguientes pasos
 

@@ -266,28 +266,39 @@ Qué guarda un respaldo, cómo guardar cada respaldo fuera del servidor y
 cómo restaurar en un servidor nuevo está en
 [Respaldos y recuperación](../../backups/).
 
-#### `qd backup [now]`, `status`, `list`, `verify NOMBRE`
+#### `qd backup [now]`, `status`, `list`, `verify NOMBRE|latest`
 
-Un respaldo ahora, como el de antes de una actualización, y luego su copia
-fuera del servidor si hay un destino definido; mientras el servicio corre,
-el servicio lo toma en su siguiente ronda. `status` muestra el destino, el
-id de la llave y qué respaldos están copiados; `list` las copias en el
-bucket; `verify` lee una y la revisa.
+Un respaldo ahora, como el de antes de una actualización, y luego sus
+copias: al lago de la instalación (que el agente prepara solo cuando se
+aprueba una máquina del lago) y al destino propio de la entidad si lo hay;
+mientras el servicio corre, el servicio lo toma en su siguiente ronda.
+`status` muestra los destinos, el id de la llave, el kit de recuperación y
+qué respaldos están copiados dónde; `list` las copias en un destino;
+`verify` lee una y la revisa. `--from lake|remote` elige el destino.
+
+#### `qd backup kit --out ARCHIVO`, `qd backup kit import ARCHIVO`
+
+El kit de recuperación: la llave de respaldo, las llaves del bucket del
+lago, el nombre y la dirección de la máquina del lago, la CA de la
+instalación y el certificado del agente. Un maestro nuevo lo necesita para
+llegar a las copias y leerlas; guárdalo fuera de los servidores.
+`qd doctor` avisa hasta que se escribe uno y cuando queda desactualizado.
+`install.sh --restore-from` lo importa.
 
 #### `qd backup remote set|check`, `qd backup key show|import`
 
-El bucket compatible con S3 al que van las copias (el secreto de su llave
-de acceso se lee de la entrada estándar) y la llave con que se cifran:
-`show` la imprime, para guardarla fuera del servidor; `import` la recibe
-en un servidor nuevo.
+Un destino fuera de la instalación que agrega la entidad (un bucket
+compatible con S3; el secreto de su llave de acceso se lee de la entrada
+estándar), y la llave con que se cifran las copias.
 
-#### `qd restore --from-remote NOMBRE`
+#### `qd restore --from-remote NOMBRE|latest`
 
-Devuelve una copia de fuera del servidor, casi siempre a un servidor nuevo
-instalado con la versión de la copia y los mismos nombres, con el servicio
-detenido: la copia se lee y se revisa, se restauran cada base de datos,
-volumen y llave, la CA restaurada firma de nuevo la máquina y el agente, y
-arrancan los módulos.
+Devuelve una copia a este servidor instalado, con el servicio detenido: la
+copia se lee y se revisa, se restauran cada base de datos, volumen, llave
+y archivo de la instalación, la CA restaurada firma de nuevo la máquina y
+el agente, y arrancan los módulos. Un maestro nuevo se restaura con
+`install.sh --restore-from KIT` (`--stage`, `--databases` y `--finish` son
+sus pasos).
 
 ### La configuración de la organización
 

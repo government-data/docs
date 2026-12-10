@@ -178,7 +178,13 @@ export default defineConfig({
           // its logs and alerts: for whoever supports an installation.
           label: "Installation",
           translations: { es: "Instalación" },
-          items: ["guide/install", "guide/stack/agent", "guide/backups", "guide/logs-and-alerts"],
+          items: [
+            "guide/install",
+            "guide/stack/agent",
+            "guide/backups",
+            "guide/logs-and-alerts",
+            "guide/security-updates",
+          ],
         },
         {
           // Quality Data, the data quality application: its own guide.

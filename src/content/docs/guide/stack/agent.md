@@ -90,12 +90,16 @@ urgent:   1.4.2 does not wait for the window (automatic mode)
 Checks what the installation needs: the domain and the machine name
 resolve, the web's and the internal certificates, the core answering its
 module's installed version (a platform version that changes only other
-modules leaves the core's as it was), every module's health, and whether
-the installed version is still supported. A check that fails says `FAIL`
-and how to put it right; `support` says `WARN` when the publisher withdrew
-the installed version or its support ended, with the version to update to
-(as the service read the index at its last check, at most an hour ago).
-Changes nothing; exit status 1 when a check fails.
+modules leaves the core's as it was), every module's health, whether
+the installed version is still supported, and the server's own patches.
+A check that fails says `FAIL` and how to put it right; `support` says
+`WARN` when the publisher withdrew the installed version or its support
+ended, with the version to update to (as the service read the index at
+its last check, at most an hour ago); `reboot` and `security updates`
+say `WARN` when the server needs a reboot or has security updates
+waiting, or they are not automatic (see [Security
+updates](../../security-updates/)). Changes nothing; exit status 1 when a
+check fails (a `WARN` does not).
 
 ```console
 $ sudo qd doctor
@@ -105,6 +109,8 @@ PASS  web certificate: the installation's CA: browsers need that CA trusted (ca.
 PASS  internal certificate: in place (qd renew renews it when due)
 PASS  core: answers 1.4.0, the installed version
 PASS  modules: every module healthy
+PASS  reboot: none pending
+WARN  security updates: 3 waiting: unattended-upgrades applies them within a day or apply them now (apt-get update && apt-get upgrade)
 PASS  support: 1.4.0 is supported until 2027-06-30
 ```
 

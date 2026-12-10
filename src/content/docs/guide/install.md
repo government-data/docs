@@ -107,6 +107,10 @@ sudo ./install.sh --code CODE \
   as `America/Bogota` or `UTC`); `--install-docker` installs Docker on
   Ubuntu 24.04 or 22.04 or Debian 12 when the server has none. All three
   are optional.
+- The installer sets up the server's automatic security updates
+  (security origin only, no automatic reboot, Docker left alone; see
+  [Security updates](../security-updates/)); `--security-updates off`
+  leaves them to your own tools.
 - The first run stops with exit code 10 and prints the server's
   certificate request. You sign it on your
   machine (`qsdk sign-enrolment`) and run the same command again

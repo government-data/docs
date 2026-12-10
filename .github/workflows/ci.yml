@@ -4,11 +4,15 @@ name: CI
 # public site's, with its checks) and the image, on every pull request and on
 # a manual run. The image is built, not pushed, and kept as a workflow
 # artifact for a week: `gh run download -n image-docs`, then
-# `docker load -i qd-docs.tar`.
+# `docker load -i qd-docs.tar`, and scanned (sdk decision 0031). Every week
+# too, with the dependencies' audit: a vulnerability disclosed against an
+# unchanged dependency or base image.
 
 on:
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -47,6 +51,19 @@ jobs:
           pnpm run build
           scripts/check-public.sh dist "$DOCS_PUBLIC_URL"
 
+  # The dependencies against npm's advisories, high and critical (the
+  # lockfile alone: nothing installed).
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: pnpm audit (high and critical)
+        run: pnpm audit --audit-level high
+
   image:
     runs-on: ubuntu-latest
     steps:
@@ -83,3 +100,8 @@ jobs:
           path: ${{ runner.temp }}/qd-docs.tar
           retention-days: 7
           if-no-files-found: error
+      # Its vulnerability scan (sdk decision 0031): CRITICAL fails, after the
+      # image is kept; exceptions with a statement and an expiry in
+      # .trivyignore.yaml.
+      - name: Scan the image
+        run: .github/scan-image.sh "${{ runner.temp }}/qd-docs.tar"

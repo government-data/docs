@@ -93,12 +93,16 @@ Revisa lo que la instalación necesita: que el dominio y el nombre de
 máquina resuelvan, los certificados de la web e interno, que el núcleo
 responda la versión instalada de su módulo (una versión de la plataforma
 que solo cambia otros módulos deja la del núcleo como estaba), la salud de
-cada módulo, y si la versión instalada sigue con soporte. Una revisión que
-falla dice `FAIL` y cómo corregirla; `support` dice `WARN` cuando quien
-publica retiró la versión instalada o terminó su soporte, con la versión a
-la que actualizar (según el índice que el servicio leyó en su última
-revisión, hace a lo sumo una hora). No cambia nada; código de salida 1 si
-una revisión falla.
+cada módulo, si la versión instalada sigue con soporte y los parches del
+propio servidor. Una revisión que falla dice `FAIL` y cómo corregirla;
+`support` dice `WARN` cuando quien publica retiró la versión instalada o
+terminó su soporte, con la versión a la que actualizar (según el índice
+que el servicio leyó en su última revisión, hace a lo sumo una hora);
+`reboot` y `security updates` dicen `WARN` cuando el servidor necesita
+reiniciar o tiene actualizaciones de seguridad pendientes, o no son
+automáticas (ver [Actualizaciones de
+seguridad](../../security-updates/)). No cambia nada; código de salida 1
+si una revisión falla (un `WARN` no).
 
 ```console
 $ sudo qd doctor
@@ -108,6 +112,8 @@ PASS  web certificate: the installation's CA: browsers need that CA trusted (ca.
 PASS  internal certificate: in place (qd renew renews it when due)
 PASS  core: answers 1.4.0, the installed version
 PASS  modules: every module healthy
+PASS  reboot: none pending
+WARN  security updates: 3 waiting: unattended-upgrades applies them within a day or apply them now (apt-get update && apt-get upgrade)
 PASS  support: 1.4.0 is supported until 2027-06-30
 ```
 

@@ -36,6 +36,11 @@ $ sudo qd --version
 quality-data-agent 0.25.2
 ```
 
+`qd version` imprime la misma línea. El agente se reemplaza por el que
+trae cada versión de la plataforma (ver [El agente y `qd-node` se
+actualizan solos](#el-agente-y-qd-node-se-actualizan-solos)), así que su
+versión sigue a la de la plataforma.
+
 ### Ver cómo está la instalación
 
 #### `qd status`
@@ -47,6 +52,7 @@ salida 1 si no hay nada instalado.
 ```console
 $ sudo qd status
 version:  1.4.0
+agent:    0.25.2 (replaced itself at 2026-12-09T15:02:11Z, from 0.25.1)
 phase:    idle
 modules:
   core 1.4.0
@@ -60,13 +66,44 @@ modules:
   query-trino 0.2.1
 ```
 
+Cuando la última actualización no terminó **Actualizada**, `why:` dice qué
+falló: el módulo y el servicio, y después las últimas líneas de cada
+contenedor que falló (ver [Cuando una actualización
+falla](#cuando-una-actualización-falla)).
+
+`agent:` es la versión del propio agente y, si se reemplazó a sí mismo,
+desde cuál. Debajo, `a release's agent is on trial` mientras el primer
+arranque de un agente nuevo no ha terminado, y `the release's agent X did
+not take over: …` cuando se volvió a poner el anterior (ver [Si el nuevo
+no arranca](#si-el-nuevo-no-arranca)).
+
+Cuando quien publica retiró la versión instalada o terminó su soporte,
+`support:` lo dice con la versión a la que actualizar, y `urgent:` nombra
+una versión ofrecida que no espera la ventana (ver [Versiones retiradas,
+sin soporte y urgentes](#versiones-retiradas-sin-soporte-y-urgentes)):
+
+```console
+support:  WARN 1.4.1 was withdrawn by its publisher: loses rows on a reload; update to 1.4.2 (qd update)
+urgent:   1.4.2 does not wait for the window (automatic mode)
+```
+
 #### `qd doctor`
 
 Revisa lo que la instalación necesita: que el dominio y el nombre de
 máquina resuelvan, los certificados de la web e interno, que el núcleo
-responda la versión instalada, la salud de cada módulo. Una revisión que
-falla dice `FAIL` y cómo corregirla. No cambia nada; código de salida 1 si
-una revisión falla.
+responda la versión instalada de su módulo (una versión de la plataforma
+que solo cambia otros módulos deja la del núcleo como estaba), la salud de
+cada módulo, si la versión instalada sigue con soporte y los parches del
+propio servidor. Una revisión que falla dice `FAIL` y cómo corregirla;
+`support` dice `WARN` cuando quien publica retiró la versión instalada o
+terminó su soporte, con la versión a la que actualizar (según el índice
+que el servicio leyó en su última revisión, hace a lo sumo una hora);
+`docker`, `reboot` y `security updates` dicen `WARN`, para TI del
+servidor (las actualizaciones de su sistema operativo son de TI), cuando
+Docker está fuera de las versiones soportadas, el servidor necesita
+reiniciar o tiene actualizaciones de seguridad pendientes (ver
+[Actualizaciones de seguridad](../../security-updates/)). No cambia nada; código de salida 1
+si una revisión falla (un `WARN` no).
 
 ```console
 $ sudo qd doctor
@@ -76,6 +113,10 @@ PASS  web certificate: the installation's CA: browsers need that CA trusted (ca.
 PASS  internal certificate: in place (qd renew renews it when due)
 PASS  core: answers 1.4.0, the installed version
 PASS  modules: every module healthy
+PASS  docker: Docker Engine 29.10.0, Compose 5.8.0
+PASS  reboot: none pending
+WARN  security updates: 3 OS security update(s) waiting, for IT to apply (managed by your IT's process, not by Quality Data)
+PASS  support: 1.4.0 is supported until 2027-06-30
 ```
 
 #### `qd check [--download]`
@@ -108,6 +149,15 @@ region:       us-east-1
 bucket:       example-releases
 state file:   /var/lib/quality-data/updater/state.json
 ```
+
+#### `qd origin show|check|set|revert`
+
+El origen de las versiones, de donde la instalación toma sus versiones: el
+bucket, la región, el registro y la llave del índice en uso, un cambio que
+anunció quien publica (el servicio lo prueba y lo sigue solo), uno que
+falló y el camino de vuelta. `set` y `revert` se niegan mientras corre el
+servicio. Vea [El origen de las versiones y su
+cambio](../../release-origin/).
 
 ### Dar acceso
 
@@ -148,6 +198,107 @@ $ sudo qd update --wait
 update requested (8f0c2a1e-…): the agent starts it at its next round
 updated 1.5.0 (from 1.4.0)
 ```
+
+#### `qd restore [RESPALDO]`
+
+La salida de una actualización **crítica**. Si la versión nueva no
+responde, el agente vuelve a la anterior; si esa tampoco responde,
+restaura el respaldo tomado antes de actualizar; si aun eso falla, detiene
+todos los módulos, la actualización queda `critical` y no pasa nada más
+por sí solo. `qd status` dice entonces por qué y nombra este comando.
+
+Una vez corregida la causa (la dicen el `why:` de `qd status` y
+`journalctl -u quality-data-agent`), detén el servicio, corre
+`qd restore` y vuelve a iniciar el servicio. Pone de nuevo los módulos de
+la versión anterior y restaura el respaldo anotado con la actualización:
+cada base de datos se borra y se crea otra vez desde su volcado, así que
+no queda nada de lo que la versión nueva creó en ella, y luego los
+volúmenes y llaves de los módulos; después arranca todos los módulos y los
+revisa. Antes de borrar nada lee de nuevo cada volcado completo; un
+respaldo que no se lee no cambia nada. `RESPALDO` restaura otro respaldo,
+por su nombre bajo `/var/lib/quality-data/backups/`. Se niega si la
+actualización no está crítica, y mientras el servicio corre. Código de
+salida 1 si no terminó restaurada; se puede correr de nuevo.
+
+```console
+$ sudo qd status
+version:  1.4.0
+phase:    critical (to 1.5.0)
+last:     Critical 1.5.0 (from 1.4.0) at 2026-12-09T03:30:12+00:00
+why:      the new version did not answer: …; restoring the backup did not work either (…)
+backup:   /var/lib/quality-data/backups/20261209T032257456Z
+action:   every module is stopped and a person is needed. Once the cause (see `last` and the agent's journal) is fixed: systemctl stop quality-data-agent && qd restore && systemctl start quality-data-agent
+          (qd restore BACKUP restores another backup of /var/lib/quality-data/backups)
+…
+$ sudo systemctl stop quality-data-agent
+$ sudo qd restore
+restored: a person retried the restore after it went critical. The backup taken before updating (/var/lib/quality-data/backups/20261209T032257456Z) was restored and 1.4.0 is back.
+start the service again: systemctl start quality-data-agent
+$ sudo systemctl start quality-data-agent
+```
+
+#### `qd postgres [drop-old]`
+
+Qué volumen de Docker guarda los datos de PostgreSQL y, después de una
+actualización que llevó PostgreSQL a una versión mayor nueva (ver [Una
+versión mayor nueva de PostgreSQL](#una-versión-mayor-nueva-de-postgresql)),
+el volumen de la versión anterior, guardado sin tocar: cuántos días lleva
+guardado y cómo terminó la última migración. `drop-old` borra los
+volúmenes guardados (y el que dejó una actualización que volvió atrás),
+nunca el que está en uso; se niega mientras haya una actualización en
+curso, porque volver atrás puede necesitarlos. Nada los borra solo:
+bórralos cuando la versión nueva lleve corriendo el tiempo que consideres
+y el disco que ocupan haga falta.
+
+```console
+$ sudo qd postgres
+in use:   core_pgdata_pg17 (PostgreSQL 17) since 2027-03-02T03:14:09+00:00
+kept:     core_pgdata (PostgreSQL 16) for 21 days
+last:     Switched at 2027-03-02T03:14:09+00:00: PostgreSQL 16 → 17 by dump and reload in 4 min 12 s: 6 databases, 182 tables, 2104387 rows and 96 sequences checked equal; …
+drop:     qd postgres drop-old removes the kept and left volumes
+$ sudo qd postgres drop-old
+removed core_pgdata (PostgreSQL 16)
+```
+
+### Respaldar
+
+Qué guarda un respaldo, cómo guardar cada respaldo fuera del servidor y
+cómo restaurar en un servidor nuevo está en
+[Respaldos y recuperación](../../backups/).
+
+#### `qd backup [now]`, `status`, `list`, `verify NOMBRE|latest`
+
+Un respaldo ahora, como el de antes de una actualización, y luego sus
+copias: al lago de la instalación (que el agente prepara solo cuando se
+aprueba una máquina del lago) y al destino propio de la entidad si lo hay;
+mientras el servicio corre, el servicio lo toma en su siguiente ronda.
+`status` muestra los destinos, el id de la llave, el kit de recuperación y
+qué respaldos están copiados dónde; `list` las copias en un destino;
+`verify` lee una y la revisa. `--from lake|remote` elige el destino.
+
+#### `qd backup kit --out ARCHIVO`, `qd backup kit import ARCHIVO`
+
+El kit de recuperación: la llave de respaldo, las llaves del bucket del
+lago, el nombre y la dirección de la máquina del lago, la CA de la
+instalación y el certificado del agente. Un maestro nuevo lo necesita para
+llegar a las copias y leerlas; guárdalo fuera de los servidores.
+`qd doctor` avisa hasta que se escribe uno y cuando queda desactualizado.
+`install.sh --restore-from` lo importa.
+
+#### `qd backup remote set|check`, `qd backup key show|import`
+
+Un destino fuera de la instalación que agrega la entidad (un bucket
+compatible con S3; el secreto de su llave de acceso se lee de la entrada
+estándar), y la llave con que se cifran las copias.
+
+#### `qd restore --from-remote NOMBRE|latest`
+
+Devuelve una copia a este servidor instalado, con el servicio detenido: la
+copia se lee y se revisa, se restauran cada base de datos, volumen, llave
+y archivo de la instalación, la CA restaurada firma de nuevo la máquina y
+el agente, y arrancan los módulos. Un maestro nuevo se restaura con
+`install.sh --restore-from KIT` (`--stage`, `--databases` y `--finish` son
+sus pasos).
 
 ### La configuración de la organización
 
@@ -363,7 +514,11 @@ quality-data-agent`.
 - **Máquinas unidas.** Cada máquina unida tiene un pequeño agente de nodo:
   una vez aprobada la máquina, recibe los archivos de su rol, conservando
   los scripts ejecutables, y arranca los servicios del rol en más o menos
-  un minuto.
+  un minuto. Cada minuto le pregunta al núcleo si su rol cambió (una
+  actualización, o la vuelta atrás) y, si es así, lo toma de inmediato;
+  recrea los contenedores de un módulo solo cuando cambiaron los archivos
+  de ese módulo, y le dice al núcleo qué corre y si cada servicio está
+  sano.
 
 ## Cómo va una actualización
 
@@ -379,16 +534,263 @@ quality-data-agent`.
    hay actualización.
 5. Aplica la nueva versión **por pasos**. Antes de cada paso anota dónde
    va, así que tras un corte de luz sigue donde quedó, y cada paso puede
-   correr dos veces.
-6. Revisa la salud de cada módulo. Si la nueva versión no arranca, **vuelve**
-   a la anterior por sí solo.
-7. Escribe un **informe** corto: versiones, pasos, duraciones y errores,
+   correr dos veces. Solo se recrean los módulos que **cambiaron**: aquellos
+   cuyo paquete, imágenes, ajustes (`.env`) o secretos difieren de aquello
+   con lo que se crearon sus contenedores. Los demás siguen corriendo sin
+   tocarse; un módulo cuyas entradas no cambiaron no se reinicia porque
+   otro sí (lo que un módulo toma de otro, una dirección o el secreto de
+   un cliente, se escribe en sus propios ajustes, así que cuenta como un
+   cambio suyo). Una actualización que solo cambia la guía reinicia solo
+   la guía. La primera actualización después de reemplazar el propio
+   agente recrea todos los módulos una vez.
+6. Revisa la salud de cada módulo. Un módulo recreado que se cae y
+   reinicia en pocos segundos detiene la actualización de inmediato.
+   Luego espera a las **máquinas unidas** (un lago, un trabajador de
+   Trino): el agente de nodo de cada una le pregunta al núcleo cada minuto
+   qué debe correr su rol, toma una versión nueva en menos de un minuto,
+   arranca sus servicios esperando sus chequeos de salud y lo informa. La
+   actualización queda **Actualizada** solo cuando cada máquina aprobada de
+   un rol que declara un módulo instalado corre la nueva versión con todos
+   sus servicios sanos. Una máquina que informa un servicio que no está
+   sano, que no ha llamado al núcleo en 3 minutos o que no corre la nueva
+   versión en 10 minutos la hace volver. Una máquina que se está retirando
+   (drenando) nunca la bloquea. Una máquina cuyo `qd-node` se está
+   reemplazando por el nuevo del núcleo (ver abajo) se espera como las
+   demás. Una máquina cuyo agente de nodo es más antiguo y no informa no
+   se espera: toma la versión en su propia ronda, hasta 6 horas después,
+   y el resultado lo dice (reemplace su `qd-node` una vez a mano, ver
+   [Reemplazar una vez un `qd-node`
+   antiguo](#reemplazar-una-vez-un-qd-node-antiguo); desde entonces se
+   reemplaza solo).
+7. Si la nueva versión no arranca, **vuelve** a la anterior por sí solo,
+   recreando solo los módulos que había levantado con la nueva, y espera a
+   que las máquinas unidas también vuelvan (lo hacen en menos de un
+   minuto; lo que no, lo dice el resultado). Si la anterior tampoco
+   arranca, **restaura el respaldo**: cada base de datos exactamente como
+   se respaldó. Si aun eso falla, deja todos los módulos detenidos y la
+   actualización queda **crítica**: una persona corrige la causa y corre
+   [`qd restore`](#qd-restore-respaldo).
+8. Escribe un **informe** corto: versiones, pasos, duraciones y errores,
    nunca datos de la organización.
+
+### El agente y `qd-node` se actualizan solos
+
+Ni el agente ni el `qd-node` de las máquinas unidas se reemplazan a mano:
+cada versión de la plataforma trae ambos, y los toman como parte de la
+actualización.
+
+**El agente.** El índice firmado nombra, para cada versión de la
+plataforma, el agente que trae: su versión y, por arquitectura de
+procesador, el SHA-256 del binario. Mientras prepara la actualización, el
+agente descarga el binario de su propia arquitectura y lo comprueba contra
+el índice, como los paquetes. Cuando le toca empezar la actualización,
+antes de drenar o respaldar nada, el agente:
+
+1. corre `version` del binario nuevo, que debe responder en 30 segundos;
+2. se guarda a sí mismo como `quality-data-agent.prev`, anota que el
+   nuevo está a prueba y pone el nuevo en su lugar
+   (`/var/lib/quality-data/agent/quality-data-agent`);
+3. se detiene, y systemd arranca el nuevo de inmediato.
+
+El agente nuevo retoma la actualización donde la dejó el estado: lee la
+misma versión preparada, drena, respalda y aplica como siempre. Su
+servicio cuenta como arrancado solo cuando tomó el candado de la
+actualización y leyó su estado (`Type=notify`); ahí termina la prueba. El
+registro del servicio dice ambos lados:
+
+```console
+$ journalctl -u quality-data-agent
+… the release's agent answers agent=0.25.2 said=quality-data-agent 0.25.2
+… the agent starts version=0.25.2 sha256=3f1c0a9e2b7d exe=/var/lib/quality-data/agent/quality-data-agent
+… this binary is on trial: it is kept once its start went well
+… the agent replaced itself: the new binary runs from=0.25.1 to=0.25.2
+```
+
+Un agente que ya es el que trae la versión, o uno más nuevo, se conserva.
+Una entrega de configuración (`qd config apply`) nunca se interrumpe: el
+agente se reemplaza solo entre rondas, cuando no tiene trabajo en curso.
+
+**`qd-node`.** La imagen del núcleo trae el `qd-node` de su versión, y el
+núcleo le dice a cada máquina unida, por el mismo canal con TLS mutuo en
+el que la máquina ya confía, el SHA-256 de ese binario junto con el estado
+del rol. Un `qd-node` que corre otro lo descarga del núcleo
+(`/internal/machines/qd-node`), comprueba el SHA-256, corre su `version`,
+se guarda a sí mismo como `/var/lib/qd-node/self-update/qd-node.prev`,
+pone el nuevo en lugar de `/usr/local/bin/qd-node` y se detiene para que
+systemd lo arranque. El nuevo se conserva una vez que llegó al núcleo.
+Informa su versión al núcleo con el estado del rol, así que el despliegue
+de las máquinas (`GET /updater/v1/machines/rollout`) lista el `node` de
+cada máquina (versión, SHA-256, si se reemplaza solo) y el ofrecido
+(`node_offered`). Mientras el `qd-node` de una máquina no es todavía el
+del núcleo, la actualización la espera (está **actualizándose**, no se
+deja de lado).
+
+Su registro, en la máquina (`journalctl -u qd-node`), dice `qd-node
+replaced itself: the new binary runs`.
+
+#### Si el nuevo no arranca
+
+La unidad del agente corre un pequeño guardián
+(`/usr/local/lib/quality-data/quality-data-agent-guard`) antes de cada
+arranque y después de cada parada. Cuenta los arranques del binario nuevo;
+un agente nuevo que no dijo que estaba listo tras **dos arranques** (se
+cayó, o no terminó de arrancar en 5 minutos) se cambia por el anterior en
+el tercer arranque, y el guardián anota por qué. El agente anterior
+arranca, registra `the release's agent did not take over, the previous
+agent runs again: …` y termina esa actualización **fallida**, sin nada
+cambiado:
+
+```console
+$ sudo qd status
+version:  1.4.0
+agent:    0.25.1
+          the release's agent 0.25.2 did not take over: it started 2 times without saying it was ready (last start: exit-code, exited 1)
+phase:    idle
+…
+why:      the release's agent 0.25.2 did not take over: it started 2 times without saying it was ready (last start: exit-code, exited 1); the previous agent runs, nothing was changed
+```
+
+Un binario nuevo que no responde su `version` nunca se pone en su lugar:
+la actualización falla igual, con lo que dijo el binario. Ese agente no se
+vuelve a intentar; una versión posterior de la plataforma con otro agente
+sí.
+
+`qd-node` hace lo mismo en cada máquina unida (su guardián es
+`/var/lib/qd-node/self-update/guard`, que `qd-node` mismo pone en su
+unidad con `/etc/systemd/system/qd-node.service.d/self-update.conf`). El
+`qd-node` anterior informa la falla al núcleo, y la actualización vuelve
+atrás con la máquina nombrada en su resultado: `its qd-node did not take
+the core's (…): …; it runs qd-node … again`. Ese `qd-node` no se vuelve a
+intentar hasta que el núcleo ofrezca otro.
+
+### Cuando una actualización falla
+
+El resultado nombra el módulo y el servicio que no levantó o no quedó
+sano, y la causa en palabras de la herramienta que la dijo (las líneas de
+error de Docker Compose, no las de su avance). Después vienen las
+**últimas líneas de cada contenedor que falló** (hasta dos por módulo, las
+últimas 50 líneas, como mucho 2 KB cada uno), en el servidor principal o
+en la máquina unida que las informó: una base que rechaza sus datos, un
+servicio que se cae al arrancar. Esas líneas se leen cuando ocurre la
+falla, así que incluso un contenedor que vivió unos segundos dice por qué.
+
+Antes de guardarlas se enmascara lo que parece una credencial o un dato
+personal: el valor después de una palabra como `password`, `secret`,
+`token`, `authorization` o `cookie`, una contraseña dentro de una URL, una
+credencial bearer o basic, un JWT, las líneas de una clave privada y las
+direcciones de correo. Un servicio que imprima un secreto de otra forma
+lo seguiría mostrando: el resultado solo lo leen los administradores.
+
+El resultado se ve en `qd status` (`why:`), en la página
+**Actualizaciones** (la causa, y debajo, plegadas, las líneas de los
+contenedores), en el informe por correo de la actualización y en el log
+del agente, con una línea por fase y por paso de la actualización (ver
+[Logs y alertas](../../logs-and-alerts/#una-actualización-paso-a-paso)).
+
+### Una versión mayor nueva de PostgreSQL
+
+El core declara la versión mayor del PostgreSQL que corre. Cuando una
+versión la sube (de 16 a 17, por ejemplo), PostgreSQL no puede abrir el
+directorio de datos anterior, así que el agente mueve los datos él mismo,
+después de poner los paquetes de la versión nueva y antes de arrancar nada
+sobre ella:
+
+1. Revisa el disco: los datos otra vez en la versión nueva más su volcado,
+   cerca del **doble de los datos**, con margen. Si no alcanza, rechaza la
+   actualización y la versión anterior sigue corriendo.
+2. Detiene **todos los módulos**, para que nada escriba, y arranca la
+   versión anterior sola, sin red, sobre su volumen.
+3. Cuenta lo que tiene ese servidor, lo vuelca entero con `pg_dumpall`
+   (roles, contraseñas, todas las bases de datos, permisos, ajustes) y lo
+   detiene. Desde aquí el volumen anterior no se vuelve a escribir.
+4. Crea un **volumen nuevo** (`core_pgdata_pg17`), crea en él el clúster
+   de la versión nueva con la codificación, la configuración regional y
+   las reglas de acceso del anterior, carga el volcado (el primer error lo
+   detiene) y lo analiza.
+5. Cuenta otra vez y compara: las filas de cada tabla y una suma de
+   verificación de su contenido, cada secuencia, cuántos objetos hay de
+   cada tipo, los permisos, los roles y las bases de datos. Una extensión
+   que la versión nueva crea en otra versión solo se informa.
+6. Solo si todo es igual **cambia**: los ajustes del core nombran el
+   volumen nuevo y PostgreSQL arranca sobre él. Después la actualización
+   sigue como cualquier otra.
+
+El resultado de la actualización dice qué movió y cuánto tardó; el log del
+agente tiene una línea por paso con su duración
+(`phase=upgrading_database`). El tiempo es sobre todo el volcado y la carga:
+cuenta con minutos por gigabyte de datos, durante los que nada responde.
+
+Si falla cualquier paso, el volumen nuevo se borra y los datos quedan
+donde estaban: la actualización vuelve a la versión anterior como
+cualquier actualización fallida. Si la versión nueva falla después del
+cambio, volver atrás apunta PostgreSQL otra vez al **volumen anterior**,
+exactamente como estaba antes de la actualización, sin restaurar nada; lo
+que se escribió en la versión nueva en esos minutos queda solo en su
+volumen, que se deja aparte. El volumen anterior se guarda hasta que una
+persona lo borra con [`qd postgres drop-old`](#qd-postgres-drop-old).
+
+### Versiones retiradas, sin soporte y urgentes
+
+Quien publica puede **retirar** una versión (`qsdk withdraw`, abajo) o
+fijar su **último día de soporte** (`qsdk support`). El agente lee ambas
+cosas en el índice firmado en cada revisión (cada hora, o al momento con
+`qd update` o `qd check`):
+
+- Una versión retirada **no se vuelve a ofrecer**, ni la toma una
+  instalación nueva, aunque se la nombre.
+- A una instalación que **corre** una versión retirada se le avisa: `qd
+  status` (`support:`), `qd doctor` (`WARN support`), la página
+  **Actualizaciones** y el aviso sobre todas las pantallas para los
+  administradores, con el motivo de quien publica y la versión más nueva a
+  la que puede actualizar. Esa versión se le ofrece aunque su despliegue
+  gradual todavía no la alcance.
+- Una versión pasado su último día de soporte queda **sin soporte**: se
+  avisa igual, como advertencia. Se sigue ofreciendo como paso hacia una
+  versión más nueva.
+- Una versión **urgente** (quien publica la marca así), y toda
+  actualización que sale de una versión retirada, no espera: en modo
+  **Automática** empieza en la siguiente ronda, fuera de la ventana y
+  aunque haya una programación por correr pronto. Igual espera a que
+  termine lo que corre y respalda antes. Nunca pasa por encima de una
+  persona: en modo **Con aprobación** o **Manual** la espera, como cuando un
+  administrador pausó las actualizaciones o la versión ya falló aquí una
+  vez.
+
+Antes de drenar nada, el agente también revisa que cada módulo de la
+versión nueva acepte el núcleo que esa versión trae (el `requires.core` de
+su manifiesto, como hace `qd module add`). Si uno no lo acepta, no se toca
+nada y el resultado nombra el módulo, las versiones del núcleo que acepta
+y la que recibiría.
 
 Cuándo se instalan las actualizaciones, con aprobación, automáticamente
 dentro de una ventana o a mano en el servidor, se elige en la aplicación,
 como se describe en [Correo, inicio de sesión y
 actualizaciones](../../administer-the-installation/#para-instalar-actualizaciones).
+
+### Reemplazar una vez un `qd-node` antiguo
+
+Una máquina unida con un `qd-node` anterior al que se reemplaza solo lo
+conserva: ese agente de nodo toma una versión nueva solo en su ronda de
+horas, no informa y no se reemplaza (el resultado de cada actualización
+la nombra, como **legacy**). Reemplácelo una vez a mano; desde entonces
+sigue al núcleo por sí solo. En esa máquina, como root:
+
+```sh
+. /etc/qd-node/qd-node.env
+curl -sS --cacert /var/lib/qd-node/ca.crt \
+  -o /usr/local/bin/qd-node.new "${QD_PUBLIC_URL%/api}/api/install/qd-node"
+chmod 755 /usr/local/bin/qd-node.new
+mv -f /usr/local/bin/qd-node.new /usr/local/bin/qd-node
+systemctl restart qd-node
+```
+
+Su primera ronda después de eso recrea una vez los contenedores de la
+máquina, y él mismo agrega su vuelta atrás a su unidad.
+
+Un agente anterior al que se reemplaza solo se cambia igual, una vez:
+corra el instalador de la versión instalada (`install.sh --agent`), que
+pone el agente en `/var/lib/quality-data/agent/`, el guardián en
+`/usr/local/lib/quality-data/` y la unidad nueva.
 
 ## Cómo se comunica con el resto
 
@@ -402,11 +804,69 @@ actualizaciones](../../administer-the-installation/#para-instalar-actualizacione
 
 `qsdk` es una línea de comandos aparte, para quien publica versiones y
 maneja los enrolamientos: firma la solicitud de enrolamiento de una
-instalación, revoca una instalación y publica un módulo. **Nunca corre en
-el servidor de una instalación.**
+instalación, revoca una instalación, publica una versión de la plataforma,
+y retira una o fija el fin de su soporte. **Nunca corre en el servidor de
+una instalación.** Las credenciales de AWS vienen del entorno (el rol de
+publicación).
+
+### `qsdk withdraw`
+
+```sh
+qsdk withdraw --channel stable --bucket BUCKET --region REGION --kms-key KEY \
+  [--index-key index-key.pem] --reason "pierde filas al recargar" [--purge] 1.4.1
+```
+
+Saca del canal una versión publicada. Su entrada queda en el índice
+firmado, marcada **retirada** con el motivo y **pausada**, así que los
+agentes de cualquier edad la saltan; el índice siguiente se firma con la
+llave de KMS y se verifica con la llave del índice antes de escribirlo.
+Desde entonces:
+
+- a ninguna instalación se le ofrece, y `qsdk publish` rechaza su número:
+  publica el arreglo con una versión nueva;
+- a las instalaciones que la corren se les avisa en su siguiente revisión,
+  con el motivo y la versión a la que ir (ver [Versiones retiradas, sin
+  soporte y urgentes](#versiones-retiradas-sin-soporte-y-urgentes)).
+
+Con `--purge`, después se borran sus paquetes que ninguna versión todavía
+ofrecida nombra (un paquete compartido con otra versión se conserva y se
+lista). El bucket guarda los paquetes borrados como versiones antiguas 30
+días. Una instalación que corre una versión purgada no puede añadir un
+módulo en esa versión: primero actualiza. Corrido de nuevo sobre una
+versión retirada, `withdraw --purge` solo purga.
+
+```console
+index     index/stable.json sequence 14, 1.4.1 withdrawn and paused, signed and verified
+package   packages/core/1.4.1.tar.gz (deleted)
+package   packages/docs/0.8.3.tar.gz (kept: a version still offered names it)
+```
+
+### `qsdk support`
+
+```sh
+qsdk support --channel stable --bucket BUCKET --region REGION --kms-key KEY \
+  [--index-key index-key.pem] --until 2027-06-30 1.4.0
+```
+
+Fija el **último día de soporte** de la versión (UTC), o lo quita con
+`--until none`. Desde el día siguiente, a las instalaciones que la corren
+se les avisa que no tiene soporte y que actualicen. El archivo de una
+versión también puede traerlo al publicarla
+(`supported_until = "2027-06-30"`).
+
+Retirar y terminar el soporte solo cambian el índice firmado: un agente
+más viejo lo sigue leyendo, salta una versión retirada (está pausada) e
+ignora lo que no conoce.
 
 ## Dónde quedan sus datos
 
-En su propio directorio en el servidor: la llave y el certificado de la
-instalación, el estado de la actualización en curso, los paquetes y los
-respaldos tomados antes de cada actualización.
+En su propio directorio en el servidor (`/var/lib/quality-data`): la
+llave y el certificado de la instalación, el estado de la actualización en
+curso, los paquetes, los agentes descargados de las versiones
+(`updater/agents/`) y los respaldos tomados antes de cada actualización.
+El binario del propio agente y sus registros están en `agent/`:
+`quality-data-agent` (el comando `qd` y
+`/usr/local/bin/quality-data-agent` apuntan a él),
+`quality-data-agent.prev` (el anterior al último reemplazo), `pending`
+(una prueba en curso), `replaced` (el último reemplazo) y `rolled-back`
+(el último agente que no tomó el relevo, y por qué).

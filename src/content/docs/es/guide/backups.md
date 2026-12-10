@@ -1,0 +1,285 @@
+---
+title: Respaldos y recuperación
+description: "Para quien opera el servidor de la instalación: qué respalda el agente y dónde guarda las copias (el lago de la propia instalación, cifradas), el kit de recuperación que se guarda fuera de los servidores y cómo devolver la instalación a un maestro nuevo con él."
+sidebar:
+  label: Respaldos y recuperación
+---
+
+**Para** quien opera el servidor de la instalación: tienes una consola en
+el servidor del núcleo (el maestro) y `sudo`. **Al final** cada respaldo
+queda también en la máquina del lago de la instalación, cifrado, tú
+guardas el kit de recuperación que lo lee y sabes cómo devolver la
+instalación a un maestro nuevo si el anterior se pierde.
+
+## Qué guarda un respaldo
+
+El [agente](../stack/agent/) toma un respaldo antes de cada actualización
+y uno propio cada día en que ninguna actualización lo hizo. Un respaldo es
+una carpeta bajo `/var/lib/quality-data/backups/`, con su hora por nombre
+(`20261210T160631637Z`); ahí se guardan los 10 más nuevos. Contiene:
+
+- cada base de datos del PostgreSQL de la instalación (la del núcleo, la de
+  Quality Data, la del orquestador, la de Superset), cada una volcada y
+  leída de nuevo completa, y los roles con sus contraseñas (`globals.sql`);
+- los volúmenes que cada módulo marca como críticos: la llave de Ajustes
+  del núcleo, el catálogo de Quality Data (Dolt), la base de Grafana, los
+  catálogos del motor de consultas;
+- los archivos que cada módulo marca como llaves, entre ellos las llaves
+  de firma de los módulos;
+- los archivos propios de la instalación: el `.env` de cada módulo y los
+  secretos que el agente le escribió, la CA de la instalación (en la que
+  confían las máquinas unidas) y el certificado web que firmó, los ajustes
+  del repositorio de configuración (`qd config init`).
+
+Quedan fuera a propósito; el manifiesto de cada módulo dice por qué:
+
+| Fuera | Por qué |
+|---|---|
+| Los certificados Let's Encrypt de la web | Traefik los emite de nuevo al arrancar. |
+| La caché y las sesiones de Superset (Valkey) | Se reconstruyen desde Trino; las personas vuelven a iniciar sesión. |
+| Los datos locales de Loki, Mimir y Alloy | Registros de escritura anticipada: los registros y las métricas están en el lago. Un maestro perdido pierde lo que aún no se envió, dos horas a lo sumo. |
+| La carpeta de datos de PostgreSQL | Sus bases están en los volcados. |
+| El lago (RustFS) | Está en su propia máquina; ver [Con una sola máquina del lago](#con-una-sola-máquina-del-lago). |
+| El desborde de los workers de Trino y del motor de consultas | Archivos de trabajo. |
+
+Las máquinas del lago y los workers de Trino guardan sus propias piezas:
+no están en el respaldo del maestro.
+
+## Adónde van las copias: el lago de la instalación
+
+Un respaldo en el maestro se pierde con el maestro. En cuanto se aprueba
+una máquina del lago, el agente guarda en ella una copia de cada respaldo,
+sin que tengas que configurar nada:
+
+- el núcleo crea, mediante el adaptador del lago, un bucket solo para
+  esto, `qd-store-core-backups` (con versiones; la versión anterior de una
+  copia sobrescrita o borrada se va un día después), y un usuario del lago
+  que puede usar ese bucket y ningún otro;
+- el agente escribe ese destino en `/etc/quality-data/offsite/lake.toml`
+  (`0600`) y copia cada respaldo completo antes de un minuto, incluido el
+  de antes de cada actualización;
+- cada copia se cifra (AES-256-GCM) en el maestro con la llave de
+  respaldo, `/etc/quality-data/offsite/backup.key`, antes de salir: el lago
+  guarda partes numeradas sin nombres de archivo y sin un byte en claro;
+- las copias viajan por la puerta del lago con el certificado de máquina
+  del agente. Las solicitudes a ese bucket son las únicas que la puerta no
+  consulta con el núcleo (un maestro que se está restaurando aún no tiene
+  núcleo): comprueba el certificado contra la CA de la instalación y
+  contra la lista de **certificados revocados** que el núcleo entrega a
+  cada máquina del lago (se vuelve a leer antes de un minuto tras un
+  cambio). Sin esa lista el camino rechaza a todos, así que el
+  certificado de un maestro perdido nunca se cuela.
+
+El bucket está bajo **S3 Object Lock, modo COMPLIANCE, 30 días**: cada
+versión de una copia se conserva al menos 30 días desde que se escribió,
+y nadie puede borrarla ni acortar ese plazo antes: ni los administradores
+del lago, ni su usuario raíz, ni una solicitud que pida saltárselo. Las
+versiones no se pueden suspender y el bucket no se puede borrar mientras
+guarde copias. La retención del agente sigue funcionando: quitar una
+copia vieja escribe un marcador de borrado, y la versión misma se va
+cuando pasan sus 30 días. El módulo del lago vuelve a poner el bloqueo en
+cada arranque (`QD_BACKUPS_LOCK_DAYS`, 30; déjalo en al menos los días de
+la retención). `qd doctor` lo muestra en la línea de las copias del lago
+(`object lock COMPLIANCE 30 days`) y avisa cuando el bucket no tiene.
+
+Nadie más lee ese bucket: ni quienes pueden abrir la consola del lago, ni
+Trino, ni los demás módulos. El usuario del lago que lo escribe no es el
+que lee el lago de datos (`qd-lake`) y no puede leerlo.
+
+Se guardan las 14 copias más nuevas y ninguna de más de 30 días, sin
+borrar nunca la más nueva.
+
+```console
+$ sudo qd backup status
+target:   lake s3://qd-store-core-backups/quality-data at https://lake-1 (keep 14 copies, 30 days; a backup every 24 h)
+key:      5f73d37d3e8225e2
+kit:      never written (qd backup kit --out FILE; keep it off this server)
+backup:   20261210T154903078Z  lake 15:49:59
+backup:   20261210T160631637Z  lake 16:08:01
+```
+
+`qd backup list` lista las copias, `qd backup verify latest` lee la más
+nueva en una carpeta temporal, comprobando cada parte y el SHA-256 de cada
+archivo, y la borra. `qd backup` toma uno ahora.
+
+### Con una sola máquina del lago
+
+Una instalación empieza con una máquina del lago. Sus copias están fuera
+del maestro, así que un maestro perdido se recupera con ellas (abajo). Una
+máquina del lago perdida pierde el lago y las copias que tiene, pero no
+los respaldos propios del maestro. Si se pierden el maestro y la máquina
+del lago a la vez, no hay copia desde la cual restaurar: agrega un destino
+fuera de la instalación (siguiente sección) donde ese riesgo importe. Una
+réplica del lago ([Las copias del lago](../lake-copies/)) guarda una copia
+síncrona de todo el disco de la máquina del lago, este bucket incluido:
+con ella, una máquina del lago perdida no pierde ninguna copia, y el agente
+sigue al lago por su nombre estable `qd-lake`. Un kit escrito antes de que
+el lago pasara a otra máquina nombra la dirección anterior: `qd doctor`
+pide uno nuevo.
+
+### Un destino fuera de la instalación (opcional)
+
+La entidad también puede darle al agente un bucket de un servicio
+compatible con S3 propio (MinIO, Ceph, el almacenamiento de objetos de un
+proveedor) y una llave de acceso que pueda listar, leer, escribir y borrar
+en él. El agente copia entonces cada respaldo a ambos. El secreto de la
+llave se lee de la entrada estándar:
+
+```console
+$ sudo qd backup remote set --bucket entity-qd-backups \
+    --endpoint https://s3.example.org:9000 --access-key-id QDBACKUP01
+secret access key:
+```
+
+Sin `--endpoint` es AWS S3 (`--region`). `--prefix` es la carpeta en el
+bucket (por defecto `quality-data`); `--keep`, `--keep-days` y
+`--every-hours` cambian la retención y la frecuencia. `qd backup remote
+check` lo prueba.
+
+## El kit de recuperación: guárdalo fuera de los servidores
+
+Sin la llave de respaldo nadie puede leer ninguna copia. Sin las llaves
+del bucket del lago y un certificado que la puerta del lago acepte, un
+maestro nuevo ni siquiera llega a las copias. El **kit de recuperación**
+lleva ambas cosas, y el nombre y la dirección de la máquina del lago y la
+CA de la instalación (con su SHA-256, para rechazar un kit alterado):
+
+```console
+$ sudo qd backup kit --out /root/qd-kit.toml
+recovery kit written to /root/qd-kit.toml (0600)
+it holds the backup key 5f73d37d3e8225e2, the lake's target s3://qd-store-core-backups/quality-data at https://lake-1 and the agent's certificate (until 2027-12-10): move it off this server now and keep it as a password
+```
+
+Copia ese archivo fuera del servidor, guárdalo como guardas los secretos
+más sensibles de la instalación y bórralo del maestro. Nunca se escribe en
+un registro ni en un respaldo. `--out -` lo imprime en su lugar.
+
+Escribe un kit nuevo cuando `qd doctor` lo pida: el certificado del agente
+que lleva dura un año (el doctor avisa 30 días antes de que venza), y una
+máquina del lago, una dirección o una llave del bucket nuevas dejan
+desactualizado el que guardas.
+
+## Vigilarlo
+
+`qd doctor` dice si está funcionando:
+
+| Línea | Significa | Qué hacer |
+|---|---|---|
+| `PASS lake backups: 14 whole copies …` | La copia más nueva es reciente. | Nada. |
+| `WARN off-host backups: none: … until a lake machine is approved` | Aún no hay lago ni destino de la entidad: los respaldos están solo en este servidor. | Une una máquina del lago. |
+| `WARN lake backups: the newest copy … is 50 h old` | Las copias se detuvieron (la línea termina con la última falla). | `qd backup status`, `journalctl -u quality-data-agent`. |
+| `WARN lake backups: … does not answer` | No se llega a la puerta o al bucket del lago. | La máquina del lago, su dirección, la red. |
+| `WARN recovery kit: never written` | Nadie tiene lo que necesita un maestro nuevo. | `qd backup kit --out FILE` y guárdalo. |
+| `WARN recovery kit: … no longer reaches the copies` / `… ends …` | El kit guardado ya no llega a las copias, o su certificado vence pronto. | Escribe uno nuevo y destruye el anterior. |
+| `WARN recovery kit: … carries the agent certificate …, no longer this server's` | El maestro se restauró (o se firmó de nuevo): el certificado del kit está revocado. | Escribe uno nuevo y destruye el anterior. |
+| `WARN lake backups: … no object lock on the bucket` | Un administrador del lago podría vaciar el bucket de respaldos. | Reinicia el módulo del lago (pone el bloqueo); revisa sus registros. |
+| `FAIL backup key: …` | Falta la llave: no se puede hacer ninguna copia. | Recupera `backup.key` del kit (`qd backup kit import`). |
+| `WARN backups: the newest … is … h old` | Ningún respaldo aquí últimamente. | `qd backup`. |
+
+La antigüedad que avisa es de 36 horas.
+
+## Devolver la instalación a un maestro nuevo
+
+Cuando se pierde el maestro y no la máquina del lago:
+
+1. Prepara un servidor nuevo, de preferencia con la **misma dirección**
+   que tenía el maestro anterior (las máquinas unidas llegan al maestro
+   por ella; para otra dirección, ver abajo), y los mismos requisitos de
+   sistema operativo que en [Instalar](../install/).
+2. Copia el kit de recuperación en él (`/root/qd-kit.toml`, `0600`).
+3. Ejecuta `install.sh` como en una primera instalación, con el mismo
+   código de instalación, el mismo **nombre de máquina** y el mismo
+   **dominio**, y `--restore-from` con el kit (sin `--version`: se
+   instala la versión de la copia):
+
+   ```console
+   $ sudo ./install.sh --code qdc1-… --machine-name qd-master \
+       --restore-from /root/qd-kit.toml
+   ```
+
+   Toma el kit, comprueba que es de esta instalación, de este nombre de
+   máquina y de este dominio, lee de nuevo desde el lago la copia completa
+   más nueva (`--restore-name NOMBRE` para otra) comprobando cada parte, y
+   pone en su lugar los archivos de la instalación (el `.env` anterior,
+   las contraseñas, la CA, los secretos). El servidor nuevo se inscribe en
+   el origen de versiones (una solicitud de inscripción nueva, como en una
+   primera instalación). Luego instala la versión de la copia, arranca
+   PostgreSQL, restaura los volúmenes de los módulos, los roles y cada
+   base de datos, y solo entonces deja arrancar al núcleo: el núcleo
+   encuentra su propia CA, sus máquinas y sus personas como estaban. No
+   pide enlace de administrador: los administradores son los de la copia.
+
+   Un kit de otra instalación, máquina o dominio, o una copia sellada con
+   otra llave, se rechaza antes de instalar nada.
+
+   El servidor nuevo recibe un certificado de agente nuevo, y el del kit
+   (el del maestro perdido) queda **revocado**: el núcleo registra su
+   serial, lo rechaza desde entonces y lo entrega a las máquinas del lago,
+   cuya puerta lo rechaza en el camino de los respaldos antes de dos
+   minutos. El usuario del lago de los respaldos conserva su nombre con un
+   secreto nuevo. Así, quien tenga el kit anterior ya no llega a las
+   copias.
+
+4. Comprueba con `qd doctor`. Las máquinas unidas (el lago, los workers
+   de Trino) siguen funcionando sin volver a unirse: confían en la misma
+   CA y el núcleo las conoce. Las personas inician sesión como antes; los
+   navegadores que confiaban en la CA de la instalación siguen confiando.
+5. Escribe un kit de recuperación nuevo (`qd backup kit --out FILE`) y
+   destruye el anterior: su certificado está revocado y su secreto del
+   lago reemplazado, así que ya no llega a las copias. `qd doctor` avisa
+   hasta que lo hagas.
+6. Revoca la inscripción del maestro perdido en el origen de versiones,
+   como publicador (`install.sh` imprime el serial anterior):
+
+   ```console
+   $ qsdk revoke --ca-cert ~/qd-ca/ca.pem --ca-key ~/qd-ca/ca.key \
+       --trust-anchor-arn arn:aws:rolesanywhere:…:trust-anchor/… --serial 6DD667107363537F897324B9D1F2A719
+   ```
+
+   La instalación conserva su identificador: el maestro nuevo se inscribió
+   con el mismo código de instalación y un certificado nuevo.
+
+### Si la dirección tiene que cambiar
+
+Las máquinas unidas llegan al maestro por sus nombres (el nombre
+interno, `lakegate.` y `trino.` de él, el dominio), que su `/etc/hosts`
+o tu DNS resuelven a la dirección anterior. Instala el maestro nuevo con
+`--address NUEVA`. Cuando el núcleo restaurado ya corre, y antes de
+preparar los módulos (los servicios del lago necesitan llegar a él),
+`install.sh` lista un comando por máquina unida y se detiene:
+
+```console
+this master is at 10.80.0.20, the lost one was at 10.80.0.10: point every joined machine at it (its names qd-master, lakegate.qd-master, trino.qd-master in the DNS, or on each machine as below)
+  on lake-1 (10.80.0.11): sudo qd-node repoint 10.80.0.20
+  on trino-worker (10.80.0.12): sudo qd-node repoint 10.80.0.20
+install: run that on each joined machine, then run this install again: it resumes where it stopped
+```
+
+Ejecuta cada uno en su máquina y luego vuelve a ejecutar `install.sh`
+con las mismas opciones: continúa donde se detuvo. No hace falta volver
+a unirla:
+`qd-node repoint` primero pide al núcleo en la dirección nueva el rol de
+la máquina, por HTTPS con el nombre interno del maestro, confiando solo
+en la CA de la instalación y presentando el certificado propio de la
+máquina; solo responde un núcleo de esta instalación que conozca esa
+máquina. Después apunta los nombres del maestro a la dirección nueva en
+`/etc/hosts` (guarda el archivo anterior como `/etc/hosts.qd-repoint`) y
+reinicia el agente del nodo, que escribe la dirección nueva en sus
+contenedores. Si algo no responde como debe, no cambia nada. Cambia
+también tus registros DNS, si los nombres vienen de ahí, y los de los
+navegadores (las personas llegan al dominio).
+
+### Si también se pierde la máquina del lago
+
+No hay nada en el lago desde lo cual restaurar. Con un destino de la
+entidad (arriba), restaura desde él: instala la misma versión, dominio y
+nombre de máquina, luego `qd backup remote set` (el mismo bucket),
+`qd backup key import --replace` (la llave del kit) y
+`sudo qd restore --from-remote latest --from remote` con el servicio
+detenido. Une máquinas del lago nuevas después.
+
+`qd restore --from-remote NOMBRE` descarga la copia en la carpeta de
+respaldos. Cuando ya hay allí una copia con ese nombre (un intento
+anterior, o el respaldo propio del maestro), se usa una vez que cada
+archivo coincide con el manifiesto del destino (tamaño y SHA-256); una
+copia que no coincide se rechaza, nunca se sobrescribe.

@@ -174,6 +174,62 @@ Traefik logs only requests that failed (status 400 to 599) or were retried.
 {compose_project="host", container="qd-node", vm="<machine>"}
 ```
 
+### An update, step by step
+
+The agent writes one line when each phase of an update begins (`phase`:
+`draining`, `backing_up`, `applying`, `verifying`, `rolling_back`,
+`restoring`), with how long the one before took (`ended`,
+`duration_ms`); one line per step, with its `duration_ms`: each package
+downloaded and each image pulled, each database dumped and each volume
+copied, each module's package put, its containers recreated, kept or
+started again, each step of a PostgreSQL major upgrade
+(`phase="upgrading_database"`, `step`), the master's health, each joined
+machine running the new version (`machine`); and the outcome (`phase="done"`, `kind`). Tens of
+lines per update; while it waits (work still running, machines still
+starting) at most one line every 30 seconds.
+
+Pick the update's time range (from **Update now** to its outcome) and read
+every line of the agent; the phase changes, the steps of applying and the
+outcome name the version:
+
+```text
+{compose_project="host", container="quality-data-agent"}
+{compose_project="host", container="quality-data-agent"} | json | version="<version>"
+```
+
+Only the slow steps, or only what went wrong:
+
+```text
+{compose_project="host", container="quality-data-agent"} | json | duration_ms > 10000
+{compose_project="host", container="quality-data-agent", level=~"warn|error"}
+```
+
+When a module does not start or is not healthy, the agent reads the last
+50 lines of each of its failing containers and logs them at `warn`
+(`module`, `container`, `state`, `lines`), even when the container lived
+only seconds and never reached Loki itself. The same lines end the
+update's outcome (`qd status`, the **Updates** page).
+
+A joined machine's node agent writes one line per round (`phase` =
+`role_round`, `revision`, `modules`, `duration_ms`), one per module
+brought up or recreated (`step`, `duration_ms`), and, when a module's
+services do not come up, the cause and its failing containers' last
+lines:
+
+```text
+{compose_project="host", container="qd-node", vm="<machine>"} | json | phase="role_round" or module!=""
+```
+
+When the agent or a machine's `qd-node` replaces itself with the one a
+version carries (see [The agent and `qd-node` update
+themselves](../stack/agent/#the-agent-and-qd-node-update-themselves)),
+the new binary says so, and the previous one says why when it had to be
+put back:
+
+```text
+{compose_project="host", container=~"quality-data-agent|qd-node"} |~ "replaced itself|did not take over|on trial"
+```
+
 ### An audit event by its request
 
 The audit log says who did what; its events keep the id of the request
@@ -225,7 +281,7 @@ rule's summary is in Spanish and English.
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `disk_low`, `disk_critical`                           | A machine's disk has under 10 % (5 %) free                                                     | Find what grew (the logs of that machine, its dashboard **Infraestructura**); tell whoever supports the installation before it reaches 0.            |
 | `disk_filling`                                        | A disk will be full within 24 hours at the last 6 hours' rate                                  | As above, before it is low.                                                                                                                         |
-| `lake_pool_filling`, `lake_pool_filling_critical`     | The lake is over 80 % (90 %) used and will be full within 30 days                              | Plan more lake disks ([The lake's pool](../administer-the-installation/#to-define-the-lakes-pool)).                                                  |
+| `lake_pool_filling`, `lake_pool_filling_critical`     | The lake is over 80 % (90 %) used and will be full within 30 days                              | Add a pool to the lake ([To add a pool to the lake](../administer-the-installation/#to-add-a-pool-to-the-lake)).                                                  |
 | `memory_low`, `memory_low_critical`                   | A machine has under 10 % (5 %) of its memory available                                         | See which container uses it in **Infraestructura**; a machine that stays there needs more memory.                                                    |
 | `network_errors`                                      | A network interface drops or fails packets                                                     | Tell whoever runs the network, with the machine and interface named.                                                                                |
 | `clock_offset`, `clock_offset_critical`, `clock_unsynchronised` | A machine's clock is off by over 1 s (30 s) or not synchronised                       | Fix the machine's time synchronisation (NTP): certificates and sign-in fail with a wrong clock.                                                      |
@@ -235,6 +291,8 @@ rule's summary is in Spanish and English.
 | `queue_stuck`                                         | The oldest ready run has waited over 15 minutes                                                | As above; a runner may be busy with a long run (dashboard **Orquestador**).                                                                          |
 | `runner_paused`                                       | A runner stopped taking new runs to protect its machine                                      | The reason is `low_disk` or `low_memory`: free disk or memory on that machine; it takes runs again by itself.                                                                                              |
 | `missed_fires`                                        | Scheduled fires were missed in the last 15 minutes                                             | The orchestrator was down or late: its logs (`orchestrator-server-1`); the next fire runs normally.                                                  |
+| `trino_heap_high`                                     | A Trino node's heap stays over 90 % of its maximum after collections for 10 minutes (the coordinator or a worker, with its machine) | Open the **Trino** dashboard: the node's row (heap, its queries' memory against their cap) and, in the cluster's row, which resource group holds memory. A cut stays well below; a node that stays there needs a machine with more memory (its heap follows the machine's). |
+| `trino_gc_high`                                       | A Trino node spends over 20 % of its time in garbage collection for 10 minutes                 | Same dashboard, the node's **Tiempo en recolección de basura** and heap: the node is short of heap for its load. Spread the cuts' schedules or give the node's machine more memory. |
 | `errors_logged`                                       | A container logged error or fatal lines in 5 minutes                                           | Search that container's errors (recipe above). Right after an install, update or restart it may fire and clear by itself (see Known limits).          |
 | `cut_failed`                                          | A cut failed; names the dataset, the cut, the error and the engine's cause                     | Open **Logs por ejecución** on that dataset and cut. Fix the source (a table renamed, a password changed…) and run the cut again with **Replace it**.  |
 | `mail_failed`                                         | E-mails to some recipients were not sent in 15 minutes (a campaign, an invitation, an account e-mail), with the reason | Check **Settings**, **Outgoing mail** (send a test) and the campaign's deliveries.                                                         |

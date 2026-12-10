@@ -104,7 +104,24 @@ In **Settings**, choose **Updates**: the **Installed version**, its
 **Status**, any **New version** with **What's new**, and the **History**.
 Before installing, Quality Data waits for running jobs, backs up its
 database and, if the new version does not start, goes back to the previous
-one by itself. It does not respond for a few minutes.
+one by itself. It restarts only the parts that changed; when the version
+changes a part that runs on a joined machine (the lake, a Trino worker),
+it is not installed until that machine runs it healthy, and if it cannot,
+it goes back there too. While a part restarts, that part does not
+respond. A version that moves PostgreSQL to a new major stops everything
+while the agent moves the data and checks it, minutes per gigabyte (see
+[A new PostgreSQL major](../stack/agent/#a-new-postgresql-major)). If **Updates** says
+_It failed and could not go back_, Quality Data is stopped: tell whoever
+supports your installation, who fixes the cause and runs
+[`qd restore`](../stack/agent/#qd-restore-backup) on the server.
+
+When the publisher **withdrew** the installed version, or its **support**
+ended, **Updates** says so under **Support**, with the reason and the
+version to update to, and a notice above every screen reminds
+administrators; update as soon as you can. A version marked **urgent**
+installs by itself without waiting for the window in **Automatic** mode;
+with **With approval** or **Manual**, install it yourself (see [Withdrawn,
+unsupported and urgent versions](../stack/agent/#withdrawn-unsupported-and-urgent-versions)).
 
 - **Now:** choose **Update now**, read the dialog and choose **Update**.
   **You should see** _Request sent: it starts in less than a minute_, and
@@ -117,7 +134,7 @@ one by itself. It does not respond for a few minutes.
 
 ## To add a machine
 
-In **Settings**, **Execution**, choose **Add a machine** and pick the
+In **Settings**, **Machines**, choose **Add a machine** and pick the
 **Role**. The list holds the roles the installed modules declare, such as
 **lake** (the lake's server, from the lake module) and **trino-worker** (a
 Trino worker, from the query module); with no such module installed it is
@@ -151,44 +168,62 @@ lake with those keys: **You should see** that it answers with the kept
 keys, and how many of its drives are online and offline. Nothing is
 changed on the lake.
 
-## To define the lake's pool
+## To add a pool to the lake
 
-A lake grows by pools of at least four servers. Before any of them is
-installed, in **Settings**, **Lake**, under **The lake's pool**, type in
-**Servers** their names, one per line, in order (lowercase letters, digits
-and hyphens; each must resolve in DNS from the others), and in **Drives per
-server** how many drives each has (the same on every server). Choose **Save
-the pool**. **You should see** _The pool main is saved._ and a table of the
-servers, each _Not joined yet_. For a server, choose **Command**, type the
-mounted paths of its drives (as many as the pool says) or leave it empty,
-and choose **Get the command**: it is shown once, as when adding a machine,
-and names that server; it joins only under that name. Once a server has
-joined, the table shows its state and the pool's servers and drives no
-longer change. The first pool is always **main**; adding a second one is
-not possible yet.
+The lake keeps its data on its machines' drives: each lake server formats
+its empty data disks when it joins and gives them to the lake. The lake's
+first machine is its **main** pool; it grows by adding pools beside it, of
+new lake servers with the same number of drives each. A pool can be added
+only once the main machine has joined with two drives or more.
 
-## To install the lake pool's servers
+In **Settings**, **Lake**, under **The lake's pools**, choose **Add a
+pool**. In **Pool name** type a name (lowercase letters, digits and
+hyphens; not `main`; it is kept for good), and in **Machines** the names
+the new servers will have, separated by commas. A pool of one machine
+needs two drives or more; several machines take one name with consecutive
+numbers, as `lake-3, lake-4`. Choose **Get the commands**. **You should
+see** one command per machine, each shown once and working once, until the
+time it says; copy each before **I have copied it, close**. Whoever
+supports your installation runs each command as root on the server of that
+name. Each machine then waits for approval in **Settings**, **Machines**;
+the pool joins the lake once all of its machines are approved, and every
+lake machine restarts with it within a minute.
 
-Whoever supports your installation runs each server's command on that
-server, as root, one server after another. The pool forms once all of them
-are up. The **last** server of the list makes the lake's admin user and
-shows its keys once, as in "To keep the main lake's admin keys": run its
-command last. If it ran before the others were up, it says so: once every
-server is up, get its command again and run it. The other servers say
-which server makes the user.
+Until then the table shows the pool as waiting, and why: for its machines
+(choose **Join commands** for new commands for the machines not joined
+yet), for an earlier pool, or because its machines' drives differ. Once in
+the lake, **You should see** _In the lake_, its drives and its space as the
+lake measures it (raw, before the copies the lake keeps of each object).
 
-Each command looks up the other servers' addresses in DNS when it runs,
-and lets only those addresses reach the server's port for its peers. So
-get each server's command again and run it when:
+## To take a pool out of the lake
 
-- a server's address changes, on every other server;
-- the lake's replica joins after the pool's servers, on every server, so
-  that each one copies to it;
-- a server restarts, on that server: until this version keeps its rules
-  across a restart, the port is open again to any address, though still
-  only to machines with a certificate of your installation.
+A pool other than the main one can be taken out, its data kept: the lake
+moves every object of the pool onto the other pools while it keeps
+serving. The other pools need room for it.
 
-Running a command again changes nothing that is already in place.
+1. In **Settings**, **Lake**, under **The lake's pools**, choose
+   **Decommission** on the pool's row and confirm. **You should see**
+   _The decommission of … started._ and, while it runs, how many objects
+   and bytes have moved; the page asks the lake again every 10 seconds.
+   **Cancel decommission** stops it: the pool serves again, and what moved
+   stays where it went. If it fails, start it again or cancel it.
+2. When the row says _Decommission complete_, choose **Remove from the
+   lake** and confirm. This cannot be undone. **You should see** _… is out
+   of the lake._ Within a minute every other lake machine restarts without
+   the pool, and the pool's own machines stop the lake and wait.
+3. In **Settings**, **Machines**, retire the pool's machines. A machine of
+   a pool still in the lake is not retired: its pool is taken out first.
+
+The main pool is not taken out here. Every change is in the audit log, as
+`lake:pool:decommission`, `lake:pool:decommission-canceled` and
+`lake:pool:removed` on `lake/pool:<name>`.
+
+> A lake whose machines joined with their disk under DRBD (core decision
+> 0109, how a lake machine joins from this version on) has no bucket
+> replication and no replica keys to paste:
+> **Settings**, **Lake** shows **The lake's copies** instead, see
+> [The lake's copies](../lake-copies/). The two sections below are for an
+> older lake whose replica is a lake of its own.
 
 ## To keep the lake replica's admin keys
 
@@ -203,7 +238,7 @@ the form, the access key and when it was pasted. The secret is not shown
 again, here or anywhere; pasting the keys again replaces them.
 
 Above the form, **The replica** says whether Quality Data reaches the
-replica with those keys: once the replica is approved in **Execution** and
+replica with those keys: once the replica is approved in **Machines** and
 the keys are kept, **You should see** the replica's name, that it answers
 with the kept keys, and how many of its drives are online and offline.
 Choose **Ask again** to ask it now. Nothing is changed on the replica.
@@ -228,7 +263,7 @@ read it now.
 
 The machines that do the heavy work join the installation from their own
 server, which whoever supports your installation sets up with the command
-above. In **Settings**, **Execution** lists them. A new one shows **Pending approval** and takes
+above. In **Settings**, **Machines** lists them. A new one shows **Pending approval** and takes
 no work until you choose **Approve**. Once approved, the machine gets its
 role's files from its module and starts its role's services by itself,
 within about a minute. **Drain** lets one finish what it has
@@ -237,26 +272,28 @@ confirmation.
 
 ## Problems
 
-| What you see                                                                                   | What it means and what to do                                                                                                               |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| No card for mail, directory or external sign-in under **Settings**                             | Your policies do not allow configuring them.                                                                                               |
-| **Connection OK, but the filter did not find that user.**                                      | Check the **User filter** and the **Search base (DN)**.                                                                                    |
-| A directory colleague gets **Invalid email or password.** with the right password              | None of their direct groups is an **Administrator groups** group or in a group's **Directory groups**.                                     |
-| **The directory is not responding. Please try again later.**, on **Sign in**                   | Quality Data cannot reach the directory: check the **Server URL** and the network.                                                         |
-| **Signing in with the provider did not work. …**                                               | Usually no account has that e-mail: the person signs in with a password and links the provider.                                            |
-| **Updates** says **No service** or **Not responding**                                          | The update service on the server is not running. Tell whoever supports your installation.                                                  |
-| **Updates** says **This installation is not updated from here …**                              | It is updated another way: ask whoever supports your installation.                                                                         |
-| **This installation has no certificate authority yet: no machine can join.**, in **Execution** | Machines cannot join yet. Ask whoever supports your installation.                                                                          |
-| **Each drive is an absolute path …**, under **Drives**                                         | A path starts with `/` and has only letters, digits, `.`, `_`, `-` and `/`, as `/srv/disk1`.                                               |
-| **The secret is the 64 hex digits join.sh showed …**, under **Secret**                         | Paste the whole secret, as shown, with no other characters.                                                                                |
-| The replica's admin keys were lost before they were pasted                                     | The command does not show them again. Ask whoever supports your installation.                                                              |
-| **… refuses the kept keys …**, under **The replica**                                           | The keys pasted are not the replica's: paste again the ones its command showed.                                                            |
-| **… could not be reached: …**, under **The replica**                                           | Quality Data cannot reach the replica's server. Tell whoever supports your installation what it says.                                      |
-| **More than one replica is approved …**, under **The replica**                                 | Retire in **Execution** the machines that are not the replica.                                                                             |
-| **The main lake refuses the kept keys …**, under **The main lake**                             | The keys pasted are not the main lake's: paste again the ones shown when its stack was brought up.                                         |
-| **The main lake could not be reached …**, under **The main lake**                              | Quality Data cannot reach the lake. Tell whoever supports your installation what it says.                                                  |
-| **This installation reaches no lake …**, under **The main lake**                               | Tell whoever supports your installation.                                                                                                   |
-| **Failed at …**, under **The replication**                                                     | The step named was refused or not reached. It is tried again every hour; tell whoever supports your installation what it says if it stays. |
+| What you see                                                                                  | What it means and what to do                                                                                                                          |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No card for mail, directory or external sign-in under **Settings**                            | Your policies do not allow configuring them.                                                                                                          |
+| **Connection OK, but the filter did not find that user.**                                     | Check the **User filter** and the **Search base (DN)**.                                                                                               |
+| A directory colleague gets **Invalid email or password.** with the right password             | None of their direct groups is an **Administrator groups** group or in a group's **Directory groups**.                                                |
+| **The directory is not responding. Please try again later.**, on **Sign in**                  | Quality Data cannot reach the directory: check the **Server URL** and the network.                                                                    |
+| **Signing in with the provider did not work. …**                                              | Usually no account has that e-mail: the person signs in with a password and links the provider.                                                       |
+| **Updates** says **No service** or **Not responding**                                         | The update service on the server is not running. Tell whoever supports your installation.                                                             |
+| **Updates** says **This installation is not updated from here …**                             | It is updated another way: ask whoever supports your installation.                                                                                    |
+| **This installation has no certificate authority yet: no machine can join.**, in **Machines** | Machines cannot join yet. Ask whoever supports your installation.                                                                                     |
+| **The lake cannot take a pool yet …**, on **Add a pool**                                      | The lake's first machine joined with one drive. A lake of one drive grows only by copying it into a new lake: ask whoever supports your installation. |
+| **This machine is a node of a lake pool that is still in the lake …**, on **Retire**          | Take its pool out first: decommission it and remove it from the lake, in **Settings**, **Lake**.                                                      |
+| **The lake refused it: …**, under **The lake's pools**                                        | The lake said why: for example, the pool is already being decommissioned, or the other pools lack room.                                               |
+| **The secret is the 64 hex digits join.sh showed …**, under **Secret**                        | Paste the whole secret, as shown, with no other characters.                                                                                           |
+| The replica's admin keys were lost before they were pasted                                    | The command does not show them again. Ask whoever supports your installation.                                                                         |
+| **… refuses the kept keys …**, under **The replica**                                          | The keys pasted are not the replica's: paste again the ones its command showed.                                                                       |
+| **… could not be reached: …**, under **The replica**                                          | Quality Data cannot reach the replica's server. Tell whoever supports your installation what it says.                                                 |
+| **More than one replica is approved …**, under **The replica**                                | Retire in **Machines** the machines that are not the replica.                                                                                         |
+| **The main lake refuses the kept keys …**, under **The main lake**                            | The keys pasted are not the main lake's: paste again the ones shown when its stack was brought up.                                                    |
+| **The main lake could not be reached …**, under **The main lake**                             | Quality Data cannot reach the lake. Tell whoever supports your installation what it says.                                                             |
+| **This installation reaches no lake …**, under **The main lake**                              | Tell whoever supports your installation.                                                                                                              |
+| **Failed at …**, under **The replication**                                                    | The step named was refused or not reached. It is tried again every hour; tell whoever supports your installation what it says if it stays.            |
 
 ## Where next
 

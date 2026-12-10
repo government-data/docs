@@ -182,6 +182,64 @@ se reintentaron.
 {compose_project="host", container="qd-node", vm="<máquina>"}
 ```
 
+### Una actualización, paso a paso
+
+El agente escribe una línea al empezar cada fase de una actualización
+(`phase`: `draining`, `backing_up`, `applying`, `verifying`,
+`rolling_back`, `restoring`), con lo que tardó la anterior (`ended`,
+`duration_ms`); una línea por paso, con su `duration_ms`: cada paquete
+descargado y cada imagen descargada, cada base volcada y cada volumen
+copiado, el paquete de cada módulo puesto, sus contenedores recreados,
+dejados como estaban o arrancados de nuevo, cada paso de una migración
+de PostgreSQL a una versión mayor nueva (`phase="upgrading_database"`,
+`step`), la salud del servidor principal, cada máquina unida que ya ejecuta la versión nueva (`machine`);
+y el resultado (`phase="done"`, `kind`). Son decenas de líneas por
+actualización; mientras espera (trabajo en curso, máquinas que arrancan)
+escribe como mucho una línea cada 30 segundos.
+
+Elige el rango de tiempo de la actualización (desde **Actualizar ahora**
+hasta su resultado) y lee todas las líneas del agente; los cambios de fase,
+los pasos de la instalación y el resultado nombran la versión:
+
+```text
+{compose_project="host", container="quality-data-agent"}
+{compose_project="host", container="quality-data-agent"} | json | version="<versión>"
+```
+
+Solo los pasos lentos, o solo lo que salió mal:
+
+```text
+{compose_project="host", container="quality-data-agent"} | json | duration_ms > 10000
+{compose_project="host", container="quality-data-agent", level=~"warn|error"}
+```
+
+Cuando un módulo no arranca o no queda sano, el agente lee las últimas 50
+líneas de cada uno de sus contenedores que fallan y las registra en `warn`
+(`module`, `container`, `state`, `lines`), aunque el contenedor haya vivido
+solo unos segundos y no haya llegado a Loki por sí mismo. Esas mismas
+líneas cierran el resultado de la actualización (`qd status`, la página
+**Actualizaciones**).
+
+El agente de nodo de una máquina unida escribe una línea por ronda
+(`phase` = `role_round`, `revision`, `modules`, `duration_ms`), una por
+módulo levantado o recreado (`step`, `duration_ms`) y, cuando los
+servicios de un módulo no levantan, la causa y las últimas líneas de sus
+contenedores que fallan:
+
+```text
+{compose_project="host", container="qd-node", vm="<máquina>"} | json | phase="role_round" or module!=""
+```
+
+Cuando el agente o el `qd-node` de una máquina se reemplaza por el que
+trae una versión (ver [El agente y `qd-node` se actualizan
+solos](../stack/agent/#el-agente-y-qd-node-se-actualizan-solos)), el
+binario nuevo lo dice, y el anterior dice por qué cuando hubo que volver a
+ponerlo:
+
+```text
+{compose_project="host", container=~"quality-data-agent|qd-node"} |~ "replaced itself|did not take over|on trial"
+```
+
 ### Un evento de auditoría por su petición
 
 El registro de auditoría dice quién hizo qué; sus eventos guardan el id de
@@ -232,7 +290,7 @@ resumen de cada regla está en español y en inglés.
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `disk_low`, `disk_critical`                           | Al disco de una máquina le queda menos de 10 % (5 %) libre                                | Busca qué creció (los logs de esa máquina, su tablero **Infraestructura**); avisa a quien da soporte a la instalación antes de que llegue a 0.            |
 | `disk_filling`                                        | Un disco se llenará en menos de 24 horas al ritmo de las últimas 6                        | Como arriba, antes de que quede poco.                                                                                                                     |
-| `lake_pool_filling`, `lake_pool_filling_critical`     | El lago está usado en más de 80 % (90 %) y se llenará en menos de 30 días                 | Planea más discos para el lago ([El pool del lago](../administer-the-installation/#para-definir-el-pool-del-lago)).                                       |
+| `lake_pool_filling`, `lake_pool_filling_critical`     | El lago está usado en más de 80 % (90 %) y se llenará en menos de 30 días                 | Añade un pool al lago ([Para añadir un pool al lago](../administer-the-installation/#para-añadir-un-pool-al-lago)).                                       |
 | `memory_low`, `memory_low_critical`                   | A una máquina le queda menos de 10 % (5 %) de memoria disponible                          | Mira qué contenedor la usa en **Infraestructura**; una máquina que se queda ahí necesita más memoria.                                                      |
 | `network_errors`                                      | Una interfaz de red descarta o falla paquetes                                             | Avisa a quien opera la red, con la máquina y la interfaz.                                                                                                |
 | `clock_offset`, `clock_offset_critical`, `clock_unsynchronised` | El reloj de una máquina se desvía más de 1 s (30 s) o no está sincronizado     | Corrige la sincronización de hora de la máquina (NTP): los certificados y el inicio de sesión fallan con un reloj errado.                                  |
@@ -242,6 +300,8 @@ resumen de cada regla está en español y en inglés.
 | `queue_stuck`                                         | La ejecución lista más antigua lleva más de 15 minutos esperando                          | Como arriba; un runner puede estar ocupado con una ejecución larga (tablero **Orquestador**).                                                             |
 | `runner_paused`                                       | Un runner dejó de tomar ejecuciones nuevas para proteger su máquina                       | El motivo es `low_disk` o `low_memory`: libera disco o memoria en esa máquina; vuelve a tomar ejecuciones por su cuenta.                                   |
 | `missed_fires`                                        | Se perdieron disparos programados en los últimos 15 minutos                               | El orquestador estuvo caído o atrasado: sus logs (`orchestrator-server-1`); el siguiente disparo corre normal.                                             |
+| `trino_heap_high`                                     | El heap de un nodo de Trino sigue por encima del 90 % de su máximo tras las recolecciones durante 10 minutos (el coordinador o un worker, con su máquina) | Abre el tablero **Trino**: la fila del nodo (el heap, la memoria de sus consultas frente a su tope) y, en la fila del clúster, qué grupo de recursos tiene la memoria. Un corte queda muy por debajo; un nodo que se queda ahí necesita una máquina con más memoria (su heap sigue a la de la máquina). |
+| `trino_gc_high`                                       | Un nodo de Trino pasa más del 20 % de su tiempo en la recolección de basura durante 10 minutos | Mismo tablero, **Tiempo en recolección de basura** y el heap del nodo: al nodo le falta heap para su carga. Reparte los horarios de los cortes o dale más memoria a la máquina del nodo. |
 | `errors_logged`                                       | Un contenedor registró líneas de error o fatales en 5 minutos                             | Busca los errores de ese contenedor (receta de arriba). Justo después de instalar, actualizar o reiniciar puede dispararse y resolverse sola (ver Límites). |
 | `cut_failed`                                          | Falló un corte; nombra el dataset, el corte, el error y la causa del motor                | Abre **Logs por ejecución** en ese dataset y corte. Corrige la fuente (una tabla renombrada, una contraseña cambiada…) y ejecuta el corte otra vez con **Reemplazarlo**. |
 | `mail_failed`                                         | No se enviaron en 15 minutos correos a algunos destinatarios (una campaña, una invitación, un correo de cuenta), con el motivo | Revisa **Configuración**, **Correo saliente** (envía una prueba) y las entregas de la campaña.                                   |

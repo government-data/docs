@@ -148,8 +148,14 @@ export default defineConfig({
       components: {
         // In the public header, the released version (v + module.yaml's)
         // before the GitHub link; the installation has no social links.
+        // Its theme: light until the reader chooses (Starlight's would follow
+        // the system's); the installation's follows the core's shell.
         ...(isPublic
-          ? { SocialIcons: "./src/components/SocialIcons.astro" }
+          ? {
+              SocialIcons: "./src/components/SocialIcons.astro",
+              ThemeProvider: "./src/components/ThemeProvider.astro",
+              ThemeSelect: "./src/components/ThemeSelect.astro",
+            }
           : {
               ThemeSelect: "./src/components/AppMenu.astro",
               LanguageSelect: "./src/components/Nothing.astro",
@@ -178,7 +184,15 @@ export default defineConfig({
           // its logs and alerts: for whoever supports an installation.
           label: "Installation",
           translations: { es: "Instalación" },
-          items: ["guide/install", "guide/stack/agent", "guide/logs-and-alerts"],
+          items: [
+            "guide/install",
+            "guide/stack/agent",
+            "guide/backups",
+            "guide/lake-copies",
+            "guide/logs-and-alerts",
+            "guide/security-updates",
+            "guide/release-origin",
+          ],
         },
         {
           // Quality Data, the data quality application: its own guide.

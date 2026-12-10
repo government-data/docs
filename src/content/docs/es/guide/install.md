@@ -55,10 +55,11 @@ cada corte).
 - **El nombre de máquina del servidor principal**, que las demás máquinas
   puedan resolver (DNS o `/etc/hosts`): una máquina que se une se detiene
   si no lo resuelve.
-- **Salida HTTPS desde el servidor principal** a los puntos de acceso
-  públicos de AWS para S3, ECR e IAM Roles Anywhere: de ahí llegan las
-  versiones y las actualizaciones. Nada en internet se conecta a la
-  instalación.
+- **Salida HTTPS desde el servidor principal** al origen de las
+  versiones: por defecto los puntos de acceso públicos de AWS para S3, ECR
+  e IAM Roles Anywhere; o el almacén y el registro que nombre quien publica
+  (abajo). De ahí llegan las versiones y las actualizaciones. Nada en
+  internet se conecta a la instalación.
 - **Desde los workers de Trino, los puertos propios de las bases de datos
   de origen**, como el 1433 de SQL Server.
 - **Relojes sincronizados** en todas las máquinas (NTP): los certificados
@@ -104,13 +105,60 @@ sudo ./install.sh --code CODIGO \
   (`--domain`). No es un secreto.
 - `--admin-email` crea el primer administrador con ese correo e imprime,
   solo en esa terminal, su enlace de un solo uso para elegir la
-  contraseña; `--timezone` fija la zona horaria de la plataforma (un
+  contraseña. Lo imprime una sola vez: si vuelves a correr el comando no
+  imprime otro (el que ya entregaste sigue sirviendo); agrega
+  `--admin-link`, o corre `qd admin-link CORREO`, para obtener uno nuevo; `--timezone` fija la zona horaria de la plataforma (un
   nombre IANA, como `America/Bogota` o `UTC`); `--install-docker` instala
   Docker en Ubuntu 24.04 o 22.04 o Debian 12 si el servidor no lo tiene.
   Las tres son opcionales.
+- `--restore-from KIT` instala un maestro nuevo directamente sobre la
+  copia más nueva de uno perdido, con su kit de recuperación: ver
+  [Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-maestro-nuevo).
+- El instalador no toca las actualizaciones del sistema operativo del
+  servidor: son de TI de la empresa, con su propio proceso; `qd doctor`
+  reporta un reinicio pendiente, actualizaciones de seguridad en espera y
+  un Docker fuera de las versiones soportadas (ver [Actualizaciones de
+  seguridad](../security-updates/)). `--security-updates`, de comandos
+  anteriores, se ignora.
 - La primera vez se detiene con código de salida 10 e imprime la
   solicitud de certificado del servidor. La firmas en tu
   máquina (`qsdk sign-enrolment`) y corres el mismo comando otra vez agregando `--certificate certificate.pem`.
+
+### Desde un origen que no es el de AWS
+
+Cuando quien publica sirve las versiones desde otro lugar (cualquier
+servicio compatible con S3, un servidor HTTPS o CDN, otro registro; vea
+[Origen de las versiones](../release-origin/)), nómbrelo en lugar de
+`--code`:
+
+```sh
+sudo ./install.sh --installation ID --domain datos.example.org \
+  --origin-url https://releases.example.org/quality-data --origin-auth mtls \
+  --registry registry.example.org:5000/quality-data \
+  --registry-auth basic --registry-username puller --registry-password-file registry-password \
+  [--origin-ca-file ca.pem] \
+  --index-key index-key.pem --machine-name qd-master.example.org \
+  --agent ./quality-data-agent
+```
+
+- `--origin-url` es `s3://BUCKET[/PREFIJO]` (con `--origin-auth
+  roles-anywhere` y los tres ARN y `--region`, `access-key` con
+  `--access-key-file`, o `none`; `--origin-endpoint URL` para un servicio
+  compatible con S3) o `https://HOST[:PUERTO]/RUTA` (`--origin-auth mtls`,
+  el servidor pide el certificado de este servidor, o `none`).
+- `--registry` es cualquier registro OCI; `--registry-auth` es `basic`
+  (con `--registry-username` y `--registry-password-file`), `mtls` o
+  `none` (por defecto); sin él y con `roles-anywhere`, el ECR de la cuenta.
+- `--origin-ca-file` nombra una CA privada con la que se verifican el
+  almacén y el registro.
+- Los secretos pasan de sus archivos solo a archivos que lee root bajo
+  `/etc/quality-data/origin/`, nunca a `agent.toml`; los archivos dados se
+  pueden borrar después. El agente lee el `agent.toml` que esto arma antes
+  de dejarlo.
+
+Sea cual sea el origen, el instalador y el agente verifican la firma del
+índice con la llave fijada, el SHA-256 de cada paquete y las imágenes por
+digest.
 
 En el instalador van dos nombres y una dirección, y los comprueba:
 

@@ -244,16 +244,20 @@ Cuando se pierde el maestro y no la máquina del lago:
 Las máquinas unidas llegan al maestro por sus nombres (el nombre
 interno, `lakegate.` y `trino.` de él, el dominio), que su `/etc/hosts`
 o tu DNS resuelven a la dirección anterior. Instala el maestro nuevo con
-`--address NUEVA`; al final `install.sh` lista un comando por máquina
-unida:
+`--address NUEVA`. Cuando el núcleo restaurado ya corre, y antes de
+preparar los módulos (los servicios del lago necesitan llegar a él),
+`install.sh` lista un comando por máquina unida y se detiene:
 
 ```console
 this master is at 10.80.0.20, the lost one was at 10.80.0.10: point every joined machine at it (its names qd-master, lakegate.qd-master, trino.qd-master in the DNS, or on each machine as below)
   on lake-1 (10.80.0.11): sudo qd-node repoint 10.80.0.20
   on trino-worker (10.80.0.12): sudo qd-node repoint 10.80.0.20
+install: run that on each joined machine, then run this install again: it resumes where it stopped
 ```
 
-Ejecuta cada uno en su máquina. No hace falta volver a unirla:
+Ejecuta cada uno en su máquina y luego vuelve a ejecutar `install.sh`
+con las mismas opciones: continúa donde se detuvo. No hace falta volver
+a unirla:
 `qd-node repoint` primero pide al núcleo en la dirección nueva el rol de
 la máquina, por HTTPS con el nombre interno del maestro, confiando solo
 en la CA de la instalación y presentando el certificado propio de la

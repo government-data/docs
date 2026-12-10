@@ -236,16 +236,19 @@ When the master is lost and the lake machine is not:
 The joined machines reach the master by its names (the internal name,
 `lakegate.` and `trino.` of it, the domain), which their `/etc/hosts` or
 your DNS resolve to the old address. Install the new master with
-`--address NEW`; at the end `install.sh` lists one command per joined
-machine:
+`--address NEW`. Once the restored core runs, and before the modules are
+set up (the lake's services need to reach it), `install.sh` lists one
+command per joined machine and stops:
 
 ```console
 this master is at 10.80.0.20, the lost one was at 10.80.0.10: point every joined machine at it (its names qd-master, lakegate.qd-master, trino.qd-master in the DNS, or on each machine as below)
   on lake-1 (10.80.0.11): sudo qd-node repoint 10.80.0.20
   on trino-worker (10.80.0.12): sudo qd-node repoint 10.80.0.20
+install: run that on each joined machine, then run this install again: it resumes where it stopped
 ```
 
-Run each on its machine. No join is needed: `qd-node repoint` first asks
+Run each on its machine, then run `install.sh` again with the same
+options: it resumes where it stopped. No join is needed: `qd-node repoint` first asks
 the core at the new address for the machine's role, over HTTPS under the
 master's internal name, trusting only the installation's CA and
 presenting the machine's own certificate; only a core of this

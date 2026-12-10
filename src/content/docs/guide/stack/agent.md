@@ -63,14 +63,27 @@ When the last update did not end **Updated**, `why:` says what failed: the
 module and service, and then the last lines of each container that failed
 (see [When an update fails](#when-an-update-fails)).
 
+When the publisher withdrew the installed version or its support ended,
+`support:` says so with the version to update to, and `urgent:` names an
+offered version that does not wait for the window (see [Withdrawn,
+unsupported and urgent versions](#withdrawn-unsupported-and-urgent-versions)):
+
+```console
+support:  WARN 1.4.1 was withdrawn by its publisher: loses rows on a reload; update to 1.4.2 (qd update)
+urgent:   1.4.2 does not wait for the window (automatic mode)
+```
+
 #### `qd doctor`
 
 Checks what the installation needs: the domain and the machine name
 resolve, the web's and the internal certificates, the core answering its
 module's installed version (a platform version that changes only other
-modules leaves the core's as it was), every module's health. A check that fails says `FAIL`
-and how to put it right. Changes nothing; exit status 1 when a check
-fails.
+modules leaves the core's as it was), every module's health, and whether
+the installed version is still supported. A check that fails says `FAIL`
+and how to put it right; `support` says `WARN` when the publisher withdrew
+the installed version or its support ended, with the version to update to
+(as the service read the index at its last check, at most an hour ago).
+Changes nothing; exit status 1 when a check fails.
 
 ```console
 $ sudo qd doctor
@@ -80,6 +93,7 @@ PASS  web certificate: the installation's CA: browsers need that CA trusted (ca.
 PASS  internal certificate: in place (qd renew renews it when due)
 PASS  core: answers 1.4.0, the installed version
 PASS  modules: every module healthy
+PASS  support: 1.4.0 is supported until 2027-06-30
 ```
 
 #### `qd check [--download]`
@@ -500,6 +514,36 @@ The outcome is shown by `qd status` (`why:`), on the **Updates** page
 e-mail report, and in the agent's log, with one line per phase and step
 of the update (see [Logs and alerts](../../logs-and-alerts/#an-update-step-by-step)).
 
+### Withdrawn, unsupported and urgent versions
+
+The publisher may **withdraw** a version (`qsdk withdraw`, below) or set
+its **last supported day** (`qsdk support`). The agent reads both in the
+signed index at every check (every hour, or at once with `qd update` or
+`qd check`):
+
+- A withdrawn version is **never offered** again, nor installed by a first
+  install, even when named.
+- An installation **running** a withdrawn version is told so: `qd status`
+  (`support:`), `qd doctor` (`WARN support`), the **Updates** page and the
+  notice above every screen for administrators, with the publisher's
+  reason and the newest version it may update to. That version is offered
+  even when its rollout has not reached the installation yet.
+- A version past its last supported day is **unsupported**: told the same
+  way, as a warning. It is still offered as a step to a newer version.
+- An **urgent** version (the publisher marks it so), and any update off a
+  withdrawn version, does not wait: in **Automatic** mode it starts at
+  the next round, outside the window and even when a schedule is due soon.
+  It still waits for running work to finish and backs up first. It never
+  overrides a person: with **Approval** or **Manual** it waits for them,
+  as it does when an administrator paused updates or the version already
+  failed here once.
+
+Before draining anything, the agent also checks that every module of the
+new version accepts the core that version carries (its manifest's
+`requires.core`, as `qd module add` does). When one does not, nothing is
+touched and the outcome names the module, the versions of the core it
+accepts and the one it would get.
+
 When updates install, with approval, automatically within a window, or by
 hand on the server, is chosen in the application, as described in [Mail,
 sign-in and updates](../../administer-the-installation/#to-install-updates).
@@ -534,8 +578,56 @@ Its first round after that recreates the machine's containers once.
 
 `qsdk` is a separate command line, for whoever publishes versions and
 manages enrolments: it signs an installation's enrolment request, revokes
-an installation, and publishes a module. It **never runs on an
-installation's server**.
+an installation, publishes a platform version, and withdraws one or sets
+its end of support. It **never runs on an installation's server**. AWS
+credentials come from the environment (the publish role).
+
+### `qsdk withdraw`
+
+```sh
+qsdk withdraw --channel stable --bucket BUCKET --region REGION --kms-key KEY \
+  [--index-key index-key.pem] --reason "loses rows on a reload" [--purge] 1.4.1
+```
+
+Takes a published version out of the channel. Its entry stays in the
+signed index, marked **withdrawn** with the reason and **paused**, so
+agents of every age skip it; the next index is signed with the KMS key
+and checked against the index key before it is written. From then on:
+
+- no installation is offered it, and `qsdk publish` refuses its number:
+  publish a fix under a new version;
+- installations running it are told at their next check, with the reason
+  and the version to go to (see [Withdrawn, unsupported and urgent
+  versions](#withdrawn-unsupported-and-urgent-versions)).
+
+With `--purge`, its packages that no version still offered names are
+deleted afterwards (a package shared with another version is kept and
+listed). The bucket keeps deleted packages as old versions for 30 days.
+An installation running a purged version cannot add a module at that
+version: it updates first. Run again on a withdrawn version, `withdraw
+--purge` only purges.
+
+```console
+index     index/stable.json sequence 14, 1.4.1 withdrawn and paused, signed and verified
+package   packages/core/1.4.1.tar.gz (deleted)
+package   packages/docs/0.8.3.tar.gz (kept: a version still offered names it)
+```
+
+### `qsdk support`
+
+```sh
+qsdk support --channel stable --bucket BUCKET --region REGION --kms-key KEY \
+  [--index-key index-key.pem] --until 2027-06-30 1.4.0
+```
+
+Sets the version's **last supported day** (UTC), or clears it with
+`--until none`. From the next day, installations running it are told it
+is unsupported and to update. A version file may also carry it when it is
+published (`supported_until = "2027-06-30"`).
+
+Withdrawing and ending support change only the signed index: an older
+agent keeps reading it, skips a withdrawn version (it is paused) and
+ignores what it does not know.
 
 ## Where its data lives
 

@@ -65,14 +65,27 @@ falló: el módulo y el servicio, y después las últimas líneas de cada
 contenedor que falló (ver [Cuando una actualización
 falla](#cuando-una-actualización-falla)).
 
+Cuando quien publica retiró la versión instalada o terminó su soporte,
+`support:` lo dice con la versión a la que actualizar, y `urgent:` nombra
+una versión ofrecida que no espera la ventana (ver [Versiones retiradas,
+sin soporte y urgentes](#versiones-retiradas-sin-soporte-y-urgentes)):
+
+```console
+support:  WARN 1.4.1 was withdrawn by its publisher: loses rows on a reload; update to 1.4.2 (qd update)
+urgent:   1.4.2 does not wait for the window (automatic mode)
+```
+
 #### `qd doctor`
 
 Revisa lo que la instalación necesita: que el dominio y el nombre de
 máquina resuelvan, los certificados de la web e interno, que el núcleo
 responda la versión instalada de su módulo (una versión de la plataforma
 que solo cambia otros módulos deja la del núcleo como estaba), la salud de
-cada módulo. Una revisión que
-falla dice `FAIL` y cómo corregirla. No cambia nada; código de salida 1 si
+cada módulo, y si la versión instalada sigue con soporte. Una revisión que
+falla dice `FAIL` y cómo corregirla; `support` dice `WARN` cuando quien
+publica retiró la versión instalada o terminó su soporte, con la versión a
+la que actualizar (según el índice que el servicio leyó en su última
+revisión, hace a lo sumo una hora). No cambia nada; código de salida 1 si
 una revisión falla.
 
 ```console
@@ -83,6 +96,7 @@ PASS  web certificate: the installation's CA: browsers need that CA trusted (ca.
 PASS  internal certificate: in place (qd renew renews it when due)
 PASS  core: answers 1.4.0, the installed version
 PASS  modules: every module healthy
+PASS  support: 1.4.0 is supported until 2027-06-30
 ```
 
 #### `qd check [--download]`
@@ -516,6 +530,39 @@ contenedores), en el informe por correo de la actualización y en el log
 del agente, con una línea por fase y por paso de la actualización (ver
 [Logs y alertas](../../logs-and-alerts/#una-actualización-paso-a-paso)).
 
+### Versiones retiradas, sin soporte y urgentes
+
+Quien publica puede **retirar** una versión (`qsdk withdraw`, abajo) o
+fijar su **último día de soporte** (`qsdk support`). El agente lee ambas
+cosas en el índice firmado en cada revisión (cada hora, o al momento con
+`qd update` o `qd check`):
+
+- Una versión retirada **no se vuelve a ofrecer**, ni la toma una
+  instalación nueva, aunque se la nombre.
+- A una instalación que **corre** una versión retirada se le avisa: `qd
+  status` (`support:`), `qd doctor` (`WARN support`), la página
+  **Actualizaciones** y el aviso sobre todas las pantallas para los
+  administradores, con el motivo de quien publica y la versión más nueva a
+  la que puede actualizar. Esa versión se le ofrece aunque su despliegue
+  gradual todavía no la alcance.
+- Una versión pasado su último día de soporte queda **sin soporte**: se
+  avisa igual, como advertencia. Se sigue ofreciendo como paso hacia una
+  versión más nueva.
+- Una versión **urgente** (quien publica la marca así), y toda
+  actualización que sale de una versión retirada, no espera: en modo
+  **Automática** empieza en la siguiente ronda, fuera de la ventana y
+  aunque haya una programación por correr pronto. Igual espera a que
+  termine lo que corre y respalda antes. Nunca pasa por encima de una
+  persona: en modo **Con aprobación** o **Manual** la espera, como cuando un
+  administrador pausó las actualizaciones o la versión ya falló aquí una
+  vez.
+
+Antes de drenar nada, el agente también revisa que cada módulo de la
+versión nueva acepte el núcleo que esa versión trae (el `requires.core` de
+su manifiesto, como hace `qd module add`). Si uno no lo acepta, no se toca
+nada y el resultado nombra el módulo, las versiones del núcleo que acepta
+y la que recibiría.
+
 Cuándo se instalan las actualizaciones, con aprobación, automáticamente
 dentro de una ventana o a mano en el servidor, se elige en la aplicación,
 como se describe en [Correo, inicio de sesión y
@@ -552,8 +599,59 @@ máquina.
 
 `qsdk` es una línea de comandos aparte, para quien publica versiones y
 maneja los enrolamientos: firma la solicitud de enrolamiento de una
-instalación, revoca una instalación y publica un módulo. **Nunca corre en
-el servidor de una instalación.**
+instalación, revoca una instalación, publica una versión de la plataforma,
+y retira una o fija el fin de su soporte. **Nunca corre en el servidor de
+una instalación.** Las credenciales de AWS vienen del entorno (el rol de
+publicación).
+
+### `qsdk withdraw`
+
+```sh
+qsdk withdraw --channel stable --bucket BUCKET --region REGION --kms-key KEY \
+  [--index-key index-key.pem] --reason "pierde filas al recargar" [--purge] 1.4.1
+```
+
+Saca del canal una versión publicada. Su entrada queda en el índice
+firmado, marcada **retirada** con el motivo y **pausada**, así que los
+agentes de cualquier edad la saltan; el índice siguiente se firma con la
+llave de KMS y se verifica con la llave del índice antes de escribirlo.
+Desde entonces:
+
+- a ninguna instalación se le ofrece, y `qsdk publish` rechaza su número:
+  publica el arreglo con una versión nueva;
+- a las instalaciones que la corren se les avisa en su siguiente revisión,
+  con el motivo y la versión a la que ir (ver [Versiones retiradas, sin
+  soporte y urgentes](#versiones-retiradas-sin-soporte-y-urgentes)).
+
+Con `--purge`, después se borran sus paquetes que ninguna versión todavía
+ofrecida nombra (un paquete compartido con otra versión se conserva y se
+lista). El bucket guarda los paquetes borrados como versiones antiguas 30
+días. Una instalación que corre una versión purgada no puede añadir un
+módulo en esa versión: primero actualiza. Corrido de nuevo sobre una
+versión retirada, `withdraw --purge` solo purga.
+
+```console
+index     index/stable.json sequence 14, 1.4.1 withdrawn and paused, signed and verified
+package   packages/core/1.4.1.tar.gz (deleted)
+package   packages/docs/0.8.3.tar.gz (kept: a version still offered names it)
+```
+
+### `qsdk support`
+
+```sh
+qsdk support --channel stable --bucket BUCKET --region REGION --kms-key KEY \
+  [--index-key index-key.pem] --until 2027-06-30 1.4.0
+```
+
+Fija el **último día de soporte** de la versión (UTC), o lo quita con
+`--until none`. Desde el día siguiente, a las instalaciones que la corren
+se les avisa que no tiene soporte y que actualicen. El archivo de una
+versión también puede traerlo al publicarla
+(`supported_until = "2027-06-30"`).
+
+Retirar y terminar el soporte solo cambian el índice firmado: un agente
+más viejo lo sigue leyendo, salta una versión retirada (está pausada) e
+ignora lo que no conoce.
 
 ## Dónde quedan sus datos
 

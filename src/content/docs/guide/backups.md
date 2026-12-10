@@ -68,6 +68,10 @@ you to set:
   list of **revoked certificates** the core hands every lake machine
   (re-read within a minute of a change). Without that list the path
   refuses everyone, so a lost master's certificate never slips through.
+  The list names serials and also machines the core signed again (a
+  restored master's machine and agent): every certificate of such a
+  machine that starts before its new one is refused, also one the
+  restored core never saw.
 
 The bucket is under **S3 Object Lock, COMPLIANCE mode, 30 days**: every
 version of a copy is kept at least 30 days after it was written, and
@@ -206,12 +210,21 @@ When the master is lost and the lake machine is not:
    A kit of another installation, machine or domain, or a copy sealed
    with another key, is refused before anything is installed.
 
-   The new server gets a new agent certificate, and the kit's (the lost
-   master's) is **revoked**: the core records its serial, refuses it
-   from then on and hands it to the lake machines, whose gate refuses it
-   on the backups path within two minutes. The backups' lake user keeps
-   its name with a new secret. Whoever holds the old kit can therefore
-   no longer reach the copies.
+   The new server gets a new agent certificate and a new machine
+   certificate, and **every certificate of the lost master is
+   revoked**: the kit's, and also any the lost master got after the
+   copy you restored was taken (a renewal between the copy and the
+   loss), which the restored core never saw. The core records, for the
+   master's machine and its agent, that every certificate signed before
+   the new ones is revoked, refuses them from then on and hands that to
+   every machine: within two minutes the lake's gate refuses them on the
+   backups path, and the observability gates (Loki's and Mimir's pushes
+   and reads, Alloy's OTLP receiver) and the services' metrics ports
+   refuse them too. The new server's certificates, and their later
+   renewals, pass. The backups' lake user keeps its name with a new
+   secret. Whoever holds the old kit, or a certificate taken from the
+   lost server, can therefore no longer reach the copies nor push to or
+   read the installation's logs and metrics.
 
 4. Check with `qd doctor`. The joined machines (the lake, Trino's
    workers) keep working without joining again: they trust the same CA,

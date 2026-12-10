@@ -41,6 +41,13 @@ sends no logs.
 | --------------------------- | ----------------------------------------------------------------------- |
 | Loki, Mimir                 | It pushes over HTTPS with the server's certificate (see [Mutual TLS](../mtls/)) |
 | The services' metrics       | It reads them with the server's certificate                             |
+| The server's containers     | They push OTLP metrics (the lake's) to a small gate beside Alloy, which requires a certificate of the installation that has not been revoked and passes them to Alloy on the server's loopback |
+
+Alloy's receiver, the services' metrics ports and the gate in front of
+Loki and Mimir all refuse a certificate the installation revoked (one
+replaced, or a lost master's after a [restore](../../backups/)), from the
+list the core hands every server: refused within two minutes of the
+revocation.
 
 ## Where its data lives
 

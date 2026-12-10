@@ -1,6 +1,6 @@
 ---
 title: The release origin and moving it
-description: For whoever supports an installation or publishes its versions, where an installation takes its versions from, how a publisher moves that origin to a new bucket, account or key with a signed announcement, how installations follow it safely or are moved by hand and moved back, and the checklist for a change of the project's public domain.
+description: For whoever supports an installation or publishes its versions, where an installation takes its versions from (an S3 bucket at AWS or any S3-compatible service, or an HTTPS server, and any OCI registry), how a publisher moves that origin with a signed announcement, how installations follow it safely or are moved by hand and moved back, and the checklist for a change of the project's public domain.
 sidebar:
   label: Release origin
 ---
@@ -14,20 +14,55 @@ leaving an installation behind, and how to go back.
 
 An installation takes its versions from its **release origin**:
 
-- the **release bucket** and its **region**, where the signed index
-  (`index/<channel>.json` and its `.sig`), the modules' packages and the
-  agents are;
-- the **IAM Roles Anywhere** names (trust anchor, profile, role) its
-  enrolment certificate is traded with there for one-hour credentials;
-- the **registry** of that account and region, where the images are
-  (always pinned by digest);
+- the **store**, where the signed index (`index/<channel>.json` and its
+  `.sig`), the modules' packages and the agents are, under one address
+  (`url`):
+  - `s3://bucket/prefix`: an S3 bucket, at AWS or at any S3-compatible
+    service (`endpoint`), under an optional prefix;
+  - `https://host/path`: any static HTTPS server or CDN serving the same
+    tree as files;
+- **how the agent reads it** (`auth`):
+  - for `s3://`: `roles-anywhere` (the enrolment certificate traded with
+    IAM Roles Anywhere for one-hour credentials), `access-key` (a key kept
+    in a root-only file) or `none` (a public bucket);
+  - for `https://`: `mtls` (the server asks for the enrolment certificate)
+    or `none`;
+- the **registry** where the images are (always pinned by digest), any OCI
+  registry (`host[:port][/path]`), and how it is read (`registry_auth`):
+  `ecr` (the role's account's Amazon ECR, the default with
+  `roles-anywhere`), `basic` (a user and a password kept in a root-only
+  file), `mtls` or `none` (anonymous);
 - the **index public key**, pinned on the master at the install, that
   every index must verify with.
 
-They are in `/etc/quality-data/agent.toml` (`[aws]`) and
-`/etc/quality-data/index-key.pem`. None is a secret, but the agent never
-prints the ARNs: it shows an origin by its bucket, region, registry and the
-key's fingerprint.
+**Trust never depends on the transport.** Whatever the store and the
+registry, the agent verifies the index's signature with the pinned key,
+each package's SHA-256 as the signed index names it, and pulls images only
+by digest. A store or registry that changes a byte is refused, as a wrong
+key is.
+
+They are in `/etc/quality-data/agent.toml` (`[origin]`) and
+`/etc/quality-data/index-key.pem`; the secrets, when there are any, only in
+`/etc/quality-data/origin/` (`access-key`, `registry-password`, mode
+0600), never in `agent.toml`, a log, the core or a report. A private CA the
+store and registry are checked with goes in `ca_file`:
+
+```toml
+[origin]
+url = "https://releases.example.org/quality-data"
+auth = "mtls"
+registry = "registry.example.org:5000/quality-data"
+registry_auth = "basic"
+registry_username = "puller"
+ca_file = "/etc/quality-data/origin/ca.pem"
+```
+
+An installation made before this form has `[aws]` (bucket, region and the
+three Roles Anywhere names): it is read as `s3://bucket` with
+`roles-anywhere` and the account's ECR, and stays as it is until a move or
+`qd origin set` rewrites it as `[origin]`. The agent never prints an ARN, a
+password or a key: it shows an origin by its address, how it is read, its
+registry and the index key's fingerprint.
 
 The installation's own web address (its domain) is not part of the origin:
 it does not change when the origin moves.
@@ -41,11 +76,11 @@ it does not change when the origin moves.
 2. The agent reads it at its next index check (every hour, or at once with
    `qd update` or `qd check`) and notes it.
 3. At its next round, while no update is under way (nothing prepared or
-   prepared only), the agent **probes** the new origin: it trades its
-   certificate there, reads the new index and verifies it with the
-   announced key (or the pinned one), asks the new registry for a
-   credential (it must be the account the role names) and writes a report
-   there.
+   prepared only), the agent **probes** the new origin: it reaches it as
+   its `auth` says, reads the new index and verifies it with the announced
+   key (or the pinned one), asks the new registry for a credential (for
+   ECR, it must be the account the role names) and writes a report there
+   (an HTTPS origin is read-only: no report).
 4. Only if every step passed it **switches**: `agent.toml`, the pinned key
    and the index's sequence record are first copied to
    `/etc/quality-data/origin/previous/`, then replaced, `agent.toml` last.
@@ -69,8 +104,12 @@ published at the new origin name it.
 
 ```sh
 sudo qd origin show
-sudo qd origin check [--bucket B] [--region R] [--trust-anchor-arn ARN] \
-  [--profile-arn ARN] [--role-arn ARN] [--index-key FILE] | --announced
+sudo qd origin check [--url s3://BUCKET[/PREFIX]|https://HOST[:PORT][/PATH]] \
+  [--auth roles-anywhere|access-key|mtls|none] \
+  [--registry HOST[:PORT][/PATH]|ecr] [--registry-auth ecr|basic|mtls|none] \
+  [--registry-username USER] [--registry-password-file FILE] \
+  [--region R] [--endpoint URL|none] [--access-key-file FILE] [--ca-file FILE|none] \
+  [--trust-anchor-arn ARN --profile-arn ARN --role-arn ARN] [--index-key FILE] | --announced
 sudo systemctl stop quality-data-agent
 sudo qd origin set   (the same options) | --announced
 sudo qd origin revert
@@ -82,10 +121,17 @@ sudo systemctl start quality-data-agent
 - `check`: the same probe the service runs, on the origin in use (no
   options), on the one announced (`--announced`), or on the one the options
   give (each option replaces its current value; `--index-key` is the new
-  key, PEM). Changes nothing.
+  key, PEM; an `--auth` other than `roles-anywhere` drops the ARNs, an
+  `https://` URL the region and endpoint; `--registry` without
+  `--registry-auth` is anonymous). The secrets come from files
+  (`--access-key-file`, TOML `access_key_id` and `secret_access_key`;
+  `--registry-password-file`, its one line), never from the command line.
+  Changes nothing.
 - `set`: the probe, then the switch, for an administrator: when the
   publisher hands the new origin by other means, or to take an announced
-  move now. Refused while the service runs.
+  move now. `agent.toml` is written with `[origin]`; the secrets given are
+  copied to `/etc/quality-data/origin/` (0600) and the ones before kept
+  with the previous origin. Refused while the service runs.
 - `revert`: back to the origin before the last switch (the one left is
   kept, so `revert` again goes forward). The service does not take again by
   itself an announced move you went back from (`set --announced` does).
@@ -93,13 +139,14 @@ sudo systemctl start quality-data-agent
 
 ```console
 $ sudo qd origin show
-origin    bucket gd-releases-210987654321 in eu-west-1, registry 210987654321.dkr.ecr.eu-west-1.amazonaws.com, index key 3f1c0a9b2d4e5f60
-moved     announced at 2026-12-10T10:02:11Z, from bucket quality-data-releases-123456789012 in us-east-1, registry 123456789012.dkr.ecr.us-east-1.amazonaws.com, index key 9a8b7c6d5e4f3a2b
+origin    https://releases.example.org/quality-data, auth mtls, registry registry.example.org:5000/quality-data (basic), index key 3f1c0a9b2d4e5f60
+moved     announced at 2026-12-10T10:02:11Z, from s3://quality-data-releases-123456789012 (in us-east-1), auth roles-anywhere, registry 123456789012.dkr.ecr.us-east-1.amazonaws.com (ecr), index key 9a8b7c6d5e4f3a2b
 previous  kept (`qd origin revert` goes back to it)
 ```
 
 Running `install.sh` again after a move keeps the moved origin (its
-`[aws]` and the pinned key), whatever options it is given.
+`[aws]` or `[origin]`, its secrets' files and the pinned key), whatever
+options it is given.
 
 ## For the publisher: moving the origin
 
@@ -129,6 +176,28 @@ qsdk origin move --channel stable --bucket OLD --region OLD_REGION --kms-key OLD
   [--to-index-key new-index-key.pem] [--note "why, for the administrators"]
 ```
 
+To an origin that is not AWS's (any S3-compatible service, an HTTPS server,
+another registry), name it as `agent.toml` does:
+
+```sh
+qsdk origin move --channel stable --bucket OLD --region OLD_REGION --kms-key OLD_KEY \
+  --to-url https://releases.example.org/quality-data --to-auth mtls \
+  --to-registry registry.example.org:5000/quality-data --to-registry-auth basic \
+  --to-registry-username puller [--to-index-key new-index-key.pem] \
+  [--probe-from dir:/srv/releases/quality-data] [--note "…"]
+```
+
+A move of AWS's own form (an `s3://` bucket without a prefix, Roles
+Anywhere, the account's ECR) is written in the index as before, and every
+agent that follows moves reads it. Any other is written in a field of its
+own that agents older than this form ignore: publish a version with the
+new agent first and let it reach the installations before announcing. The
+announcement carries no secret: the installations' administrators put
+the new origin's access key or registry password with `qd origin set`, or
+the server already holds them. An HTTPS origin with a private CA needs
+`ca_file` already in the installations' `agent.toml` (it is kept across a
+move).
+
 It reads the new origin's index with your credentials first and refuses an
 announcement no installation could follow (no index there, or one that
 does not verify with the announced key); it names the versions offered at
@@ -139,7 +208,37 @@ that moved stay where they went: `qd origin revert` there).
 
 **Keep the old origin serving** until every installation has moved: the
 reports at the new origin (`reports/<installation>/`, a `check` report
-from each probe) say which ones did. Then retire it.
+from each probe) say which ones did; an HTTPS origin takes no report, so
+ask the installations (`qd origin show`, **Settings → Updates**). Then
+retire it.
+
+## For the publisher: an origin that is not AWS's
+
+`qsdk publish`, `withdraw`, `support` and `origin move|cancel` write the
+store as `--to` names it:
+
+- `--to s3://BUCKET/PREFIX`: AWS's S3 (the environment's credentials), or
+  any S3-compatible service with `--endpoint URL` (path style; its key in
+  `QSDK_STORE_ACCESS_KEY_ID` and `QSDK_STORE_SECRET_ACCESS_KEY`);
+- `--to dir:PATH`: a directory tree laid out as the bucket is, which any
+  static HTTPS server or CDN then serves as it is (files only, no listing
+  needed). Reports are not kept there.
+
+The images go to the registry first. ECR as before; any other OCI
+registry with `qsdk push-images --registry HOST[:PORT][/PATH] IMAGE…`
+(its login in `QSDK_REGISTRY_USER` and `QSDK_REGISTRY_PASSWORD`, given to
+Docker on its standard input), which prints each image pinned by the
+digest the registry answered, as the version's file names it. `qsdk
+publish --registry HOST[:PORT][/PATH]` then checks every image of the
+version there by digest (`--registry-ca FILE` for a private CA) before it
+signs the index, and the scan reads them from there. The index is still
+signed by the KMS key.
+
+A joined machine pulls its role's images with the credential the master
+hands it: `ecr` and `basic` work as they are; `none` works for a registry
+open to them; for `mtls`, and for a registry with a private CA, each
+joined machine's Docker must trust it (`/etc/docker/certs.d/HOST:PORT/`)
+and the registry must accept its machine certificate.
 
 A joined machine pulls the installed version's images by their full name:
 one joined after the move, before the installation updated to a version

@@ -218,6 +218,13 @@ The main pool is not taken out here. Every change is in the audit log, as
 `lake:pool:decommission`, `lake:pool:decommission-canceled` and
 `lake:pool:removed` on `lake/pool:<name>`.
 
+> A lake whose machines joined with their disk under DRBD (core decision
+> 0109, how a lake machine joins from this version on) has no bucket
+> replication and no replica keys to paste:
+> **Settings**, **Lake** shows **The lake's copies** instead, see
+> [The lake's copies](../lake-copies/). The two sections below are for an
+> older lake whose replica is a lake of its own.
+
 ## To keep the lake replica's admin keys
 
 When the **lake-replica** command starts the replica, it makes the lake's

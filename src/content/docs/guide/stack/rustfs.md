@@ -1,6 +1,6 @@
 ---
 title: RustFS
-description: The object storage of the data lake, compatible with S3, behind a gate that requires the installation's certificate, with a replica that keeps every object for 30 days.
+description: The object storage of the data lake, compatible with S3, behind a gate that requires the installation's certificate, on one data disk per lake machine that an optional replica copies synchronously.
 sidebar:
   label: RustFS
 ---
@@ -33,10 +33,16 @@ RustFS is open-source object storage, written in Rust, that speaks the
   ([To add a pool to the lake](../../administer-the-installation/#to-add-a-pool-to-the-lake)).
   Within a pool the drives share the data, so it keeps working when a
   drive fails.
-- **The replica** is a separate server. The main lake copies the
-  installation's warehouse into it, where each object is kept for 30 days
-  and nobody, not even an administrator, can delete it or shorten that.
-  The main lake keeps old versions of objects for 7 days.
+- **The replica** is a separate server, optional, with its own data disk:
+  a synchronous copy of the lake machine's disk (DRBD), which takes the
+  lake within about a minute if the machine holding it fails, with no write
+  lost. RustFS runs only on the machine holding the lake; clients reach it
+  by the lake's own name, `qd-lake`
+  ([The lake's copies](../../lake-copies/)). A lake whose machines did not
+  join with DRBD (older installs) keeps the earlier replica instead: a lake
+  of its own into which the main lake copies the installation's warehouse,
+  each object kept for 30 days. The main lake keeps old versions of
+  objects for 7 days.
 - **The gate** is a small proxy in front of RustFS that lets in only
   connections with a certificate of the installation (see [Mutual
   TLS](../mtls/)).
@@ -70,7 +76,9 @@ updates](../../administer-the-installation/#to-keep-the-main-lakes-admin-keys).
 
 ## Where its data lives
 
-On the lake servers' drives. The data is critical, and its backup is the
-replica: an update of the lake goes ahead only when the replica is in sync
-and every server is healthy. Removing the module keeps its data; only a
+On the lake servers' drives. The data is critical. A replica on DRBD is
+a copy, not a backup (a deletion reaches it at once): the lake is dumped
+with a checked copy before every update. With the earlier replica, an
+update of the lake goes ahead only when the replica is in sync and every
+server is healthy. Removing the module keeps its data; only a
 purge deletes it, after a backup.

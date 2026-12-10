@@ -258,26 +258,37 @@ removed core_pgdata (PostgreSQL 16)
 What a backup holds, how to keep every backup off the server and how to
 restore on a new server are in [Backups and recovery](../../backups/).
 
-#### `qd backup [now]`, `status`, `list`, `verify NAME`
+#### `qd backup [now]`, `status`, `list`, `verify NAME|latest`
 
-A backup now, as the one before an update, then its off-host copy when a
-target is set; while the service runs, the service takes it at its next
-round. `status` shows the target, the key's id and which backups are
-copied; `list` the copies in the bucket; `verify` reads one back and
-checks it.
+A backup now, as the one before an update, then its copies: to the
+installation's lake (made by itself once a lake machine is approved) and
+to the entity's own target if one is set; while the service runs, the
+service takes it at its next round. `status` shows the targets, the key's
+id, the recovery kit and which backups are copied where; `list` the copies
+at a target; `verify` reads one back and checks it. `--from lake|remote`
+chooses the target.
+
+#### `qd backup kit --out FILE`, `qd backup kit import FILE`
+
+The recovery kit: the backup key, the lake bucket's keys, the lake
+machine's name and address, the installation's CA and the agent's
+certificate. A new master needs it to reach and read the copies; keep it
+off the servers. `qd doctor` warns until one is written and when it is
+outdated. `install.sh --restore-from` imports it.
 
 #### `qd backup remote set|check`, `qd backup key show|import`
 
-The S3-compatible bucket the copies go to (its access key's secret read
-from standard input) and the key they are encrypted with: `show` prints
-it, to keep off the server; `import` takes it on a new server.
+A target outside the installation the entity adds (an S3-compatible
+bucket, its access key's secret read from standard input), and the key the
+copies are encrypted with.
 
-#### `qd restore --from-remote NAME`
+#### `qd restore --from-remote NAME|latest`
 
-Puts an off-host copy back, most often on a new server installed at the
-copy's version with the same names, the service stopped: the copy read
-back and checked, every database, volume and key restored, the machine
-and the agent signed again by the restored CA, the modules started.
+Puts a copy back on this installed server, the service stopped: the copy
+read back and checked, every database, volume, key and installation file
+restored, the machine and the agent signed again by the restored CA, the
+modules started. A new master is restored by `install.sh --restore-from
+KIT` instead (`--stage`, `--databases` and `--finish` are its steps).
 
 ### The organisation's configuration
 

@@ -108,6 +108,9 @@ sudo ./install.sh --code CODE \
   as `America/Bogota` or `UTC`); `--install-docker` installs Docker on
   Ubuntu 24.04 or 22.04 or Debian 12 when the server has none. All three
   are optional.
+- `--restore-from KIT` installs a new master straight into the newest
+  copy of a lost one, from its recovery kit: see
+  [Backups and recovery](../backups/#put-the-installation-back-on-a-new-master).
 - The installer does not touch the server's operating system updates:
   they are the company's IT's, with its own process; `qd doctor` reports
   a pending reboot, waiting security updates and a Docker outside the

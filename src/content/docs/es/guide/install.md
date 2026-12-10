@@ -111,6 +111,9 @@ sudo ./install.sh --code CODIGO \
   nombre IANA, como `America/Bogota` o `UTC`); `--install-docker` instala
   Docker en Ubuntu 24.04 o 22.04 o Debian 12 si el servidor no lo tiene.
   Las tres son opcionales.
+- `--restore-from KIT` instala un maestro nuevo directamente sobre la
+  copia más nueva de uno perdido, con su kit de recuperación: ver
+  [Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-maestro-nuevo).
 - El instalador no toca las actualizaciones del sistema operativo del
   servidor: son de TI de la empresa, con su propio proceso; `qd doctor`
   reporta un reinicio pendiente, actualizaciones de seguridad en espera y

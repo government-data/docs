@@ -208,6 +208,29 @@ start the service again: systemctl start quality-data-agent
 $ sudo systemctl start quality-data-agent
 ```
 
+#### `qd postgres [drop-old]`
+
+Qué volumen de Docker guarda los datos de PostgreSQL y, después de una
+actualización que llevó PostgreSQL a una versión mayor nueva (ver [Una
+versión mayor nueva de PostgreSQL](#una-versión-mayor-nueva-de-postgresql)),
+el volumen de la versión anterior, guardado sin tocar: cuántos días lleva
+guardado y cómo terminó la última migración. `drop-old` borra los
+volúmenes guardados (y el que dejó una actualización que volvió atrás),
+nunca el que está en uso; se niega mientras haya una actualización en
+curso, porque volver atrás puede necesitarlos. Nada los borra solo:
+bórralos cuando la versión nueva lleve corriendo el tiempo que consideres
+y el disco que ocupan haga falta.
+
+```console
+$ sudo qd postgres
+in use:   core_pgdata_pg17 (PostgreSQL 17) since 2027-03-02T03:14:09+00:00
+kept:     core_pgdata (PostgreSQL 16) for 21 days
+last:     Switched at 2027-03-02T03:14:09+00:00: PostgreSQL 16 → 17 by dump and reload in 4 min 12 s: 6 databases, 182 tables, 2104387 rows and 96 sequences checked equal; …
+drop:     qd postgres drop-old removes the kept and left volumes
+$ sudo qd postgres drop-old
+removed core_pgdata (PostgreSQL 16)
+```
+
 ### Respaldar
 
 Qué guarda un respaldo, cómo guardar cada respaldo fuera del servidor y
@@ -529,6 +552,48 @@ El resultado se ve en `qd status` (`why:`), en la página
 contenedores), en el informe por correo de la actualización y en el log
 del agente, con una línea por fase y por paso de la actualización (ver
 [Logs y alertas](../../logs-and-alerts/#una-actualización-paso-a-paso)).
+
+### Una versión mayor nueva de PostgreSQL
+
+El core declara la versión mayor del PostgreSQL que corre. Cuando una
+versión la sube (de 16 a 17, por ejemplo), PostgreSQL no puede abrir el
+directorio de datos anterior, así que el agente mueve los datos él mismo,
+después de poner los paquetes de la versión nueva y antes de arrancar nada
+sobre ella:
+
+1. Revisa el disco: los datos otra vez en la versión nueva más su volcado,
+   cerca del **doble de los datos**, con margen. Si no alcanza, rechaza la
+   actualización y la versión anterior sigue corriendo.
+2. Detiene **todos los módulos**, para que nada escriba, y arranca la
+   versión anterior sola, sin red, sobre su volumen.
+3. Cuenta lo que tiene ese servidor, lo vuelca entero con `pg_dumpall`
+   (roles, contraseñas, todas las bases de datos, permisos, ajustes) y lo
+   detiene. Desde aquí el volumen anterior no se vuelve a escribir.
+4. Crea un **volumen nuevo** (`core_pgdata_pg17`), crea en él el clúster
+   de la versión nueva con la codificación, la configuración regional y
+   las reglas de acceso del anterior, carga el volcado (el primer error lo
+   detiene) y lo analiza.
+5. Cuenta otra vez y compara: las filas de cada tabla y una suma de
+   verificación de su contenido, cada secuencia, cuántos objetos hay de
+   cada tipo, los permisos, los roles y las bases de datos. Una extensión
+   que la versión nueva crea en otra versión solo se informa.
+6. Solo si todo es igual **cambia**: los ajustes del core nombran el
+   volumen nuevo y PostgreSQL arranca sobre él. Después la actualización
+   sigue como cualquier otra.
+
+El resultado de la actualización dice qué movió y cuánto tardó; el log del
+agente tiene una línea por paso con su duración
+(`phase=upgrading_database`). El tiempo es sobre todo el volcado y la carga:
+cuenta con minutos por gigabyte de datos, durante los que nada responde.
+
+Si falla cualquier paso, el volumen nuevo se borra y los datos quedan
+donde estaban: la actualización vuelve a la versión anterior como
+cualquier actualización fallida. Si la versión nueva falla después del
+cambio, volver atrás apunta PostgreSQL otra vez al **volumen anterior**,
+exactamente como estaba antes de la actualización, sin restaurar nada; lo
+que se escribió en la versión nueva en esos minutos queda solo en su
+volumen, que se deja aparte. El volumen anterior se guarda hasta que una
+persona lo borra con [`qd postgres drop-old`](#qd-postgres-drop-old).
 
 ### Versiones retiradas, sin soporte y urgentes
 

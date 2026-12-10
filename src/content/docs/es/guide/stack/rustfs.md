@@ -1,6 +1,6 @@
 ---
 title: RustFS
-description: El almacenamiento de objetos del lago de datos, compatible con S3, detrás de una puerta que exige el certificado de la instalación, con una réplica que guarda cada objeto 30 días.
+description: El almacenamiento de objetos del lago de datos, compatible con S3, detrás de una puerta que exige el certificado de la instalación, en un disco de datos por máquina del lago que una réplica opcional copia de forma síncrona.
 sidebar:
   label: RustFS
 ---
@@ -35,10 +35,16 @@ instalación:
   ([Para añadir un pool al lago](../../administer-the-installation/#para-añadir-un-pool-al-lago)).
   Dentro de un pool los discos comparten los datos, así que sigue
   funcionando cuando falla un disco.
-- **La réplica** es un servidor aparte. El lago principal copia en ella el
-  almacén de la instalación, donde cada objeto se guarda 30 días y nadie, ni
-  siquiera un administrador, puede borrarlo ni acortar ese plazo. El lago
-  principal guarda las versiones viejas de los objetos 7 días.
+- **La réplica** es un servidor aparte, opcional, con su propio disco de
+  datos: una copia síncrona del disco de la máquina del lago (DRBD), que
+  toma el lago en cerca de un minuto si falla la máquina que lo tiene, sin
+  perder escrituras. RustFS solo corre en la máquina que tiene el lago; los
+  clientes llegan por el nombre propio del lago, `qd-lake`
+  ([Las copias del lago](../../lake-copies/)). Un lago cuyas máquinas no se
+  unieron con DRBD (instalaciones anteriores) conserva la réplica anterior:
+  un lago propio en el que el lago principal copia el almacén de la
+  instalación, cada objeto guardado 30 días. El lago principal guarda las
+  versiones viejas de los objetos 7 días.
 - **La puerta** es un pequeño proxy delante de RustFS que solo deja pasar
   conexiones con un certificado de la instalación (ver [TLS
   mutuo](../mtls/)).
@@ -73,7 +79,9 @@ actualizaciones](../../administer-the-installation/#para-guardar-las-claves-del-
 
 ## Dónde quedan sus datos
 
-En los discos de los servidores del lago. Los datos son críticos, y su
-respaldo es la réplica: una actualización del lago solo sigue cuando la
-réplica está al día y cada servidor está sano. Quitar el módulo conserva
+En los discos de los servidores del lago. Los datos son críticos. Una
+réplica sobre DRBD es una copia, no un respaldo (un borrado le llega al
+instante): el lago se vuelca con una copia verificada antes de cada
+actualización. Con la réplica anterior, una actualización del lago solo
+sigue cuando la réplica está al día y cada servidor está sano. Quitar el módulo conserva
 sus datos; solo una purga los borra, después de un respaldo.

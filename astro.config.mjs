@@ -182,6 +182,7 @@ export default defineConfig({
             "guide/install",
             "guide/stack/agent",
             "guide/backups",
+            "guide/lake-copies",
             "guide/logs-and-alerts",
             "guide/security-updates",
             "guide/release-origin",

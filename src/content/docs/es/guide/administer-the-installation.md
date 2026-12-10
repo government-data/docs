@@ -233,6 +233,14 @@ El pool principal no se saca aquí. Cada cambio queda en el registro de
 auditoría, como `lake:pool:decommission`, `lake:pool:decommission-canceled`
 y `lake:pool:removed` sobre `lake/pool:<nombre>`.
 
+> Un lago cuyas máquinas se unieron con su disco sobre DRBD (decisión 0109
+> del núcleo, como se une una máquina del lago desde esta versión) no tiene
+> replicación de buckets ni claves
+> de réplica que pegar: **Configuración**, **Lago** muestra **Las copias
+> del lago** en su lugar, ver [Las copias del lago](../lake-copies/). Las
+> dos secciones de abajo son para un lago anterior cuya réplica es un lago
+> propio.
+
 ## Para guardar las claves del administrador de la réplica del lago
 
 Cuando el comando de **lake-replica** arranca la réplica, crea el usuario

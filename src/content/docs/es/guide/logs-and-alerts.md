@@ -230,6 +230,16 @@ contenedores que fallan:
 {compose_project="host", container="qd-node", vm="<máquina>"} | json | phase="role_round" or module!=""
 ```
 
+Cuando el agente o el `qd-node` de una máquina se reemplaza por el que
+trae una versión (ver [El agente y `qd-node` se actualizan
+solos](../stack/agent/#el-agente-y-qd-node-se-actualizan-solos)), el
+binario nuevo lo dice, y el anterior dice por qué cuando hubo que volver a
+ponerlo:
+
+```text
+{compose_project="host", container=~"quality-data-agent|qd-node"} |~ "replaced itself|did not take over|on trial"
+```
+
 ### Un evento de auditoría por su petición
 
 El registro de auditoría dice quién hizo qué; sus eventos guardan el id de

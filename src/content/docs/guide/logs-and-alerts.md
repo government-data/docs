@@ -220,6 +220,16 @@ lines:
 {compose_project="host", container="qd-node", vm="<machine>"} | json | phase="role_round" or module!=""
 ```
 
+When the agent or a machine's `qd-node` replaces itself with the one a
+version carries (see [The agent and `qd-node` update
+themselves](../stack/agent/#the-agent-and-qd-node-update-themselves)),
+the new binary says so, and the previous one says why when it had to be
+put back:
+
+```text
+{compose_project="host", container=~"quality-data-agent|qd-node"} |~ "replaced itself|did not take over|on trial"
+```
+
 ### An audit event by its request
 
 The audit log says who did what; its events keep the id of the request

@@ -94,8 +94,12 @@ máquina del lago perdida pierde el lago y las copias que tiene, pero no
 los respaldos propios del maestro. Si se pierden el maestro y la máquina
 del lago a la vez, no hay copia desde la cual restaurar: agrega un destino
 fuera de la instalación (siguiente sección) donde ese riesgo importe. Una
-réplica del lago, cuando se agrega, copia el lago de datos (`qd-lake`)
-solamente: no este bucket.
+réplica del lago ([Las copias del lago](../lake-copies/)) guarda una copia
+síncrona de todo el disco de la máquina del lago, este bucket incluido:
+con ella, una máquina del lago perdida no pierde ninguna copia, y el agente
+sigue al lago por su nombre estable `qd-lake`. Un kit escrito antes de que
+el lago pasara a otra máquina nombra la dirección anterior: `qd doctor`
+pide uno nuevo.
 
 ### Un destino fuera de la instalación (opcional)
 

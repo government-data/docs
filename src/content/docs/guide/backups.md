@@ -92,8 +92,12 @@ master, so a lost master is recovered from them (below). A lost lake
 machine loses the lake and the copies on it, but not the master's own
 backups. If the master and the lake machine are both lost, there is no
 copy to restore from: add a target outside the installation (next
-section) where that risk matters. A lake replica, when added, copies the
-data lake (`qd-lake`) only: not this bucket.
+section) where that risk matters. A lake replica
+([The lake's copies](../lake-copies/)) keeps a synchronous copy of the
+lake machine's whole disk, this bucket included: with one, a lost lake
+machine loses no copy, and the agent follows the lake by its stable name
+`qd-lake`. A kit written before the lake moved to another machine names
+the old address: `qd doctor` asks for a new one.
 
 ### A target outside the installation (optional)
 

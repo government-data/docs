@@ -145,6 +145,14 @@ bucket:       example-releases
 state file:   /var/lib/quality-data/updater/state.json
 ```
 
+#### `qd origin show|check|set|revert`
+
+The release origin, where the installation takes its versions from: the
+bucket, region, registry and index key in use, a move the publisher
+announced (the service probes it and follows it by itself), one that
+failed, and the way back. `set` and `revert` are refused while the
+service runs. See [The release origin and moving it](../../release-origin/).
+
 ### Give access
 
 #### `qd admin-link EMAIL [--force]`

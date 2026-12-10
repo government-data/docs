@@ -63,7 +63,23 @@ you to set:
   numbered parts with no file name and no clear byte;
 - the copies travel over the lake's gate with the agent's machine
   certificate. That bucket's requests are the only ones the gate does not
-  check with the core: a master being restored has no core yet.
+  check with the core (a master being restored has no core yet): it
+  checks the certificate against the installation's CA and against the
+  list of **revoked certificates** the core hands every lake machine
+  (re-read within a minute of a change). Without that list the path
+  refuses everyone, so a lost master's certificate never slips through.
+
+The bucket is under **S3 Object Lock, COMPLIANCE mode, 30 days**: every
+version of a copy is kept at least 30 days after it was written, and
+nobody can delete it or shorten that time sooner, not the lake's
+administrators, not the lake's root user, not a request asking to bypass
+it. Versioning cannot be suspended and the bucket cannot be deleted while
+it holds copies. The agent's retention still works: removing an old copy
+writes a delete marker, and the version itself goes once its 30 days
+have passed. The lake module sets the lock again at every start
+(`QD_BACKUPS_LOCK_DAYS`, 30; keep it at least the retention's days).
+`qd doctor` shows it on the lake backups line (`object lock COMPLIANCE
+30 days`) and warns when the bucket has none.
 
 Nobody else reads that bucket: not the people who may open the lake's
 console, not Trino, not the other modules. The lake user that writes it is
@@ -151,6 +167,8 @@ address or bucket key makes the kept one outdated.
 | `WARN lake backups: … does not answer` | The lake's gate or bucket cannot be reached. | The lake machine, its address, the network. |
 | `WARN recovery kit: never written` | Nobody holds what a new master needs. | `qd backup kit --out FILE`, keep it. |
 | `WARN recovery kit: … no longer reaches the copies` / `… ends …` | The kit kept no longer reaches the copies, or its certificate ends soon. | Write a new one, destroy the old. |
+| `WARN recovery kit: … carries the agent certificate …, no longer this server's` | The master was restored (or signed again): the kit's certificate is revoked. | Write a new one, destroy the old. |
+| `WARN lake backups: … no object lock on the bucket` | The backups bucket can be emptied by a lake administrator. | Restart the lake module (it sets the lock); see its logs. |
 | `FAIL backup key: …` | The key is missing: no copy can be made. | Restore `backup.key` from the kit (`qd backup kit import`). |
 | `WARN backups: the newest … is … h old` | No backup here lately. | `qd backup`. |
 
@@ -160,9 +178,10 @@ The age that warns is 36 hours.
 
 When the master is lost and the lake machine is not:
 
-1. Make a new server with the **same address** the old master had (the
-   joined machines reach the master by it) and the same operating system
-   requirements as in [Install](../install/).
+1. Make a new server, preferably with the **same address** the old master
+   had (the joined machines reach the master by it; for another address
+   see below), and the same operating system requirements as in
+   [Install](../install/).
 2. Copy the recovery kit to it (`/root/qd-kit.toml`, `0600`).
 3. Run `install.sh` as for a first install, with the same installation
    code, **machine name** and **domain**, and `--restore-from` the kit (no
@@ -187,12 +206,20 @@ When the master is lost and the lake machine is not:
    A kit of another installation, machine or domain, or a copy sealed
    with another key, is refused before anything is installed.
 
+   The new server gets a new agent certificate, and the kit's (the lost
+   master's) is **revoked**: the core records its serial, refuses it
+   from then on and hands it to the lake machines, whose gate refuses it
+   on the backups path within two minutes. The backups' lake user keeps
+   its name with a new secret. Whoever holds the old kit can therefore
+   no longer reach the copies.
+
 4. Check with `qd doctor`. The joined machines (the lake, Trino's
    workers) keep working without joining again: they trust the same CA,
    and the core knows them. People sign in as before; the browsers that
    trusted the installation's CA keep trusting it.
-5. Write a new recovery kit (`qd backup kit --out FILE`): the old one
-   still reads the copies, but carries the old server's certificate.
+5. Write a new recovery kit (`qd backup kit --out FILE`) and destroy the
+   old one: its certificate is revoked and its lake secret replaced, so
+   it no longer reaches the copies. `qd doctor` warns until you do.
 6. Revoke the lost master's enrolment at the release origin, as the
    publisher (`install.sh` prints the old serial):
 
@@ -206,10 +233,31 @@ When the master is lost and the lake machine is not:
 
 ### If the address must change
 
-The joined machines know the master by its address. A new master on
-another address needs `--address NEW` at install, and each joined
-machine pointed at it again (rejoin it from **Settings**, **Machines**).
-Keeping the old address avoids both.
+The joined machines reach the master by its names (the internal name,
+`lakegate.` and `trino.` of it, the domain), which their `/etc/hosts` or
+your DNS resolve to the old address. Install the new master with
+`--address NEW`. Once the restored core runs, and before the modules are
+set up (the lake's services need to reach it), `install.sh` lists one
+command per joined machine and stops:
+
+```console
+this master is at 10.80.0.20, the lost one was at 10.80.0.10: point every joined machine at it (its names qd-master, lakegate.qd-master, trino.qd-master in the DNS, or on each machine as below)
+  on lake-1 (10.80.0.11): sudo qd-node repoint 10.80.0.20
+  on trino-worker (10.80.0.12): sudo qd-node repoint 10.80.0.20
+install: run that on each joined machine, then run this install again: it resumes where it stopped
+```
+
+Run each on its machine, then run `install.sh` again with the same
+options: it resumes where it stopped. No join is needed: `qd-node repoint` first asks
+the core at the new address for the machine's role, over HTTPS under the
+master's internal name, trusting only the installation's CA and
+presenting the machine's own certificate; only a core of this
+installation that knows this machine answers. Then it points the
+master's names at the new address in `/etc/hosts` (the old file kept as
+`/etc/hosts.qd-repoint`) and restarts the node agent, which writes the
+new address into its containers. If anything does not answer as it
+should, nothing changes. Change your DNS records too, if the names come
+from it, and the browsers' (people reach the domain).
 
 ### If the lake machine is lost too
 
@@ -219,3 +267,9 @@ machine name, then `qd backup remote set` (the same bucket),
 `qd backup key import --replace` (the key from the kit) and
 `sudo qd restore --from-remote latest --from remote` with the service
 stopped. Join new lake machines after.
+
+`qd restore --from-remote NAME` downloads the copy into the backups
+folder. When a copy of that name is already there (an earlier attempt,
+or the master's own backup), it is used once every file matches the
+target's manifest (size and SHA-256); a copy that does not match is
+refused, never overwritten.

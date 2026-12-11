@@ -412,9 +412,10 @@ purge bi-superset: done
 
 Un módulo agregado de nuevo después de su purga empieza vacío. Los
 tableros de Superset de la versión de configuración de la entidad están
-entre lo borrado: `qd module add` lo dice y da el `qd config apply` que
-los importa otra vez (la misma versión, desde
-`/var/lib/quality-data/configuration/packages/`).
+entre lo borrado: `qd module add` los importa otra vez desde la versión
+guardada en el master (aplicar de nuevo la misma versión no lo haría: una
+versión se entrega una sola vez) y dice cuántos objetos importó, o por qué
+no pudo (vuelva a ejecutar `qd module add`).
 
 ### Certificados
 

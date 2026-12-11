@@ -402,8 +402,9 @@ purge bi-superset: done
 
 A module added again after its purge starts empty. Superset's dashboards
 of the entity's configuration release are among what went: `qd module
-add` says so and gives the `qd config apply` that imports them again
-(the same release, from `/var/lib/quality-data/configuration/packages/`).
+add` imports them again from the release kept on the master (applying
+the same release again would not: a release is done once) and says how
+many objects it imported, or why it could not (run `qd module add` again).
 
 ### Certificates
 

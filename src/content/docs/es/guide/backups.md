@@ -29,7 +29,9 @@ una carpeta bajo `/var/lib/quality-data/backups/`, con su hora por nombre
 - los archivos propios de la instalación: el `.env` de cada módulo y los
   secretos que el agente le escribió, la CA de la instalación (en la que
   confían las máquinas unidas) y el certificado web que firmó, los ajustes
-  del repositorio de configuración (`qd config init`).
+  del repositorio de configuración (`qd config init`) y las versiones de
+  configuración que el agente aplicó, con su registro (`qd config
+  status`).
 
 Quedan fuera a propósito; el manifiesto de cada módulo dice por qué:
 
@@ -91,7 +93,10 @@ Trino, ni los demás módulos. El usuario del lago que lo escribe no es el
 que lee el lago de datos (`qd-lake`) y no puede leerlo.
 
 Se guardan las 14 copias más nuevas y ninguna de más de 30 días, sin
-borrar nunca la más nueva.
+borrar nunca la más nueva. Un destino copia solo lo que su retención
+guarda: uno nuevo recibe los respaldos más nuevos hasta su número, nunca
+uno que borraría de inmediato; `qd backup status` dice `removed by
+retention` para un respaldo cuya copia se borró.
 
 ```console
 $ sudo qd backup status

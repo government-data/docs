@@ -22,7 +22,10 @@ TLS** (mTLS).
   it.
 - **Machine certificates are short-lived**: each lasts about a day. A
   small node agent on every server renews its certificate several times a
-  day, and the services take the new one without restarting.
+  day, and the services take the new one without restarting. Once a
+  renewed certificate is used, the one before it still passes for **ten
+  minutes**, so the server's other services can take the new one at their
+  own pace; then it is refused, and it can never renew.
 - A certificate names the server and its **role** (the core's server, a
   worker, a lake node, the replica…). A service accepts only the roles that
   should reach it.

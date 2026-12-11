@@ -421,7 +421,8 @@ los importa otra vez (la misma versión, desde
 #### `qd renew [--force]`
 
 Renueva el certificado interno cuando le quedan menos de 30 días, o ya con
-`--force`. Se rechaza mientras corre el servicio.
+`--force`. Se rechaza mientras corre el servicio o hay una actualización en
+curso.
 
 ```console
 $ sudo qd renew

@@ -133,11 +133,13 @@ sudo systemctl start quality-data-agent
   publica entrega el nuevo origen por otro medio, o para tomar ya un cambio
   anunciado. `agent.toml` se escribe con `[origin]`; los secretos dados se
   copian a `/etc/quality-data/origin/` (0600) y los de antes se guardan con
-  el origen anterior. Se niega mientras corre el servicio.
+  el origen anterior. Se niega mientras corre el servicio o hay una
+  actualización en curso (su vuelta atrás descarga del origen con el que empezó).
 - `revert`: vuelve al origen de antes del último cambio (el que se deja
   se guarda, así que otro `revert` va hacia adelante). El servicio no vuelve
   a tomar por sí solo un cambio anunciado del que se volvió (`set
-  --announced` sí). Se niega mientras corre el servicio.
+  --announced` sí). Se niega mientras corre el servicio o hay una
+  actualización en curso.
 
 ```console
 $ sudo qd origin show

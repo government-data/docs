@@ -410,7 +410,7 @@ add` says so and gives the `qd config apply` that imports them again
 #### `qd renew [--force]`
 
 Renews the internal certificate when fewer than 30 days are left, or now
-with `--force`. Refused while the service runs.
+with `--force`. Refused while the service runs or an update is under way.
 
 ```console
 $ sudo qd renew

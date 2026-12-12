@@ -192,6 +192,8 @@ export default defineConfig({
             "guide/logs-and-alerts",
             "guide/security-updates",
             "guide/release-origin",
+            // The publisher's command line, beside the release guides.
+            "guide/stack/qsdk",
           ],
         },
         {

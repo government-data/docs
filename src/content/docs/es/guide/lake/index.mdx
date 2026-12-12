@@ -1,0 +1,98 @@
+---
+title: El lago
+description: Qué es el lago de la instalación, qué guarda, quién lo lee y lo escribe, y cómo encajan sus máquinas, su puerta, Trino y el núcleo.
+sidebar:
+  label: Resumen
+---
+
+import LakeFigure from "../../../../../components/LakeFigure.astro";
+
+**Para** quien opera la instalación o la revisa técnicamente. **Al final**
+sabes qué guarda el lago, qué máquinas participan, cómo le llega una
+petición y dónde se explica cada concepto en esta sección.
+
+## Qué es el lago
+
+El lago es el almacenamiento de objetos de la instalación: un servicio,
+[RustFS](../stack/rustfs/), que habla el protocolo S3 y el catálogo
+Iceberg REST, en una máquina propia unida con el rol **lake**. RustFS corre
+en una sola máquina a la vez; esa máquina es la que **tiene el lago**. Los
+clientes nunca escriben directo en un disco: pasan por la **puerta** de la
+máquina del lago, que solo deja entrar máquinas de la instalación
+([Acceso al lago](./access/)).
+
+El módulo que lo provee es `lake-rustfs`. Sus tres servicios corren en cada
+máquina del lago: RustFS, la puerta (un Traefik) y el **adaptador del
+lago**, el pequeño servicio por el que el núcleo crea buckets y usuarios,
+lee la salud del lago y gestiona sus pools ([Referencia](./reference/)).
+
+## Qué guarda
+
+| Bucket | Qué tiene | Lo escribe |
+|---|---|---|
+| `qd-lake` | El almacén (warehouse) de la instalación: cada tabla Iceberg, en las capas bronce (los datos tal como se copiaron de las fuentes), plata (los datos ya mapeados) y oro (los resultados de calidad), y su catálogo | Trino, para los trabajos |
+| `qd-store-observability-logs` | Los logs de Loki, 90 días | Loki, en el master |
+| `qd-store-observability-metrics` | Las métricas de Mimir, 395 días | Mimir, en el master |
+| `qd-store-core-backups` | Los respaldos del master, cifrados, bajo un bloqueo que nadie puede acortar | El agente de actualización del master |
+
+Cada bucket, sus usuarios, sus versiones y su retención están en [Buckets y
+stores](./buckets-and-stores/). El lago **no** guarda las bases de datos
+PostgreSQL de la instalación, ni el catálogo de reglas de Dolt, ni el
+registro de auditoría: viven en el master y van en sus respaldos
+([Respaldos y recuperación](../backups/)).
+
+## Quién lo lee y lo escribe
+
+- **Trino**, el motor de consultas: su coordinador en el master y sus
+  workers en sus propias máquinas leen y escriben las tablas, cada uno a
+  través de un **proxy del lago** a su lado que presenta el certificado de
+  la máquina.
+- **Loki y Mimir**, en el master, guardan sus datos en sus propios buckets.
+- **El agente de actualización**, en el master, copia cada respaldo en el
+  bucket de respaldos.
+- **El núcleo** nunca lee datos: pide al adaptador crear el almacén, los
+  stores y sus usuarios, lee el estado del lago para **Configuración**,
+  **Lago**, y responde a la puerta si una máquina puede pasar.
+- **Las personas** solo a través de la consola del lago, y allí solo ven
+  nombres de buckets, salvo quienes administran el lago
+  ([Consola y permisos](./console-and-permissions/)). Los datos se leen a
+  través de Trino, que los filtra por conjunto de datos y por persona.
+
+## Las máquinas y los caminos
+
+<LakeFigure kind="topology" lang="es" />
+
+- La puerta de la máquina del lago escucha en el puerto 443. Todo cliente
+  presenta un certificado firmado por la CA de la instalación. Para toda
+  petición salvo el camino de los respaldos, la puerta pregunta a la
+  **revisión del lago** del núcleo, en el master ([Acceso al lago](./access/)).
+- RustFS escucha en el puerto 9000 solo en el loopback de la máquina, salvo
+  en el diseño antiguo con pools, cuyas máquinas hablan entre sí por él
+  ([Diseños](./layouts/)).
+- El nombre que usan los clientes es `qd-lake` cuando el disco del lago está
+  bajo DRBD (lo normal): sigue a la máquina que tenga el lago
+  ([Las copias del lago](./copies/)).
+
+## Cómo se organiza
+
+Un lago empieza en **una máquina con un disco de datos**. Más tarde se
+puede añadir una segunda máquina, una **réplica**: guarda una copia
+síncrona del disco y toma el lago si la primera falla. El disco crece en su
+sitio cuando hace falta espacio. Un diseño antiguo de varios discos por
+máquina, que crece por **pools**, se sigue atendiendo. Los tres diseños, y
+cómo una máquina termina en uno, están en [Diseños](./layouts/).
+
+## En esta sección
+
+| Página | Qué explica |
+|---|---|
+| [Diseños](./layouts/) | Un disco, un disco con réplica, varios discos con pools; cómo elige la unión |
+| [Buckets y stores](./buckets-and-stores/) | Cada bucket, sus usuarios, versiones, bloqueos y retención |
+| [Acceso al lago](./access/) | La puerta, la revisión del núcleo, los certificados y su renovación, los proxies de Trino y los tiempos límite |
+| [Consola y permisos](./console-and-permissions/) | Quién puede abrir la consola del lago y qué ve |
+| [Las copias del lago](./copies/) | La réplica DRBD: quórum, desempate, cambio automático, cambio a mano, retiro |
+| [Capacidad](./capacity/) | Crecer el disco, los pools del diseño antiguo, la alerta de llenado |
+| [Respaldos y el lago](./backups-and-the-lake/) | El volcado antes de cada actualización, y las copias del master guardadas en el lago |
+| [Escenarios de falla](./failure-scenarios/) | Qué pasa y qué hacer, caso por caso |
+| [Referencia](./reference/) | Configuración, acciones de auditoría, alertas, `qd doctor`, puertos, archivos, unidades |
+| [Lagos antiguos](./older-lakes/) | La replicación por buckets entre dos lagos, para lagos sin DRBD |

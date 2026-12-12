@@ -188,12 +188,30 @@ export default defineConfig({
             "guide/install",
             "guide/stack/agent",
             "guide/backups",
-            "guide/lake-copies",
             "guide/logs-and-alerts",
             "guide/security-updates",
             "guide/release-origin",
             // The publisher's command line, beside the release guides.
             "guide/stack/qsdk",
+          ],
+        },
+        {
+          // The lake: its layouts, buckets, access, copies, capacity and
+          // failures, for whoever runs or reviews an installation's storage.
+          label: "Lake",
+          translations: { es: "Lago" },
+          items: [
+            "guide/lake",
+            "guide/lake/layouts",
+            "guide/lake/buckets-and-stores",
+            "guide/lake/access",
+            "guide/lake/console-and-permissions",
+            "guide/lake/copies",
+            "guide/lake/capacity",
+            "guide/lake/backups-and-the-lake",
+            "guide/lake/failure-scenarios",
+            "guide/lake/reference",
+            "guide/lake/older-lakes",
           ],
         },
         {

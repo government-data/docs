@@ -7,7 +7,7 @@ sidebar:
 
 **Para** quien da soporte a una instalación y la deja en el servidor de la
 organización. El instalador deja el núcleo de la plataforma y el agente,
-que luego instala cada módulo de la versión, Quality Data entre ellos.
+que luego instala cada módulo de la versión, Calidad entre ellos.
 **Al terminar**, la plataforma corre en el servidor y su primer
 administrador tiene un enlace para elegir su contraseña.
 
@@ -17,21 +17,29 @@ administrador tiene un enlace para elegir su contraseña.
 
 Una instalación corre en varias máquinas Linux: el servidor principal,
 donde corre el instalador, y las máquinas que se le unen después desde
-**Configuración**, **Ejecución**. Los tamaños son puntos de partida
+**Configuración**, **Máquinas**. Los tamaños son puntos de partida
 propuestos para una primera instalación, no mediciones: el lago se
 dimensiona según los datos que va a copiar de las fuentes.
 
 | Máquina | Cuántas | Disco | CPU | RAM | La gente entra a ella |
 | ------- | ------- | ----- | --- | --- | --------------------- |
 | Servidor principal | 1 | 500 GB SSD | 8 vCPU | 32 GB | Sí, por el 443 (HTTPS) |
-| Servidor del lago | 1 | Un disco de datos (4 TB) y un disco del sistema a su medida, ver [Los discos de las máquinas del lago](#los-discos-de-las-máquinas-del-lago) | 4 vCPU | 16 GB | No |
+| Servidor del lago | 1 | Disco del sistema, más **un** disco de datos en blanco para el lago; los dos dimensionados como en [Los discos de las máquinas del lago](#los-discos-de-las-máquinas-del-lago) | 4 vCPU | 16 GB | No |
 | Worker de Trino | 1 para empezar; más para datos grandes | 100 GB SSD | 8 vCPU | 16 GB | No |
-| Réplica del lago (opcional) | 1, en otra sede | Como el servidor del lago, los dos discos | 2 vCPU | 8 GB | No |
+| Réplica del lago (opcional) | 1, cerca del servidor del lago (mismo segmento de red) | Como el servidor del lago, los dos discos: un disco de datos al menos igual de grande | 2 vCPU | 8 GB | No |
 
 Lo que primero se llena en cada una: la memoria del servidor principal
 (tiene más servicios a la vez), la memoria del worker (una consulta corre
 en ella y pasa a su disco cuando no cabe) y el disco del lago (crece con
 cada corte).
+
+Una máquina del lago tiene **un** disco de datos, bajo DRBD para que se
+pueda añadir una réplica después; crece creciendo ese disco. La réplica
+guarda una copia síncrona, así que debe estar cerca del servidor del lago,
+no en otra sede. El disco del sistema de la máquina del lago guarda además
+el volcado de los datos del lago antes de cada actualización. Ver
+[Diseños](../lake/layouts/), [Las copias del lago](../lake/copies/) y
+[Respaldos y el lago](../lake/backups-and-the-lake/).
 
 ### Los discos de las máquinas del lago
 
@@ -75,10 +83,14 @@ máquinas de Grafana avisan con 10 % libre en cualquier disco. Una
 actualización se niega antes de detener nada cuando la máquina que tiene
 el lago no tiene espacio para su volcado (`not updated: no room for a role
 backup: lake-1, which holds the lake, has … bytes free …`). Para agrandar el
-disco de datos, ve [Las copias del lago](../lake-copies/#cuando-el-disco-crece);
-para agrandar el disco del sistema, agranda el disco virtual y luego
-`growpart` y `resize2fs` (o la herramienta de su sistema de archivos) en
-la máquina.
+disco de datos, ve [Capacidad](../lake/capacity/#crecer-el-disco); para
+agrandar el disco del sistema, agranda el disco virtual y luego `growpart`
+y `resize2fs` (o la herramienta de su sistema de archivos) en la máquina.
+
+:::caution[Por validar]
+Las máquinas del lago corren el kit DRBD del lago hecho para Ubuntu 24.04
+(amd64).
+:::
 
 ### Software, en cada máquina
 
@@ -306,7 +318,7 @@ sh qd-join.sh --url 'https://datos.example.org' --internal-url 'https://qd-maste
 | `--token TOKEN` | El token de unión de un solo uso; nunca se imprime. Obligatoria. |
 | `--name NOMBRE` | El nombre de la máquina; por defecto su nombre de host, en minúsculas. |
 | `--pin sha256//PIN` | Fija la llave de la dirección pública, en vez de confiar en las raíces del sistema. |
-| `--disks auto\|none\|DISPOSITIVO[,DISPOSITIVO…]` | Solo para un rol del lago (`lake`, `lake-replica`), el disco de datos de la máquina: `auto` (por defecto para esos roles) toma su único disco entero en blanco (con varios discos en blanco, cada uno es una unidad de la disposición anterior, sin réplica posible), `none` no toma ninguno, o nómbrelo. Un disco que tenga algo nunca se formatea. Vea [Las copias del lago](../lake-copies/). |
+| `--disks auto\|none\|DISPOSITIVO[,DISPOSITIVO…]` | Solo para un rol del lago (`lake`, `lake-replica`), el disco de datos de la máquina: `auto` (por defecto para esos roles) toma su único disco entero en blanco (con varios discos en blanco, cada uno es un disco del diseño antiguo, sin réplica posible), `none` no toma ninguno, o nómbralo. Un disco que tenga algo nunca se formatea. Ver [Diseños](../lake/layouts/#cómo-elige-la-unión). |
 
 Instala `qd-node`, el agente de la máquina, como el servicio `qd-node`; la
 máquina queda esperando que una persona la apruebe en **Configuración**,

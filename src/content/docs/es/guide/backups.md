@@ -19,10 +19,10 @@ una carpeta bajo `/var/lib/quality-data/backups/`, con su hora por nombre
 (`20261210T160631637Z`); ahí se guardan los 10 más nuevos. Contiene:
 
 - cada base de datos del PostgreSQL de la instalación (la del núcleo, la de
-  Quality Data, la del orquestador, la de Superset), cada una volcada y
+  Calidad, la del Orquestador, la de Análisis), cada una volcada y
   leída de nuevo completa, y los roles con sus contraseñas (`globals.sql`);
 - los volúmenes que cada módulo marca como críticos: la llave de Ajustes
-  del núcleo, el catálogo de Quality Data (Dolt), la base de Grafana, los
+  del núcleo, el catálogo de Calidad (Dolt), la base de Monitorización (Grafana), los
   catálogos del motor de consultas;
 - los archivos que cada módulo marca como llaves, entre ellos las llaves
   de firma de los módulos;
@@ -41,7 +41,7 @@ Quedan fuera a propósito; el manifiesto de cada módulo dice por qué:
 | La caché y las sesiones de Superset (Valkey) | Se reconstruyen desde Trino; las personas vuelven a iniciar sesión. |
 | Los datos locales de Loki, Mimir y Alloy | Registros de escritura anticipada: los registros y las métricas están en el lago. Un maestro perdido pierde lo que aún no se envió, dos horas a lo sumo. |
 | La carpeta de datos de PostgreSQL | Sus bases están en los volcados. |
-| El lago (RustFS) | Está en su propia máquina; ver [Con una sola máquina del lago](#con-una-sola-máquina-del-lago). |
+| El lago (RustFS) | Está en su propia máquina y se vuelca allí antes de cada actualización; ver [Respaldos y el lago](../lake/backups-and-the-lake/). |
 | El desborde de los workers de Trino y del motor de consultas | Archivos de trabajo. |
 
 Las máquinas del lago y los workers de Trino guardan sus propias piezas:
@@ -50,8 +50,9 @@ no están en el respaldo del maestro.
 ### Los volcados propios de las máquinas unidas
 
 Un módulo cuyo volumen crítico vive en una máquina unida (los datos del
-lago, `lake-rustfs`, salvo que los cubra una copia como dice [Las copias
-del lago](../lake-copies/)) se vuelca **en esa máquina**, nunca se copia
+lago, `lake-rustfs`, en cada máquina del lago, una réplica DRBD incluida;
+solo no se vuelca un [lago antiguo](../lake/older-lakes/) cuya réplica por
+replicación de buckets está al día) se vuelca **en esa máquina**, nunca se copia
 al maestro. Cuando el maestro toma un respaldo, el agente se lo pide al
 núcleo, con el nombre del respaldo, y cada máquina aprobada del rol lo
 hace con su `qd-node`, que le pregunta al núcleo cada minuto qué tiene que
@@ -193,7 +194,7 @@ máquina del lago perdida pierde el lago y las copias que tiene, pero no
 los respaldos propios del maestro. Si se pierden el maestro y la máquina
 del lago a la vez, no hay copia desde la cual restaurar: agrega un destino
 fuera de la instalación (siguiente sección) donde ese riesgo importe. Una
-réplica del lago ([Las copias del lago](../lake-copies/)) guarda una copia
+réplica del lago ([Las copias del lago](../lake/copies/)) guarda una copia
 síncrona de todo el disco de la máquina del lago, este bucket incluido:
 con ella, una máquina del lago perdida no pierde ninguna copia, y las
 copias del agente siguen al lago por su nombre estable `qd-lake` hasta la
@@ -201,8 +202,8 @@ máquina que lo tenga. Un kit escrito antes de que el lago pasara a otra
 máquina nombra la dirección anterior (salvo que el lago tenga dirección
 propia): `qd doctor` pide uno nuevo. Si se pierden a la vez el maestro y la
 máquina que tiene el lago, la réplica guarda las copias:
-[Las copias del lago](../lake-copies/#si-se-pierden-a-la-vez-el-maestro-y-la-máquina-del-lago)
-dice cómo restaurar desde ella.
+[Las copias del lago](../lake/copies/#para-promover-una-réplica-a-mano)
+dice cómo hacerla el lago, y luego restaurar desde ella.
 
 ### Un destino fuera de la instalación (opcional)
 
@@ -370,7 +371,7 @@ navegadores (las personas llegan al dominio).
 ### Si también se pierde la máquina del lago
 
 Con una réplica del lago, restaura desde la réplica como dice
-[Las copias del lago](../lake-copies/#si-se-pierden-a-la-vez-el-maestro-y-la-máquina-del-lago).
+[Las copias del lago](../lake/copies/#para-promover-una-réplica-a-mano).
 Sin ella no hay nada en el lago desde lo cual restaurar. Con un destino de la
 entidad (arriba), restaura desde él: instala la misma versión, dominio y
 nombre de máquina, luego `qd backup remote set` (el mismo bucket),

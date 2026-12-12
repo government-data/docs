@@ -32,6 +32,7 @@ the service. They carry no data from the sources and no personal data.
 ## Where its data lives
 
 In the lake ([RustFS](../rustfs/)), in a bucket of its own, for **13
-months** (395 days, `MIMIR_RETENTION` in the module's `.env`); the lake's
-replica keeps a copy. On its own volume Mimir keeps only its write-ahead
+months** (395 days, `MIMIR_RETENTION` in the module's `.env`); when the
+lake has a replica on DRBD, it holds a copy
+([Buckets and stores](../../lake/buckets-and-stores/)). On its own volume Mimir keeps only its write-ahead
 log, the last two hours and its compactor's working files.

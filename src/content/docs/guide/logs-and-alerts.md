@@ -281,7 +281,7 @@ rule's summary is in Spanish and English.
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `disk_low`, `disk_critical`                           | A machine's disk has under 10 % (5 %) free                                                     | Find what grew (the logs of that machine, its dashboard **Infraestructura**); tell whoever supports the installation before it reaches 0.            |
 | `disk_filling`                                        | A disk will be full within 24 hours at the last 6 hours' rate                                  | As above, before it is low.                                                                                                                         |
-| `lake_pool_filling`, `lake_pool_filling_critical`     | The lake is over 80 % (90 %) used and will be full within 30 days                              | Add a pool to the lake ([To add a pool to the lake](../administer-the-installation/#to-add-a-pool-to-the-lake)).                                                  |
+| `lake_pool_filling`, `lake_pool_filling_critical`     | The lake is over 80 % (90 %) used and will be full within 30 days                              | Grow the lake machines' data disk, or, in the older layout, add a pool ([When the lake fills](../lake/capacity/#when-the-lake-fills)).                                                  |
 | `memory_low`, `memory_low_critical`                   | A machine has under 10 % (5 %) of its memory available                                         | See which container uses it in **Infraestructura**; a machine that stays there needs more memory.                                                    |
 | `network_errors`                                      | A network interface drops or fails packets                                                     | Tell whoever runs the network, with the machine and interface named.                                                                                |
 | `clock_offset`, `clock_offset_critical`, `clock_unsynchronised` | A machine's clock is off by over 1 s (30 s) or not synchronised                       | Fix the machine's time synchronisation (NTP): certificates and sign-in fail with a wrong clock.                                                      |
@@ -332,15 +332,15 @@ by machine and rule, a repeat every 12 hours while one keeps firing.
 - **What fired and when**: **Alerting**, **History** (each rule's state
   changes), or a rule's detail, **History**.
 
-## Without Grafana: the cut's runs in Quality Data
+## Without Grafana: the cut's runs in Quality
 
-Whoever runs the cuts may not have Grafana. In Quality Data, the dataset's
+Whoever runs the cuts may not have Grafana. In Quality, the dataset's
 **⋯** menu, **Cuts…** lists each cut; a failed one says at which step
 (**Failed extracting**, **Failed evaluating**…), its error, and under it
 **The engine said: …** with Trino's message, the same `cause` as in the
 logs. See [When a run fails](../run-cuts/#when-a-run-fails).
 
-![The runs of a dataset in Quality Data, with the engine's message](../../../assets/guide/logs/runs-dialog-en.webp)
+![The runs of a dataset in Quality, with the engine's message](../../../assets/guide/logs/runs-dialog-en.webp)
 
 ## Known limits
 

@@ -1,0 +1,172 @@
+---
+title: Access to the lake
+description: "How every request reaches the lake: the gate's mutual TLS, the core's lake check, people's console sessions, the adapter's passthrough, the backups path checked without the core, certificate renewals, Trino's lake proxies and the time limits that make a dead lake fail fast."
+sidebar:
+  label: Access
+---
+
+import FlowDiagram from "../../../../components/FlowDiagram.astro";
+import { lakeFlow } from "../../../../components/lakeFlows";
+
+**For** whoever reviews the lake's security or works out why a request to
+it was refused. **At the end** you know each check a request passes, who
+decides it, and what happens when a certificate is renewed or the lake
+stops answering.
+
+## The gate
+
+Each lake machine runs a **gate**: a Traefik in front of RustFS, on port
+**443**, the only port of the lake machine that other machines reach (and
+DRBD's port, on a DRBD lake). The gate:
+
+- presents the lake machine's own certificate, which carries the machine's
+  name, `admin.<machine>`, and on every lake machine the stable names
+  `qd-lake` and `admin.qd-lake`;
+- **requires a client certificate** signed by the installation's CA from
+  every caller (mutual TLS). A caller without one never reaches anything;
+- before each request, asks the core whether the machine at the door may
+  pass (below), except on two paths: the adapter's name and the backups
+  bucket;
+- passes the request to RustFS over TLS on the machine itself, verified
+  under the machine's name and presenting the same machine certificate.
+
+RustFS itself listens on port 9000 on the machine's loopback only (on an
+older lake with pools, its peers reach it there too, with their
+certificates).
+
+## The core's lake check
+
+For every request but the two exceptions, the gate asks the core's **lake
+check** (`GET /api/internal/machines/lake/check`, on the master's internal
+entry point `lakegate.<master>`), presenting its own lake machine's
+certificate, and names the machine at its door (its certificate's subject
+and serial) in a header Traefik writes over whatever the client sent. The
+core lets the request through only when:
+
+1. the asker is a gate: an approved or draining machine of role **lake** or
+   **lake-replica**, by its certificate;
+2. the machine at the door is approved or draining, of a role that reads or
+   writes the lake: **trino-coordinator**, **trino-worker**, **lake**,
+   **lake-replica**, or the master (**app**);
+3. its certificate's serial is the one in use, or the next one (presented
+   for the first time after a renewal, it becomes the one in use), or the
+   one before a renewal within its **grace** (below).
+
+A pass is kept **5 seconds** per certificate and is not audited (there is
+one per request). A refusal is not kept and is audited as
+`certificate_refused`, with the action `lake:certificate` (the machine at
+the door), `lake:gate` (the asker is not a lake machine) or `lake:unnamed`
+(no machine named).
+
+The check needs the master: while the core does not answer, the gate lets
+nothing through but the backups path.
+
+<FlowDiagram {...lakeFlow("read", "en")} />
+
+## A person's console session
+
+A request carrying credentials made from a person's sign-in (the lake
+console's session token) also names its **people client** in a header the
+gate writes (`X-Qd-People-Client`, the console's `lake-rustfs`). Such a
+request passes only while that person is **signed in to the core** (any
+live session) and **still holds** every permission behind the values the
+token carries; otherwise the core answers 403 within seconds, whatever the
+token's own lifetime (12 hours). Without that header such a token never
+passes. Answers about a person are kept 5 seconds. Who may open the console
+is in [Console and permissions](../console-and-permissions/).
+
+## The adapter's name: passed through
+
+A connection whose TLS name (SNI) is `admin.<machine>` or `admin.qd-lake`
+is **not opened by the gate**: it is passed as TCP to the lake adapter,
+which does its own mutual TLS with the caller's certificate and checks its
+role itself. Only the core (the master's machine certificate) calls it: to
+make the warehouse, the stores and their users, read the lake's health and
+manage pools. On a DRBD lake the core calls `admin.qd-lake`, so it follows
+the machine that holds the lake.
+
+## The backups path
+
+Requests to the installation's backups bucket, `qd-store-core-backups`,
+path style under the machine's name or `qd-lake`, **do not ask the core**:
+a new master restoring itself has no core yet. The path still requires a
+client certificate of the CA and RustFS's signature of that bucket's one
+user. Before each request the gate asks the **lake adapter** instead
+(`/backups/check` on the lake's own network), which answers yes only when:
+
+- the machine's copy of the **revoked serials** list is there and does not
+  name the certificate at the door, and
+- the **revoked-before** list does not name that certificate's machine with
+  a moment later than the certificate's start (every certificate of a
+  machine the core signed again, earlier than the new one).
+
+Without the lists the path is closed (fail-closed). The core writes those
+lists when it signs a machine again on the spot (a master restored from its
+copy revokes the lost master's certificates, the recovery kit's included);
+each machine's `qd-node` keeps them beside its certificate. Details of the
+copies themselves: [Backups and the lake](../backups-and-the-lake/).
+
+## Certificate renewals
+
+Every machine's certificate is renewed by its agent every 8 hours. Two
+things keep the lake reachable meanwhile:
+
+- **Grace of the previous certificate.** After a machine's renewed
+  certificate is first presented, the one before it still passes the lake
+  check for **10 minutes**: the services of one machine pick up the new
+  file at different moments. A machine signed again on the spot (replaced
+  or restored) gets no grace.
+- **Connections do not outlive a renewal.** The gate closes a client's
+  connection after **5 minutes** of keep-alive, so a long-lived client
+  (Loki's and Mimir's uploads) reconnects with the certificate it holds now.
+
+The gate and each lake proxy watch the machine's copy of the certificate
+(every 30 seconds by default) and reload it without a restart. A reload
+that fails is logged and tried again; after 10 failures in a row the
+container stops itself and Docker starts it again on the new files. Until a
+reload is done, or if its watcher died, the container reports itself
+unhealthy.
+
+## Trino's lake proxies
+
+Trino does not present certificates. Its coordinator (on the master) and
+each worker (on its own machine) talk **plain HTTP to `127.0.0.1:9000`**
+inside their own network namespace, where a **lake proxy** container (a
+Traefik sharing that namespace) opens TLS to the lake's gate at
+`qd-lake:443` (or the first lake machine's name on an older lake), checks
+the lake's certificate against the CA, and presents the machine's own
+certificate. The same proxy also watches:
+
+- the machine's certificate, as above;
+- its network namespace: when Trino's container is recreated alone, the
+  proxy stops itself and Docker starts it in the new one.
+
+Trino signs each request with the **query engine** user's keys, or a job's
+short-lived credentials ([Buckets and stores](../buckets-and-stores/#the-lakes-users)).
+
+## When the lake stops answering
+
+A lake machine that disappears sends no reset: without limits a client
+waits for the kernel to give up (about 15 minutes). The platform sets:
+
+| Where | Limit |
+|---|---|
+| Trino's Iceberg catalog | connect 5 s, no byte for 60 s |
+| Trino's data files (S3) | connect 5 s, no byte for 30 s, 3 retries |
+| Each lake proxy | connect 5 s, response headers 90 s, idle connection 30 s |
+
+So a query reading or writing a dead lake fails in about a minute; one
+cut in the middle of a write fails in about three. A statement that failed
+on the lake fails its run: the orchestrator repeats by itself only runs cut
+because Trino or the core did not answer, not a statement Trino reported
+failed. The cut is shown failed with the engine's message (and the
+`cut_failed` alert fires); run it again by hand or wait for its next
+schedule. On a DRBD lake with a replica, the replica takes the lake in
+about a minute, and a new connection to `qd-lake` reaches it
+([The lake's copies](../copies/#the-lakes-name-and-address)).
+
+:::note[Screenshot pending]
+Not in this prototype: the cuts dialog of a dataset whose cut failed
+because the lake did not answer, showing **The engine said**, as an
+administrator (Quality, **Datasets**, the dataset, its cuts).
+:::

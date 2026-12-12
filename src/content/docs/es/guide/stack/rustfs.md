@@ -1,6 +1,6 @@
 ---
 title: RustFS
-description: El almacenamiento de objetos del lago de datos, compatible con S3, detrás de una puerta que exige el certificado de la instalación, en un disco de datos por máquina del lago que una réplica opcional copia de forma síncrona.
+description: El almacenamiento de objetos del lago, compatible con S3 e Iceberg REST, detrás de una puerta que exige el certificado de la instalación. La página de la tecnología; el lago mismo se explica en la sección Lago.
 sidebar:
   label: RustFS
 ---
@@ -14,74 +14,64 @@ necesitan: el núcleo, Trino y la observabilidad.
 ## Qué hace
 
 RustFS es un almacenamiento de objetos de código abierto, escrito en Rust,
-que habla el protocolo **S3**. Es el almacenamiento del lago de datos de la
-instalación:
+que habla el protocolo **S3** y sirve un **catálogo Iceberg REST**. Es el
+almacenamiento del lago de la instalación:
 
 - las tablas del lago, en formato [Apache Iceberg](../iceberg/): los datos
-  copiados de las fuentes (bronze), los datos ya mapeados (silver) y los
-  resultados de calidad (gold), con el **catálogo REST de Iceberg** que las
-  lista;
-- los logs técnicos y las métricas que guardan [Loki](../loki/) y
-  [Mimir](../mimir/);
-- el archivo del log de auditoría y los respaldos del catálogo de reglas.
+  copiados de las fuentes (bronce), los datos ya mapeados (plata) y los
+  resultados de calidad (oro), en el almacén `qd-lake`, con el catálogo que
+  las lista;
+- los logs y las métricas que guardan [Loki](../loki/) y
+  [Mimir](../mimir/), cada uno en su propio bucket;
+- las copias de los respaldos cifrados del master, bajo un bloqueo de
+  objetos.
+
+Las bases de datos de la instalación (PostgreSQL, el catálogo de reglas de
+Dolt, el registro de auditoría) no están en el lago: viven en el master y
+van en sus respaldos.
 
 ## Cómo se organiza
 
-- **El lago principal** guarda sus datos en los discos de sus servidores,
-  formateados cuando cada servidor se une. Su primer servidor es el pool
-  **main**; crece por **pools** de servidores nuevos añadidos a su lado, y
-  un pool distinto del principal se puede sacar, después de que el lago
-  mueva sus datos a los otros
-  ([Para añadir un pool al lago](../../administer-the-installation/#para-añadir-un-pool-al-lago)).
-  Dentro de un pool los discos comparten los datos, así que sigue
-  funcionando cuando falla un disco.
-- **La réplica** es un servidor aparte, opcional, con su propio disco de
-  datos: una copia síncrona del disco de la máquina del lago (DRBD), que
-  toma el lago en cerca de un minuto si falla la máquina que lo tiene, sin
-  perder escrituras. RustFS solo corre en la máquina que tiene el lago; los
-  clientes llegan por el nombre propio del lago, `qd-lake`
-  ([Las copias del lago](../../lake-copies/)). Un lago cuyas máquinas no se
-  unieron con DRBD (instalaciones anteriores) conserva la réplica anterior:
-  un lago propio en el que el lago principal copia el almacén de la
-  instalación, cada objeto guardado 30 días. El lago principal guarda las
-  versiones viejas de los objetos 7 días.
-- **La puerta** es un pequeño proxy delante de RustFS que solo deja pasar
-  conexiones con un certificado de la instalación (ver [TLS
-  mutuo](../mtls/)).
-- **El servicio de administración del lago** del módulo solo le responde
-  al núcleo: la salud del lago, sus pools, sus almacenes y su replicación. A partir
-  de las claves raíz del lago crea y conserva un usuario administrador
-  propio para ese trabajo. El núcleo no tiene código propio de RustFS;
-  otro módulo de lago podría servir el mismo protocolo.
-- **Los almacenes de un módulo.** Un módulo que necesita almacenamiento
-  propio recibe un bucket en el lago, con versiones, y un usuario que solo
-  llega a ese bucket, creados al añadir el módulo.
-- **La consola.** La consola web propia de RustFS se alcanza a través de
-  la puerta del lago, en `/rustfs/console/`, y se abre desde el menú de
-  aplicaciones como **Consola del lago**. Las personas entran a través del
-  núcleo: `lake-rustfs:UseConsole` ve sus buckets pero no sus datos (los datos se
-  leen por Trino, filtrados por dataset y persona), y `lake-rustfs:Administer`
-  administra su almacenamiento
-  ([Permisos](../../permissions/#las-aplicaciones-y-el-menú-de-aplicaciones)).
+El módulo corre tres servicios en cada máquina del lago: RustFS, una
+**puerta** (un Traefik que solo deja entrar clientes con un certificado de
+la instalación, ver [TLS mutuo](../mtls/)) y el **adaptador del lago**, por
+el que el núcleo crea buckets y usuarios y lee la salud del lago. Una
+máquina del lago tiene un disco de datos, bajo DRBD para que una réplica
+opcional guarde una copia síncrona y tome el lago si la máquina falla; el
+lago crece creciendo ese disco. Los lagos antiguos de varios discos por
+máquina crecen en cambio por pools. La consola web propia de RustFS se abre
+desde el menú de aplicaciones como **Lago**; las personas entran con el
+núcleo.
 
-Los pasos para configurarlo están en [Correo, inicio de sesión y
-actualizaciones](../../administer-the-installation/#para-guardar-las-claves-del-administrador-del-lago-principal).
+Todo sobre el lago, sus diseños, buckets, acceso, copias, capacidad,
+respaldos y fallas, está en la sección [Lago](../../lake/):
 
-## Cómo se comunica con el resto
+| Para saber | Lee |
+|---|---|
+| Los tres diseños y cómo una máquina entra en uno | [Diseños](../../lake/layouts/) |
+| Cada bucket, sus usuarios, versiones y retención | [Buckets y stores](../../lake/buckets-and-stores/) |
+| La puerta, la revisión del lago en el núcleo, los certificados, los proxies del lago de Trino | [Acceso al lago](../../lake/access/) |
+| La consola del lago y sus dos políticas | [Consola y permisos](../../lake/console-and-permissions/) |
+| La réplica DRBD, el cambio automático, cambiar el lago, quitar una máquina | [Las copias del lago](../../lake/copies/) |
+| Crecer el disco, los pools, la alerta de llenado | [Capacidad](../../lake/capacity/) |
+| El volcado antes de cada actualización, las copias del master en el lago | [Respaldos y el lago](../../lake/backups-and-the-lake/) |
 
-| Con                          | Cómo                                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------ |
-| [Trino](../trino/)           | S3 para los archivos e Iceberg REST para las tablas, a través de la puerta           |
-| Loki y Mimir                 | S3, cada uno en su propio bucket                                                     |
-| El núcleo                    | El protocolo de administración del lago, con TLS mutuo en ambos sentidos             |
-| Credenciales de corta duración | El servicio de tokens de seguridad de S3: credenciales que duran minutos, limitadas a lo que necesita una tarea |
-| Las personas                 | La consola de RustFS, abierta desde el menú de aplicaciones como **Consola del lago**, con sesión en el núcleo |
+## Cómo habla con el resto
 
-## Dónde quedan sus datos
+| Con | Cómo |
+|---|---|
+| [Trino](../trino/) | S3 para los archivos e Iceberg REST para las tablas, por su proxy del lago y la puerta |
+| Loki y Mimir | S3, cada uno en su propio bucket |
+| El agente de actualización del master | S3, el bucket de respaldos, por el camino de los respaldos de la puerta |
+| El núcleo | El adaptador del lago, con TLS mutuo en ambos sentidos; la puerta pregunta a la revisión del lago del núcleo antes de cada petición |
+| Credenciales de corta vida | El servicio de tokens de seguridad de S3: credenciales que duran minutos, reducidas a lo que necesita una tarea |
+| Las personas | La consola de RustFS, abierta desde el menú de aplicaciones como **Lago**, con inicio de sesión en el núcleo |
 
-En los discos de los servidores del lago. Los datos son críticos. Una
-réplica sobre DRBD es una copia, no un respaldo (un borrado le llega al
-instante): el lago se vuelca con una copia verificada antes de cada
-actualización. Con la réplica anterior, una actualización del lago solo
-sigue cuando la réplica está al día y cada servidor está sano. Quitar el módulo conserva
-sus datos; solo una purga los borra, después de un respaldo.
+## Dónde viven sus datos
+
+En el disco de datos de la máquina del lago (y en el de la réplica, si la
+hay). Los datos son críticos. Una réplica es una copia, no un respaldo (un
+borrado le llega de inmediato): el lago se vuelca en su máquina antes de
+cada actualización ([Respaldos y el lago](../../lake/backups-and-the-lake/)).
+Quitar el módulo conserva sus datos; solo una purga los borra, tras un
+respaldo.

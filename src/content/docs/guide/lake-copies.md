@@ -101,6 +101,11 @@ machine is retired, the replica is the lake's machine for the whole
 installation; a machine joined later as `lake` or `lake-replica` is a new
 copy of it.
 
+To join a retired machine again, clear what its agent kept first, as root
+on it: `systemctl stop qd-node`, then remove `/var/lib/qd-node` and
+`/etc/qd-node/token` (and wipe its disk if it left while silent). Its old
+certificate is no longer accepted, and the join gives it a new one.
+
 The API is `POST /api/lake/drbd/nodes/{name}/remove` (`admin:ManageMachines`);
 it answers 409 with `lake_drbd_primary` (it holds the lake),
 `lake_drbd_no_peer_in_sync` (no other copy up to date),

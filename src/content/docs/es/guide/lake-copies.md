@@ -103,6 +103,12 @@ del lago, la réplica pasa a ser la máquina del lago para toda la
 instalación; una máquina que se una después como `lake` o `lake-replica`
 es una copia nueva de ella.
 
+Para unir de nuevo una máquina retirada, borra antes lo que guardó su
+agente, como root en ella: `systemctl stop qd-node` y luego borra
+`/var/lib/qd-node` y `/etc/qd-node/token` (y borra su disco si salió sin
+responder). Su certificado viejo ya no se acepta, y la unión le da uno
+nuevo.
+
 La API es `POST /api/lake/drbd/nodes/{name}/remove`
 (`admin:ManageMachines`); responde 409 con `lake_drbd_primary` (tiene el
 lago), `lake_drbd_no_peer_in_sync` (ninguna otra copia al día),

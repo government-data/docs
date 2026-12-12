@@ -1,12 +1,12 @@
 ---
-title: Quality Data
-description: Qué es Quality Data, la aplicación de calidad de datos de Government Data, por qué existe, quién lo usa, sus partes y a dónde ir después según quién lee.
+title: Calidad
+description: Qué es Calidad, la aplicación de calidad de datos de Government Data, por qué existe, quién la usa, sus partes y a dónde ir después según quién lee.
 sidebar:
   label: Introducción
   order: 1
 ---
 
-**Quality Data mide la calidad de los datos de una organización.** Lee las
+**Calidad mide la calidad de los datos de una organización.** Lee las
 tablas de las bases de datos que la organización ya tiene, revisa cada
 registro con reglas que escriben quienes conocen los datos y convierte los
 resultados en indicadores que se pueden seguir y en colas de datos por
@@ -17,9 +17,9 @@ muestra la corrección. Es una de las aplicaciones de la plataforma
 ## Por qué existe
 
 Casi toda organización sabe que sus datos tienen errores, pero no cuántos,
-dónde ni si van mejorando. Quality Data cambia eso:
+dónde ni si van mejorando. Calidad cambia eso:
 
-| Sin Quality Data                                                                          | Con Quality Data                                                                                                                     |
+| Sin Calidad                                                                          | Con Calidad                                                                                                                     |
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Las validaciones están repartidas entre pantallas de captura, reportes y hojas de cálculo | Cada validación es una regla en un solo catálogo: unas pocas líneas de texto que quien conoce el dato puede escribir, leer y revisar |
 | Una validación alerta sobre algunos registros y nadie ve el panorama completo             | Cada regla corre sobre todos los registros de una tabla, y los resultados se suman en indicadores                                    |
@@ -33,7 +33,7 @@ dónde ni si van mejorando. Quality Data cambia eso:
 Cada persona obtiene lo que necesita por las políticas que le asigna un
 administrador. El producto trae políticas listas para los roles habituales:
 
-| Rol                                                    | Qué hace en Quality Data                                                                                                                                     | Política                                                                        |
+| Rol                                                    | Qué hace en Calidad                                                                                                                                     | Política                                                                        |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
 | Responsable de datos: escribe reglas y lee indicadores | Conecta fuentes, mapea tablas en datasets, escribe, prueba y aprueba reglas, ejecuta y programa mediciones y fija los plazos de las colas                    | `quality:Steward`                                                               |
 | Analista: atiende una cola de remediación              | Ve qué grupos tienen más hallazgos abiertos y su prioridad, y gestiona que los registros que fallan se corrijan en el sistema de origen                      | `quality:Analyst`                                                               |
@@ -51,7 +51,7 @@ auditoría con su motivo.
   datasets hechos a partir de ellas con sus **Cortes**, **Programaciones** y
   **Dashboard**, y el **Lago**, donde el producto guarda sus copias de los
   datos.
-- **Fuentes**: las bases de datos que Quality Data lee, con sus credenciales
+- **Fuentes**: las bases de datos que Calidad lee, con sus credenciales
   guardadas selladas.
 - **Reglas** y el editor de reglas: escribir una regla, verla dicha en
   palabras (**Así se lee**), probarla con datos reales (**Probar**) y llevarla a la
@@ -68,7 +68,7 @@ auditoría con su motivo.
   actualizaciones.
 
 Los indicadores que solo tienen sentido en un sector regulado son una parte
-opcional del producto; esta parte de la guía describe Quality Data tal como
+opcional del producto; esta parte de la guía describe Calidad tal como
 sirve a cualquier organización, y un [módulo opcional](../sector-colombia-finance/) al final
 cubre las entidades financieras vigiladas en Colombia.
 

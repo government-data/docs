@@ -127,7 +127,7 @@ export const quality = [
   ),
   concept(
     "SFC indicator",
-    "The data quality indicator of Colombia's financial supervisor, for the entities it supervises: the share of its cells that meet the 90 % threshold. Quality Data computes it from the same rule results as the ICD when a dataset takes part in it.",
+    "The data quality indicator of Colombia's financial supervisor, for the entities it supervises: the share of its cells that meet the 90 % threshold. Quality computes it from the same rule results as the ICD when a dataset takes part in it.",
   ),
   concept(
     "stratum",

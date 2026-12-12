@@ -110,3 +110,40 @@
     display: none !important;
   }
 }
+
+/* The strip of topics (tabs) under the header (src/components/Header.astro,
+   TopicTabs.astro): the header grows by its height, and what Starlight sizes
+   from the header's height (the site title, the mobile menu button) stays
+   in the first row. */
+:root {
+  --qd-tabs-height: 2.5rem;
+  --sl-nav-height: calc(3.5rem + var(--qd-tabs-height));
+}
+
+@media (min-width: 50rem) {
+  :root {
+    --sl-nav-height: calc(4rem + var(--qd-tabs-height));
+  }
+}
+
+.header .site-title img {
+  height: calc(var(--sl-nav-height) - var(--qd-tabs-height) - 2 * var(--sl-nav-pad-y));
+}
+
+.sl-menu-button {
+  top: calc(
+    (var(--sl-nav-height) - var(--qd-tabs-height) - var(--sl-menu-button-size)) / 2
+  ) !important;
+}
+
+/* On a narrow screen the header keeps room at its end for the menu button;
+   the strip runs under it to the edge. */
+:root[data-has-sidebar] {
+  --qd-tabs-end: calc(-1 * (var(--sl-nav-gap) + var(--sl-nav-pad-x) + var(--sl-menu-button-size)));
+}
+
+@media (min-width: 50rem) {
+  :root[data-has-sidebar] {
+    --qd-tabs-end: calc(-1 * var(--sl-nav-pad-x));
+  }
+}

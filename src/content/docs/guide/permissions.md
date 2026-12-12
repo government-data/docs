@@ -13,11 +13,11 @@ policy. How policies are given, and which to give for each job, is in
 
 The ready-made policies, marked **built-in** in the product. The core's:
 **administrator** `administrator` (everything) and **auditor** `auditor`
-(the audit log). Quality Data's, from its module: **steward**
+(the audit log). Quality's, from its module: **steward**
 `quality:Steward`, **analyst** `quality:Analyst`, **viewer**
 `quality:Viewer`, **auditor** `quality:Auditor` (give it with the core's
 `auditor` for internal control) and **admin** `quality:Admin` (every
-Quality Data permission), and for the advisors' campaigns
+Quality permission), and for the advisors' campaigns
 `quality:Advisor`, `quality:OfficeSupervisor` and `quality:Supervisor`.
 
 ## Data quality
@@ -80,10 +80,10 @@ application signs people in through the core.
 
 | Menu entry              | Opens                                         | Shown to whoever holds   |
 | ----------------------- | --------------------------------------------- | ------------------------ |
-| **Quality**             | Quality Data's web, at `/quality/`            | `quality:ViewRules`      |
+| **Quality**             | Quality's web, at `/quality/`            | `quality:ViewRules`      |
 | **Orchestrator**        | The orchestrator's web, at `/orchestrator/`   | `orchestrator:ViewFlows` |
 | **Analytics**           | Apache Superset, at `/bi/`                    | Any of `quality:ViewResults`, `quality:ViewOwnAdvisor`, `quality:ViewOfficeAdvisors`, `bi-superset:Author`, `bi-superset:Administer` |
-| **Lake console**        | The lake's console (RustFS), at `/rustfs/console/` | `lake-rustfs:UseConsole` |
+| **Lake**                | The lake's console (RustFS), at `/rustfs/console/` | `lake-rustfs:UseConsole` |
 | **Monitoring**          | Grafana, at `/grafana/`: the logs and metrics of every machine, and the alerts | `observability:View` |
 | **User guide**          | This guide, at `/docs/`                       | Anyone signed in         |
 

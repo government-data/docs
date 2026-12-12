@@ -1,6 +1,6 @@
 ---
 title: Lenguaje de reglas
-description: "Referencia de cómo se escribe una regla: sus claves, dónde viven los archivos de reglas, lo que un dataset declara una vez, las expresiones y lo que Quality Data decide para toda regla."
+description: "Referencia de cómo se escribe una regla: sus claves, dónde viven los archivos de reglas, lo que un dataset declara una vez, las expresiones y lo que Calidad decide para toda regla."
 sidebar:
   order: 7
 ---
@@ -31,7 +31,7 @@ que hace. El lenguaje de reglas existe para que:
   no un desarrollador: la mayoría de las reglas son un patrón y dos o tres
   parámetros, sin lógica que equivocar;
 - **una regla diga qué revisa, no cómo.** `check: required` con
-  `when: Occupation = 'EMPLOYEE'` es la regla entera; Quality Data escribe
+  `when: Occupation = 'EMPLOYEE'` es la regla entera; Calidad escribe
   la consulta y la explicación en palabras;
 - **toda regla se pueda revisar.** Una regla son unas líneas de texto en un
   catálogo versionado: un cambio es un borrador, alguien lo aprueba, y el
@@ -58,7 +58,7 @@ En qué se diferencia:
 
 | En SQL…                                                 | En una regla                                                                                                                              |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Escribirías una consulta: `SELECT … FROM … WHERE …`     | Escribes solo la condición. Una regla mira **un registro** de su dataset; Quality Data corre todas las reglas de un dataset en una pasada |
+| Escribirías una consulta: `SELECT … FROM … WHERE …`     | Escribes solo la condición. Una regla mira **un registro** de su dataset; Calidad corre todas las reglas de un dataset en una pasada |
 | Escribirías la revisión misma                           | Nombras un **patrón** (`required`, `format`, `range`…) y sus parámetros; `expression` queda para lo que ningún patrón cubre               |
 | Harías `JOIN` con otra tabla                            | Declaras una **referencia** una vez y usas `in: { reference: … }` o `in_reference(x, 'ref.Column')`                                       |
 | Usarías `CURRENT_DATE`                                  | Usas `:cut`, la fecha en que se tomaron los datos                                                                                         |
@@ -66,11 +66,11 @@ En qué se diferencia:
 | Tratarías `''` y `'  '` como valores                    | Son **vacíos**, como `NULL`; también un valor de solo espacios, incluido el espacio de no separación                                      |
 | Compararías `'abc' = 'ABC '` como distintos             | Son iguales: los textos se comparan sin espacios a los lados y sin distinguir mayúsculas (`case: exact` lo cambia por regla)              |
 | Una expresión regular coincidiría en cualquier parte    | Coincide con el valor **completo**, y es RE2, el dialecto de Google (sin referencias hacia atrás ni lookaround)                           |
-| Escribirías la función como la escribe tu base de datos | Usas la función del lenguaje (`is_empty`, `regexp_like`, `days_since`…), que Quality Data escribe en el SQL que corre                     |
+| Escribirías la función como la escribe tu base de datos | Usas la función del lenguaje (`is_empty`, `regexp_like`, `days_since`…), que Calidad escribe en el SQL que corre                     |
 | Escribirías subconsultas, otras funciones, otras tablas | No es posible: la gramática es cerrada, y el linter dice dónde se sale una expresión (`QR002`)                                            |
 
-Así que una regla no es SQL que tú corres: es una descripción que Quality
-Data convierte en SQL. **Así se lee**, junto al editor, muestra cada regla
+Así que una regla no es SQL que tú corres: es una descripción que Calidad
+convierte en SQL. **Así se lee**, junto al editor, muestra cada regla
 en palabras y, plegado bajo **SQL por motor**, el SQL en que se convierte;
 nunca lo escribes a mano.
 
@@ -320,7 +320,7 @@ derived:
     END
 ```
 
-## Lo que Quality Data decide para toda regla
+## Lo que Calidad decide para toda regla
 
 Esto es fijo: ninguna regla lo cambia, salvo donde se dice.
 

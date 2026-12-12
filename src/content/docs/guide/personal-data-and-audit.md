@@ -12,7 +12,7 @@ Internal control, with the `auditor` policy, reads who saw them.
 
 ## Where values from sources appear
 
-Most of Quality Data shows counts, never a record's values: the dashboard,
+Most of Quality shows counts, never a record's values: the dashboard,
 the queues, the mapping's sample. Values from sources appear in three
 places only:
 
@@ -94,7 +94,7 @@ and **Forget reason** forgets it.
 
 ## What is recorded when someone sees values
 
-Each time someone shows values whole, Quality Data records who, when, from
+Each time someone shows values whole, Quality records who, when, from
 which address and browser, and what they opened: a page of a source's
 table, a test of a dataset's rules, or a query of the console. With it go
 the **purpose**, the **reference** if one was given, the read's job, how
@@ -111,9 +111,9 @@ export personal data from the product.
 
 ## To see who viewed what
 
-Quality Data has no screen of its own for the audit trail yet. Monitoring,
+Quality has no screen of its own for the audit trail yet. Monitoring,
 the installation's Grafana, does not show it either: it shows the
-machines' logs and metrics and never reads Quality Data's database. Until
+machines' logs and metrics and never reads Quality's database. Until
 there is a screen for it, ask whoever supports your installation for who
 viewed what, with its purpose, reference, rows and fields.
 

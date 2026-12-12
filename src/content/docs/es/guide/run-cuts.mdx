@@ -19,7 +19,7 @@ todos los cortes que siguen.
 ## Qué es un corte
 
 Un **corte** son los datos de un dataset tal como estaban en una fecha.
-Quality Data copia la tabla de la fuente a su propio almacenamiento, el
+Calidad copia la tabla de la fuente a su propio almacenamiento, el
 lago, y evalúa esa copia con las reglas que hay en `main` en ese momento. Un
 dataset tiene a lo sumo un corte por fecha.
 
@@ -120,7 +120,7 @@ Un corte que falla muestra **Falló** y, a su lado, **Falló al extraer** o
 **Falló al evaluar**, seguido de un motivo técnico corto, en inglés, que
 nombra el paso en que se detuvo. Cuando el motor rechazó una sentencia,
 sigue **El motor dijo: …** con su mensaje: puede citar un valor de los
-datos. Antes de fallar, Quality Data reintenta el paso por su cuenta, tres
+datos. Antes de fallar, Calidad reintenta el paso por su cuenta, tres
 veces en total.
 
 - **Falló al extraer:** no se pudo copiar la tabla de la fuente. Revisa la

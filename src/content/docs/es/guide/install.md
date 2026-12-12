@@ -170,9 +170,9 @@ sudo ./install.sh --code CODIGO \
   nombre IANA, como `America/Bogota` o `UTC`); `--install-docker` instala
   Docker en Ubuntu 24.04 o 22.04 o Debian 12 si el servidor no lo tiene.
   Las tres son opcionales.
-- `--restore-from KIT` instala un maestro nuevo directamente sobre la
+- `--restore-from KIT` instala un master nuevo directamente sobre la
   copia más nueva de uno perdido, con su kit de recuperación: ver
-  [Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-maestro-nuevo).
+  [Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-master-nuevo).
 - El instalador no toca las actualizaciones del sistema operativo del
   servidor: son de TI de la empresa, con su propio proceso; `qd doctor`
   reporta un reinicio pendiente, actualizaciones de seguridad en espera y
@@ -186,8 +186,8 @@ sudo ./install.sh --code CODIGO \
 ### Desde un origen que no es el de AWS
 
 Cuando quien publica sirve las versiones desde otro lugar (cualquier
-servicio compatible con S3, un servidor HTTPS o CDN, otro registro; vea
-[Origen de las versiones](../release-origin/)), nómbrelo en lugar de
+servicio compatible con S3, un servidor HTTPS o CDN, otro registro; consulta
+[Origen de las versiones](../release-origin/)), nómbralo en lugar de
 `--code`:
 
 ```sh
@@ -251,7 +251,7 @@ opción desconocida se rechaza antes de cambiar nada.
 | `--channel stable\|patch` | El canal que sigue; `stable` por defecto. |
 | `--region REGIÓN` | La región de AWS del origen; `us-east-1` por defecto. |
 | `--bucket NOMBRE`, `--trust-anchor-arn ARN`, `--profile-arn ARN`, `--role-arn ARN` | El origen de AWS: el bucket de versiones, leído con IAM Roles Anywhere, y el ECR de su cuenta. Obligatorias (las cuatro) sin `--origin-url`. |
-| `--origin-url`, `--origin-auth`, `--origin-endpoint`, `--origin-ca-file`, `--access-key-file` | Cualquier otro origen: vea [Desde un origen que no es el de AWS](#desde-un-origen-que-no-es-el-de-aws). Los tres ARN van solo con `--origin-auth roles-anywhere`. |
+| `--origin-url`, `--origin-auth`, `--origin-endpoint`, `--origin-ca-file`, `--access-key-file` | Cualquier otro origen: consulta [Desde un origen que no es el de AWS](#desde-un-origen-que-no-es-el-de-aws). Los tres ARN van solo con `--origin-auth roles-anywhere`. |
 | `--registry`, `--registry-auth`, `--registry-username`, `--registry-password-file` | El registro de ese origen; `--registry` es obligatorio salvo que el origen se lea con Roles Anywhere (entonces, el ECR de la cuenta). |
 | `--signing-helper ARCHIVO` | El `aws_signing_helper` de Roles Anywhere desde este archivo en vez de descargarlo; de cualquier forma debe coincidir con su SHA-256 fijado, y uno ya instalado se conserva. Solo para un origen leído con Roles Anywhere. |
 | `--index-key ARCHIVO` | La llave pública con la que se verifica el índice de versiones (la que viene con la instalación). |
@@ -280,7 +280,7 @@ opción desconocida se rechaza antes de cambiar nada.
 | `--admin-email CORREO` | Crea el primer administrador e imprime su enlace de un solo uso, una vez. |
 | `--admin-link` | Con `--admin-email`, imprime un enlace nuevo aunque ya se haya impreso uno. Sin valor. |
 | `--timezone ZONA` | La zona horaria de la plataforma (un nombre IANA). |
-| `--restore-from KIT`, `--restore-name NOMBRE` | Hace de este servidor la instalación de un kit de recuperación, desde su copia más nueva en el lago o la copia NOMBRE (vea [Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-maestro-nuevo)). `--restore-name` va solo con `--restore-from`. |
+| `--restore-from KIT`, `--restore-name NOMBRE` | Hace de este servidor la instalación de un kit de recuperación, desde su copia más nueva en el lago o la copia NOMBRE (consulta [Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-master-nuevo)). `--restore-name` va solo con `--restore-from`. |
 | `--security-updates VALOR` | De comandos anteriores: se acepta y se ignora, con un aviso. |
 | `--root DIR` | Deja todo bajo DIR y no llama a `systemctl`: para pruebas. |
 
@@ -301,7 +301,7 @@ Las demás máquinas (el lago, los workers de Trino, una réplica del lago)
 se unen desde **Configuración**, **Máquinas**, que muestra el comando que
 descarga el script de unión, comprueba su SHA-256 y lo corre como root. Ese
 comando lleva los valores obligatorios (y `--name` para una máquina de un
-pool del lago); agregue los demás cuando hagan falta:
+pool del lago); agrega los demás cuando hagan falta:
 
 ```sh
 sh qd-join.sh --url 'https://datos.example.org' --internal-url 'https://qd-master.example.org/api' \
@@ -312,8 +312,8 @@ sh qd-join.sh --url 'https://datos.example.org' --internal-url 'https://qd-maste
 | Opción | Qué hace |
 | ------ | -------- |
 | `--url URL` | La dirección que escribe la gente, `https://…`: dónde se une. Obligatoria. |
-| `--internal-url URL` | La API del maestro por su nombre de máquina, `https://<maestro>/api`; ese nombre debe resolver en esta máquina. Obligatoria. |
-| `--role ROL` | El rol de la máquina, uno que declare un módulo instalado (`app` y `updater` son los del maestro). Obligatoria. |
+| `--internal-url URL` | La API del master por su nombre de máquina, `https://<master>/api`; ese nombre debe resolver en esta máquina. Obligatoria. |
+| `--role ROL` | El rol de la máquina, uno que declare un módulo instalado (`app` y `updater` son los del master). Obligatoria. |
 | `--ca-sha256 HEX` | La huella de la CA de la instalación: otra CA lo detiene antes de enviar el token. Obligatoria. |
 | `--token TOKEN` | El token de unión de un solo uso; nunca se imprime. Obligatoria. |
 | `--name NOMBRE` | El nombre de la máquina; por defecto su nombre de host, en minúsculas. |

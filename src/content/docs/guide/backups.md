@@ -252,7 +252,7 @@ address or bucket key makes the kept one outdated.
 | `WARN lake backups: … no object lock on the bucket` | The backups bucket can be emptied by a lake administrator. | Restart the lake module (it sets the lock); see its logs. |
 | `FAIL backup key: …` | The key is missing: no copy can be made. | Restore `backup.key` from the kit (`qd backup kit import`). |
 | `WARN backups: the newest … is … h old` | No backup here lately. | `qd backup`. |
-| `WARN lake disk: 85 % full on lake-1 …` | The lake (with 30 days of locked copies) is at or over 80 % of its data disk (`QD_DOCTOR_LAKE_FULL_PERCENT` sets another threshold). | Grow every lake machine's data disk ([The lake's copies](../lake-copies/#when-the-disk-grows)). |
+| `WARN lake disk: 85 % full on lake-1 …` | The lake (with 30 days of locked copies) is at or over 80 % of its data disk (`QD_DOCTOR_LAKE_FULL_PERCENT` sets another threshold). | Grow every lake machine's data disk ([Capacity](../lake/capacity/#grow-the-disk)). |
 | `WARN lake backup room: lake-2 has … bytes free where its role backups go …` | That lake machine could not take the lake's dump before an update if it held the lake. | Grow its system disk (or the disk `QD_BACKUP_DIR` names), or free room there. |
 
 The age that warns is 36 hours.

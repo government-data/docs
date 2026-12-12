@@ -16,7 +16,7 @@ export const abbreviations = [
   abbr(
     "CDE",
     "Elemento crítico de dato",
-    "Dato cuyos errores tienen un impacto regulatorio, financiero o comercial material; en Quality Data, un campo con prioridad crítica o alta.",
+    "Dato cuyos errores tienen un impacto regulatorio, financiero o comercial material; en Calidad, un campo con prioridad crítica o alta.",
   ),
   abbr(
     "CIIU",

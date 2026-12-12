@@ -8,7 +8,7 @@ sidebar:
 The rule editor checks a rules file as you type, without data: this check
 is called lint, and what it finds, a **finding**. Each finding has a code
 (such as `QR003`), its line, and a message in the language you use
-Quality Data in. In the messages below, **…** stands for what the editor
+Quality in. In the messages below, **…** stands for what the editor
 fills in: a field, a value, a count.
 
 - An **error** blocks saving and deploying; a **warning** does not, but

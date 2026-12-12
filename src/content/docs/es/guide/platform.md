@@ -16,10 +16,10 @@ aplicaciones.
 
 | Aplicación o módulo  | Para qué sirve                                                                                                 | En el menú de aplicaciones | Guía                                          |
 | -------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------- | --------------------------------------------- |
-| **Quality Data**     | Calidad de datos: reglas que escribe quien conoce los datos, cortes que la miden, indicadores y colas de remediación | **Calidad**                | [Introducción a Quality Data](../overview/)   |
-| **El orquestador**   | Programa y sigue los trabajos de la plataforma; sus ejecutores de jobs los envían a Trino. Su propia web muestra los flujos y las ejecuciones con sus registros | **Orquestador** | [Orquestador y ejecutores de jobs](../stack/orchestrator/) |
-| **Analítica**        | Dashboards de los indicadores, con Apache Superset                                                             | **Análisis**               | [Apache Superset](../stack/superset/)         |
-| **El lago de datos** | Donde la plataforma guarda sus copias de los datos y sus resultados, como tablas abiertas; su consola muestra el almacenamiento | **Consola del lago** | [RustFS](../stack/rustfs/), [Apache Iceberg](../stack/iceberg/) |
+| **Calidad**          | Calidad de datos: reglas que escribe quien conoce los datos, cortes que la miden, indicadores y colas de remediación | **Calidad**                | [Introducción a Calidad](../overview/)   |
+| **Orquestador**      | Programa y sigue los trabajos de la plataforma; sus ejecutores de jobs los envían a Trino. Su propia web muestra los flujos y las ejecuciones con sus registros | **Orquestador** | [Orquestador y ejecutores de jobs](../stack/orchestrator/) |
+| **Análisis**         | Dashboards de los indicadores, con Apache Superset                                                             | **Análisis**               | [Apache Superset](../stack/superset/)         |
+| **Lago**             | Donde la plataforma guarda sus copias de los datos y sus resultados, como tablas abiertas; su consola muestra el almacenamiento | **Lago**             | [RustFS](../stack/rustfs/), [Apache Iceberg](../stack/iceberg/) |
 | **Monitorización**   | Registros y métricas de cada máquina, tableros y alertas, con Grafana                                          | **Monitorización**         | [Grafana](../stack/grafana/), [Logs y alertas](../logs-and-alerts/) |
 | **La guía de usuario** | Estas páginas, servidas dentro de cada instalación y publicadas también abiertamente                         | **Guía de usuario**        | Esta guía                                     |
 
@@ -34,7 +34,7 @@ Debajo de ellas está el **núcleo** de la plataforma: el inicio de sesión
 de cada aplicación, los permisos, el rastro de auditoría, la
 configuración, las máquinas de la instalación y sus certificados;
 **Configuración** en el menú de aplicaciones. Cada aplicación es un módulo
-que lo requiere, Quality Data incluida.
+que lo requiere, Calidad incluida.
 
 ## Una instalación, una organización
 
@@ -63,13 +63,13 @@ quitar uno que otro necesita (`qd module remove`); ver [El agente
 | `orchestrator` | núcleo | `orchestration`: programa y corre los trabajos; los eventos de cada ejecución |
 | `engine-trino` | núcleo, `lake`, `orchestration` | `sql-query`: Trino, el motor SQL; `trino-cluster`, para sus workers |
 | `query-trino` | núcleo, `trino-cluster` | Más workers de Trino, en máquinas propias |
-| `bi-superset` | núcleo, `sql-query` | Analítica: los tableros |
+| `bi-superset` | núcleo, `sql-query` | Análisis: los tableros |
 | `observability` | núcleo, `lake` (sus almacenes de logs y métricas) | `metrics`: Grafana, logs y métricas |
-| `quality` | núcleo, `sql-query`, `orchestration` | Quality Data; lee los eventos del orquestador y del núcleo |
+| `quality` | núcleo, `sql-query`, `orchestration` | Calidad; lee los eventos del orquestador y del núcleo |
 | `docs` | núcleo | Esta guía |
 
-Así, Quality Data necesita, además del núcleo, el orquestador y Trino, y
-Trino necesita el lago: una instalación con Quality Data tiene también
+Así, Calidad necesita, además del núcleo, el orquestador y Trino, y
+Trino necesita el lago: una instalación con Calidad tiene también
 `lake-rustfs`, `orchestrator` y `engine-trino`.
 
 ## Cómo encaja todo
@@ -85,8 +85,8 @@ tecnológico](../stack/overview/).
 
 ## A dónde ir después
 
-- **Para usar Quality Data:** empieza por la [Introducción a Quality
-  Data](../overview/) y sus [Conceptos](../concepts/).
+- **Para usar Calidad:** empieza por la [Introducción a
+  Calidad](../overview/) y sus [Conceptos](../concepts/).
 - **Para operar una instalación:** [Instalar Government Data](../install/),
   [Primeros pasos: administrador](../start-admin/), y luego [Correo, inicio de sesión y
   actualizaciones](../administer-the-installation/).

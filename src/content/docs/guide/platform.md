@@ -15,10 +15,10 @@ platform and each of its applications.
 
 | Application or module | What it is for                                                                                          | In the apps menu | Guide                                         |
 | --------------------- | ------------------------------------------------------------------------------------------------------- | ---------------- | --------------------------------------------- |
-| **Quality Data**      | Data quality: rules written by whoever knows the data, cuts that measure it, indicators and remediation queues | **Quality**      | [Introduction to Quality Data](../overview/)  |
-| **The orchestrator**  | Schedules and tracks the platform's jobs; its job runners send them to Trino. Its own web shows the flows and the runs with their logs | **Orchestrator** | [Orchestrator and job runners](../stack/orchestrator/) |
+| **Quality**           | Data quality: rules written by whoever knows the data, cuts that measure it, indicators and remediation queues | **Quality**      | [Introduction to Quality](../overview/)  |
+| **Orchestrator**      | Schedules and tracks the platform's jobs; its job runners send them to Trino. Its own web shows the flows and the runs with their logs | **Orchestrator** | [Orchestrator and job runners](../stack/orchestrator/) |
 | **Analytics**         | Dashboards of the indicators, with Apache Superset                                                      | **Analytics**    | [Apache Superset](../stack/superset/)         |
-| **The data lake**     | Where the platform keeps its copies of the data and its results, as open tables; its console shows the storage | **Lake console** | [RustFS](../stack/rustfs/), [Apache Iceberg](../stack/iceberg/) |
+| **Lake**              | Where the platform keeps its copies of the data and its results, as open tables; its console shows the storage | **Lake**         | [RustFS](../stack/rustfs/), [Apache Iceberg](../stack/iceberg/) |
 | **Monitoring**        | Logs and metrics of every machine, dashboards and alerts, with Grafana                                  | **Monitoring**   | [Grafana](../stack/grafana/), [Logs and alerts](../logs-and-alerts/) |
 | **The user guide**    | These pages, served inside every installation and also published openly                                | **User guide**   | This guide                                    |
 
@@ -30,7 +30,7 @@ Every application signs people in through the core, with the same account.
 Underneath them is the platform's **core**: sign-in for every application,
 permissions, the audit trail, settings, the installation's machines and
 certificates; **Settings** in the apps menu. Every application is a module
-that requires it, Quality Data included.
+that requires it, Quality included.
 
 ## One installation, one organisation
 
@@ -61,11 +61,11 @@ in that order, refuses to add a module whose requirements are not there
 | `query-trino` | core, `trino-cluster` | More Trino workers, on machines of their own |
 | `bi-superset` | core, `sql-query` | Analytics: the dashboards |
 | `observability` | core, `lake` (its stores for logs and metrics) | `metrics`: Grafana, logs and metrics |
-| `quality` | core, `sql-query`, `orchestration` | Quality Data; reads the orchestrator's and the core's events |
+| `quality` | core, `sql-query`, `orchestration` | Quality; reads the orchestrator's and the core's events |
 | `docs` | core | This guide |
 
-So Quality Data needs, besides the core, the orchestrator and Trino, and
-Trino needs the lake: an installation with Quality Data has
+So Quality needs, besides the core, the orchestrator and Trino, and
+Trino needs the lake: an installation with Quality has
 `lake-rustfs`, `orchestrator` and `engine-trino` too.
 
 ## How it fits together
@@ -80,8 +80,8 @@ a time, and each part has a page of its own in the [Technology stack](../stack/o
 
 ## Where to go next
 
-- **Using Quality Data:** start with the [Introduction to Quality
-  Data](../overview/) and its [Concepts](../concepts/).
+- **Using Quality:** start with the [Introduction to
+  Quality](../overview/) and its [Concepts](../concepts/).
 - **Running an installation:** [Install Government Data](../install/),
   [Getting started: administrator](../start-admin/), then [Mail, sign-in and
   updates](../administer-the-installation/).

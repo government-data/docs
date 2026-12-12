@@ -8,7 +8,7 @@ sidebar:
 Un patrón es una forma de validar. La lista es cerrada: catorce patrones,
 cada uno con sus parámetros. Lo que ninguno cubre se escribe como
 `expression` y se revisa; si se repite, se vuelve un patrón o un formato
-con nombre de Quality Data.
+con nombre de Calidad.
 
 Todo patrón admite además las claves de toda regla (`when`, `population`,
 `severity`, `cause`, `alert`, `examples`…), descritas en
@@ -34,9 +34,9 @@ necesita y le falta, otro (`QR006`).
 | [`expression`](#expression)   | Se cumple una condición libre                | La suya      | Mayor                 |
 
 **Los vacíos.** Qué cuenta como vacío, y por qué los demás patrones le
-dejan los vacíos a `required`, está en [Lenguaje de reglas: lo que Quality
-Data decide para toda
-regla](../rule-language/#lo-que-quality-data-decide-para-toda-regla). Cada
+dejan los vacíos a `required`, está en [Lenguaje de reglas: lo que Calidad
+decide para toda
+regla](../rule-language/#lo-que-calidad-decide-para-toda-regla). Cada
 sección dice con qué campos vacíos salta el patrón, y si `on_empty: fail`
 los cuenta en su lugar.
 
@@ -114,7 +114,7 @@ El largo del valor, sin los espacios de los extremos, está permitido.
 El valor, sin los espacios de los extremos, tiene su forma.
 
 - **Parámetros**: `pattern`, una expresión regular, o `named`, un formato
-  mantenido por Quality Data; uno de los dos, nunca ambos. La expresión
+  mantenido por Calidad; uno de los dos, nunca ambos. La expresión
   debe cumplirse en **todo** el valor (está anclada) y es RE2, el dialecto de Google: sin
   referencias hacia atrás ni lookaround (`QR010`).
 - **Vacíos**: se saltan; `on_empty: fail` los cuenta.

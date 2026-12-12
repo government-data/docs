@@ -658,6 +658,16 @@ update waits for it (it is **updating**, not left aside).
 Its log, on the machine (`journalctl -u qd-node`), says `qd-node
 replaced itself: the new binary runs`.
 
+On a machine, `qd-node version` prints the `qd-node` it runs (with
+`+BUILD` after the version when the binary was built with a build tag);
+it is the same answer a new binary must give, within 30 seconds, before
+it is put in place:
+
+```console
+$ qd-node version
+qd-node 0.1.0
+```
+
 #### If the new one does not start
 
 The agent's unit runs a small guard
@@ -756,8 +766,8 @@ volume is kept until a person removes it with
 
 ### Withdrawn, unsupported and urgent versions
 
-The publisher may **withdraw** a version (`qsdk withdraw`, below) or set
-its **last supported day** (`qsdk support`). The agent reads both in the
+The publisher may **withdraw** a version ([`qsdk withdraw`](../qsdk/#qsdk-withdraw----reason-text---purge-version)) or set
+its **last supported day** ([`qsdk support`](../qsdk/#qsdk-support----until-yyyy-mm-ddnone-version)). The agent reads both in the
 signed index at every check (every hour, or at once with `qd update` or
 `qd check`):
 
@@ -824,57 +834,9 @@ guard in `/usr/local/lib/quality-data/` and the new unit.
 ## `qsdk`, the publisher's tool
 
 `qsdk` is a separate command line, for whoever publishes versions and
-manages enrolments: it signs an installation's enrolment request, revokes
-an installation, publishes a platform version, and withdraws one or sets
-its end of support. It **never runs on an installation's server**. AWS
-credentials come from the environment (the publish role).
-
-### `qsdk withdraw`
-
-```sh
-qsdk withdraw --channel stable --bucket BUCKET --region REGION --kms-key KEY \
-  [--index-key index-key.pem] --reason "loses rows on a reload" [--purge] 1.4.1
-```
-
-Takes a published version out of the channel. Its entry stays in the
-signed index, marked **withdrawn** with the reason and **paused**, so
-agents of every age skip it; the next index is signed with the KMS key
-and checked against the index key before it is written. From then on:
-
-- no installation is offered it, and `qsdk publish` refuses its number:
-  publish a fix under a new version;
-- installations running it are told at their next check, with the reason
-  and the version to go to (see [Withdrawn, unsupported and urgent
-  versions](#withdrawn-unsupported-and-urgent-versions)).
-
-With `--purge`, its packages that no version still offered names are
-deleted afterwards (a package shared with another version is kept and
-listed). The bucket keeps deleted packages as old versions for 30 days.
-An installation running a purged version cannot add a module at that
-version: it updates first. Run again on a withdrawn version, `withdraw
---purge` only purges.
-
-```console
-index     index/stable.json sequence 14, 1.4.1 withdrawn and paused, signed and verified
-package   packages/core/1.4.1.tar.gz (deleted)
-package   packages/docs/0.8.3.tar.gz (kept: a version still offered names it)
-```
-
-### `qsdk support`
-
-```sh
-qsdk support --channel stable --bucket BUCKET --region REGION --kms-key KEY \
-  [--index-key index-key.pem] --until 2027-06-30 1.4.0
-```
-
-Sets the version's **last supported day** (UTC), or clears it with
-`--until none`. From the next day, installations running it are told it
-is unsupported and to update. A version file may also carry it when it is
-published (`supported_until = "2027-06-30"`).
-
-Withdrawing and ending support change only the signed index: an older
-agent keeps reading it, skips a withdrawn version (it is paused) and
-ignores what it does not know.
+manages enrolments. It **never runs on an installation's server**. Every
+command, `qsdk withdraw` and `qsdk support` among them, is in [The
+publisher's tool (qsdk)](../qsdk/).
 
 ## Where its data lives
 

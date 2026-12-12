@@ -680,6 +680,16 @@ deja de lado).
 Su registro, en la máquina (`journalctl -u qd-node`), dice `qd-node
 replaced itself: the new binary runs`.
 
+En una máquina, `qd-node version` imprime el `qd-node` que corre (con
+`+BUILD` después de la versión cuando el binario se compiló con una
+etiqueta de compilación); es la misma respuesta que un binario nuevo debe
+dar, en 30 segundos, antes de ponerlo en su lugar:
+
+```console
+$ qd-node version
+qd-node 0.1.0
+```
+
 #### Si el nuevo no arranca
 
 La unidad del agente corre un pequeño guardián
@@ -783,8 +793,8 @@ persona lo borra con [`qd postgres drop-old`](#qd-postgres-drop-old).
 
 ### Versiones retiradas, sin soporte y urgentes
 
-Quien publica puede **retirar** una versión (`qsdk withdraw`, abajo) o
-fijar su **último día de soporte** (`qsdk support`). El agente lee ambas
+Quien publica puede **retirar** una versión ([`qsdk withdraw`](../qsdk/#qsdk-withdraw----reason-texto---purge-versión)) o
+fijar su **último día de soporte** ([`qsdk support`](../qsdk/#qsdk-support----until-aaaa-mm-ddnone-versión)). El agente lee ambas
 cosas en el índice firmado en cada revisión (cada hora, o al momento con
 `qd update` o `qd check`):
 
@@ -855,60 +865,9 @@ pone el agente en `/var/lib/quality-data/agent/`, el guardián en
 ## `qsdk`, la herramienta de quien publica
 
 `qsdk` es una línea de comandos aparte, para quien publica versiones y
-maneja los enrolamientos: firma la solicitud de enrolamiento de una
-instalación, revoca una instalación, publica una versión de la plataforma,
-y retira una o fija el fin de su soporte. **Nunca corre en el servidor de
-una instalación.** Las credenciales de AWS vienen del entorno (el rol de
-publicación).
-
-### `qsdk withdraw`
-
-```sh
-qsdk withdraw --channel stable --bucket BUCKET --region REGION --kms-key KEY \
-  [--index-key index-key.pem] --reason "pierde filas al recargar" [--purge] 1.4.1
-```
-
-Saca del canal una versión publicada. Su entrada queda en el índice
-firmado, marcada **retirada** con el motivo y **pausada**, así que los
-agentes de cualquier edad la saltan; el índice siguiente se firma con la
-llave de KMS y se verifica con la llave del índice antes de escribirlo.
-Desde entonces:
-
-- a ninguna instalación se le ofrece, y `qsdk publish` rechaza su número:
-  publica el arreglo con una versión nueva;
-- a las instalaciones que la corren se les avisa en su siguiente revisión,
-  con el motivo y la versión a la que ir (ver [Versiones retiradas, sin
-  soporte y urgentes](#versiones-retiradas-sin-soporte-y-urgentes)).
-
-Con `--purge`, después se borran sus paquetes que ninguna versión todavía
-ofrecida nombra (un paquete compartido con otra versión se conserva y se
-lista). El bucket guarda los paquetes borrados como versiones antiguas 30
-días. Una instalación que corre una versión purgada no puede añadir un
-módulo en esa versión: primero actualiza. Corrido de nuevo sobre una
-versión retirada, `withdraw --purge` solo purga.
-
-```console
-index     index/stable.json sequence 14, 1.4.1 withdrawn and paused, signed and verified
-package   packages/core/1.4.1.tar.gz (deleted)
-package   packages/docs/0.8.3.tar.gz (kept: a version still offered names it)
-```
-
-### `qsdk support`
-
-```sh
-qsdk support --channel stable --bucket BUCKET --region REGION --kms-key KEY \
-  [--index-key index-key.pem] --until 2027-06-30 1.4.0
-```
-
-Fija el **último día de soporte** de la versión (UTC), o lo quita con
-`--until none`. Desde el día siguiente, a las instalaciones que la corren
-se les avisa que no tiene soporte y que actualicen. El archivo de una
-versión también puede traerlo al publicarla
-(`supported_until = "2027-06-30"`).
-
-Retirar y terminar el soporte solo cambian el índice firmado: un agente
-más viejo lo sigue leyendo, salta una versión retirada (está pausada) e
-ignora lo que no conoce.
+maneja los enrolamientos. **Nunca corre en el servidor de una
+instalación.** Cada comando, `qsdk withdraw` y `qsdk support` entre ellos,
+está en [La herramienta de quien publica (qsdk)](../qsdk/).
 
 ## Dónde quedan sus datos
 

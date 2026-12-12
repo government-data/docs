@@ -47,6 +47,50 @@ Quedan fuera a propósito; el manifiesto de cada módulo dice por qué:
 Las máquinas del lago y los workers de Trino guardan sus propias piezas:
 no están en el respaldo del maestro.
 
+### Los volcados propios de las máquinas unidas
+
+Un módulo cuyo volumen crítico vive en una máquina unida (los datos del
+lago, `lake-rustfs`, salvo que los cubra una copia como dice [Las copias
+del lago](../lake-copies/)) se vuelca **en esa máquina**, nunca se copia
+al maestro. Cuando el maestro toma un respaldo, el agente se lo pide al
+núcleo, con el nombre del respaldo, y cada máquina aprobada del rol lo
+hace con su `qd-node`, que le pregunta al núcleo cada minuto qué tiene que
+volcar:
+
+1. comprueba que donde van los volcados esté libre el tamaño de los
+   volúmenes más una décima, o no detiene nada;
+2. detiene los servicios del módulo que corren en esa máquina, copia cada
+   volumen a `/var/lib/qd-node/backups/<módulo>/<respaldo>/<volumen>.tar`,
+   lee cada uno de vuelta hasta su final y arranca otra vez los servicios;
+3. le informa al núcleo; el respaldo del maestro lista el volcado de cada
+   máquina por máquina y SHA-256 (`modules.json`).
+
+En la máquina queda solo el volcado comprobado más nuevo de cada módulo;
+un volcado que falló deja el último comprobado como estaba. Un volcado
+cortado a la mitad (la máquina se reinició) se descarta, y sus servicios
+se arrancan otra vez, en la siguiente ronda de `qd-node`, que lo vuelve a
+hacer mientras el núcleo lo siga pidiendo. Estos volcados no están
+en el respaldo del maestro ni en las copias del lago: se quedan en su
+máquina.
+
+Para devolver uno, una persona corre en esa máquina, como root, con el
+módulo y el nombre del respaldo (la carpeta bajo
+`/var/lib/qd-node/backups/<módulo>/`):
+
+```console
+$ sudo env QD_AGENT_DIR=/var/lib/qd-node qd-node restore lake-rustfs 20261210T160631637Z
+lake-rustfs: 1 volume(s) restored from 20261210T160631637Z
+```
+
+Primero comprueba el SHA-256 de cada archivo contra la lista del volcado,
+así que un volcado dañado no cambia nada; luego detiene los servicios del
+módulo que corren, vacía cada volumen, copia su archivo dentro y arranca
+otra vez los servicios. `QD_AGENT_DIR` es el del servicio (en
+`/etc/qd-node/qd-node.env`), dado aquí porque el comando no lee ese
+archivo; cuando ese archivo también fija `QD_BACKUP_DIR`, los volcados
+están allí y se da también. Código de salida 1, con `qd-node: …` diciendo
+por qué, cuando el volcado no está o no es el comprobado.
+
 ## Adónde van las copias: el lago de la instalación
 
 Un respaldo en el maestro se pierde con el maestro. En cuanto se aprueba

@@ -46,6 +46,47 @@ Left out on purpose, each module's manifest says why:
 The lake machines and Trino's workers keep their own pieces: they are not
 in the master's backup.
 
+### The joined machines' own dumps
+
+A module whose critical volume lives on a joined machine (the lake's
+data, `lake-rustfs`, unless a copy kept as [The lake's
+copies](../lake-copies/) says covers it) is dumped **on that machine**,
+never copied to the master. When the master takes a backup, the agent asks
+the core, under the backup's name, and each approved machine of the role
+does it with its `qd-node`, asking the core every minute what it has to
+dump:
+
+1. it checks that the volumes' size plus a tenth is free where the dumps
+   go, or it stops nothing;
+2. it stops the module's running services on that machine, copies each
+   volume to `/var/lib/qd-node/backups/<module>/<backup>/<volume>.tar`,
+   reads each one back to its end and starts the services again;
+3. it reports to the core; the master's backup lists each machine's dump
+   by machine and SHA-256 (`modules.json`).
+
+Only the newest checked dump of each module stays on the machine; a dump
+that failed leaves the last checked one as it was. A dump cut halfway (the
+machine restarted) is dropped and its services started again at
+`qd-node`'s next round, which does it again while the core still asks. These dumps are not in the master's backup nor in the
+copies in the lake: they stay on their machine.
+
+To put one back, a person runs, on that machine, as root, the module and
+the backup's name (the folder under `/var/lib/qd-node/backups/<module>/`):
+
+```console
+$ sudo env QD_AGENT_DIR=/var/lib/qd-node qd-node restore lake-rustfs 20261210T160631637Z
+lake-rustfs: 1 volume(s) restored from 20261210T160631637Z
+```
+
+It checks every archive's SHA-256 against the dump's list first, so a
+damaged dump changes nothing; then it stops the module's running
+services, empties each volume, copies its archive in and starts the
+services again. `QD_AGENT_DIR` is the service's own (in
+`/etc/qd-node/qd-node.env`), given here because the command does not read
+that file; when that file also sets `QD_BACKUP_DIR`, the dumps are there
+and it is given too. Exit status 1, with `qd-node: …` saying why, when
+the dump is not there or not the one checked.
+
 ## Where the copies go: the installation's lake
 
 A backup on the master is lost with the master. As soon as a lake machine

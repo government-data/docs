@@ -170,6 +170,103 @@ Running the installer again with a changed setting recreates only the
 core's services that read it and restarts the agent, so the change applies
 at once.
 
+## Every option of the installer
+
+`sudo ./install.sh --help` prints the installer's own notes. Every option
+takes a value except `--install-docker` and `--admin-link`; an unknown
+option is refused before anything changes.
+
+**The installation and where its versions come from**
+
+| Option | What it does |
+| ------ | ------------ |
+| `--code CODE` | The installation's code (`qsdk new-installation`): it gives `--installation`, `--region`, `--bucket`, the three ARNs, `--channel` and `--domain`. One of those given as well must equal the code's, and `--index-key` must be the key the code names. The agent reads it, so it needs `--agent` (or an agent already installed). |
+| `--installation ID` | The installation's identifier, without `--code`. A server already enrolled for another installation is refused: it is reinstalled, not taken over. |
+| `--channel stable\|patch` | The channel it follows; `stable` by default. |
+| `--region REGION` | The AWS region of the origin; `us-east-1` by default. |
+| `--bucket NAME`, `--trust-anchor-arn ARN`, `--profile-arn ARN`, `--role-arn ARN` | AWS's origin: the release bucket, read with IAM Roles Anywhere, and its account's ECR. Required (all four) without `--origin-url`. |
+| `--origin-url`, `--origin-auth`, `--origin-endpoint`, `--origin-ca-file`, `--access-key-file` | Any other origin: see [From an origin that is not AWS's](#from-an-origin-that-is-not-awss). The three ARNs go with `--origin-auth roles-anywhere` only. |
+| `--registry`, `--registry-auth`, `--registry-username`, `--registry-password-file` | The registry of such an origin; `--registry` is required unless the origin is read with Roles Anywhere (then the account's ECR). |
+| `--signing-helper FILE` | Roles Anywhere's `aws_signing_helper` from this file instead of downloading it; either way it must match its pinned SHA-256, and one already installed is kept. Only for an origin read with Roles Anywhere. |
+| `--index-key FILE` | The public key the version index is checked with (the one that comes with the installation). |
+| `--certificate FILE` | The enrolment certificate signed by the publisher (`qsdk sign-enrolment`), on the second run. |
+| `--agent FILE` | The agent to install, or to replace the installed one with (the running service is restarted into it). Needed the first time. |
+| `--version VERSION` | The version of the index to install; with `--restore-from`, it must be the copy's. |
+| `--helper-image REPO@sha256:DIGEST` | The small image the agent runs to empty a volume before a restore and to write the other machines' names into running containers, when the installation's registry does not hold it at its default place. Without it, the one already in `agent.toml` is kept. |
+
+**The server**
+
+| Option | What it does |
+| ------ | ------------ |
+| `--domain DOMAIN` | The address people type. Given by `--code`. |
+| `--machine-name NAME` | This server's own name, by which the other machines reach it; never the same as `--domain`. Required. |
+| `--address IP` | This server's address (IPv4 or IPv6) on the network the joined machines reach it by; left out, the one it had, or the default route's. |
+| `--updater-name NAME` | The name in the update agent's own certificate from the core; `updater` by default. |
+| `--tls-mode file\|acme` | The web's certificate: `file` (the default: `--tls-cert` and `--tls-key`, or one the installation's CA signs) or `acme` (Let's Encrypt). |
+| `--tls-cert FILE`, `--tls-key FILE` | The organisation's certificate and its key, together, with `--tls-mode file`. The key must be the certificate's and have no passphrase; a certificate that does not name `--domain` is warned about. |
+| `--acme-email ADDRESS` | Let's Encrypt's contact; required with `--tls-mode acme`, refused without it. |
+| `--install-docker` | Install Docker on Ubuntu 24.04 or 22.04 or Debian 12 when there is none. No value. |
+
+**After installing**
+
+| Option | What it does |
+| ------ | ------------ |
+| `--admin-email ADDRESS` | Make the first administrator and print its one-time link, once. |
+| `--admin-link` | With `--admin-email`, print a new link even if one was printed before. No value. |
+| `--timezone ZONE` | The platform's time zone (an IANA name). |
+| `--restore-from KIT`, `--restore-name NAME` | Make this server the installation of a recovery kit, from its newest copy in the lake or the copy NAME (see [Backups and recovery](../backups/#put-the-installation-back-on-a-new-master)). `--restore-name` goes with `--restore-from` only. |
+| `--security-updates VALUE` | From older commands: accepted and ignored, with a notice. |
+| `--root DIR` | Lays everything out under DIR and calls no `systemctl`: for tests. |
+
+Two environment variables change it, both for tests:
+`QD_SIGNING_HELPER_SHA256` replaces the pinned SHA-256 of
+`aws_signing_helper`, and `QD_DOCKER_BIN` names the `docker` command it
+looks for.
+
+Exit status: **0** installed; **1** a step failed (run it again to
+resume); **2** a usage error or a refusal, before anything changes;
+**10** waiting for the signed enrolment certificate; **12** a restore on
+a new address printed one command per joined machine (run them, then the
+installer again).
+
+## Joining a machine
+
+The other machines (the lake, Trino's workers, a lake replica) join from
+**Settings**, **Machines**, which shows the command that downloads the join
+script, checks its SHA-256 and runs it as root. That command carries the
+required values (and `--name` for a lake pool's machine); add the others
+when needed:
+
+```sh
+sh qd-join.sh --url 'https://datos.example.org' --internal-url 'https://qd-master.example.org/api' \
+  --role lake --ca-sha256 '…' --token 'qdj_…' [--name NAME] \
+  [--pin 'sha256//…'] [--disks auto|none|DEVICE[,DEVICE…]]
+```
+
+| Option | What it does |
+| ------ | ------------ |
+| `--url URL` | The address people type, `https://…`: where it joins. Required. |
+| `--internal-url URL` | The master's API by its machine name, `https://<master>/api`; that name must resolve on this machine. Required. |
+| `--role ROLE` | The machine's role, one an installed module declares (`app` and `updater` are the master's own). Required. |
+| `--ca-sha256 HEX` | The installation's CA fingerprint: another CA stops it before the token is sent. Required. |
+| `--token TOKEN` | The one-time join token; it is never printed. Required. |
+| `--name NAME` | The machine's name; by default its host name, in lower case. |
+| `--pin sha256//PIN` | Pin the public address's key, instead of trusting the system's roots. |
+| `--disks auto\|none\|DEVICE[,DEVICE…]` | For a lake role (`lake`, `lake-replica`) only, the machine's data disk: `auto` (the default for those roles) takes its only blank whole disk (with several blank disks, each becomes a drive of the older layout, with no replica possible), `none` takes none, or name it. A disk that holds anything is never formatted. See [The lake's copies](../lake-copies/). |
+
+It installs `qd-node`, the machine's agent, as the `qd-node` service; the
+machine then waits for a person to approve it in **Settings**, **Machines**.
+Run again, it writes the same files and keeps the machine's certificate.
+Like the installer, it changes nothing in the machine's operating system
+updates (`QD_JOIN_SECURITY_UPDATES`, from older commands, is ignored with
+a notice). Its other variables are for tests: `QD_JOIN_NO_START=1` stops
+before starting the service and skips the checks of systemd and Docker,
+`QD_JOIN_ROOT=DIR` writes every file under DIR, `QD_JOIN_DISKS_ONLY=1`
+only prepares the disks (with `QD_JOIN_DISK_TYPES` and
+`QD_JOIN_DISK_CANDIDATES` to choose which devices `auto` may take), and
+`QD_JOIN_LAKE_DRIVES=xfs` keeps the older layout of one XFS drive per
+blank disk instead of DRBD.
+
 ## Once installed
 
 `sudo qd doctor` checks what the installation needs and says how to put

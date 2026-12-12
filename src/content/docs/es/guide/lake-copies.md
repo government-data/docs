@@ -1,6 +1,6 @@
 ---
 title: Las copias del lago
-description: "Para quien opera la instalación: cómo el lago guarda una copia síncrona de su disco en una réplica (DRBD), cómo añadir y quitar una réplica, qué pasa cuando falla la máquina que tiene el lago, cómo cambiar el lago a mano, cómo crece su disco y qué protege una copia y qué no."
+description: "Para quien opera la instalación: cómo el lago guarda una copia síncrona de su disco en una réplica (DRBD), cómo añadir una réplica y quitar del lago cualquier máquina (también la primera), qué pasa cuando falla la máquina que tiene el lago, cómo cambiar el lago a mano, cómo promover a mano una réplica cuando también se pierde el maestro, cómo crece su disco y qué protege una copia y qué no."
 sidebar:
   label: Las copias del lago
 ---
@@ -75,16 +75,50 @@ En un minuto la réplica empieza a copiar todo el lago. En
 ver**, al terminar, las dos máquinas **Al día**, una **Tiene el lago** y la
 línea _El master desempata entre las copias_.
 
-## Para quitar una réplica
+## Para quitar una máquina del lago
 
-En **Configuración**, **Lago**, **Las copias del lago**, elige **Quitar
-del lago** en la réplica y confirma. Solo se ofrece cuando la réplica no
-tiene el lago y la otra copia está al día (si lo tiene, cambia primero el
-lago, abajo). En un minuto la réplica sale: las demás máquinas la olvidan,
-el lago vuelve a estar en una sola máquina y el disco de la réplica se
-borra (sus firmas, y sus bloques donde el disco puede descartarlos). Luego
-retira la máquina en **Máquinas**. Una máquina que aún guarda una copia no
-se retira: primero se quita del lago.
+Cualquier máquina del lago puede salir de él, también la primera, siempre
+que los datos sigan con una copia al día en otra máquina. En
+**Configuración**, **Lago**, **Las copias del lago**, elige **Quitar del
+lago** en ella y confirma. Se ofrece:
+
+- en una máquina que responde, cuando no tiene el lago y otra copia está al
+  día (si lo tiene, cambia primero el lago, abajo);
+- en una máquina que no responde desde hace más de tres minutos (perdida o
+  aislada), solo mientras **otra máquina tiene el lago** con su copia al
+  día. Su última palabra no se cree: una máquina perdida que dijo por
+  última vez _Tiene el lago_ puede seguir teniéndolo en algún lado, así que
+  no se quita hasta que otra lo tenga.
+
+En un minuto una máquina que responde sale: las demás máquinas la olvidan
+y su disco se borra (sus firmas, y sus bloques donde el disco puede
+descartarlos). Una máquina que no responde no está para borrar nada: queda
+fuera del lago cuando la retiras, y su disco aún guarda una copia vieja. No
+la vuelvas a conectar como está: borra su disco o únela de nuevo como
+máquina nueva.
+
+Luego retira la máquina en **Máquinas**. Una máquina que aún guarda una
+copia no se retira: primero se quita del lago. Retirada la primera máquina
+del lago, la réplica pasa a ser la máquina del lago para toda la
+instalación; una máquina que se una después como `lake` o `lake-replica`
+es una copia nueva de ella.
+
+La API es `POST /api/lake/drbd/nodes/{name}/remove`
+(`admin:ManageMachines`); responde 409 con `lake_drbd_primary` (tiene el
+lago), `lake_drbd_no_peer_in_sync` (ninguna otra copia al día),
+`lake_drbd_no_peer_holds` (no responde y ninguna otra máquina tiene el
+lago al día) o `lake_drbd_not_active` (ya está saliendo).
+
+## Una máquina que no responde
+
+Cada máquina del lago dice cada minuto cómo está su copia. Cuando una
+máquina no ha dicho nada en más de tres minutos, **Las copias del lago**
+muestra _Sin noticias desde …_ con la hora de su última palabra y lo que
+era entonces, y su copia como _Desconocida_: ni la página ni la instalación
+toman esa última palabra por lo que la máquina es ahora (la última palabra
+de una máquina perdida suele ser _Tiene el lago_). Nada se cambia, se
+agranda ni se quita apoyado en ella; la API dice lo mismo (`stale: true`,
+`last_drbd_role`, `last_disk_state`, `reported_at`).
 
 ## Para cambiar el lago a la otra máquina
 
@@ -96,10 +130,12 @@ minuto y las consultas en curso pueden fallar y reintentarse. La máquina
 de la que cambiaste el lago sigue guardando la copia y queda libre para
 reiniciar.
 
-Cada cambio (un cambio de máquina, una réplica quitada, la dirección) queda
-en el registro de auditoría como `lake:drbd:evict`,
-`lake:drbd:replica-removed`, `lake:drbd:address` y
-`lake:drbd:address-cleared`.
+Cada cambio queda en el registro de auditoría: `lake:drbd:evict` (un cambio
+de máquina), `lake:drbd:node-removed` y `lake:drbd:node-removed-silent`
+(una máquina quitada, que responde o que no), `lake:drbd:address` y
+`lake:drbd:address-cleared`, y `lake:drbd:manual-promotion` o
+`lake:drbd:manual-promotion-forced` (una promoción a mano, abajo,
+auditada cuando el núcleo vuelve a saber de la máquina).
 
 ## La dirección del lago
 
@@ -142,26 +178,49 @@ Cambia el lago a otra máquina antes de reiniciar la que lo tiene.
 
 ## Si se pierden a la vez el maestro y la máquina del lago
 
-Con una réplica, el lago (y el bucket de los respaldos que hay
-en él) sobrevive en el disco de la réplica. Sola, la réplica no tiene
-quórum: no ve la otra copia ni el maestro, no distingue si se perdieron o
-si se cortó la red, y no toma el lago por su cuenta. Cuando estés seguro de
-que ambos se perdieron (apagados, no solo inalcanzables), en la réplica:
+Con una réplica, el lago (y el bucket de los respaldos que hay en él)
+sobrevive en el disco de la réplica. Sola, la réplica no tiene quórum: no
+ve la otra copia ni el maestro, no distingue si se perdieron o si se cortó
+la red, y no toma el lago por su cuenta. Es a propósito: si la máquina que
+tenía el lago siguiera en marcha con el maestro al lado, las dos
+escribirían (un **split brain**): las dos copias ya no se conectarían y
+habría que tirar a mano lo escrito en un lado.
+
+Cuando estés seguro de que ambos se perdieron (apagados o destruidos, no
+solo inalcanzables desde donde estás), en la réplica, como root:
 
 ```console
-$ sudo drbdsetup resource-options qd-lake --quorum=off
+$ sudo qd-node lake promote
 ```
 
-En unos 20 segundos tiene el lago: el disco montado, RustFS en marcha y la
-dirección del lago en ella. Después vuelve a poner el maestro con el kit de
-recuperación ([Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-maestro-nuevo)):
+Funciona sin el maestro. Antes de hacer nada comprueba que **ninguna otra
+máquina del lago responde** (la conexión de DRBD, su puerto 7789, un ping)
+y que **la copia de aquí está al día**, y si no, se niega y dice lo que
+vio. Luego explica el riesgo de split brain y pide escribir el nombre de la
+máquina. Apaga el quórum solo en esta máquina y deja que el promotor tome
+el lago: en unos 20 segundos el disco está montado, RustFS en marcha y la
+dirección del lago en ella. Deja constancia de lo que hizo en
+`/var/lib/qd-node/lake-drbd/promotions.log` (una línea JSON: cuándo, si
+fue forzada, el estado de la copia, qué pasó por alto) y en el journal
+(etiqueta `qd-lake-drbd`); el núcleo lo audita cuando vuelve a saber de la
+máquina, y **Las copias del lago** lo muestra.
+
+Si se niega y estás seguro (una máquina aún responde al ping pero su lago
+ya no está, o la copia de aquí no está al día y no queda nada mejor),
+ejecútalo con `--force`: entonces pide escribir `force <máquina>`. Una
+copia que no está al día hace que el lago vuelva atrás en el tiempo.
+
+Después vuelve a poner el maestro con el kit de recuperación
+([Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-maestro-nuevo)):
 el kit nombra la dirección del lago, así que las copias se leen de la
 réplica. Cuando el maestro nuevo responde, la instalación aplica otra vez
-la disposición del lago en menos de un minuto (el desempate del maestro se
-une y el quórum vuelve a ser de mayoría). Una máquina del lago perdida que
-vuelve se une como la copia atrasada: se copia otra vez desde la máquina
-que tiene el lago (aquí, cerca de un minuto para 10 GB) y queda como su
-réplica; cambia el lago a ella cuando quieras.
+la disposición del lago en menos de un minuto: el desempate del maestro se
+une y **el quórum vuelve a ser de mayoría** solo, sin nada que deshacer a
+mano. La máquina del lago perdida se puede quitar entonces del lago y
+retirar (arriba, _una máquina que no responde_), o, si vuelve, se une como
+la copia atrasada: se copia otra vez desde la máquina que tiene el lago
+(aquí, cerca de un minuto para 10 GB) y queda como su réplica; cambia el
+lago a ella cuando quieras.
 
 Dale al lago una dirección propia (arriba) antes de escribir el kit: el kit
 nombra la dirección del lago y, sin ella, es la de la máquina que tenía el
@@ -178,5 +237,6 @@ respaldos: mira [Respaldos y recuperación](../backups/#si-también-se-pierde-la
 | Una réplica sigue **Copiando** mucho tiempo | Se copia todo el lago por la red; un lago grande tarda horas. Déjala. |
 | _no tiene quórum_ en una máquina | No ve ni la otra copia ni el master: revisa su red. No escribe hasta verlos. |
 | _Dos copias y ningún master que desempate_ | La instalación no conoce la dirección del master (`QD_CORE_ADDRESS`): avisa a quien da soporte a tu instalación. Hasta entonces ningún cambio es automático. |
-| _no ha dicho cómo está su copia_ | Su agente (`qd-node`) está caído o no llega al núcleo: revisa la máquina. |
+| _no responde desde …_ o _Sin noticias desde …_ | Su agente (`qd-node`) está caído, la máquina apagada o no llega al núcleo: revisa la máquina. Si se perdió para siempre, quítala del lago cuando otra máquina lo tenga y luego retírala. |
+| `qd-node lake promote` se niega: _is reachable_ | Otra máquina del lago aún responde: puede tener el lago. Apágala o asegúrate de que su lago ya no está antes de usar `--force`. |
 | El lago no responde y las dos máquinas del lago están arriba | Una puede tener una copia vieja y espera la más nueva: vuelve a levantar la máquina que tuvo el lago por última vez. |

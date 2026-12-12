@@ -77,6 +77,12 @@ function movedCharts(base) {
 // (src/components/TopicSidebar.astro). The print book reads them all, in
 // this order. Grouping only: every page keeps its URL. A new product is one
 // more group in TOPICS.
+//
+// A tab is named as the platform's apps menu names its product, in each
+// language (the `menu.label` of the product's module.yaml): Quality (quality),
+// Lake console (rustfs), Monitoring (grafana), Analytics (superset),
+// Orchestrator (orchestrator). Platform, Installation & updates and Trino
+// have no entry in that menu: their names are the guide's own.
 
 // The platform (the core): what every installation has, whatever runs on it.
 const PLATFORM = {
@@ -133,7 +139,8 @@ const INSTALLATION = {
 
 // Quality Data, the data quality application: its own guide.
 const QUALITY = {
-  label: "Quality Data",
+  label: "Quality",
+  translations: { es: "Calidad" },
   items: [
     "guide/overview",
     "guide/concepts",
@@ -216,15 +223,15 @@ const QUALITY = {
 // today's pages, until the lake's own guide (branch docs-lake-tab) replaces
 // this whole group.
 const LAKE = {
-  label: "Lake",
-  translations: { es: "Lago" },
+  label: "Lake console",
+  translations: { es: "Consola del lago" },
   items: ["guide/lake-copies", "guide/stack/rustfs", "guide/stack/iceberg"],
 };
 
 // Logs, metrics and alerts (Grafana and its stores).
 const OBSERVABILITY = {
-  label: "Observability",
-  translations: { es: "Observabilidad" },
+  label: "Monitoring",
+  translations: { es: "Monitorización" },
   items: [
     "guide/logs-and-alerts",
     "guide/stack/grafana",
@@ -236,7 +243,8 @@ const OBSERVABILITY = {
 
 // The dashboards (Superset) and their cache.
 const BI = {
-  label: "BI",
+  label: "Analytics",
+  translations: { es: "Análisis" },
   items: ["guide/stack/superset", "guide/stack/valkey"],
 };
 

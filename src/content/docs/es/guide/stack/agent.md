@@ -111,8 +111,13 @@ que el servicio leyó en su última revisión, hace a lo sumo una hora);
 servidor (las actualizaciones de su sistema operativo son de TI), cuando
 Docker está fuera de las versiones soportadas, el servidor necesita
 reiniciar o tiene actualizaciones de seguridad pendientes (ver
-[Actualizaciones de seguridad](../../security-updates/)). No cambia nada; código de salida 1
-si una revisión falla (un `WARN` no).
+[Actualizaciones de seguridad](../../security-updates/)). Con el lago
+bajo DRBD, `lake disk` dice `WARN` cuando el lago está lleno al 80 %
+(`QD_DOCTOR_LAKE_FULL_PERCENT` fija otro umbral) y `lake backup room`
+cuando una máquina del lago tiene menos espacio del que necesita la copia
+del rol del lago (ver [Los discos de las máquinas del
+lago](../../install/#los-discos-de-las-máquinas-del-lago)). No cambia
+nada; código de salida 1 si una revisión falla (un `WARN` no).
 
 ```console
 $ sudo qd doctor

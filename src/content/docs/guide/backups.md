@@ -70,6 +70,17 @@ machine restarted) is dropped and its services started again at
 `qd-node`'s next round, which does it again while the core still asks. These dumps are not in the master's backup nor in the
 copies in the lake: they stay on their machine.
 
+So the disk where the dumps go (the system disk unless `QD_BACKUP_DIR`
+names another) holds the dump kept from the last backup and room for the
+next one beside it: on a lake machine, the lake's whole data, the locked
+backups included. Size it at least 10 GB plus 2.2 times the lake's data
+disk ([The lake machines' disks](../install/#the-lake-machines-disks)).
+The agent reads each lake machine's room from the core before an update:
+when the machine holding the lake has not enough, the update fails before
+anything stops (`not updated: no room for a role backup: lake-1, which
+holds the lake, has … bytes free where its role backup goes and the
+lake's role backup needs …`) and is tried again at the next start.
+
 To put one back, a person runs, on that machine, as root, the module and
 the backup's name (the folder under `/var/lib/qd-node/backups/<module>/`):
 
@@ -126,6 +137,11 @@ have passed. The lake module sets the lock again at every start
 (`QD_BACKUPS_LOCK_DAYS`, 30; keep it at least the retention's days).
 `qd doctor` shows it on the lake backups line (`object lock COMPLIANCE
 30 days`) and warns when the bucket has none.
+
+Nothing frees that space sooner: the lake's data disk must hold the lake
+plus 30 days of copies (one a day and one per update, each about the
+size of a backup), with a quarter more to stay under `qd doctor`'s 80 %
+warning ([The lake machines' disks](../install/#the-lake-machines-disks)).
 
 Nobody else reads that bucket: not the people who may open the lake's
 console, not Trino, not the other modules. The lake user that writes it is
@@ -235,6 +251,8 @@ address or bucket key makes the kept one outdated.
 | `WARN lake backups: … no object lock on the bucket` | The backups bucket can be emptied by a lake administrator. | Restart the lake module (it sets the lock); see its logs. |
 | `FAIL backup key: …` | The key is missing: no copy can be made. | Restore `backup.key` from the kit (`qd backup kit import`). |
 | `WARN backups: the newest … is … h old` | No backup here lately. | `qd backup`. |
+| `WARN lake disk: 85 % full on lake-1 …` | The lake (with 30 days of locked copies) is at or over 80 % of its data disk (`QD_DOCTOR_LAKE_FULL_PERCENT` sets another threshold). | Grow every lake machine's data disk ([The lake's copies](../lake-copies/#when-the-disk-grows)). |
+| `WARN lake backup room: lake-2 has … bytes free where its role backups go …` | That lake machine could not take the lake's dump before an update if it held the lake. | Grow its system disk (or the disk `QD_BACKUP_DIR` names), or free room there. |
 
 The age that warns is 36 hours.
 

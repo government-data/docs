@@ -24,14 +24,61 @@ dimensiona según los datos que va a copiar de las fuentes.
 | Máquina | Cuántas | Disco | CPU | RAM | La gente entra a ella |
 | ------- | ------- | ----- | --- | --- | --------------------- |
 | Servidor principal | 1 | 500 GB SSD | 8 vCPU | 32 GB | Sí, por el 443 (HTTPS) |
-| Servidor del lago | 1 | 4 × 4 TB | 4 vCPU | 16 GB | No |
+| Servidor del lago | 1 | Un disco de datos (4 TB) y un disco del sistema a su medida, ver [Los discos de las máquinas del lago](#los-discos-de-las-máquinas-del-lago) | 4 vCPU | 16 GB | No |
 | Worker de Trino | 1 para empezar; más para datos grandes | 100 GB SSD | 8 vCPU | 16 GB | No |
-| Réplica del lago (opcional) | 1, en otra sede | Como el lago | 2 vCPU | 8 GB | No |
+| Réplica del lago (opcional) | 1, en otra sede | Como el servidor del lago, los dos discos | 2 vCPU | 8 GB | No |
 
 Lo que primero se llena en cada una: la memoria del servidor principal
 (tiene más servicios a la vez), la memoria del worker (una consulta corre
 en ella y pasa a su disco cuando no cabe) y el disco del lago (crece con
 cada corte).
+
+### Los discos de las máquinas del lago
+
+Cada máquina del lago (el servidor del lago y cada réplica) necesita dos
+discos dimensionados juntos:
+
+- **El disco de datos** guarda el lago y las copias de seguridad del
+  núcleo. Cada corte agrega al lago, y cada copia (una al día y una antes
+  de cada actualización) se copia al almacén de copias del lago, donde
+  queda **bloqueada 30 días** ([Copias de seguridad](../backups/)): nada la
+  borra antes. Dimensiónalo para el lago más 30 días de copias, con una
+  cuarta parte más, para que quede bajo el aviso del 80 % de `qd doctor`.
+  El disco de datos de cada copia es al menos igual de grande: el lago
+  toma el menor.
+- **El disco del sistema** guarda la copia del rol. Antes de cada
+  actualización, `qd-node` en la máquina que tiene el lago vuelca todos
+  los datos del lago (copias incluidas) a `/var/lib/qd-node/backups` y
+  guarda ese volcado hasta que el de la siguiente actualización se lee
+  completo: el disco guarda ese volcado y el siguiente al lado. Cualquier
+  copia puede pasar a tener el lago, así que toda máquina del lago lo
+  necesita. `QD_BACKUP_DIR` en `/etc/qd-node/qd-node.env` nombra otro disco
+  para los volcados.
+
+La regla:
+
+| Disco | Al menos |
+| ----- | -------- |
+| Datos | 1,25 × (el lago + 30 días de copias) |
+| Sistema (o el disco de los volcados) | 10 GB + 2,2 × el disco de datos |
+
+Por ejemplo, las máquinas de desarrollo: un lago de 0,6 GB y copias de
+unos 0,5 GB cada una, muchas (varias actualizaciones al día: 12 GB de
+copias bloqueadas en una semana), en un disco de datos de **30 GB** y un
+disco del sistema de **80 GB**.
+
+Antes de que falle: `qd doctor` avisa (`lake disk`) cuando el lago está
+lleno al 80 % (`QD_DOCTOR_LAKE_FULL_PERCENT` fija otro umbral) y (`lake
+backup room`) cuando una máquina del lago tiene menos espacio para el
+volcado del que el lago necesita (sus datos y una décima); las alertas de
+máquinas de Grafana avisan con 10 % libre en cualquier disco. Una
+actualización se niega antes de detener nada cuando la máquina que tiene
+el lago no tiene espacio para su volcado (`not updated: no room for a role
+backup: lake-1, which holds the lake, has … bytes free …`). Para agrandar el
+disco de datos, ve [Las copias del lago](../lake-copies/#cuando-el-disco-crece);
+para agrandar el disco del sistema, agranda el disco virtual y luego
+`growpart` y `resize2fs` (o la herramienta de su sistema de archivos) en
+la máquina.
 
 ### Software, en cada máquina
 

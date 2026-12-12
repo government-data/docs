@@ -15,7 +15,7 @@ const sidebar: SidebarEntry[] = [
     link("Plataforma", "/docs/es/guide/platform/"),
     group("Administración", [link("Acceso", "/docs/es/guide/manage-access/")]),
   ]),
-  group("Quality Data", [
+  group("Calidad", [
     group("Método", [link("Metodología", "/docs/es/guide/methodology/")]),
     link("Conceptos", "/docs/es/guide/concepts/"),
   ]),
@@ -28,7 +28,7 @@ describe("the topics", () => {
   it("are the top-level groups holding a page, each to its first page", () => {
     expect(topicsOf(sidebar, "/docs/")).toEqual([
       { label: "Plataforma", href: "/docs/es/guide/platform/", index: 0 },
-      { label: "Quality Data", href: "/docs/es/guide/methodology/", index: 1 },
+      { label: "Calidad", href: "/docs/es/guide/methodology/", index: 1 },
       { label: "Trino", href: "/docs/es/guide/stack/trino/", index: 3 },
     ]);
   });

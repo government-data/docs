@@ -36,7 +36,7 @@ or deleted.
 | `quality:Steward` | Whoever owns the rules and cuts | Every data quality action: sources, mapping, writing and approving rules, running and scheduling cuts, queue SLAs, the console | Seeing personal data: values from sources show masked            |
 | `quality:Analyst` | Whoever works the queues        | Seeing everything, personal data included, and running cuts                                                                    | Changing sources, rules, schedules or SLAs                       |
 | `quality:Viewer`  | Managers, dashboards            | Reading dashboards, cuts and rules                                                                                             | Sources and their records, personal data, changing anything      |
-| `quality:Auditor` | Internal control                | Seeing everything in Quality Data without personal data | Changing anything |
+| `quality:Auditor` | Internal control                | Seeing everything in Quality without personal data | Changing anything |
 | `auditor`         | Internal control                | The audit trail | Changing anything |
 | `administrator`   | Whoever runs the installation   | Everything, Settings included                                                                                                  | Changing or deleting an Administrator account, without that role |
 

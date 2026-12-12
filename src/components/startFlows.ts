@@ -71,7 +71,7 @@ const PATHS: Record<Role, Record<Lang, Path>> = {
         ["Result", "A new cut, then the dashboard", "5-measure-again-and-see-the-result", 0],
       ],
       caption:
-        "The data steward's path: add a source and map one of its tables; Quality Data takes and evaluates the first cut by itself; write a rule with the tutorial, measure again and read its result. Each step links to its section.",
+        "The data steward's path: add a source and map one of its tables; Quality takes and evaluates the first cut by itself; write a rule with the tutorial, measure again and read its result. Each step links to its section.",
     },
     es: {
       groups: ["Responsable de datos", "Automático"],
@@ -93,7 +93,7 @@ const PATHS: Record<Role, Record<Lang, Path>> = {
         ],
       ],
       caption:
-        "El camino del responsable de datos: agregar una fuente y mapear una de sus tablas; Quality Data toma y evalúa el primer corte por su cuenta; escribir una regla con el tutorial, medir otra vez y leer su resultado. Cada paso enlaza a su sección.",
+        "El camino del responsable de datos: agregar una fuente y mapear una de sus tablas; Calidad toma y evalúa el primer corte por su cuenta; escribir una regla con el tutorial, medir otra vez y leer su resultado. Cada paso enlaza a su sección.",
     },
   },
   analyst: {

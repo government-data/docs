@@ -11,8 +11,8 @@ Importar despliega, así que requiere permiso para desplegar, que da la
 política `quality:Steward`
 ([Llevar un cambio a main](../rules-to-main/#quién-puede-hacer-qué)).
 
-Sirve para guardar una copia de las reglas de un dataset fuera de Quality
-Data, para llevarlas de una instalación a otra (de una de pruebas a la que
+Sirve para guardar una copia de las reglas de un dataset fuera de Calidad,
+para llevarlas de una instalación a otra (de una de pruebas a la que
 está en uso) o para editar muchos archivos a la vez en tu propio editor.
 
 ## Para exportar las reglas de un dataset

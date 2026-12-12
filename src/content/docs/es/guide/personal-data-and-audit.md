@@ -13,7 +13,7 @@ lee quién los vio.
 
 ## Dónde aparecen los valores de las fuentes
 
-Casi todo Quality Data muestra conteos, nunca los valores de un registro:
+Casi todo en Calidad muestra conteos, nunca los valores de un registro:
 el dashboard, las colas, la muestra del mapeo. Los valores de las fuentes
 aparecen solo en tres lugares:
 
@@ -100,7 +100,7 @@ para volver a intentarlo o dar otro, y **Olvidar el motivo** lo olvida.
 
 ## Qué queda registrado cuando alguien ve valores
 
-Cada vez que alguien muestra valores completos, Quality Data registra
+Cada vez que alguien muestra valores completos, Calidad registra
 quién, cuándo, desde qué dirección y qué navegador, y qué abrió: una página
 de la tabla de una fuente, una prueba de las reglas de un dataset o una
 consulta de la consola. Con eso van el **propósito**, la **referencia** si
@@ -119,10 +119,10 @@ No hay forma de exportar datos personales desde el producto.
 
 ## Para saber quién vio qué
 
-Quality Data todavía no tiene una pantalla propia para el rastro de
+Calidad todavía no tiene una pantalla propia para el rastro de
 auditoría. Monitorización, el Grafana de la instalación, tampoco lo
 muestra: muestra los registros y las métricas de las máquinas y nunca lee
-la base de datos de Quality Data. Hasta que haya una pantalla para ello,
+la base de datos de Calidad. Hasta que haya una pantalla para ello,
 pide a quien da soporte a tu instalación quién vio qué, con su propósito,
 referencia, filas y campos.
 

@@ -15,7 +15,7 @@ exploration. In Government Data it draws the **quality indicators**: each
 dataset's dashboard, its charts and their evolution from cut to cut.
 
 - The dataset's dashboard appears **inside the application's own page**,
-  embedded, so people do not leave Quality Data to read it.
+  embedded, so people do not leave Quality to read it.
 - People with `bi-superset:Author` can also open Superset itself, from
   the apps menu as **Analytics**, to explore gold's tables read-only and
   build charts and dashboards of their own.

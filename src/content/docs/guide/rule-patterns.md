@@ -8,7 +8,7 @@ sidebar:
 A pattern is a way of validating. The list is closed: fourteen patterns,
 each with its parameters. What none of them covers is written as an
 `expression` and reviewed; if it repeats, it becomes a pattern or a named
-format of Quality Data.
+format of Quality.
 
 Every pattern also takes the keys every rule has (`when`, `population`,
 `severity`, `cause`, `alert`, `examples`…), described in
@@ -34,8 +34,8 @@ another (`QR006`).
 | [`expression`](#expression)   | A free condition holds                         | Its own      | Major            |
 
 **Empty values.** What counts as empty, and why the other patterns leave
-empty values to `required`, is in [Rule language: what Quality Data decides
-for every rule](../rule-language/#what-quality-data-decides-for-every-rule).
+empty values to `required`, is in [Rule language: what Quality decides
+for every rule](../rule-language/#what-quality-decides-for-every-rule).
 Each section below says which fields a pattern skips on when they are
 empty, and whether `on_empty: fail` counts them instead.
 
@@ -112,7 +112,7 @@ The value's length, without its outer spaces, is allowed.
 The value, without its outer spaces, has its form.
 
 - **Parameters**: `pattern`, a regular expression, or `named`, a format
-  maintained by Quality Data; one of the two, never both. The expression
+  maintained by Quality; one of the two, never both. The expression
   must match the **whole** value (it is anchored), and is RE2, Google's dialect: no
   backreferences, no lookaround (`QR010`).
 - **Empty values**: skipped; `on_empty: fail` counts them.

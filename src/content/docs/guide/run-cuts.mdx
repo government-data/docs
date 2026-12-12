@@ -17,7 +17,7 @@ cut after it.
 
 ## What a cut is
 
-A **cut** is a dataset's data as it was on one date. Quality Data copies the
+A **cut** is a dataset's data as it was on one date. Quality copies the
 source's table into its own store, the lake, and evaluates that copy with the
 rules on `main` at that moment. A dataset has at most one cut per date.
 
@@ -114,7 +114,7 @@ A cut that fails shows **Failed** and, beside it, **Failed extracting** or
 **Failed evaluating**, followed by a short technical reason, in English,
 that names the step where it stopped. When the engine refused a
 statement, **The engine said: …** follows, with its message: it may quote a
-value of the data. Before failing, Quality Data retries the step by itself,
+value of the data. Before failing, Quality retries the step by itself,
 three times in all.
 
 - **Failed extracting:** the source's table could not be copied. Check the

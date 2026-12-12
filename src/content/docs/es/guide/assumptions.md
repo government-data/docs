@@ -5,7 +5,7 @@ sidebar:
   order: 11
 ---
 
-Toda cifra que muestra Quality Data descansa en unos pocos supuestos.
+Toda cifra que muestra Calidad descansa en unos pocos supuestos.
 Conocerlos dice hasta dónde se puede confiar en una cifra y qué no puede
 decir.
 

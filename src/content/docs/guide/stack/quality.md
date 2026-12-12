@@ -1,8 +1,8 @@
 ---
-title: Quality Data
+title: Quality
 description: The data quality module, written in Rust with a SolidJS web app, that owns the quality objects, compiles every quality job and keeps the rules catalog.
 sidebar:
-  label: Quality Data
+  label: Quality
 ---
 
 **Module:** `quality`. It requires the [core](../core/), a SQL query
@@ -10,7 +10,7 @@ engine ([Trino](../trino/)) and the [orchestrator](../orchestrator/).
 
 ## What it does
 
-Quality Data owns the business objects of data quality: sources, datasets
+Quality owns the business objects of data quality: sources, datasets
 and their mappings, the rules and their history, schedules, cuts, the
 remediation queues and the advisors' campaigns. It shows in the apps menu
 to whoever may view its rules, at `/quality/`.

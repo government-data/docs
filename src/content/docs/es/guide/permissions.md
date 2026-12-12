@@ -13,11 +13,11 @@ cada trabajo, está en [Administrar usuarios y accesos](../manage-access/).
 
 Las políticas listas, con la marca **incluida** en el producto. Las del
 núcleo: **Administrador** `administrator` (todo) y **Auditor** `auditor`
-(la auditoría). Las de Quality Data, que trae su módulo: **Responsable**
+(la auditoría). Las de Calidad, que trae su módulo: **Responsable**
 `quality:Steward`, **Analista** `quality:Analyst`, **Lector**
 `quality:Viewer`, **Auditor** `quality:Auditor` (se da junto con el
 `auditor` del núcleo para el control interno) y **Admin** `quality:Admin`
-(todos los permisos de Quality Data), y para las campañas de asesores
+(todos los permisos de Calidad), y para las campañas de asesores
 `quality:Advisor`, `quality:OfficeSupervisor` y `quality:Supervisor`.
 
 ## Calidad de datos
@@ -81,10 +81,10 @@ hace entrar a la gente a través del núcleo.
 
 | Entrada del menú                | Abre                                               | Se muestra a quien tiene |
 | ------------------------------- | -------------------------------------------------- | ------------------------ |
-| **Calidad**                     | La web de Quality Data, en `/quality/`             | `quality:ViewRules`      |
+| **Calidad**                     | La web de Calidad, en `/quality/`             | `quality:ViewRules`      |
 | **Orquestador**                 | La web del orquestador, en `/orchestrator/`        | `orchestrator:ViewFlows` |
 | **Análisis**                    | Apache Superset, en `/bi/`                         | Cualquiera de `quality:ViewResults`, `quality:ViewOwnAdvisor`, `quality:ViewOfficeAdvisors`, `bi-superset:Author`, `bi-superset:Administer` |
-| **Consola del lago**            | La consola del lago (RustFS), en `/rustfs/console/` | `lake-rustfs:UseConsole` |
+| **Lago**                        | La consola del lago (RustFS), en `/rustfs/console/` | `lake-rustfs:UseConsole` |
 | **Monitorización**              | Grafana, en `/grafana/`: los registros y métricas de cada máquina, y las alertas | `observability:View` |
 | **Guía de usuario**             | Esta guía, en `/docs/es/`                          | Cualquiera con sesión    |
 

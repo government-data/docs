@@ -1,8 +1,8 @@
 ---
-title: Quality Data
+title: Calidad
 description: El módulo de calidad de datos, escrito en Rust con una aplicación web en SolidJS, dueño de los objetos de calidad, que compila cada trabajo de calidad y guarda el catálogo de reglas.
 sidebar:
-  label: Quality Data
+  label: Calidad
 ---
 
 **Módulo:** `quality`. Requiere el [núcleo](../core/), un motor de
@@ -10,7 +10,7 @@ consultas SQL ([Trino](../trino/)) y el [orquestador](../orchestrator/).
 
 ## Qué hace
 
-Quality Data es dueño de los objetos de negocio de la calidad de datos:
+Calidad es dueña de los objetos de negocio de la calidad de datos:
 fuentes, datasets y sus mapeos, las reglas y su historial, las
 programaciones, los cortes, las colas de remediación y las campañas a
 asesores. Aparece en el menú de aplicaciones para quien puede ver sus

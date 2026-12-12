@@ -16,7 +16,7 @@ calidad**: el dashboard de cada dataset, sus gráficas y su evolución de un
 corte a otro.
 
 - El dashboard del dataset aparece **dentro de la propia página de la
-  aplicación**, incrustado, así que las personas no salen de Quality Data
+  aplicación**, incrustado, así que las personas no salen de Calidad
   para leerlo.
 - Quien tiene `bi-superset:Author` también puede abrir Superset
   directamente, desde el menú de aplicaciones como **Análisis**, para

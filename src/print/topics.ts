@@ -1,5 +1,5 @@
 // The guide's topics (tabs): the sidebar's top-level groups, one per product
-// (Platform, Installation & updates, Quality Data, Lake, …). Each page
+// (Platform, Installation & updates, Quality, Lake, …). Each page
 // belongs to the topic whose group holds it; the sidebar shows that group
 // alone and the strip of tabs (src/components/TopicTabs.astro) marks it.
 //

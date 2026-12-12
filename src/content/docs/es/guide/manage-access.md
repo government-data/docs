@@ -38,7 +38,7 @@ ni eliminar.
 | `quality:Steward` | Quien es dueño de las reglas y los cortes | Todas las acciones de calidad de datos: fuentes, mapeo, escribir y aprobar reglas, ejecutar y programar cortes, plazos de las colas, la consola | Ver datos personales: los valores de las fuentes salen enmascarados |
 | `quality:Analyst` | Quien atiende las colas                   | Ver todo, datos personales incluidos, y ejecutar cortes                                                                                         | Cambiar fuentes, reglas, programaciones o plazos                    |
 | `quality:Viewer`  | Gerencia, dashboards                      | Leer dashboards, cortes y reglas                                                                                                                | Las fuentes y sus registros, datos personales, cambiar nada         |
-| `quality:Auditor` | Control interno                           | Ver todo en Quality Data sin datos personales | Cambiar nada                                                        |
+| `quality:Auditor` | Control interno                           | Ver todo en Calidad sin datos personales | Cambiar nada                                                        |
 | `auditor`         | Control interno                           | El rastro de auditoría | Cambiar nada                                                        |
 | `administrator`   | Quien administra la instalación           | Todo, también la Configuración                                                                                                                  | Cambiar o eliminar una cuenta Administrador, sin tener ese rol      |
 

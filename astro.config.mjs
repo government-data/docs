@@ -79,10 +79,9 @@ function movedCharts(base) {
 // more group in TOPICS.
 //
 // A tab is named as the platform's apps menu names its product, in each
-// language (the `menu.label` of the product's module.yaml): Quality (quality),
-// Lake console (rustfs), Monitoring (grafana), Analytics (superset),
-// Orchestrator (orchestrator). Platform, Installation & updates and Trino
-// have no entry in that menu: their names are the guide's own.
+// language, the same name the apps menu and the pages use: Platform,
+// Installation & updates, Quality, Lake, Monitoring, Analytics,
+// Orchestrator, Trino.
 
 // The platform (the core): what every installation has, whatever runs on it.
 const PLATFORM = {
@@ -223,8 +222,8 @@ const QUALITY = {
 // today's pages, until the lake's own guide (branch docs-lake-tab) replaces
 // this whole group.
 const LAKE = {
-  label: "Lake console",
-  translations: { es: "Consola del lago" },
+  label: "Lake",
+  translations: { es: "Lago" },
   items: ["guide/lake-copies", "guide/stack/rustfs", "guide/stack/iceberg"],
 };
 

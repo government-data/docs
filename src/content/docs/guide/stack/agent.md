@@ -35,6 +35,15 @@ $ sudo qd --version
 quality-data-agent 0.25.2
 ```
 
+Run by any other user, a command stops before doing anything and says so,
+with exit status 2 (only `qd version`, `qd code show` and `qd --help` run
+for anyone):
+
+```console
+$ qd status
+error: qd runs as root (it reads the installation's keys and certificates and drives Docker): run it as root: sudo qd status
+```
+
 `qd version` prints the same line. The agent replaces itself with the one
 each platform version carries (see [The agent and `qd-node` update
 themselves](#the-agent-and-qd-node-update-themselves)), so its version
@@ -327,17 +336,22 @@ schedule    asesores-semanal: made once on main (unless already made)
 schedule    clientes-naturales-semanal: made once on main (unless already made)
 ```
 
-#### `qd config status`
+#### `qd config status [--json]`
 
-The repository and the last configuration release applied, and where it
-is.
+The repository and the last configuration release applied: where it is,
+its tag and commit, who applied it, `main`'s commit and how many of the
+dashboards' objects were imported into which module. `--json` prints the
+whole record as JSON (every imported object's UUID included).
 
 ```console
 $ sudo qd config status
 repository  example-org/government-data-config-example
 release     0.1.0 done
 main        b9699rgbd6f2luamvbrlce2ji8j58f9c
-dashboards  {"outcome":"imported","module":"bi-superset","uuids":["13d243d5-…", …]}
+dashboards  26 objects (dashboards, charts and datasets) imported into bi-superset
+source      v0.1.0 (commit 73ee62085558), archive sha256 795459eb90cb
+applied by  ana
+received    1 release(s): 0.1.0
 ```
 
 ### Modules
@@ -408,16 +422,43 @@ many objects it imported, or why it could not (run `qd module add` again).
 
 ### Certificates
 
-#### `qd renew [--force]`
+#### `qd renew [--timeout MINUTES]`
 
-Renews the internal certificate when fewer than 30 days are left, or now
-with `--force`. Refused while the service runs or an update is under way.
+Renews every certificate of the installation now: the agent's own (the
+running service renews it at its next round, within a minute), the
+master's machine certificate and every joined machine's (the core asks
+each machine's node agent, which renews at its next ask, within a
+minute). It prints a line per machine and waits until each renewed
+certificate is in use, for at most `--timeout` minutes (15 by default, 20
+at most). A machine renewed less than 10 minutes ago is kept as it is:
+its previous certificate still passes for those minutes, and a second
+renewal would refuse it to the services still presenting it. A machine
+that is offline, or whose node agent is older than the core, is not asked.
+Exit status 1 when a certificate was not renewed. Refused while an update
+is under way.
 
 ```console
 $ sudo qd renew
-not due: certificate 5f3b24ffd509c8ab3b06db20f9627692 until 2027-12-05 18:24:36 UTC (`qd renew --force` renews now)
+agent           asked of the running service (its next round, within a minute)
+qd-master       asked: its node renews at its next ask
+lake-1          asked: its node renews at its next ask
+trino-worker    kept: renewed a moment ago, its certificate before passes until 2026-12-12T02:14:05Z
+agent           renewed: certificate 6586be66d1fbdfc95e0029b3e9ba2146 → 62c6e16850004907bf04fbca995978aa
+qd-master       renewed: certificate 1f0c… → 7a2d…
+lake-1          renewed: certificate 4be9… → 0c51…
+```
 
-$ sudo qd renew --force
+#### `qd renew --agent-only [--force]`
+
+The agent's internal certificate only, as `qd renew` did before: when
+fewer than 30 days are left, or now with `--force`. Refused while the
+service runs or an update is under way.
+
+```console
+$ sudo qd renew --agent-only
+not due: certificate 5f3b24ffd509c8ab3b06db20f9627692 until 2027-12-05 18:24:36 UTC (`qd renew --agent-only --force` renews now)
+
+$ sudo qd renew --agent-only --force
 renewed: certificate 0a91c4e7b2d3f6085e1c9a7b4d2e6f13 until 2028-12-05 15:02:11 UTC
 ```
 

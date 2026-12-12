@@ -109,6 +109,17 @@ backup:   20261210T160631637Z  lake 16:08:01
 newest back into a scratch folder, checking every part and every file's
 SHA-256, and removes it. `qd backup` takes one now.
 
+A copy sealed before `qd backup key import --replace` does not open with
+the new key; `verify` then tries the keys kept beside it
+(`backup.key.<id>`) and says, by id, which one opened it: a restore of
+that copy needs that key imported again.
+
+```console
+$ sudo qd backup verify 20261212T013553381Z
+20261212T013553381Z: 220 files, 522011551 bytes, every part opened and every SHA-256 matched (platform 1.4.12, installation qd-…)
+opened with the backup key b6a7d488f59fd6c7 kept beside this server's (/etc/quality-data/offsite/backup.key.b6a7d488f59fd6c7), not with this server's 2d11e6537c3244c0: a restore of this copy needs that key (qd backup key import --replace)
+```
+
 ### With one lake machine
 
 An installation starts with one lake machine. Its copies are off the

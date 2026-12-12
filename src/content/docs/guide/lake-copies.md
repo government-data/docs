@@ -134,6 +134,37 @@ headers are installed (`apt install linux-headers-<version>`), since that
 machine would come up without its copy. Switch the lake away from a
 machine before rebooting it.
 
+## If the master and the lake's machine are lost together
+
+With a replica the lake, and the backups bucket in it, survive on the
+replica's disk. Alone, the replica has no quorum: it sees neither the other
+copy nor the master, cannot tell them lost from a cut network, and does not
+take the lake by itself. Once you are sure both are gone (powered off, not
+only unreachable), on the replica:
+
+```console
+$ sudo drbdsetup resource-options qd-lake --quorum=off
+```
+
+Within about 20 seconds it holds the lake: the disk mounted, RustFS
+started, the lake's address on it. Then put the master back from the
+recovery kit ([Backups and recovery](../backups/#put-the-installation-back-on-a-new-master)):
+the kit names the lake's address, so the copies are read from the replica.
+Once the new master answers, the installation applies the lake's layout
+again within a minute (the master's tiebreaker joins and quorum is back to
+a majority). A lost lake machine that comes back joins as the copy that is
+behind: it is copied again from the machine holding the lake (about a
+minute for 10 GB here) and stays its replica; switch the lake back to it
+when you want.
+
+Give the lake an address of its own (above) before writing the kit: the
+kit names the lake's address, and without one that is the machine holding
+the lake when the kit was written. Write the kit again after every switch
+(`qd doctor` says when it is outdated).
+
+Without a replica the lake's machine holds the only copy of the lake
+bucket: see [Backups and recovery](../backups/#if-the-lake-machine-is-lost-too).
+
 ## If something goes wrong
 
 | What you see | What to do |

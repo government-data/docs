@@ -119,9 +119,13 @@ copy to restore from: add a target outside the installation (next
 section) where that risk matters. A lake replica
 ([The lake's copies](../lake-copies/)) keeps a synchronous copy of the
 lake machine's whole disk, this bucket included: with one, a lost lake
-machine loses no copy, and the agent follows the lake by its stable name
-`qd-lake`. A kit written before the lake moved to another machine names
-the old address: `qd doctor` asks for a new one.
+machine loses no copy, and the agent's copies follow the lake by its
+stable name `qd-lake` to whichever machine holds it. A kit written before
+the lake moved to another machine names the old address (unless the lake
+has an address of its own): `qd doctor` asks for a new one. If the master
+and the machine holding the lake are lost together, the replica keeps the
+copies: [The lake's copies](../lake-copies/#if-the-master-and-the-lakes-machine-are-lost-together)
+says how to restore from it.
 
 ### A target outside the installation (optional)
 
@@ -278,7 +282,9 @@ from it, and the browsers' (people reach the domain).
 
 ### If the lake machine is lost too
 
-There is nothing on the lake to restore from. With a target of the
+With a lake replica, restore from the replica as
+[The lake's copies](../lake-copies/#if-the-master-and-the-lakes-machine-are-lost-together)
+says. Without one there is nothing on the lake to restore from. With a target of the
 entity (above), restore from it: install the same version, domain and
 machine name, then `qd backup remote set` (the same bucket),
 `qd backup key import --replace` (the key from the kit) and

@@ -36,6 +36,15 @@ $ sudo qd --version
 quality-data-agent 0.25.2
 ```
 
+Si lo corre otro usuario, el comando se detiene antes de hacer nada y lo
+dice, con código de salida 2 (solo `qd version`, `qd code show` y
+`qd --help` corren para cualquiera):
+
+```console
+$ qd status
+error: qd runs as root (it reads the installation's keys and certificates and drives Docker): run it as root: sudo qd status
+```
+
 `qd version` imprime la misma línea. El agente se reemplaza por el que
 trae cada versión de la plataforma (ver [El agente y `qd-node` se
 actualizan solos](#el-agente-y-qd-node-se-actualizan-solos)), así que su
@@ -337,16 +346,22 @@ schedule    asesores-semanal: made once on main (unless already made)
 schedule    clientes-naturales-semanal: made once on main (unless already made)
 ```
 
-#### `qd config status`
+#### `qd config status [--json]`
 
-El repositorio y la última versión de configuración aplicada, y en qué va.
+El repositorio y la última versión de configuración aplicada: en qué va,
+su etiqueta y commit, quién la aplicó, el commit de `main` y cuántos
+objetos de los tableros se importaron en qué módulo. `--json` imprime el
+registro entero como JSON (con el UUID de cada objeto importado).
 
 ```console
 $ sudo qd config status
 repository  example-org/government-data-config-example
 release     0.1.0 done
 main        b9699rgbd6f2luamvbrlce2ji8j58f9c
-dashboards  {"outcome":"imported","module":"bi-superset","uuids":["13d243d5-…", …]}
+dashboards  26 objects (dashboards, charts and datasets) imported into bi-superset
+source      v0.1.0 (commit 73ee62085558), archive sha256 795459eb90cb
+applied by  ana
+received    1 release(s): 0.1.0
 ```
 
 ### Módulos
@@ -419,17 +434,44 @@ no pudo (vuelva a ejecutar `qd module add`).
 
 ### Certificados
 
-#### `qd renew [--force]`
+#### `qd renew [--timeout MINUTOS]`
 
-Renueva el certificado interno cuando le quedan menos de 30 días, o ya con
-`--force`. Se rechaza mientras corre el servicio o hay una actualización en
-curso.
+Renueva ya todos los certificados de la instalación: el del propio agente
+(el servicio en marcha lo renueva en su siguiente ronda, en menos de un
+minuto), el certificado de máquina del maestro y el de cada máquina unida
+(el núcleo se lo pide al agente de nodo de cada máquina, que lo renueva en
+su siguiente consulta, en menos de un minuto). Imprime una línea por
+máquina y espera hasta que cada certificado renovado esté en uso, como
+mucho `--timeout` minutos (15 por defecto, 20 como máximo). Una máquina
+renovada hace menos de 10 minutos se deja como está: su certificado
+anterior aún vale esos minutos, y una segunda renovación lo rechazaría a
+los servicios que todavía lo presentan. No se le pide a una máquina
+desconectada, ni a una cuyo agente de nodo es más viejo que el núcleo.
+Código de salida 1 si un certificado no se renovó. Se rechaza mientras hay
+una actualización en curso.
 
 ```console
 $ sudo qd renew
-not due: certificate 5f3b24ffd509c8ab3b06db20f9627692 until 2027-12-05 18:24:36 UTC (`qd renew --force` renews now)
+agent           asked of the running service (its next round, within a minute)
+qd-master       asked: its node renews at its next ask
+lake-1          asked: its node renews at its next ask
+trino-worker    kept: renewed a moment ago, its certificate before passes until 2026-12-12T02:14:05Z
+agent           renewed: certificate 6586be66d1fbdfc95e0029b3e9ba2146 → 62c6e16850004907bf04fbca995978aa
+qd-master       renewed: certificate 1f0c… → 7a2d…
+lake-1          renewed: certificate 4be9… → 0c51…
+```
 
-$ sudo qd renew --force
+#### `qd renew --agent-only [--force]`
+
+Solo el certificado interno del agente, como hacía antes `qd renew`:
+cuando le quedan menos de 30 días, o ya con `--force`. Se rechaza mientras
+corre el servicio o hay una actualización en curso.
+
+```console
+$ sudo qd renew --agent-only
+not due: certificate 5f3b24ffd509c8ab3b06db20f9627692 until 2027-12-05 18:24:36 UTC (`qd renew --agent-only --force` renews now)
+
+$ sudo qd renew --agent-only --force
 renewed: certificate 0a91c4e7b2d3f6085e1c9a7b4d2e6f13 until 2028-12-05 15:02:11 UTC
 ```
 

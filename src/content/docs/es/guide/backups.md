@@ -111,6 +111,17 @@ backup:   20261210T160631637Z  lake 16:08:01
 nueva en una carpeta temporal, comprobando cada parte y el SHA-256 de cada
 archivo, y la borra. `qd backup` toma uno ahora.
 
+Una copia sellada antes de `qd backup key import --replace` no abre con la
+llave nueva; `verify` prueba entonces las llaves guardadas a su lado
+(`backup.key.<id>`) y dice, por su id, cuál la abrió: restaurar esa copia
+necesita importar de nuevo esa llave.
+
+```console
+$ sudo qd backup verify 20261212T013553381Z
+20261212T013553381Z: 220 files, 522011551 bytes, every part opened and every SHA-256 matched (platform 1.4.12, installation qd-…)
+opened with the backup key b6a7d488f59fd6c7 kept beside this server's (/etc/quality-data/offsite/backup.key.b6a7d488f59fd6c7), not with this server's 2d11e6537c3244c0: a restore of this copy needs that key (qd backup key import --replace)
+```
+
 ### Con una sola máquina del lago
 
 Una instalación empieza con una máquina del lago. Sus copias están fuera

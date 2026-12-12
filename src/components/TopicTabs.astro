@@ -1,0 +1,107 @@
+---
+// The strip of topics (tabs) under the header: one per product, the page's
+// own marked, each linking to the first page of its group. From the
+// sidebar Starlight resolved for this language (labels translated), so the
+// tabs have one source, astro.config.mjs. Narrow screens scroll it sideways,
+// the page's tab brought into view.
+import { topicsOf } from "../print/topics";
+import { topicOfRoute } from "./topic";
+
+const route = Astro.locals.starlightRoute;
+const topics = topicsOf(route.sidebar, import.meta.env.BASE_URL);
+const current = topicOfRoute(route);
+const label = route.lang.startsWith("es") ? "Temas de la guía" : "Guide topics";
+---
+
+<nav class="qd-topic-tabs print:hidden" aria-label={label}>
+  <ul>
+    {
+      topics.map((topic) => (
+        <li>
+          <a
+            href={topic.href}
+            aria-current={topic.index === current ? "true" : undefined}
+          >
+            {topic.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script is:inline>
+  (() => {
+    const active = document.querySelector('.qd-topic-tabs [aria-current="true"]');
+    const strip = active?.closest("ul");
+    if (!active || !strip || strip.scrollWidth <= strip.clientWidth) return;
+    strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+  })();
+</script>
+
+<style>
+  .qd-topic-tabs {
+    height: var(--qd-tabs-height);
+    /* Edge to edge of the header, down to its border (its padding undone,
+       src/styles.css sets the end side, which has the menu button's room). */
+    margin-inline-start: calc(-1 * var(--sl-nav-pad-x));
+    margin-inline-end: var(--qd-tabs-end, calc(-1 * var(--sl-nav-pad-x)));
+    margin-bottom: calc(-1 * var(--sl-nav-pad-y));
+    border-top: 1px solid var(--sl-color-hairline-shade);
+  }
+
+  ul {
+    display: flex;
+    gap: 0.25rem;
+    height: 100%;
+    margin: 0;
+    padding: 0 var(--sl-nav-pad-x);
+    list-style: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    /* The tabs past the edge fade, so a narrow screen shows there are more. */
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 var(--sl-nav-pad-x),
+      #000 calc(100% - 2rem),
+      transparent 100%
+    );
+  }
+
+  ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  li {
+    flex: none;
+    display: flex;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    padding: 0 0.75rem;
+    border-bottom: 2px solid transparent;
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-sm);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  a:hover {
+    color: var(--sl-color-white);
+  }
+
+  a[aria-current="true"] {
+    border-bottom-color: var(--sl-color-accent);
+    color: var(--sl-color-white);
+    font-weight: 600;
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: -2px;
+  }
+</style>

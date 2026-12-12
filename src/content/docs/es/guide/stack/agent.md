@@ -375,7 +375,9 @@ $ sudo systemctl start quality-data-agent
 #### `qd module remove NOMBRE`
 
 Quita un módulo y conserva sus datos. Se rechaza si otro módulo requiere
-algo que solo él da.
+algo que solo él da, y mientras una máquina aprobada tiene uno de sus
+roles (los trabajadores de Trino, para `query-trino`): retire antes esa
+máquina.
 
 ```console
 $ sudo qd module remove bi-superset
@@ -408,12 +410,20 @@ purge deletes bi-superset and its data after a backup; type bi-superset to go on
 purge bi-superset: done
 ```
 
+Un módulo agregado de nuevo después de su purga empieza vacío. Los
+tableros de Superset de la versión de configuración de la entidad están
+entre lo borrado: `qd module add` los importa otra vez desde la versión
+guardada en el master (aplicar de nuevo la misma versión no lo haría: una
+versión se entrega una sola vez) y dice cuántos objetos importó, o por qué
+no pudo (vuelva a ejecutar `qd module add`).
+
 ### Certificados
 
 #### `qd renew [--force]`
 
 Renueva el certificado interno cuando le quedan menos de 30 días, o ya con
-`--force`. Se rechaza mientras corre el servicio.
+`--force`. Se rechaza mientras corre el servicio o hay una actualización en
+curso.
 
 ```console
 $ sudo qd renew

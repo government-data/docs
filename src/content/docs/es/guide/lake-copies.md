@@ -140,6 +140,37 @@ compilado_: no reinicies con él hasta instalar sus headers (`apt install
 linux-headers-<versión>`), porque esa máquina arrancaría sin su copia.
 Cambia el lago a otra máquina antes de reiniciar la que lo tiene.
 
+## Si se pierden a la vez el maestro y la máquina del lago
+
+Con una réplica, el lago (y el bucket de los respaldos que hay
+en él) sobrevive en el disco de la réplica. Sola, la réplica no tiene
+quórum: no ve la otra copia ni el maestro, no distingue si se perdieron o
+si se cortó la red, y no toma el lago por su cuenta. Cuando estés seguro de
+que ambos se perdieron (apagados, no solo inalcanzables), en la réplica:
+
+```console
+$ sudo drbdsetup resource-options qd-lake --quorum=off
+```
+
+En unos 20 segundos tiene el lago: el disco montado, RustFS en marcha y la
+dirección del lago en ella. Después vuelve a poner el maestro con el kit de
+recuperación ([Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-maestro-nuevo)):
+el kit nombra la dirección del lago, así que las copias se leen de la
+réplica. Cuando el maestro nuevo responde, la instalación aplica otra vez
+la disposición del lago en menos de un minuto (el desempate del maestro se
+une y el quórum vuelve a ser de mayoría). Una máquina del lago perdida que
+vuelve se une como la copia atrasada: se copia otra vez desde la máquina
+que tiene el lago (aquí, cerca de un minuto para 10 GB) y queda como su
+réplica; cambia el lago a ella cuando quieras.
+
+Dale al lago una dirección propia (arriba) antes de escribir el kit: el kit
+nombra la dirección del lago y, sin ella, es la de la máquina que tenía el
+lago cuando se escribió. Escribe el kit otra vez después de cada cambio
+(`qd doctor` avisa cuando está desactualizado).
+
+Sin réplica, la máquina del lago tiene la única copia del bucket de las
+respaldos: mira [Respaldos y recuperación](../backups/#si-también-se-pierde-la-máquina-del-lago).
+
 ## Si algo sale mal
 
 | Lo que ves | Qué hacer |

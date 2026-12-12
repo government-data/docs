@@ -29,7 +29,9 @@ una carpeta bajo `/var/lib/quality-data/backups/`, con su hora por nombre
 - los archivos propios de la instalación: el `.env` de cada módulo y los
   secretos que el agente le escribió, la CA de la instalación (en la que
   confían las máquinas unidas) y el certificado web que firmó, los ajustes
-  del repositorio de configuración (`qd config init`).
+  del repositorio de configuración (`qd config init`) y las versiones de
+  configuración que el agente aplicó, con su registro (`qd config
+  status`).
 
 Quedan fuera a propósito; el manifiesto de cada módulo dice por qué:
 
@@ -91,7 +93,10 @@ Trino, ni los demás módulos. El usuario del lago que lo escribe no es el
 que lee el lago de datos (`qd-lake`) y no puede leerlo.
 
 Se guardan las 14 copias más nuevas y ninguna de más de 30 días, sin
-borrar nunca la más nueva.
+borrar nunca la más nueva. Un destino copia solo lo que su retención
+guarda: uno nuevo recibe los respaldos más nuevos hasta su número, nunca
+uno que borraría de inmediato; `qd backup status` dice `removed by
+retention` para un respaldo cuya copia se borró.
 
 ```console
 $ sudo qd backup status
@@ -116,10 +121,14 @@ del lago a la vez, no hay copia desde la cual restaurar: agrega un destino
 fuera de la instalación (siguiente sección) donde ese riesgo importe. Una
 réplica del lago ([Las copias del lago](../lake-copies/)) guarda una copia
 síncrona de todo el disco de la máquina del lago, este bucket incluido:
-con ella, una máquina del lago perdida no pierde ninguna copia, y el agente
-sigue al lago por su nombre estable `qd-lake`. Un kit escrito antes de que
-el lago pasara a otra máquina nombra la dirección anterior: `qd doctor`
-pide uno nuevo.
+con ella, una máquina del lago perdida no pierde ninguna copia, y las
+copias del agente siguen al lago por su nombre estable `qd-lake` hasta la
+máquina que lo tenga. Un kit escrito antes de que el lago pasara a otra
+máquina nombra la dirección anterior (salvo que el lago tenga dirección
+propia): `qd doctor` pide uno nuevo. Si se pierden a la vez el maestro y la
+máquina que tiene el lago, la réplica guarda las copias:
+[Las copias del lago](../lake-copies/#si-se-pierden-a-la-vez-el-maestro-y-la-máquina-del-lago)
+dice cómo restaurar desde ella.
 
 ### Un destino fuera de la instalación (opcional)
 
@@ -284,7 +293,9 @@ navegadores (las personas llegan al dominio).
 
 ### Si también se pierde la máquina del lago
 
-No hay nada en el lago desde lo cual restaurar. Con un destino de la
+Con una réplica del lago, restaura desde la réplica como dice
+[Las copias del lago](../lake-copies/#si-se-pierden-a-la-vez-el-maestro-y-la-máquina-del-lago).
+Sin ella no hay nada en el lago desde lo cual restaurar. Con un destino de la
 entidad (arriba), restaura desde él: instala la misma versión, dominio y
 nombre de máquina, luego `qd backup remote set` (el mismo bucket),
 `qd backup key import --replace` (la llave del kit) y

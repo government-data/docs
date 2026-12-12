@@ -29,7 +29,8 @@ its own every day when no update made one. A backup is a folder under
 - the installation's own files: every module's `.env` and the secrets the
   agent wrote for it, the installation's CA (the joined machines trust it)
   and the web certificate it signed, the configuration repository's
-  settings (`qd config init`).
+  settings (`qd config init`) and the configuration releases the agent
+  applied, with its record of them (`qd config status`).
 
 Left out on purpose, each module's manifest says why:
 
@@ -90,7 +91,10 @@ console, not Trino, not the other modules. The lake user that writes it is
 not the one that reads the data lake (`qd-lake`), and cannot read it.
 
 It keeps the newest 14 copies and none older than 30 days, never removing
-the newest.
+the newest. A target copies only what its retention keeps: a new target
+gets the newest backups up to its count, never one it would delete at
+once; `qd backup status` says `removed by retention` for a backup whose
+copy went.
 
 ```console
 $ sudo qd backup status
@@ -115,9 +119,13 @@ copy to restore from: add a target outside the installation (next
 section) where that risk matters. A lake replica
 ([The lake's copies](../lake-copies/)) keeps a synchronous copy of the
 lake machine's whole disk, this bucket included: with one, a lost lake
-machine loses no copy, and the agent follows the lake by its stable name
-`qd-lake`. A kit written before the lake moved to another machine names
-the old address: `qd doctor` asks for a new one.
+machine loses no copy, and the agent's copies follow the lake by its
+stable name `qd-lake` to whichever machine holds it. A kit written before
+the lake moved to another machine names the old address (unless the lake
+has an address of its own): `qd doctor` asks for a new one. If the master
+and the machine holding the lake are lost together, the replica keeps the
+copies: [The lake's copies](../lake-copies/#if-the-master-and-the-lakes-machine-are-lost-together)
+says how to restore from it.
 
 ### A target outside the installation (optional)
 
@@ -274,7 +282,9 @@ from it, and the browsers' (people reach the domain).
 
 ### If the lake machine is lost too
 
-There is nothing on the lake to restore from. With a target of the
+With a lake replica, restore from the replica as
+[The lake's copies](../lake-copies/#if-the-master-and-the-lakes-machine-are-lost-together)
+says. Without one there is nothing on the lake to restore from. With a target of the
 entity (above), restore from it: install the same version, domain and
 machine name, then `qd backup remote set` (the same bucket),
 `qd backup key import --replace` (the key from the kit) and

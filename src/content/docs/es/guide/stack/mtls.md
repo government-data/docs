@@ -22,6 +22,9 @@ otro: esto es **TLS mutuo** (mTLS).
 - **Los certificados de máquina duran poco**: cada uno dura alrededor de un
   día. Un pequeño agente de nodo en cada servidor renueva su certificado
   varias veces al día, y los servicios toman el nuevo sin reiniciarse.
+  Cuando se usa un certificado renovado, el anterior sigue pasando **diez
+  minutos**, para que los demás servicios del servidor tomen el nuevo a su
+  ritmo; después se rechaza, y nunca puede renovar.
 - Un certificado nombra el servidor y su **rol** (el servidor del núcleo,
   un worker, un nodo del lago, la réplica…). Un servicio solo acepta los
   roles que deben llegar a él.

@@ -366,7 +366,8 @@ $ sudo systemctl start quality-data-agent
 #### `qd module remove NAME`
 
 Removes a module, keeping its data. Refused while another module requires
-something only it provides.
+something only it provides, and while an approved machine holds one of
+its roles (Trino's workers, for `query-trino`): retire that machine first.
 
 ```console
 $ sudo qd module remove bi-superset
@@ -399,12 +400,18 @@ purge deletes bi-superset and its data after a backup; type bi-superset to go on
 purge bi-superset: done
 ```
 
+A module added again after its purge starts empty. Superset's dashboards
+of the entity's configuration release are among what went: `qd module
+add` imports them again from the release kept on the master (applying
+the same release again would not: a release is done once) and says how
+many objects it imported, or why it could not (run `qd module add` again).
+
 ### Certificates
 
 #### `qd renew [--force]`
 
 Renews the internal certificate when fewer than 30 days are left, or now
-with `--force`. Refused while the service runs.
+with `--force`. Refused while the service runs or an update is under way.
 
 ```console
 $ sudo qd renew

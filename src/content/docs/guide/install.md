@@ -24,13 +24,55 @@ copy from the sources.
 | Machine | How many | Disk | CPU | RAM | Reached by people |
 | ------- | -------- | ---- | --- | --- | ----------------- |
 | Main server | 1 | 500 GB SSD | 8 vCPU | 32 GB | Yes, on 443 (HTTPS) |
-| Lake server | 1 | 4 × 4 TB | 4 vCPU | 16 GB | No |
+| Lake server | 1 | One data disk (4 TB) and a system disk sized for it, see [The lake machines' disks](#the-lake-machines-disks) | 4 vCPU | 16 GB | No |
 | Trino worker | 1 to start; more for big data | 100 GB SSD | 8 vCPU | 16 GB | No |
-| Lake replica (optional) | 1, at another site | As the lake | 2 vCPU | 8 GB | No |
+| Lake replica (optional) | 1, at another site | As the lake server, both disks | 2 vCPU | 8 GB | No |
 
 What fills each one first: the main server's memory (it holds the most
 services at once), the worker's memory (a query runs in it and spills to
 its disk past it) and the lake's disk (it grows with every cut).
+
+### The lake machines' disks
+
+Each lake machine (the lake server and every replica) needs two disks
+sized together:
+
+- **The data disk** holds the lake and the core's backups. Every cut adds
+  to the lake, and every backup (one a day, and one before each update) is
+  copied to the lake's backups store, where it stays **locked for 30
+  days** ([Backups](../backups/)): nothing removes it sooner. Size it for
+  the lake plus 30 days of backups, with a quarter more, so that it stays
+  under `qd doctor`'s 80 % warning. Every copy's data disk is at least as
+  big: the lake takes the smallest.
+- **The system disk** holds the role backup. Before each update, `qd-node`
+  on the machine holding the lake dumps the lake's whole data (backups
+  included) to `/var/lib/qd-node/backups` and keeps it until the next
+  update's dump is read back: the disk holds that dump and the next one
+  beside it. Any copy may come to hold the lake, so every lake machine
+  needs it. `QD_BACKUP_DIR` in `/etc/qd-node/qd-node.env` names another disk
+  for the dumps instead.
+
+The rule:
+
+| Disk | At least |
+| ---- | -------- |
+| Data | 1.25 × (the lake + 30 days of backups) |
+| System (or the dumps' disk) | 10 GB + 2.2 × the data disk |
+
+For example, the development machines: a lake of 0.6 GB and backups of
+about 0.5 GB each, many of them (several updates a day: 12 GB of locked
+backups in a week), on a **30 GB** data disk and an **80 GB** system disk.
+
+Before it breaks: `qd doctor` warns (`lake disk`) when the lake is 80 %
+full (`QD_DOCTOR_LAKE_FULL_PERCENT` sets another threshold) and (`lake
+backup room`) when a lake machine has less room for the dump than the lake
+needs (its data and a tenth); Grafana's machines alerts warn at 10 % free
+on any disk. An update refuses before it stops anything when the machine
+holding the lake has no room for its dump (`not updated: no room for a
+role backup: lake-1, which holds the lake, has … bytes free …`). To grow
+the data disk, see [The lake's copies](../lake-copies/#when-the-disk-grows);
+to grow the system disk, grow the virtual disk, then `growpart` and
+`resize2fs` (or your file system's tool) on the machine.
 
 ### Software, on every machine
 

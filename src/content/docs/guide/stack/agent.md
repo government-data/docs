@@ -108,8 +108,12 @@ its last check, at most an hour ago); `docker`, `reboot` and `security
 updates` say `WARN`, for the server's IT (its operating system updates are
 IT's), when Docker is outside the supported versions, the server needs a
 reboot or has security updates waiting (see [Security
-updates](../../security-updates/)). Changes nothing; exit status 1 when a
-check fails (a `WARN` does not).
+updates](../../security-updates/)). With the lake under DRBD, `lake disk`
+says `WARN` when the lake is 80 % full (`QD_DOCTOR_LAKE_FULL_PERCENT` sets
+another threshold) and `lake backup room` when a lake machine has less
+room for the lake's role backup than it needs (see [The lake machines'
+disks](../../install/#the-lake-machines-disks)). Changes nothing; exit
+status 1 when a check fails (a `WARN` does not).
 
 ```console
 $ sudo qd doctor

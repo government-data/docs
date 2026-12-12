@@ -165,6 +165,13 @@ bigger virtual disk). Within a minute each machine says its new size; once
 every copy's disk is bigger, the lake grows to the smallest of them,
 online: no stop, no copy. The space shows under **Space**.
 
+The data disk holds the lake and 30 days of locked backups; each lake
+machine's system disk holds the lake's dump before each update, twice
+(see [The lake machines' disks](../install/#the-lake-machines-disks)):
+grow it too when the data disk grows. `qd doctor` warns when the lake is
+80 % full (`lake disk`) and when a lake machine has no room for the dump
+(`lake backup room`).
+
 ## Kernel updates
 
 DRBD is a kernel module, built on each lake machine and on the master by

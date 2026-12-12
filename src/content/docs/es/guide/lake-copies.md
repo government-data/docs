@@ -171,6 +171,14 @@ dice su tamaño nuevo; cuando el disco de cada copia es mayor, el lago
 crece al menor de ellos, en línea: sin detenerse ni copiar. El espacio se
 ve en **Espacio**.
 
+El disco de datos guarda el lago y 30 días de copias bloqueadas; el disco
+del sistema de cada máquina del lago guarda el volcado del lago antes de
+cada actualización, dos veces (ver [Los discos de las máquinas del
+lago](../install/#los-discos-de-las-máquinas-del-lago)): agrándalo también
+cuando crece el disco de datos. `qd doctor` avisa cuando el lago está
+lleno al 80 % (`lake disk`) y cuando una máquina del lago no tiene espacio
+para el volcado (`lake backup room`).
+
 ## Actualizaciones del kernel
 
 DRBD es un módulo del kernel que DKMS compila en cada máquina del lago y

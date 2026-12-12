@@ -73,6 +73,19 @@ hacer mientras el núcleo lo siga pidiendo. Estos volcados no están
 en el respaldo del maestro ni en las copias del lago: se quedan en su
 máquina.
 
+Así, el disco adonde van los volcados (el del sistema, salvo que
+`QD_BACKUP_DIR` nombre otro) guarda el volcado del último respaldo y
+espacio para el siguiente al lado: en una máquina del lago, todos los
+datos del lago, copias bloqueadas incluidas. Dimensiónalo en al menos
+10 GB más 2,2 veces el disco de datos del lago ([Los discos de las
+máquinas del lago](../install/#los-discos-de-las-máquinas-del-lago)). El
+agente lee del núcleo el espacio de cada máquina del lago antes de una
+actualización: cuando la máquina que tiene el lago no tiene suficiente, la
+actualización falla antes de detener nada (`not updated: no room for a
+role backup: lake-1, which holds the lake, has … bytes free where its role
+backup goes and the lake's role backup needs …`) y se intenta otra vez en
+el siguiente arranque.
+
 Para devolver uno, una persona corre en esa máquina, como root, con el
 módulo y el nombre del respaldo (la carpeta bajo
 `/var/lib/qd-node/backups/<módulo>/`):
@@ -131,6 +144,12 @@ cuando pasan sus 30 días. El módulo del lago vuelve a poner el bloqueo en
 cada arranque (`QD_BACKUPS_LOCK_DAYS`, 30; déjalo en al menos los días de
 la retención). `qd doctor` lo muestra en la línea de las copias del lago
 (`object lock COMPLIANCE 30 days`) y avisa cuando el bucket no tiene.
+
+Nada libera ese espacio antes: el disco de datos del lago debe guardar el
+lago más 30 días de copias (una al día y una por actualización, cada una
+del tamaño de un respaldo), con una cuarta parte más para quedar bajo el
+aviso del 80 % de `qd doctor` ([Los discos de las máquinas del
+lago](../install/#los-discos-de-las-máquinas-del-lago)).
 
 Nadie más lee ese bucket: ni quienes pueden abrir la consola del lago, ni
 Trino, ni los demás módulos. El usuario del lago que lo escribe no es el
@@ -243,6 +262,8 @@ desactualizado el que guardas.
 | `WARN lake backups: … no object lock on the bucket` | Un administrador del lago podría vaciar el bucket de respaldos. | Reinicia el módulo del lago (pone el bloqueo); revisa sus registros. |
 | `FAIL backup key: …` | Falta la llave: no se puede hacer ninguna copia. | Recupera `backup.key` del kit (`qd backup kit import`). |
 | `WARN backups: the newest … is … h old` | Ningún respaldo aquí últimamente. | `qd backup`. |
+| `WARN lake disk: 85 % full on lake-1 …` | El lago (con 30 días de copias bloqueadas) está en el 80 % de su disco de datos o más (`QD_DOCTOR_LAKE_FULL_PERCENT` fija otro umbral). | Agranda el disco de datos de cada máquina del lago ([Las copias del lago](../lake-copies/#cuando-el-disco-crece)). |
+| `WARN lake backup room: lake-2 has … bytes free where its role backups go …` | Esa máquina del lago no podría tomar el volcado del lago antes de una actualización si tuviera el lago. | Agranda su disco del sistema (o el que nombre `QD_BACKUP_DIR`), o libera espacio allí. |
 
 La antigüedad que avisa es de 36 horas.
 

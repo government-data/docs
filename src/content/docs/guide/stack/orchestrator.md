@@ -5,8 +5,9 @@ sidebar:
   label: Orchestrator and job runners
 ---
 
-**Module:** `orchestrator`. It needs the capability "SQL query", which
-[Trino](../trino/) provides.
+**Module:** `orchestrator`, which needs only the core and provides the
+capability "orchestration". Its job runners are in the module
+`engine-trino`, with [Trino](../trino/).
 
 ## Who does what
 
@@ -97,3 +98,22 @@ operator holds the jobs that need it and lets the running ones finish.
 
 The operator keeps the jobs' state, leases and attempts. The job runners
 keep nothing.
+
+## Install this module
+
+A new installation has it already. To add it again:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add orchestrator
+$ sudo systemctl start quality-data-agent
+```
+
+- **Requires:** the core only.
+- **Runs on:** the master only. Its job runners come with
+  [Trino](../trino/), in the module `engine-trino`.
+- **Required by:** `engine-trino` and `quality` (capability
+  `orchestration`). Removing it is refused while they are installed, and
+  while an engine module is registered with it.
+
+Order, refusals and removal: [Modules](../../modules/).

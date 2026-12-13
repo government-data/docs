@@ -81,6 +81,32 @@ needs room. An older layout of several drives per machine, grown by
 **pools**, is still served. The three layouts, and how a machine ends up in
 one, are in [Layouts](./layouts/).
 
+## Install this module
+
+The lake is the module `lake-rustfs`. A new installation has it already.
+To add it again:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add lake-rustfs
+$ sudo systemctl start quality-data-agent
+```
+
+- **Requires:** the core only.
+- **Runs on:** nothing on the master. Its services start on a machine
+  joined with the role `lake` (one blank data disk) and approved in
+  **Settings**, **Machines** ([Joining a machine](../install/#joining-a-machine));
+  a second machine with the role `lake-replica` is optional
+  ([The lake's copies](./copies/)).
+- **Required by:** `engine-trino` (Trino) and `observability`
+  (Monitoring), and through Trino, Quality and Analytics. Those two wait
+  for an approved lake machine when they are added. The agent also keeps
+  the master's backup copies in the lake.
+- Removing it is refused while those modules are installed or a lake
+  machine is approved.
+
+Order, refusals and removal: [Modules](../modules/).
+
 ## In this section
 
 | Page | What it explains |

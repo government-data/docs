@@ -128,6 +128,8 @@ const INSTALLATION = {
   translations: { es: "Instalación y actualizaciones" },
   items: [
     "guide/install",
+    // Every module, what it requires and the commands to add or remove one.
+    "guide/modules",
     "guide/stack/agent",
     "guide/backups",
     "guide/security-updates",

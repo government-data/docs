@@ -59,3 +59,23 @@ sentencias a Trino.
 
 Los tres se respaldan, y se verifica la copia, antes de cada
 actualización.
+
+## Instalar este módulo
+
+Una instalación nueva ya lo tiene. Para agregarlo de nuevo:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add quality
+$ sudo systemctl start quality-data-agent
+```
+
+- **Requiere:** el núcleo, `sql-query` (de `engine-trino`, Trino) y
+  `orchestration` (de `orchestrator`); a través de `engine-trino`, el lago
+  y una máquina del lago aprobada. Las campañas necesitan además el correo
+  configurado en **Configuración**, **Correo**.
+- **Corre en:** solo el master (su servidor y Dolt).
+- **Lo requiere:** ningún módulo. Análisis (`bi-superset`) dibuja sus
+  resultados.
+
+Orden, rechazos y cómo quitarlo: [Módulos](../../modules/).

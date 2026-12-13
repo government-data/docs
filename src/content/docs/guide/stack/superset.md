@@ -62,3 +62,25 @@ queries and its action log. **No indicator is stored there**: the numbers
 stay in gold. Query results are cached in Valkey for a few minutes.
 Removing the module keeps its database; only a purge deletes it, after a
 backup.
+
+## Install this module
+
+A new installation has it already. To add it again:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add bi-superset
+$ sudo systemctl start quality-data-agent
+```
+
+- **Requires:** the core and `sql-query`, from `engine-trino` (Trino, and
+  through it the lake and the orchestrator).
+- **Needs, though its manifest does not say so:** `quality`. Its
+  dashboards read the tables Quality writes, and who may open it is
+  decided by Quality's actions besides its own; without Quality it has
+  nothing to show. The organisation's dashboards come with its
+  configuration release.
+- **Runs on:** the master only (Superset and Valkey).
+- **Required by:** no module.
+
+Order, refusals and removal: [Modules](../../modules/).

@@ -114,3 +114,27 @@ database on a volume of its own, backed up before every update. Its
 dashboards and alert rules come from the module's files; its users come
 back at sign-in. The history of the alerts' states is kept in Loki. The
 logs and metrics it shows are Loki's and Mimir's, in the lake.
+
+## Install this module
+
+A new installation has it already. To add it again:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add observability
+$ sudo systemctl start quality-data-agent
+```
+
+- **Requires:** the core and `lake`, with two stores of its own (logs and
+  metrics): `lake-rustfs` and an **approved lake machine**. Without one,
+  the `add` waits up to 10 minutes for it, then stops; run it again once
+  the machine is approved.
+- **Runs on:** the master (Grafana, Loki, Mimir and their gate) and, with
+  [Alloy](../alloy/) and its gate, on **every** machine of the
+  installation: a machine joined later starts them by itself once
+  approved, with no command.
+- **Takes from the core:** the mail of **Settings**, **Mail** (and its
+  alert mailboxes) and the platform's time zone, kept in step by the agent.
+- **Required by:** no module.
+
+Order, refusals and removal: [Modules](../../modules/).

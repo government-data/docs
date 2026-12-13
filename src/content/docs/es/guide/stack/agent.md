@@ -372,7 +372,9 @@ received    1 release(s): 0.1.0
 ### Módulos
 
 Se rechazan mientras corre el servicio del agente: detenlo antes y
-arráncalo de nuevo después, como en el primer ejemplo.
+arráncalo de nuevo después, como en el primer ejemplo. Lo que requiere
+cada módulo, las máquinas que necesita y el orden para agregarlos:
+[Módulos](../../modules/).
 
 #### `qd module add NOMBRE`
 
@@ -396,7 +398,7 @@ $ sudo systemctl start quality-data-agent
 
 Quita un módulo y conserva sus datos. Se rechaza si otro módulo requiere
 algo que solo él da, y mientras una máquina aprobada tiene uno de sus
-roles (los trabajadores de Trino, para `query-trino`): retire antes esa
+roles (los trabajadores de Trino, para `query-trino`): retira antes esa
 máquina.
 
 ```console
@@ -435,7 +437,7 @@ tableros de Superset de la versión de configuración de la entidad están
 entre lo borrado: `qd module add` los importa otra vez desde la versión
 guardada en el master (aplicar de nuevo la misma versión no lo haría: una
 versión se entrega una sola vez) y dice cuántos objetos importó, o por qué
-no pudo (vuelva a ejecutar `qd module add`).
+no pudo (vuelve a ejecutar `qd module add`).
 
 ### Certificados
 

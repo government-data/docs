@@ -54,3 +54,22 @@ the signature and send the statements to Trino.
   that signs the bundles, and Dolt's passwords, as files beside the module.
 
 All three are backed up, and the backup checked, before every update.
+
+## Install this module
+
+A new installation has it already. To add it again:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add quality
+$ sudo systemctl start quality-data-agent
+```
+
+- **Requires:** the core, `sql-query` (from `engine-trino`, Trino) and
+  `orchestration` (from `orchestrator`); through `engine-trino`, the lake
+  and an approved lake machine. Campaigns also need mail set in
+  **Settings**, **Mail**.
+- **Runs on:** the master only (its server and Dolt).
+- **Required by:** no module. Analytics (`bi-superset`) draws its results.
+
+Order, refusals and removal: [Modules](../../modules/).

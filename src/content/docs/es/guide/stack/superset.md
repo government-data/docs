@@ -64,3 +64,25 @@ consultas guardadas y su registro de acciones. **Ningún indicador se
 guarda allí**: los números se quedan en gold. Los resultados de las
 consultas se guardan en caché en Valkey por unos minutos. Quitar el módulo
 conserva su base; solo una purga la borra, después de un respaldo.
+
+## Instalar este módulo
+
+Una instalación nueva ya lo tiene. Para agregarlo de nuevo:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add bi-superset
+$ sudo systemctl start quality-data-agent
+```
+
+- **Requiere:** el núcleo y `sql-query`, de `engine-trino` (Trino, y a
+  través de él el lago y el orquestador).
+- **Necesita, aunque su manifiesto no lo diga:** `quality`. Sus tableros
+  leen las tablas que escribe Calidad, y quién puede abrirlo lo deciden las
+  acciones de Calidad además de las suyas; sin Calidad no tiene nada que
+  mostrar. Los tableros de la organización llegan con su versión de
+  configuración.
+- **Corre en:** solo el master (Superset y Valkey).
+- **Lo requiere:** ningún módulo.
+
+Orden, rechazos y cómo quitarlo: [Módulos](../../modules/).

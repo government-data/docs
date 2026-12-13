@@ -117,3 +117,28 @@ actualización. Sus tableros y reglas de alerta vienen de los archivos del
 módulo; sus usuarios vuelven al iniciar sesión. El historial de los estados
 de las alertas queda en Loki. Los logs y las métricas que muestra son los
 de Loki y Mimir, en el lago.
+
+## Instalar este módulo
+
+Una instalación nueva ya lo tiene. Para agregarlo de nuevo:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add observability
+$ sudo systemctl start quality-data-agent
+```
+
+- **Requiere:** el núcleo y `lake`, con dos almacenes propios (logs y
+  métricas): `lake-rustfs` y una **máquina del lago aprobada**. Sin ella,
+  el `add` la espera hasta 10 minutos y luego se detiene; córrelo otra vez
+  cuando la máquina esté aprobada.
+- **Corre en:** el master (Grafana, Loki, Mimir y su puerta) y, con
+  [Alloy](../alloy/) y su puerta, en **cada** máquina de la instalación:
+  una máquina unida después los arranca sola una vez aprobada, sin ningún
+  comando.
+- **Toma del núcleo:** el correo de **Configuración**, **Correo** (y sus
+  buzones de alertas) y la zona horaria de la plataforma, que el agente
+  mantiene al día.
+- **Lo requiere:** ningún módulo.
+
+Orden, rechazos y cómo quitarlo: [Módulos](../../modules/).

@@ -82,6 +82,32 @@ sitio cuando hace falta espacio. Un diseño antiguo de varios discos por
 máquina, que crece por **pools**, se sigue atendiendo. Los tres diseños, y
 cómo una máquina termina en uno, están en [Diseños](./layouts/).
 
+## Instalar este módulo
+
+El lago es el módulo `lake-rustfs`. Una instalación nueva ya lo tiene.
+Para agregarlo de nuevo:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add lake-rustfs
+$ sudo systemctl start quality-data-agent
+```
+
+- **Requiere:** solo el núcleo.
+- **Corre en:** nada en el master. Sus servicios arrancan en una máquina
+  unida con el rol `lake` (un disco de datos en blanco) y aprobada en
+  **Configuración**, **Máquinas** ([Unir una máquina](../install/#unir-una-máquina));
+  una segunda máquina con el rol `lake-replica` es opcional
+  ([Las copias del lago](./copies/)).
+- **Lo requieren:** `engine-trino` (Trino) y `observability`
+  (Monitorización), y a través de Trino, Calidad y Análisis. Esos dos
+  esperan una máquina del lago aprobada al agregarse. El agente guarda
+  además en el lago las copias de los respaldos del master.
+- Quitarlo se rechaza mientras esos módulos estén instalados o haya una
+  máquina del lago aprobada.
+
+Orden, rechazos y cómo quitarlo: [Módulos](../modules/).
+
 ## En esta sección
 
 | Página | Qué explica |

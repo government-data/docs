@@ -72,7 +72,8 @@ quitar uno que otro necesita (`qd module remove`); ver [El agente
 
 Así, Calidad necesita, además del núcleo, el orquestador y Trino, y
 Trino necesita el lago: una instalación con Calidad tiene también
-`lake-rustfs`, `orchestrator` y `engine-trino`.
+`lake-rustfs`, `orchestrator` y `engine-trino`. Las máquinas que necesita
+cada módulo, el orden para agregarlos y los comandos: [Módulos](../modules/).
 
 ## Cómo encaja todo
 

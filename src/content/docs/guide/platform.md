@@ -68,7 +68,8 @@ in that order, refuses to add a module whose requirements are not there
 
 So Quality needs, besides the core, the orchestrator and Trino, and
 Trino needs the lake: an installation with Quality has
-`lake-rustfs`, `orchestrator` and `engine-trino` too.
+`lake-rustfs`, `orchestrator` and `engine-trino` too. The machines each
+module needs, the order to add them and the commands: [Modules](../modules/).
 
 ## How it fits together
 

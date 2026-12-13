@@ -5,8 +5,9 @@ sidebar:
   label: Orquestador y ejecutores de jobs
 ---
 
-**Módulo:** `orchestrator`. Necesita la capacidad "consulta SQL", que
-ofrece [Trino](../trino/).
+**Módulo:** `orchestrator`, que necesita solo el núcleo y ofrece la
+capacidad "orquestación". Sus ejecutores de jobs están en el módulo
+`engine-trino`, con [Trino](../trino/).
 
 ## Quién hace qué
 
@@ -103,3 +104,22 @@ necesitan y deja terminar los que corren.
 
 El operador guarda el estado, los préstamos y los intentos de los
 trabajos. Los ejecutores de jobs no guardan nada.
+
+## Instalar este módulo
+
+Una instalación nueva ya lo tiene. Para agregarlo de nuevo:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add orchestrator
+$ sudo systemctl start quality-data-agent
+```
+
+- **Requiere:** solo el núcleo.
+- **Corre en:** solo el master. Sus ejecutores de jobs vienen con
+  [Trino](../trino/), en el módulo `engine-trino`.
+- **Lo requieren:** `engine-trino` y `quality` (capacidad
+  `orchestration`). Quitarlo se rechaza mientras estén instalados, y
+  mientras un módulo de motor esté registrado en él.
+
+Orden, rechazos y cómo quitarlo: [Módulos](../../modules/).

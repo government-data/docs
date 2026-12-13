@@ -147,3 +147,18 @@
     --qd-tabs-end: calc(-1 * var(--sl-nav-pad-x));
   }
 }
+
+/* Content images sit in the middle of the page's column: a screenshot
+   narrower than the column is centred, a wider one keeps Starlight's
+   max-width 100% (it already makes them blocks). The same rule reaches the
+   print book, whose pages are Markdown content too. A caption, when an
+   image has one, is centred under it. Figures drawn by components
+   (`not-content`: LakeFigure, StackFigure) take the column's full width and
+   centre their own captions. */
+.sl-markdown-content img:not(:where(.not-content *)) {
+  margin-inline: auto;
+}
+
+.sl-markdown-content figure:not(.not-content) > figcaption {
+  text-align: center;
+}

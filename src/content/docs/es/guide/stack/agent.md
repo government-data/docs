@@ -80,6 +80,12 @@ falló: el módulo y el servicio, y después las últimas líneas de cada
 contenedor que falló (ver [Cuando una actualización
 falla](#cuando-una-actualización-falla)).
 
+Con el lago bajo DRBD, `lake:` dice cómo guarda el lago la actualización en
+curso (`the copy on lake-2 is kept apart (update-1.5.0-…)`, `dumped (…)`),
+y después de una actualización que terminó **Actualizada**, cómo lo guardó
+(ver [Los datos del lago antes de cada
+actualización](../../lake/backups-and-the-lake/#los-datos-del-lago-antes-de-cada-actualización)).
+
 `agent:` es la versión del propio agente y, si se reemplazó a sí mismo,
 desde cuál. Debajo, `a release's agent is on trial` mientras el primer
 arranque de un agente nuevo no ha terminado, y `the release's agent X did
@@ -113,9 +119,11 @@ Docker está fuera de las versiones soportadas, el servidor necesita
 reiniciar o tiene actualizaciones de seguridad pendientes (ver
 [Actualizaciones de seguridad](../../security-updates/)). Con el lago
 bajo DRBD, `lake disk` dice `WARN` cuando el lago está lleno al 80 %
-(`QD_DOCTOR_LAKE_FULL_PERCENT` fija otro umbral) y `lake backup room`
-cuando una máquina del lago tiene menos espacio del que necesita la copia
-del rol del lago (ver [Los discos de las máquinas del
+(`QD_DOCTOR_LAKE_FULL_PERCENT` fija otro umbral), `lake rollback point`
+cómo guarda el lago la próxima actualización (una copia al día aparte, o un
+volcado; `WARN` mientras una copia está aparte), y `lake backup room`,
+cuando el lago se volcaría, `WARN` si una máquina del lago tiene menos
+espacio del que necesita la copia del rol del lago (ver [Los discos de las máquinas del
 lago](../../install/#los-discos-de-las-máquinas-del-lago)). No cambia
 nada; código de salida 1 si una revisión falla (un `WARN` no).
 
@@ -229,7 +237,11 @@ cada base de datos se borra y se crea otra vez desde su volcado, así que
 no queda nada de lo que la versión nueva creó en ella, y luego los
 volúmenes y llaves de los módulos; después arranca todos los módulos y los
 revisa. Antes de borrar nada lee de nuevo cada volcado completo; un
-respaldo que no se lee no cambia nada. `RESPALDO` restaura otro respaldo,
+respaldo que no se lee no cambia nada. Cuando se mantuvo aparte una copia
+del lago para la actualización, primero devuelve el lago desde esa copia
+(ver [Una copia aparte en vez del
+volcado](../../lake/backups-and-the-lake/#una-copia-aparte-en-vez-del-volcado)).
+`RESPALDO` restaura otro respaldo,
 por su nombre bajo `/var/lib/quality-data/backups/`. Se niega si la
 actualización no está crítica, y mientras el servicio corre. Código de
 salida 1 si no terminó restaurada; se puede correr de nuevo.
@@ -590,7 +602,12 @@ quality-data-agent`.
    **Actualizaciones**.
 4. **Respalda** cada dato crítico, bases de datos, volúmenes y llaves, y
    **verifica el respaldo**. Si un dato crítico no se puede respaldar, no
-   hay actualización.
+   hay actualización. Los datos del lago no se copian cuando otra máquina
+   del lago tiene una copia DRBD al día: esa copia se **mantiene aparte**
+   durante toda la actualización como su punto de vuelta atrás y se pone
+   al día cuando termina; si no, se vuelcan en la máquina del lago (ver
+   [Los datos del lago antes de cada
+   actualización](../../lake/backups-and-the-lake/#los-datos-del-lago-antes-de-cada-actualización)).
 5. Aplica la nueva versión **por pasos**. Antes de cada paso anota dónde
    va, así que tras un corte de luz sigue donde quedó, y cada paso puede
    correr dos veces. Solo se recrean los módulos que **cambiaron**: aquellos
@@ -625,8 +642,9 @@ quality-data-agent`.
    recreando solo los módulos que había levantado con la nueva, y espera a
    que las máquinas unidas también vuelvan (lo hacen en menos de un
    minuto; lo que no, lo dice el resultado). Si la anterior tampoco
-   arranca, **restaura el respaldo**: cada base de datos exactamente como
-   se respaldó. Si aun eso falla, deja todos los módulos detenidos y la
+   arranca, **restaura el respaldo**: primero el lago, desde la copia
+   aparte (cuando la hay), y luego cada base de datos exactamente como se
+   respaldó. Si aun eso falla, deja todos los módulos detenidos y la
    actualización queda **crítica**: una persona corrige la causa y corre
    [`qd restore`](#qd-restore-respaldo).
 8. Escribe un **informe** corto: versiones, pasos, duraciones y errores,

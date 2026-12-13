@@ -326,8 +326,12 @@ lago a otra máquina antes de reiniciar la que lo tiene.
 
 **Una copia no es un respaldo.** Un borrado, una tabla sobrescrita por
 error, un mantenimiento malo o un archivo dañado llegan a todas las copias
-a la vez. Lo que protege de eso es el volcado antes de cada actualización y
-los respaldos propios del master ([Respaldos y el lago](../backups-and-the-lake/)).
+a la vez. Lo que protege de eso son las versiones de los objetos del
+almacén, guardadas 7 días ([Buckets y
+stores](../buckets-and-stores/#para-recuperar-un-objeto-borrado-o-sobrescrito)),
+la copia aparte durante cada actualización o el volcado sin réplica
+([Respaldos y el lago](../backups-and-the-lake/)), y los respaldos propios
+del master.
 Una réplica protege de que falle una máquina del lago o su disco, y
 mantiene el lago respondiendo mientras una máquina no está. Las máquinas
 del lago y el master no deberían compartir un único punto de falla (un
@@ -339,7 +343,10 @@ mismo host físico, una fuente de energía, un switch).
   DRBD se compila en cada máquina con los paquetes de su propio repositorio.
 - No se ha probado como desempate un master cuyo nombre de host difiere de
   su nombre de máquina.
-- La copia no tiene versiones: ver [Buckets y stores](../buckets-and-stores/#el-almacén-qd-lake).
+- Durante una actualización una copia se mantiene aparte como su punto de
+  vuelta atrás: el lago tiene una sola copia conectada hasta que la
+  actualización termina ([Una copia aparte en vez del
+  volcado](../backups-and-the-lake/#una-copia-aparte-en-vez-del-volcado)).
 
 Perder a la vez el master y la máquina que tiene el lago, y toda otra
 falla: [Escenarios de falla](../failure-scenarios/).

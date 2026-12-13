@@ -36,8 +36,10 @@ cada corte).
 Una máquina del lago tiene **un** disco de datos, bajo DRBD para que se
 pueda añadir una réplica después; crece creciendo ese disco. La réplica
 guarda una copia síncrona, así que debe estar cerca del servidor del lago,
-no en otra sede. El disco del sistema de la máquina del lago guarda además
-el volcado de los datos del lago antes de cada actualización. Ver
+no en otra sede. Sin réplica, el disco del sistema de la máquina del lago
+guarda además el volcado de los datos del lago antes de cada
+actualización; con réplica, una actualización mantiene aparte la copia de
+la réplica en su lugar. Ver
 [Diseños](../lake/layouts/), [Las copias del lago](../lake/copies/) y
 [Respaldos y el lago](../lake/backups-and-the-lake/).
 
@@ -54,21 +56,25 @@ discos dimensionados juntos:
   cuarta parte más, para que quede bajo el aviso del 80 % de `qd doctor`.
   El disco de datos de cada copia es al menos igual de grande: el lago
   toma el menor.
-- **El disco del sistema** guarda la copia del rol. Antes de cada
-  actualización, `qd-node` en la máquina que tiene el lago vuelca todos
-  los datos del lago (copias incluidas) a `/var/lib/qd-node/backups` y
-  guarda ese volcado hasta que el de la siguiente actualización se lee
-  completo: el disco guarda ese volcado y el siguiente al lado. Cualquier
-  copia puede pasar a tener el lago, así que toda máquina del lago lo
-  necesita. `QD_BACKUP_DIR` en `/etc/qd-node/qd-node.env` nombra otro disco
-  para los volcados.
+- **El disco del sistema** guarda la copia del rol de un lago **sin
+  réplica**. Antes de cada actualización, `qd-node` en la máquina que tiene
+  el lago vuelca todos los datos del lago (copias incluidas) a
+  `/var/lib/qd-node/backups` y guarda ese volcado hasta que el de la
+  siguiente actualización se lee completo: el disco guarda ese volcado y
+  el siguiente al lado. `QD_BACKUP_DIR` en `/etc/qd-node/qd-node.env`
+  nombra otro disco para los volcados. Con una réplica DRBD al día, una
+  actualización mantiene aparte la copia de la réplica como su punto de
+  vuelta atrás y no vuelca el lago
+  ([Respaldos y el lago](../lake/backups-and-the-lake/#una-copia-aparte-en-vez-del-volcado));
+  solo una actualización hecha mientras la réplica está caída o atrasada
+  lo vuelca.
 
 La regla:
 
 | Disco | Al menos |
 | ----- | -------- |
 | Datos | 1,25 × (el lago + 30 días de copias) |
-| Sistema (o el disco de los volcados) | 10 GB + 2,2 × el disco de datos |
+| Sistema (o el disco de los volcados), sin réplica | 10 GB + 2,2 × el disco de datos |
 
 Por ejemplo, las máquinas de desarrollo: un lago de 0,6 GB y copias de
 unos 0,5 GB cada una, muchas (varias actualizaciones al día: 12 GB de
@@ -77,10 +83,10 @@ disco del sistema de **80 GB**.
 
 Antes de que falle: `qd doctor` avisa (`lake disk`) cuando el lago está
 lleno al 80 % (`QD_DOCTOR_LAKE_FULL_PERCENT` fija otro umbral) y (`lake
-backup room`) cuando una máquina del lago tiene menos espacio para el
-volcado del que el lago necesita (sus datos y una décima); las alertas de
+backup room`) cuando el lago se volcaría y una máquina del lago tiene
+menos espacio para el volcado del que el lago necesita (sus datos y una décima); las alertas de
 máquinas de Grafana avisan con 10 % libre en cualquier disco. Una
-actualización se niega antes de detener nada cuando la máquina que tiene
+actualización que volcaría el lago se niega antes de detener nada cuando la máquina que tiene
 el lago no tiene espacio para su volcado (`not updated: no room for a role
 backup: lake-1, which holds the lake, has … bytes free …`). Para agrandar el
 disco de datos, ve [Capacidad](../lake/capacity/#crecer-el-disco); para

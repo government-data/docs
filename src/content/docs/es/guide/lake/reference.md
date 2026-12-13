@@ -16,6 +16,11 @@ Leer la página y actuar en ella requiere `admin:ManageMachines`.
 |---|---|---|
 | **El lago principal** | Siempre | Si el adaptador del lago principal responde, y sus discos en línea y fuera de línea; **Consultar de nuevo** |
 | **Las copias del lago** | En cuanto una máquina del lago corre DRBD | Una fila por máquina del lago: **Máquina** (la primera máquina del lago o una réplica), **Papel** (_Tiene el lago_, _Guarda una copia_, _Sin DRBD en marcha_, _Entregando el lago_, _Saliendo del lago_, _Fuera del lago_, _Sin noticias desde …_), **Copia** (_Al día_, _Copiando: N %_ solo en la copia que se escribe, _Aún incompleta_, _Atrasada_, _Sin datos_, _Desconocida_), **Espacio**; acciones **Cambiar el lago** y **Quitar del lago** (también en una copia aún incompleta, con su propio aviso); **La dirección del lago** con **Guardar la dirección**; la línea del desempate; una línea que dice que un lago sobre DRBD no tiene pools; avisos (kernels sin el módulo de DRBD, sin quórum, sin responder más de tres minutos, dos copias y ningún desempate, una promoción a mano) |
+
+Cada fila de **Las copias del lago** lleva, en la API, `rollback`: el papel
+de la máquina en el punto de vuelta atrás de una actualización (`aside`
+pedida aparte, `apart` aparte, `step_down`, `take`, `rejoin` mientras el
+lago se devuelve desde ella; nada fuera de una actualización).
 | **Los pools del lago** | Lagos que no están sobre DRBD | **Pool**, **Máquinas**, **Discos por máquina**, **Estado**, **Espacio (bruto)**; **Añadir un pool**, **Comandos de unión**, **Retirar datos**, **Cancelar retirada**, **Quitar del lago** |
 | **La réplica**, **La replicación** | Lagos antiguos sin DRBD | Ver [Lagos antiguos](../older-lakes/) |
 
@@ -35,6 +40,15 @@ Bajo `/api` de la plataforma, con una sesión que tenga `admin:ManageMachines`:
 | `POST /machines/join-tokens` | Con `{role: lake, pool, nodes}`, los comandos de unión de un pool |
 | `GET /lake/replica/state` | La respuesta de la réplica antigua |
 
+El agente de actualización, con el certificado del master, bajo
+`/updater/v1` (característica `lake-rollback-point`):
+
+| Llamada | Qué hace |
+|---|---|
+| `GET /updater/v1/lake/drbd` | La parte del master en el lago DRBD, los discos de cada máquina del lago, y `rollback_point`: cómo guardaría el lago una actualización ahora (`{path: none}`, `{path: dump, why}`, `{path: replica, machine, state}`) |
+| `POST /updater/v1/lake/drbd/rollback` | `{id, action}`, `action` una de `set_aside`, `read`, `release`, `revert`: el punto de vuelta atrás de una actualización ([Una copia aparte](../backups-and-the-lake/#una-copia-aparte-en-vez-del-volcado)); responde como `rollback_point`, su `state` uno de `asked`, `apart`, `lost`, `reverting`, `reverted`, `released` |
+| `GET /updater/v1/modules/lake-rustfs/replica` | `in_sync` cuando se puede mantener aparte una copia al día (entonces el lago no se vuelca), `no_replica` si no |
+
 Rechazos que conviene conocer: `lake_drbd_primary`,
 `lake_drbd_no_peer_in_sync`, `lake_drbd_no_peer_holds`,
 `lake_drbd_not_primary`, `lake_drbd_not_active`, y al retirar una máquina
@@ -49,8 +63,9 @@ pool sigue en el lago).
 | `lake:drbd:node-removed`, `lake:drbd:node-removed-silent` | `machine/<nombre>` | Una persona quitó una máquina del lago (que respondía, o no) |
 | `lake:drbd:manual-promotion`, `lake:drbd:manual-promotion-forced` | `machine/<nombre>` | Una copia se hizo el lago a mano con `qd-node lake promote` (`--force`), auditado sin persona cuando el núcleo sabe de ello |
 | `lake:drbd:address`, `lake:drbd:address-cleared` | `lake/drbd` | La dirección del lago fijada o quitada |
+| `lake:drbd:rollback-aside`, `lake:drbd:rollback-released`, `lake:drbd:rollback-revert` | `machine/<nombre>` | Una actualización mantuvo aparte la copia de esa máquina, la dejó reconectarse, o devolvió el lago desde ella |
 | `lake:pool:decommission`, `lake:pool:decommission-canceled`, `lake:pool:removed` | `lake/pool:<nombre>` | La retirada de un pool iniciada, cancelada; el pool quitado |
-| `lake:warehouse:made`, `lake:warehouse:failed:<step>` | `lake/pool:main/<almacén>` | El almacén creado, o un paso falló |
+| `lake:warehouse:made`, `lake:warehouse:failed:<step>` | `lake/pool:main/<almacén>` | El almacén creado, o un paso falló (entre los pasos, `source_versioning` y `source_lifecycle`) |
 | `lake:store`, `lake:store-failed` | `lake/<lago>/store/<bucket>` | El store de un módulo creado (o no), para su agente |
 | `install:lake`, `install:lake-replica` | `lake/pool:main`, `lake/replica` | Las llaves root de un lago entregadas a una máquina (nunca las llaves) |
 | `lake:certificate`, `lake:gate`, `lake:unnamed` (evento `certificate_refused`) | la máquina | La revisión del lago rechazó una máquina, a quien pregunta sin ser puerta, o una petición que no nombra máquina |
@@ -62,7 +77,7 @@ pool sigue en el lago).
 |---|---|
 | `lake_pool_filling`, `lake_pool_filling_critical` | El lago usado en más del 80 % (90 %) y lleno en 30 días al ritmo de los últimos 30 días, durante una hora ([Capacidad](../capacity/#cuando-el-lago-se-llena)) |
 | `machine_silent` | Una máquina que dejó de mandar métricas, una del lago incluida |
-| `disk_low`, `disk_critical`, `disk_filling` | Los discos de cada máquina, el disco del sistema de la máquina del lago (donde van los volcados) incluido |
+| `disk_low`, `disk_critical`, `disk_filling` | Los discos de cada máquina, el disco del sistema de la máquina del lago (donde va un volcado) incluido |
 | `cut_failed` | Un corte falló, con el mensaje del motor (un error del lago entre ellos) |
 | `certificate_expiring`, `node_certificate_low` | Certificados de máquina cerca de su fin |
 
@@ -72,6 +87,9 @@ La primera acción de cada regla: [Logs y alertas](../../logs-and-alerts/).
 
 | Línea | Dice |
 |---|---|
+| **lake disk** | Qué tan lleno está el sistema de archivos del lago (WARN al 80 %, `QD_DOCTOR_LAKE_FULL_PERCENT`) |
+| **lake rollback point** | Cómo guarda el lago la próxima actualización: una copia aparte (sin volcado) o un volcado, y por qué; WARN mientras una copia está aparte |
+| **lake backup room** | Cuando el lago se volcaría: si cada máquina del lago tiene espacio para el volcado (WARN si no); _not needed_ con una copia que mantener aparte |
 | **lake backups** | Cuántas copias completas de los respaldos del master hay en el lago, la más nueva, la llave que las abre, y el bloqueo de objetos del bucket (WARN sin él) |
 | **recovery kit** | Si se escribió un kit, si sigue coincidiendo (la dirección del lago, el certificado del agente) |
 | **off-host backups** | Antes de que se apruebe una máquina del lago: los respaldos están solo en el master |
@@ -103,7 +121,7 @@ En una máquina del lago:
 | `/var/lib/qd-lake/drives/1` | El sistema de archivos del lago, montado en la máquina que tiene el lago (diseño antiguo: `/var/lib/qd-lake/drives/<n>`, uno por disco) |
 | `/var/lib/qd-node/lake-drbd/` | El estado de la herramienta (preparado, la dirección tomada, el tamaño crecido) y `promotions.log`, una línea JSON por promoción a mano |
 | `/var/lib/qd-node/machine-copies/lake-rustfs/` | La copia del certificado de la máquina del módulo del lago, con `revoked-serials` y `revoked-before` |
-| `/var/lib/qd-node/backups/lake-rustfs/<respaldo>/` | El volcado antes de la última actualización |
+| `/var/lib/qd-node/backups/lake-rustfs/<respaldo>/` | El volcado antes de la última actualización que volcó el lago |
 
 En el master:
 

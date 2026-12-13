@@ -40,25 +40,33 @@ tiene una. Al volver del proveedor:
 
 1. Si esa cuenta del proveedor ya está vinculada a una cuenta de la
    plataforma, entra con ella.
-2. Si no, la plataforma busca una cuenta con el correo que da el
-   proveedor. La vincula y entra solo si el proveedor dice que el correo
-   está verificado, o si el proveedor tiene marcado **Confiar en el correo
-   del proveedor**.
-3. Si no hay cuenta con ese correo, o el correo no está verificado, no
-   entra: la pantalla de inicio de sesión dice que no se pudo.
+2. Si no, y el proveedor dice que el correo que da está verificado (o el
+   proveedor tiene marcado **Confiar en el correo del proveedor**), la
+   plataforma busca una cuenta con ese correo, la vincula y entra.
+3. Si el correo no está verificado, no entra, la tenga una cuenta o no: la
+   pantalla de inicio de sesión dice que el proveedor no confirma el
+   correo. Si está verificado y ninguna cuenta lo tiene, dice que no hay
+   un usuario con ese correo.
 
 La cuenta encontrada tiene que poder usarse, como con contraseña:
 
 - **Bloqueada por intentos fallidos**: la persona no entra, esté la cuenta
-  vinculada o encontrada por correo, y no se vincula nada.
+  vinculada o encontrada por correo, y no se vincula nada. La pantalla
+  dice que la cuenta está bloqueada y por cuántos minutos más.
+- Una entrada con el proveedor que sale bien borra los intentos fallidos,
+  como una entrada con contraseña.
 - **Invitación aún sin activar**: la primera entrada con un proveedor que
   verifica ese mismo correo la toma: la misma cuenta, ya activa y
   vinculada al proveedor; los enlaces de activación de la invitación dejan
   de servir. Si el proveedor no verifica el correo, o da otro, la persona
-  no entra.
+  no entra: la pantalla dice que la invitación no está activada.
 
-En esos rechazos la pantalla de inicio de sesión muestra el mismo mensaje
-general que cuando no se encuentra la cuenta.
+La pantalla dice estos motivos solo a quien acaba de entrar en el
+proveedor, para una cuenta vinculada a él o un correo que el proveedor
+confirma: como el directorio, que dice por qué rechaza a alguien solo
+tras una contraseña correcta, no le cuenta a nadie más si una cuenta
+existe. Lo demás (pasaron más de 10 minutos, el token del proveedor no
+pasó la revisión) muestra el mensaje general.
 
 La persona entra con el rol, las políticas y los grupos de su cuenta en la
 plataforma; el proveedor no los cambia. Sirve para cuentas locales y para
@@ -163,21 +171,29 @@ a la cuenta, y quedan en la auditoría como **Cuenta externa vinculada** y
 
 ![La pantalla Iniciar sesión con el mensaje «No se pudo entrar con el proveedor. Si es la primera vez y tu correo allí no es el de tu usuario, entra con tu contraseña y vincula la cuenta en Configuración → Cuentas vinculadas.»](../../../../assets/guide/platform/oidc-after-fail-es.webp)
 
+![La pantalla Iniciar sesión con el mensaje de cuenta bloqueada por intentos fallidos, que pide esperar 7 minutos o restablecer la contraseña, sobre el formulario y el botón Continuar con Dex (captura en inglés)](../../../../assets/guide/platform/oidc-locked-en.webp)
+
 | Lo que ves                                                                       | Qué significa y qué hacer                                                                                                                                                                                         |
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **No se pudo entrar con el proveedor. …**, en **Iniciar sesión**                 | Casi siempre ninguna cuenta tiene ese correo, o el proveedor no lo da por verificado: la persona entra con contraseña y vincula el proveedor. También sale si se canceló en el proveedor o pasaron más de 10 minutos. |
+| **Tu cuenta está bloqueada por intentos fallidos. Espera N minutos …**, en **Iniciar sesión** | Alguien escribió mal la contraseña de la cuenta demasiadas veces. Espera los minutos que dice, o elige **¿Olvidaste tu contraseña?**: una contraseña nueva la desbloquea. Sin acceso al correo, ayuda un administrador. |
+| **No hay un usuario de Government Data con el correo de esta cuenta. …**, en **Iniciar sesión** | El proveedor confirma el correo pero ninguna cuenta lo tiene: un administrador invita a la persona, o la persona entra con su usuario y vincula la cuenta del proveedor. |
+| **El proveedor no confirma que el correo de esta cuenta sea tuyo …**, en **Iniciar sesión** | El proveedor no dice que el correo esté verificado: entra con la contraseña y vincula la cuenta del proveedor en **Cuentas vinculadas**, o, para un proveedor que solo da los correos de la empresa, un administrador marca **Confiar en el correo del proveedor**. |
+| **Tu invitación todavía no está activada y no se puede activar con esta cuenta. …**, en **Iniciar sesión** | El proveedor da otro correo que el de la invitación, o no lo confirma: activa la cuenta con el enlace de la invitación. |
+| **El proveedor no dio el acceso …**, en **Iniciar sesión**                       | Se canceló en el proveedor, o el proveedor rechazó el permiso: vuelve a intentarlo y acepta. |
+| **No se pudo entrar con el proveedor. …**, en **Iniciar sesión**                 | Cualquier otra falla: pasaron más de 10 minutos, o la respuesta del proveedor no pasó la revisión. Vuelve a intentarlo; si sigue, el registro del servidor dice por qué (abajo). |
 | **Esa cuenta ya está vinculada a otro usuario. …**, en **Mi cuenta**             | Esa cuenta del proveedor ya es de otra persona: tiene que desvincularla ella.                                                                                                                                     |
 | **No se pudo vincular la cuenta: se canceló o el proveedor no respondió. …**     | Vuelve a intentarlo; si sigue, revisa el id de cliente, el secreto y la URL de retorno.                                                                                                                           |
 | **Escribe el id del tenant de Entra ID para agregar Microsoft.**                 | Escribe el id del tenant en la casilla antes de elegir **+ Microsoft Entra ID**.                                                                                                                                  |
 | **Requerido** o **URL http(s) requerida**, bajo un campo                          | Falta el id o el secreto de cliente, o una de las URL de un proveedor activo.                                                                                                                                     |
 | **Repetido**, bajo el **Id**                                                      | Dos proveedores tienen el mismo id: cambia uno.                                                                                                                                                                   |
+| **El emisor no respondió: …**, **… respondió 404 Not Found**, **La respuesta no es un documento de descubrimiento OIDC: …** o **El emisor no publica userinfo_endpoint**, tras **Descubrir endpoints** | Revisa el emisor: es la dirección de la que cuelga su `/.well-known/openid-configuration`, alcanzable desde el servidor. Sin endpoint de userinfo, escribe los endpoints a mano. |
 | **No hay inicio de sesión con proveedores configurado. …**, en **Mi cuenta**      | Ningún proveedor está activo.                                                                                                                                                                                     |
 
 Cada entrada fallida queda una vez en el registro del servidor como una
 advertencia, _oauth sign-in failed: …_, con el proveedor (`provider`) y el
 motivo, como _no local admin is linked to this identity_ (ninguna cuenta
 con ese correo), _the provider does not vouch for this identity's email_,
-_the account is locked by failed sign-in attempts_ o _the account is an
+_the account is locked by failed sign-in attempts for N s more_ o _the account is an
 invitation that has not been activated_. El correo de la persona no
 aparece: el registro lo oculta, como todo dato personal. Cuando la persona
 cancela en el proveedor, la línea es _oauth sign-in failed: the provider

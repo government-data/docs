@@ -40,24 +40,34 @@ whoever already has one. Back from the provider:
 
 1. If that provider account is already linked to a platform account, the
    person signs in with it.
-2. If not, the platform looks for an account with the e-mail the provider
-   gives. It links it and signs in only if the provider says the e-mail is
-   verified, or if the provider has **Trust the provider’s email** ticked.
-3. If no account has that e-mail, or the e-mail is not verified, the
-   person does not get in: the sign-in page says it did not work.
+2. If not, and the provider says the e-mail it gives is verified (or the
+   provider has **Trust the provider’s email** ticked), the platform looks
+   for an account with that e-mail, links it and signs in.
+3. If the e-mail is not verified, the person does not get in, whether an
+   account has it or not: the sign-in page says the provider does not
+   confirm the e-mail. If it is verified and no account has it, the page
+   says there is no user with that e-mail.
 
 The account found must be usable, as with a password:
 
 - **Locked by failed attempts**: the person does not get in, whether the
-  account was linked or found by e-mail, and nothing is linked.
+  account was linked or found by e-mail, and nothing is linked. The page
+  says the account is locked and for how many minutes more.
+- A sign-in with the provider that goes through clears the failed
+  attempts, as a sign-in with the password does.
 - **Invitation not yet activated**: the first sign-in with a provider that
   verifies that very e-mail takes it over: the same account, now active
   and linked to the provider; the activation links in the invitation stop
   working. If the provider does not verify the e-mail, or gives another
-  one, the person does not get in.
+  one, the person does not get in: the page says the invitation is not
+  activated.
 
-In those refusals the sign-in page shows the same general message as
-when no account is found.
+The page names these reasons only to whoever has just signed in at the
+provider, for an account linked to them or an e-mail the provider
+confirms: like the directory, which says why it refuses a person only
+after a right password, it does not tell anyone else whether an account
+exists. Anything else (the sign-in took over 10 minutes, the provider's
+token did not check out) shows the general message.
 
 The person signs in with their platform account's role, policies and
 groups; the provider does not change them. It works for local accounts
@@ -159,21 +169,29 @@ as **External account linked** and **External account unlinked**.
 
 ![The Sign in page with the message «Signing in with the provider did not work. If it is your first time and your email there is not your user's, sign in with your password and link the account under Settings → Linked accounts.»](../../../assets/guide/platform/oidc-after-fail-en.webp)
 
+![The Sign in page with the message «Your account is locked after failed sign-in attempts. Wait 7 minutes and try again, or unlock it now by resetting your password with “Forgot your password?”. If you cannot, ask an administrator for help.», above the form and the Continue with Dex button](../../../assets/guide/platform/oidc-locked-en.webp)
+
 | What you see                                                                     | What it means and what to do                                                                                                                                                                         |
 | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Signing in with the provider did not work. …**, on **Sign in**                 | Almost always no account has that e-mail, or the provider does not vouch for it: the person signs in with a password and links the provider. It also shows if it was cancelled at the provider or took over 10 minutes. |
+| **Your account is locked after failed sign-in attempts. Wait N minutes …**, on **Sign in** | Someone typed the account's password wrong too many times. Wait the minutes it says, or choose **Forgot your password?**: a new password unlocks it. Without access to the mailbox, an administrator helps. |
+| **There is no Government Data user with this account's email. …**, on **Sign in** | The provider confirms the e-mail but no account has it: an administrator invites the person, or the person signs in with their user and links the provider account. |
+| **The provider does not confirm that this account's email is yours …**, on **Sign in** | The provider does not say the e-mail is verified: sign in with the password and link the provider account under **Linked accounts**, or, for a provider that only hands out the company's addresses, an administrator ticks **Trust the provider’s email**. |
+| **Your invitation is not activated yet and cannot be activated with this account. …**, on **Sign in** | The provider gives another e-mail than the invitation's, or does not confirm it: activate the account with the invitation's link. |
+| **The provider did not grant access …**, on **Sign in**                          | It was cancelled at the provider, or the provider refused the permission: try again and accept. |
+| **Signing in with the provider did not work. …**, on **Sign in**                 | Any other failure: the sign-in took over 10 minutes, or the provider's answer did not check out. Try again; if it persists, the server's log says why (below). |
 | **That account is already linked to another user. …**, on **My account**         | That provider account already belongs to someone else: they have to unlink it.                                                                                                                       |
 | **The account could not be linked: it was cancelled or the provider did not answer. …** | Try again; if it persists, check the client ID, the secret and the redirect URL.                                                                                                              |
 | **Enter the Entra ID tenant ID to add Microsoft.**                               | Type the tenant ID in the box before choosing **+ Microsoft Entra ID**.                                                                                                                              |
 | **Required** or **An http(s) URL is required** under a field                      | An active provider is missing its client ID or secret, or one of its URLs.                                                                                                                           |
 | **Already used by another provider** under the **ID**                             | Two providers have the same ID: change one.                                                                                                                                                          |
+| **The issuer did not answer: …**, **… answered 404 Not Found**, **The answer is not an OIDC discovery document: …** or **The issuer publishes no userinfo_endpoint**, after **Discover endpoints** | Check the issuer: it is the address its `/.well-known/openid-configuration` hangs from, reachable from the server. Without a userinfo endpoint, type the endpoints by hand. |
 | **No sign-in provider is configured. …**, on **My account**                      | No provider is active.                                                                                                                                                                               |
 
 Every failed sign-in lands in the server's log once, as a warning,
 _oauth sign-in failed: …_, with the provider (`provider`) and the reason,
 such as _no local admin is linked to this identity_ (no account with that
 e-mail), _the provider does not vouch for this identity's email_, _the
-account is locked by failed sign-in attempts_ or _the account is an
+account is locked by failed sign-in attempts for N s more_ or _the account is an
 invitation that has not been activated_. The person's e-mail does not
 appear: the log hides it, as all personal data. When the person cancels at
 the provider, the line is _oauth sign-in failed: the provider declined_,

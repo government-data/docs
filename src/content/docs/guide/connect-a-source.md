@@ -49,6 +49,8 @@ It **reads**, and only when asked:
 - the whole table at each cut, copied into its own store, the lake;
 - a page of records when someone opens a table's **Records**.
 
+![Quality's explorer: the sqlserver source's server with its databases DMTransaccional and DMBdAgencias, the dbo schema and its mapped tables](../../../assets/guide/quality/q-explorer-en.webp)
+
 It **never** writes, changes or deletes anything in the source. Removing a
 source or a dataset in Quality leaves the database as it was.
 

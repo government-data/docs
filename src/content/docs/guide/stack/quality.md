@@ -15,6 +15,10 @@ and their mappings, the rules and their history, schedules, cuts, the
 remediation queues and the advisors' campaigns. It shows in the apps menu
 to whoever may view its rules, at `/quality/`.
 
+![The Campaigns dialog: the campaign «Campaña inicial» as a draft, its dates and its goal](../../../../assets/guide/quality/q-campaigns-en.webp)
+
+![The Campaigns dialog, Advisors tab: people and their advisor code, with Link, and the delegations form (code, delegate, until, reason)](../../../../assets/guide/quality/q-advisors-en.webp)
+
 It **writes every SQL statement** a quality job runs. When a cut is due,
 it compiles the rules on the catalog's main line into statements for
 Trino, signs the bundle with a key of its own and records it. It never runs

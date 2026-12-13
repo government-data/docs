@@ -16,6 +16,10 @@ programaciones, los cortes, las colas de remediación y las campañas a
 asesores. Aparece en el menú de aplicaciones para quien puede ver sus
 reglas, en `/quality/`.
 
+![El diálogo Campañas: la campaña «Campaña inicial» en borrador, sus fechas y su meta](../../../../../assets/guide/quality/q-campaigns-es.webp)
+
+![El diálogo Campañas, pestaña Asesores: las personas y su código de asesor, con Vincular, y el formulario de delegaciones (código, delegado, hasta, motivo)](../../../../../assets/guide/quality/q-advisors-es.webp)
+
 **Escribe cada sentencia SQL** que ejecuta un trabajo de calidad. Cuando
 toca un corte, compila las reglas de la línea principal del catálogo en
 sentencias para Trino, firma el paquete con una llave propia y lo

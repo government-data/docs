@@ -51,6 +51,8 @@ programados.
 - una página de registros cuando alguien abre los **Registros** de una
   tabla.
 
+![El explorador de Calidad: el servidor de la fuente sqlserver con sus bases DMTransaccional y DMBdAgencias, el esquema dbo y sus tablas mapeadas](../../../../assets/guide/quality/q-explorer-es.webp)
+
 **Nunca** escribe, cambia ni borra nada en la fuente. Quitar una fuente o un
 dataset en Calidad deja la base como estaba.
 

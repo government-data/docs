@@ -49,7 +49,7 @@ discos dimensionados juntos:
 - **El disco de datos** guarda el lago y las copias de seguridad del
   núcleo. Cada corte agrega al lago, y cada copia (una al día y una antes
   de cada actualización) se copia al almacén de copias del lago, donde
-  queda **bloqueada 30 días** ([Copias de seguridad](../backups/)): nada la
+  queda **bloqueada 30 días** ([Respaldos y recuperación](../backups/)): nada la
   borra antes. Dimensiónalo para el lago más 30 días de copias, con una
   cuarta parte más, para que quede bajo el aviso del 80 % de `qd doctor`.
   El disco de datos de cada copia es al menos igual de grande: el lago

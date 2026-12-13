@@ -1,0 +1,100 @@
+---
+title: Buckets and stores
+description: Every bucket of the lake, the users that may reach each one, which buckets keep versions and for how long, the lock on the backups bucket, and how long logs and metrics are kept.
+sidebar:
+  label: Buckets and stores
+---
+
+**For** whoever reviews what the lake keeps and who can touch it. **At the
+end** you know each bucket, the lake users that may reach it, and what
+protects its objects from being overwritten or deleted.
+
+## The warehouse, `qd-lake`
+
+`qd-lake` is the installation's one **warehouse**: every Iceberg table of
+the layers bronze, silver and gold ([Apache Iceberg](../../stack/iceberg/)).
+The core asks the lake's adapter to make it once a lake machine answers
+(and again every hour, changing nothing when it is there): first the bucket,
+then its **table bucket**, RustFS's own Iceberg REST catalog for it.
+
+The catalog is not a separate service nor a database of the platform: RustFS
+keeps it inside the warehouse, in a hidden folder (`.rustfs-table/`) that an
+S3 listing of the bucket does not show and no client may write directly.
+It goes wherever the bucket's disk goes: on a DRBD lake both machines hold
+it, since the whole disk is copied ([The lake's copies](../copies/)).
+
+**Versions.** `qd-lake` keeps object versions only on an older lake with a
+replica fed by bucket replication: the step that sets that replication up
+turns versioning on and removes old versions 7 days after they are
+replaced ([Older lakes](../older-lakes/)). On a lake of one disk, with or
+without a DRBD replica, `qd-lake` is **not versioned**: an object
+overwritten or deleted is gone from the bucket. Iceberg itself never
+overwrites a data file: each write adds files and a new snapshot, and old
+snapshots are kept, so a past cut is still readable as it was.
+
+:::caution[To be confirmed]
+That `qd-lake` has no object versions on a lake of one disk (with or
+without a DRBD replica) is what the code does today: only the older bucket
+replication turns versioning on. Whether the warehouse should keep versions
+of its own on every lake is not ruled yet.
+:::
+
+## Module stores, `qd-store-<module>-<store>`
+
+A module that declares it needs storage of its own gets a **store**: a
+bucket named `qd-store-<module>-<store>` and one lake user limited to it.
+The module's update agent makes the user's keys; the core asks the lake's
+adapter to make the bucket and the user with them. Every store bucket:
+
+- keeps **versions**, and removes a version **1 day** after it was replaced
+  or deleted (lifecycle rule `qd-noncurrent`);
+- has its versioning and lifecycle set again each time the store is asked
+  for, so a rule an administrator took off comes back;
+- is reached only by its own user, whose policy covers that bucket's
+  objects alone: no other bucket, not the warehouse, no admin API.
+
+| Store bucket | Module, store | Holds | Kept |
+|---|---|---|---|
+| `qd-store-observability-logs` | `observability`, `logs` | Loki's chunks and index | 90 days (Loki's compactor deletes older) |
+| `qd-store-observability-metrics` | `observability`, `metrics` | Mimir's blocks | 395 days (`MIMIR_RETENTION` in the module's `.env`) |
+| `qd-store-core-backups` | `core`, `backups` | The master's backups, encrypted | 14 copies and 30 days by default ([Backups and recovery](../../backups/)), each version locked 30 days |
+
+### The backups bucket's lock
+
+`qd-store-core-backups` is also under **S3 Object Lock in COMPLIANCE
+mode**: every new version is kept `QD_BACKUPS_LOCK_DAYS` days (30 by
+default; 0 turns the lock off) from when it is written. RustFS refuses, to
+every principal, its root user and a console administrator included, to
+delete a locked version, to shorten its retention, to suspend the bucket's
+versioning, and to delete the bucket while it holds objects. The agent's
+own retention deletes with a delete marker; the locked versions stay until
+their date, then the 1-day expiry removes them. The lock is set again at
+every call, so a default an administrator removed comes back within a day.
+`qd doctor` shows it on its **lake backups** line.
+
+The lake's gate lets the backups bucket through without asking the core
+(a new master must read its copy back while the core is what it restores),
+with a check of its own ([Access to the lake](../access/#the-backups-path)).
+
+## The lake's users
+
+| User | Made by | May reach |
+|---|---|---|
+| RustFS's root user | The core makes its keys once per lake and hands them to each approved lake machine | Everything. Used only by the adapter to make its own admin user |
+| `qd-lake-admin` | The adapter, from the root keys (the same on every restart) | Every action in `qd-lake` and `qd-store-*`, and RustFS's admin API: what the core asks through the adapter |
+| Query engine | The adapter, with keys the query modules' agents issued | Objects and catalog of `qd-lake` only: Trino's coordinator and workers |
+| STS issuer | The adapter, with keys issued by the platform | Objects and catalog of `qd-lake`, as a ceiling: the core asks it for credentials that last minutes and are narrowed to what one job may touch |
+| A store's user | The adapter, with keys the module's agent issued | Its own store bucket only |
+| People, in the console | RustFS, at their sign-in with the core | Bucket names only, or everything for lake administrators ([Console and permissions](../console-and-permissions/)) |
+
+Handing the root keys to a lake machine is audited (`install:lake` or
+`install:lake-replica` on `lake/pool:main`); no key is ever logged or shown.
+A replica of a DRBD lake gets the same root keys as the first machine: it
+is the same lake on a copy of the same disk.
+
+## What the lake does not keep
+
+The installation's PostgreSQL databases (the core's, Quality's, the
+Orchestrator's, Analytics'), Dolt's rule catalog, the audit log and
+Monitoring's (Grafana's) database are on the master. They reach the lake only inside the
+master's encrypted backups ([Backups and the lake](../backups-and-the-lake/)).

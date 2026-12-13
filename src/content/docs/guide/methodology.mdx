@@ -1,6 +1,6 @@
 ---
 title: How quality is measured
-description: Why Quality Data measures quality the way it does, the quality cycle it follows and the quality dimensions it measures.
+description: Why Quality measures quality the way it does, the quality cycle it follows and the quality dimensions it measures.
 sidebar:
   order: 3
 ---
@@ -17,13 +17,13 @@ results to indicators](../indicators/); the exact calculations, in
 
 ## Why measure this way
 
-Quality Data rests on three ideas from the standard frameworks for data
+Quality rests on three ideas from the standard frameworks for data
 quality.
 
 - **Quality is measured against written requirements.** ISO 8000, the
   International Organization for Standardization's standard for data
   quality, says data is of good quality when it meets requirements stated
-  beforehand. In Quality Data each requirement is a **rule**: a few lines of
+  beforehand. In Quality each requirement is a **rule**: a few lines of
   text with a pattern, a severity and the sentence the person who fixes the
   record reads. A figure can always be traced back to the rules behind it,
   and **As read** says each rule in words from the same definition that
@@ -72,7 +72,7 @@ improving. More in [Reading the dashboard](../charts/).
 
 Failures go to remediation queues, one per group of a grouping field
 (an office, a region, a channel), each with a service level agreement (SLA). Data is fixed where
-it lives, in the source system: Quality Data only reads. Where many records
+it lives, in the source system: Quality only reads. Where many records
 fail for one reason, such as a capture form or a load, fixing the cause
 once is worth more than fixing records one by one. More in [Work a
 remediation queue](../work-a-queue/).
@@ -90,7 +90,7 @@ may need a stricter rule at the point of capture.
 Each rule measures one quality dimension, given by its pattern. The
 dimensions come from ISO/IEC 25012, the data quality model of ISO and the
 International Electrotechnical Commission, and from DAMA-DMBOK. Quality
-Data uses six:
+uses six:
 
 | Dimension    | The data…                               | Patterns                                            | Example on `customers`                                        |
 | ------------ | --------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------- |

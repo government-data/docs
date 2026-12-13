@@ -1,0 +1,329 @@
+---
+title: The lake's copies
+description: How the lake keeps a synchronous copy of its disk on a replica with DRBD (primary and secondary, quorum, the master as tiebreaker, automatic failover, the lake's stable name and address, fencing), and how to add a replica, switch the lake, take any machine out, promote a replica by hand, grow the disks and update kernels.
+sidebar:
+  label: Copies (DRBD)
+---
+
+import FlowDiagram from "../../../../components/FlowDiagram.astro";
+import LakeFigure from "../../../../components/LakeFigure.astro";
+import { lakeFlow } from "../../../../components/lakeFlows";
+
+**For** whoever runs the installation: you have an administrator's account
+(`admin:ManageMachines`) and, to add a machine, a shell on a new server.
+**At the end** you know how the lake's copies work, what happens when one
+machine fails, how to add a replica, switch the lake, take a machine out
+or promote a replica by hand, and what a copy does not protect.
+
+## The concepts
+
+**DRBD** is a Linux kernel module that copies a block device to other
+machines over the network. On a lake machine of the default layout
+([Layouts](../layouts/)) the one data disk is the backing disk of a DRBD
+**resource** named `qd-lake` (device `/dev/drbd0`). The lake's XFS file
+system lives on that device, not on the disk itself.
+
+- **Synchronous (protocol C).** A write is confirmed to RustFS only once it
+  is on the disk of every connected copy. A copy that was connected has
+  lost nothing when the machine holding the lake fails.
+- **Primary and secondary.** Only one machine at a time is DRBD's
+  **primary**: it **holds the lake**, mounts the file system at
+  `/var/lib/qd-lake/drives/1` and runs RustFS. The others are
+  **secondaries**: they **keep a copy**, mount nothing, and their RustFS
+  container waits, healthy, without starting. Nothing promotes a machine by
+  itself on first access (`auto-promote no`): promotion is the promoter's
+  (below).
+- **Disk states.** A copy is **Up to date** (`UpToDate`), **Copying**
+  (being synchronised, with a percent), **Not complete yet**
+  (`Inconsistent`) or **Behind** (`Outdated`: it was disconnected while the
+  lake wrote). DRBD promotes only an up-to-date disk.
+- **Node ids.** The core gives each lake machine a DRBD node id at its first
+  report: the lake's first machine 0, each replica the lowest free id from
+  1 (up to 30), the master's tiebreaker 31. The disk's metadata is made with
+  room for 7 peers (`--max-peers 7`), even on a lake alone, because DRBD
+  cannot add that room later.
+- **Port.** The lake machines and the master talk DRBD on **TCP 7789**,
+  every node to every other (a full mesh). The machines' firewalls must let
+  it through between them.
+
+## Quorum and the tiebreaker
+
+With two disks, the master joins the resource as a **diskless tiebreaker**:
+it holds no data but counts as a vote. **Quorum** is a **majority**: two
+of the three must see each other for a copy to write. A node that loses
+quorum turns every write into an I/O error at once (`on-no-quorum
+io-error`): it never writes data the others will not have.
+
+<LakeFigure kind="vote" lang="en" />
+
+| Lake machines with a disk | Tiebreaker | Quorum | Automatic failover |
+|---|---|---|---|
+| 1 | none | off (nothing to vote with) | no: there is no other copy |
+| 2 | the master | majority of 3 | yes |
+| 2 | none (the core does not know the master's address) | off | **no**: the promoter is turned off, a failure waits for a person |
+
+The master's part runs from its update agent: before each round the agent
+asks the core what the master's part is, fetches the DRBD tool and kit the
+core serves (checking their SHA-256), and leaves the arguments in
+`/var/lib/quality-data/lake-drbd`; the root units
+`qd-lake-tiebreaker.path` and `.timer` (every 10 minutes) run the tool,
+which installs DRBD on the master and brings the tiebreaker up. The address
+the lake machines reach the master at is the core's `QD_CORE_ADDRESS`, else
+the master's machine address.
+
+## Failover
+
+On every machine holding a disk, **drbd-reactor's promoter** owns
+`qd-lake`. The node that can be promoted (its disk up to date, with
+quorum) becomes primary and starts, in order, three units:
+
+1. `qd-lake-mount.service` mounts the file system (and refuses one without
+   the lake's marker file);
+2. `qd-lake-rustfs.service` restarts the lake module's RustFS container on
+   it and waits until it is healthy;
+3. `qd-lake-address.service` takes the lake's own address, if one is set.
+
+Stopping, it does the reverse. If a primary cannot be demoted cleanly, the
+promoter reboots that machine at once rather than risk two writers.
+
+<FlowDiagram {...lakeFlow("failover", "en")} />
+
+- **The machine holding the lake fails.** The other copy and the master
+  have the majority and an up-to-date disk: it takes the lake within about
+  a minute, with **no write lost**.
+- **It is cut off by the network.** Alone, it loses quorum and stops
+  writing at once; the other side takes the lake. The two sides never write
+  different data.
+- **A copy that is behind** never takes the lake: the lake then waits for
+  the machine with the newest data.
+- **The failed machine comes back.** It joins as a secondary, catches up on
+  what changed while it was away, and stays so: the lake does not move
+  back by itself.
+
+## The lake's name and address
+
+Clients never name a lake machine. Every lake machine's certificate carries
+the stable names `qd-lake` and `admin.qd-lake`; once the lake's first
+machine reports it runs DRBD, the core hands every machine and module the
+name `qd-lake` as the lake's, and resolves it:
+
+- to the lake's **own address** (a floating address) when one is set;
+- else to the address of the machine whose node reports, within the last
+  three minutes, it is primary, else to the first lake machine's (or, once
+  that one is retired, the first replica's by name).
+
+Each machine's `qd-node` writes that name into its containers' host files
+every minute; nothing is restarted. Without an own address, after a
+failover new connections reach the new primary within about a minute,
+while connections already open wait for their time limits
+([Access to the lake](../access/#when-the-lake-stops-answering)).
+
+**The lake's own address** (`10.0.0.50/24`: an unused IPv4 address of the
+lake machines' network, with its prefix) moves with the lake at once:
+
+- on **one network segment** (layer 2: on premises, VMware, libvirt) the
+  primary adds it to the interface that reaches it and announces it with
+  gratuitous ARP; the others do not answer on it;
+- on a **cloud network** (AWS, Azure, GCP) an address cannot be announced
+  that way: put on each lake machine an executable
+  `/etc/qd-node/lake-address-hook`, which is run as `hook take
+  10.0.0.50/24` and `hook release 10.0.0.50/24` and moves the address with
+  the cloud's own API (on AWS, a secondary private address reassigned to
+  the instance's network interface). When the hook exists it is used
+  instead of ARP.
+
+Because the copy is synchronous over a single address, **the lake machines
+must be close**: on one network segment for the address, with low latency
+for the writes (each write waits for the farthest copy). A replica "at
+another site" is not what this layout is for.
+
+:::caution[To be confirmed]
+The cloud hook is described here as the code runs it; no hook has been
+tested on a cloud yet.
+:::
+
+## How a disk joins
+
+The join script names the disk and writes nothing on it
+([Layouts](../layouts/#how-joining-chooses)). Once the machine is approved,
+its `qd-node` asks the core every minute for the lake's layout and applies
+it with the host tool `qd-lake-drbd`:
+
+- **The lake's first machine**: DRBD's metadata on the disk, the resource
+  up, promoted once by force (there is nothing to copy from), an XFS file
+  system labelled `qd-lake` made on it with a marker file, then back to
+  secondary. The promoter then promotes it and starts RustFS.
+- **A replica**: DRBD's metadata, the resource up, its disk **Not complete
+  yet**; it copies the whole device from the primary, then follows every
+  write.
+
+A disk is written only when it is still blank, or already holds the lake's
+DRBD metadata. The copy runs at up to 200 MB/s (at least 20 MB/s while the
+lake writes): about an hour per terabyte at best.
+
+## To add a replica
+
+1. Prepare a server with **one blank data disk**, at least as big as the
+   lake machine's, close to it (above), with TCP 7789 open between it, the
+   lake machine and the master, and with access to its own package mirror
+   for `dkms`, a compiler and the running kernel's headers.
+2. In **Settings**, **Machines**, choose **Add a machine**, role
+   **lake-replica**, and run the command it shows on the new server as
+   root.
+3. Approve the machine in **Machines**.
+
+Within a minute the replica starts copying. In **Settings**, **Lake**,
+**The lake's copies** shows it with **Copying: N %**; the lake keeps serving.
+**You should see**, once done, both machines **Up to date**, one **Holds
+the lake**, and _The master breaks ties between the copies (it holds no
+copy)._
+
+![The lake's copies while lake-1 joins again: lake-2 holds the lake and lake-1 keeps a copy, both Copying, with their percentage](../../../../assets/guide/lake/lake-sync-en.webp)
+
+![Settings, Lake, The lake's copies: lake-2 holds the lake and lake-1 keeps a copy, both Up to date, with Switch the lake and Remove from the lake, the master's tiebreak and the lake's address](../../../../assets/guide/lake/lake-copies-en.webp)
+
+## To switch the lake to the other machine
+
+For planned work on the machine holding the lake (a reboot, a kernel
+update), choose **Switch the lake** on it and confirm. It is offered only
+on the machine that holds the lake, and only while another copy is up to
+date. Within a minute its promoter steps down, RustFS stops there and starts
+on the other machine; the lake does not answer for about a minute and
+queries in flight may fail. The machine you switched away from keeps a copy
+and is free to reboot. Audited as `lake:drbd:evict` on `machine/<name>`.
+
+## To take a machine out of the lake
+
+Any lake machine can leave the lake, the first one included, as long as
+the data keeps an up-to-date copy on another machine. In **Settings**,
+**Lake**, **The lake's copies**, choose **Remove from the lake** on it and
+confirm. It is offered:
+
+- on a machine that answers, when it does not hold the lake and another
+  copy is up to date (switch the lake first if it holds it);
+- on a machine that has not answered for more than three minutes (lost or
+  cut off), only while **another machine holds the lake** with its copy up
+  to date. Its last word is not believed: a lost machine whose last word
+  was **Holds the lake** may still hold it somewhere.
+
+![The Remove from the lake confirmation for lake-1: it leaves within a minute, its copy is wiped and the lake keeps serving on the other machine; then retire it in Machines](../../../../assets/guide/lake/p2-remove-dialog-en.webp)
+
+![The lake's copies with one machine: lake-2 holds the lake, Up to date, and the notice One copy: no automatic switch until a replica joins](../../../../assets/guide/lake/lake-alone-en.webp)
+
+Within a minute a machine that answers leaves: its promoter stops, its
+resource goes down, its DRBD metadata and signatures are wiped, and its
+blocks are discarded where the disk can do it; the other nodes forget it,
+and with one disk left quorum goes off and the master's tiebreaker goes
+down. A silent machine is not there to wipe anything: it is out of the
+lake once you retire it, and its disk still holds an old copy; do not
+connect it again as it is. Then retire the machine in **Machines**. Audited
+as `lake:drbd:node-removed` (or `lake:drbd:node-removed-silent`) on
+`machine/<name>`.
+
+If the disk cannot discard, its old blocks still hold a copy of the lake's
+data: erase it before the disk serves anything else (the machine's log says
+so). A machine that still keeps a copy is not retired (409
+`lake_drbd_in_lake`): it is taken out of the lake first. Once the first
+lake machine is retired, the replica is the lake's machine; a machine
+joined later as **lake** or **lake-replica** is a new copy of it. To join a
+retired machine again, first, as root on it, stop `qd-node` and remove
+`/var/lib/qd-node` and `/etc/qd-node/token` (and wipe its disk if it left
+while silent); joining copies the whole lake anew.
+
+The refusals (409): `lake_drbd_primary` (it holds the lake),
+`lake_drbd_no_peer_in_sync` (no other copy up to date),
+`lake_drbd_no_peer_holds` (silent, and no other machine holds the lake up
+to date), `lake_drbd_not_active` (already leaving).
+
+## A machine that does not answer
+
+Each lake machine says how its copy is every minute. When one has said
+nothing for more than three minutes, **The lake's copies** shows _No word
+since …_ with its last word, its copy as _Unknown_, and the warning _has
+not answered since … (more than three minutes): what is shown of it is
+unknown_. Neither the page nor the core takes that last word for what the
+machine is now: nothing is switched, grown or taken out on it, and the
+lake's name is not pointed at it.
+
+## To promote a replica by hand
+
+When the master and the machine holding the lake are lost together, the
+replica alone has one vote of three and does not take the lake
+([above](#quorum-and-the-tiebreaker)): it cannot tell them lost from cut
+off, and taking the lake while the other still wrote would split the data
+in two (a **split brain**). Once you are sure both are gone (powered off or
+destroyed, not only unreachable from where you are), on the replica, as
+root:
+
+```console
+$ sudo qd-node lake promote
+```
+
+It works without the master. It first checks that **no other machine of
+the lake answers** (DRBD's connection, its port 7789, a ping) and that
+**the copy here is up to date**, and refuses otherwise, naming what it
+saw. It then explains the risk and asks you to type the machine's name. It
+turns quorum off on this machine only and lets the promoter take the lake:
+within about 20 seconds the disk is mounted, RustFS started and the lake's
+address on it. It records what it did in
+`/var/lib/qd-node/lake-drbd/promotions.log` and in the journal (tag
+`qd-lake-drbd`); the core audits it as `lake:drbd:manual-promotion` once it
+hears from the machine again, and **The lake's copies** warns about it.
+
+`--force` goes past its checks (it asks you to type `force <machine>`;
+audited `lake:drbd:manual-promotion-forced`): a copy that is not up to date
+makes the lake go back in time, and a machine that still held the lake
+would write apart from it. Then put the master back from the recovery kit
+([Backups and the lake](../backups-and-the-lake/)); once it answers, the
+layout is applied again and quorum is back to a majority by itself.
+
+## To set the lake's address
+
+In **Settings**, **Lake**, **The lake's copies**, type the address with its
+prefix under **The lake's address** and choose **Save the address**; empty
+clears it. The lake machines take it within a minute. Audited as
+`lake:drbd:address` or `lake:drbd:address-cleared` on `lake/drbd`. Set it
+before writing the recovery kit: the kit names the lake's address
+([Backups and the lake](../backups-and-the-lake/)).
+
+## When the disk grows
+
+Grow every lake machine's data disk (a bigger virtual disk, `lvextend`, the
+cloud console). Within a minute each machine reports its disk's new size;
+once every active copy has reported a bigger disk, the primary grows the
+DRBD device to the smallest of them and then the file system, online: no
+stop, no copy. It needs every copy connected. See
+[Capacity](../capacity/#grow-the-disk).
+
+## Kernel updates
+
+DRBD's module is built by DKMS on each lake machine and on the master for
+every kernel installed with its headers; joining installs the headers'
+package of the kernel's flavour so the system's updates bring them. If a
+kernel is installed without DRBD's module built, **The lake's copies** warns
+_has kernels with no DRBD module built_: do not reboot into it until its
+headers are installed (`apt install linux-headers-<version>`), since the
+machine would come up without its copy. Switch the lake away from a machine
+before rebooting it.
+
+## What a copy does not protect
+
+**A copy is not a backup.** A deletion, a table overwritten by mistake, a
+bad maintenance or a corrupted file reach every copy at once. What protects
+against those is the dump before every update and the master's own backups
+([Backups and the lake](../backups-and-the-lake/)). A replica protects
+against a lake machine or its disk failing, and keeps the lake answering
+while one machine is down. The lake machines and the master should not
+share one point of failure (one physical host, one power supply, one
+switch).
+
+## Limits
+
+- The lake kit is built for **Ubuntu 24.04 (amd64)**; DRBD's module is
+  compiled on each machine from its own mirror's packages.
+- A master whose host name differs from its machine name has not been
+  tested as tiebreaker.
+- The copy is not versioned: see [Buckets and stores](../buckets-and-stores/#the-warehouse-qd-lake).
+
+Losing the master and the machine holding the lake together, and every
+other failure: [Failure scenarios](../failure-scenarios/).

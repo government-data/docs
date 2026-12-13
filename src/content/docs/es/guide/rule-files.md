@@ -8,7 +8,7 @@ sidebar:
 El editor de reglas revisa un archivo de reglas mientras escribes, sin
 datos: esa revisión es el linter, y lo que encuentra, un **hallazgo**. Cada
 hallazgo tiene un código (como `QR003`), su línea y un mensaje en el idioma
-en que usas Quality Data. En los mensajes de abajo, **…** es lo que el
+en que usas Calidad. En los mensajes de abajo, **…** es lo que el
 editor completa: un campo, un valor, una cuenta.
 
 - Un **error** impide guardar y desplegar; un **aviso** no, pero

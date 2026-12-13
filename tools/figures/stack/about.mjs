@@ -12,8 +12,8 @@ export const ABOUT = {
   ],
   core: [
     a(
-      "Quality Data",
-      "The platform's core and its package: the data quality application, plus sign-in, permissions, audit, settings and the installation's machines.",
+      "The platform",
+      "The platform's core and its package: sign-in, permissions, audit, settings, the apps menu and the installation's machines; every product (Quality, Lake, Monitoring, Analytics…) is a module beside it.",
       "Every module asks one place who a person is and what they may do, and one place writes every SQL statement a job runs.",
     ),
     a(

@@ -1,6 +1,6 @@
 ---
 title: Concepts
-description: The chain Quality Data is built around, from a source to a remediation queue, with one example carried through it.
+description: The chain Quality is built around, from a source to a remediation queue, with one example carried through it.
 sidebar:
   order: 1.5
 ---
@@ -9,7 +9,7 @@ import FlowDiagram from "../../../components/FlowDiagram.astro";
 import OutcomeBars from "../../../components/OutcomeBars.astro";
 import { chain } from "../../../components/flows";
 
-Everything in Quality Data follows one chain, each step handing its output
+Everything in Quality follows one chain, each step handing its output
 to the next: **source → dataset and mapping → rules → cut → evaluation →
 results and indicators → dashboard → remediation queue**.
 
@@ -21,7 +21,7 @@ the organisation's customer database, with 12,000 records and the columns
 
 ## Source
 
-A **source** is a database the organisation already runs. Quality Data reads
+A **source** is a database the organisation already runs. Quality reads
 it and never writes to it; today it reads PostgreSQL, MySQL and SQL Server.
 A source is added under **Sources** with its server and credentials, which
 are stored sealed and never shown again; its tables then appear in the
@@ -31,7 +31,7 @@ are stored sealed and never shown again; its tables then appear in the
 
 ## Dataset and mapping
 
-A **dataset** is one table of a source as Quality Data reads it: a name, its
+A **dataset** is one table of a source as Quality reads it: a name, its
 fields and the rules that check them. Its **mapping** says how the table is
 read: which column each field reads and its type, the **record key** that
 tells one record from another, each field's **priority** (critical, high,
@@ -79,7 +79,7 @@ change, and **Test** runs a file on the latest cut before it counts.
 
 ## Cut
 
-A **cut** is the dataset's data as it was on one date. Quality Data copies
+A **cut** is the dataset's data as it was on one date. Quality copies
 the table from the source into its own store, the **lake**, so the cut can
 be measured again later without touching the source. A dataset has at most
 one cut per date, started with **Run now** under the dataset's **Cuts** or
@@ -129,8 +129,8 @@ Two fixed ideas lie under every figure:
   means 24 months before the cut's date, so measuring the October 2026 cut
   again next year gives the same result.
 
-More, such as how text is compared, in [Rule language: what Quality Data
-decides](../rule-language/#what-quality-data-decides-for-every-rule).
+More, such as how text is compared, in [Rule language: what Quality
+decides](../rule-language/#what-quality-decides-for-every-rule).
 
 ## Results and indicators
 

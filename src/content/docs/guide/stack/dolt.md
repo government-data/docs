@@ -10,7 +10,7 @@ sidebar:
 ## What it does
 
 Dolt is a SQL database with version control built in: branches, commits,
-merges and differences, as in Git, but on tables. Quality Data keeps its
+merges and differences, as in Git, but on tables. Quality keeps its
 **rules catalog** in it: every rule and every dataset's mapping.
 
 What people see in the application is Dolt's versioning:
@@ -30,12 +30,12 @@ change](../../rule-history/).
 
 ## How it talks to the rest
 
-Only Quality Data's server talks to Dolt, over Dolt's MySQL-compatible
+Only Quality's server talks to Dolt, over Dolt's MySQL-compatible
 protocol, on a network the two share with no one else. The connection uses
 TLS with a client certificate of the installation (see [Mutual
 TLS](../mtls/)) and a password. Dolt publishes no port.
 
-Other parts of the platform never read the catalog: Quality Data compiles the
+Other parts of the platform never read the catalog: Quality compiles the
 rules into SQL and hands that out.
 
 ## Where its data lives

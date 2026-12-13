@@ -120,7 +120,7 @@ Un serial que ya estaba en la lista se dice así (`already listed`) y la
 lista se sube de nuevo. Un servidor principal nuevo, devuelto desde el kit
 de recuperación de uno perdido, imprime el serial del perdido para este
 comando (ver [Respaldos y
-recuperación](../../backups/#devolver-la-instalación-a-un-maestro-nuevo)).
+recuperación](../../backups/#devolver-la-instalación-a-un-master-nuevo)).
 
 ### Versiones
 

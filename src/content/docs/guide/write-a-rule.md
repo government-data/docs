@@ -22,6 +22,8 @@ a check written once, is in the dataset's **Global rules**
 ([Share rules across fields](../share-rules/)). Only the rules on `main`,
 the approved version, are evaluated.
 
+![The Rules page of clientes_naturales: filters by pattern, dimension and severity, and each rule with its id, field, pattern, dimension, severity and when it fails, in words](../../../assets/guide/quality/q-rules-en.webp)
+
 In the **Explorer**, under **Lake**, open the dataset (**◆ customers**):
 each field lists its rules by id, and a field with none is marked **no
 rules**. The **▤** beside the dataset opens its **Rules** page: every rule

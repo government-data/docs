@@ -5,8 +5,15 @@ sidebar:
   label: Trino
 ---
 
-**Módulo:** `query-trino`. Ofrece la capacidad "consulta SQL" y necesita
-la capacidad "lago".
+**Módulos:** `engine-trino` (el coordinador, en el master) y
+`query-trino` (los workers, en máquinas propias). `engine-trino` ofrece la
+capacidad "consulta SQL" y necesita las capacidades "lago" y
+"orquestación".
+
+Trino se administra desde el [orquestador](../orchestrator/): corre su
+coordinador y su configuración, y en su web se siguen las ejecuciones que
+llegan a Trino. No tiene una pantalla para cambiar la configuración de
+Trino, sus catálogos ni sus workers.
 
 ## Qué hace
 
@@ -77,8 +84,39 @@ consulta demasiado grande para la memoria se apoya en un disco propio.
 Antes de que Trino se reinicie por una actualización, el orquestador deja
 terminar los trabajos en curso y retiene los nuevos.
 
+![El tablero Trino de Grafana: consultas, fallas por causa, memoria del clúster y por grupo de recursos, y por nodo el heap de la JVM y la memoria de consultas](../../../../../assets/guide/trino/g-trino.webp)
+
 ## Dónde quedan sus datos
 
 En ningún lugar propio: Trino no guarda datos entre consultas. Lo que
 escribe va al lago; su disco de apoyo solo tiene archivos temporales
 mientras corre una consulta.
+
+## Instalar estos módulos
+
+Una instalación nueva tiene los dos. Para agregarlos de nuevo, primero
+`engine-trino`:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add engine-trino
+$ sudo qd module add query-trino
+$ sudo systemctl start quality-data-agent
+```
+
+- **`engine-trino`**, el coordinador, en el master, con los ejecutores de
+  jobs del orquestador y el servicio de reglas. **Requiere:** el núcleo,
+  `lake` (`lake-rustfs` y una **máquina del lago aprobada**: sin ella, el
+  `add` espera hasta 10 minutos y luego se detiene; córrelo otra vez) y
+  `orchestration` (`orchestrator`). **Lo requieren:** `quality` y
+  `bi-superset` (`sql-query`), `query-trino` (`trino-cluster`).
+- **`query-trino`**, los workers. **Requiere:** el núcleo y
+  `trino-cluster` en la versión de Trino que trae `engine-trino` (hoy
+  484), exacta. **Corre en:** nada en el master; cada máquina unida con el
+  rol `trino-worker` en **Configuración**, **Máquinas** y aprobada ([Unir
+  una máquina](../../install/#unir-una-máquina)). Los workers son
+  **opcionales**: sin ninguno aprobado, el coordinador corre las consultas
+  él mismo. Quitar `query-trino` se rechaza mientras haya una máquina de
+  worker aprobada: retírala antes.
+
+Orden, rechazos y cómo quitarlo: [Módulos](../../modules/).

@@ -1,6 +1,6 @@
 ---
 title: Rule language
-description: "Reference for how a rule is written: its keys, where rules files live, what a dataset declares once, the expressions and what Quality Data decides for every rule."
+description: "Reference for how a rule is written: its keys, where rules files live, what a dataset declares once, the expressions and what Quality decides for every rule."
 sidebar:
   order: 7
 ---
@@ -31,7 +31,7 @@ language exists so that:
   developer: most rules are a pattern and two or three parameters, with no
   logic to get wrong;
 - **a rule says what it checks, not how.** `check: required` with
-  `when: Occupation = 'EMPLOYEE'` is the whole rule; Quality Data writes
+  `when: Occupation = 'EMPLOYEE'` is the whole rule; Quality writes
   the query and the explanation in words;
 - **every rule can be reviewed.** A rule is a few lines of text in a
   versioned catalog: a change is a draft, someone approves it, and the
@@ -58,7 +58,7 @@ What differs:
 
 | In SQL you would…                                | In a rule                                                                                                                      |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| Write a query: `SELECT … FROM … WHERE …`         | Write only the condition. A rule looks at **one record** of its dataset; Quality Data runs every rule of a dataset in one pass |
+| Write a query: `SELECT … FROM … WHERE …`         | Write only the condition. A rule looks at **one record** of its dataset; Quality runs every rule of a dataset in one pass |
 | Write the check itself                           | Name a **pattern** (`required`, `format`, `range`…) and its parameters; `expression` is there for what no pattern covers       |
 | `JOIN` another table                             | Declare a **reference** once and use `in: { reference: … }` or `in_reference(x, 'ref.Column')`                                 |
 | Use `CURRENT_DATE`                               | Use `:cut`, the date the data was taken                                                                                        |
@@ -66,10 +66,10 @@ What differs:
 | Treat `''` and `'  '` as values                  | They are **empty**, as `NULL` is; so is a value of only spaces, the no-break space included                                    |
 | Compare `'abc' = 'ABC '` as different            | They are equal: texts compare trimmed and case-insensitive (`case: exact` changes it per rule)                                 |
 | Match a regular expression anywhere in the value | It matches the **whole** value, and is RE2, Google's dialect (no backreferences, no lookaround)                                |
-| Spell a function as your database does           | Use the language's function (`is_empty`, `regexp_like`, `days_since`…), which Quality Data writes in the SQL it runs           |
+| Spell a function as your database does           | Use the language's function (`is_empty`, `regexp_like`, `days_since`…), which Quality writes in the SQL it runs           |
 | Write subqueries, other functions, other tables  | Not possible: the grammar is closed, and lint says where an expression leaves it (`QR002`)                                     |
 
-So a rule is not SQL you run: it is a description Quality Data turns into
+So a rule is not SQL you run: it is a description Quality turns into
 SQL. **As read**, beside the editor, shows each rule in words and, folded
 under **SQL per engine**, the SQL it becomes; you never write it by hand.
 
@@ -316,7 +316,7 @@ derived:
     END
 ```
 
-## What Quality Data decides for every rule
+## What Quality decides for every rule
 
 These are fixed: no rule can change them, except where it says so.
 

@@ -5,12 +5,12 @@ import { concept } from "../types";
 export const product = [
   concept(
     "fuente",
-    "Una base de datos que la organización ya tiene. Quality Data la lee y nunca escribe en ella.",
+    "Una base de datos que la organización ya tiene. Calidad la lee y nunca escribe en ella.",
     ["fuentes"],
   ),
   concept(
     "dataset",
-    "Una tabla de una fuente tal como Quality Data la lee: un nombre, sus campos y las reglas que los revisan.",
+    "Una tabla de una fuente tal como Calidad la lee: un nombre, sus campos y las reglas que los revisan.",
     ["datasets"],
   ),
   concept(
@@ -82,7 +82,7 @@ export const product = [
   ),
   concept(
     "lago",
-    "El almacenamiento propio de Quality Data, donde guarda los cortes que copia de las fuentes.",
+    "El almacenamiento propio de Calidad, donde guarda los cortes que copia de las fuentes.",
   ),
   concept(
     "programación",
@@ -116,7 +116,7 @@ export const product = [
   ),
   concept(
     "catálogo de reglas",
-    "Donde Quality Data guarda el mapeo y las reglas de cada dataset, con su historial y la versión aprobada, main.",
+    "Donde Calidad guarda el mapeo y las reglas de cada dataset, con su historial y la versión aprobada, main.",
   ),
   concept(
     "política",
@@ -134,7 +134,7 @@ export const product = [
   ),
   concept(
     "cuenta de servicio",
-    "Un token para que un script u otro sistema use Quality Data a nombre de su dueño; puede a lo sumo lo que puede su dueño.",
+    "Un token para que un script u otro sistema use Calidad a nombre de su dueño; puede a lo sumo lo que puede su dueño.",
     ["cuentas de servicio"],
   ),
 ];

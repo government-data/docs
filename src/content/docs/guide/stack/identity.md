@@ -23,8 +23,9 @@ The accounts are the core's. A person can sign in with:
 - an **external provider** that speaks OIDC, such as Microsoft Entra ID or
   Google, linked to an existing account.
 
-Setting these up is described in [Mail, sign-in and
-updates](../../administer-the-installation/).
+Setting these up is described in [Sign in with the company directory
+(LDAP)](../../sign-in-with-ldap/) and [Sign in with an external provider
+(OIDC)](../../sign-in-with-oidc/).
 
 ## Permissions travel with the person
 

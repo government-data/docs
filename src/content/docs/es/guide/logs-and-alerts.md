@@ -290,7 +290,7 @@ resumen de cada regla está en español y en inglés.
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `disk_low`, `disk_critical`                           | Al disco de una máquina le queda menos de 10 % (5 %) libre                                | Busca qué creció (los logs de esa máquina, su tablero **Infraestructura**); avisa a quien da soporte a la instalación antes de que llegue a 0.            |
 | `disk_filling`                                        | Un disco se llenará en menos de 24 horas al ritmo de las últimas 6                        | Como arriba, antes de que quede poco.                                                                                                                     |
-| `lake_pool_filling`, `lake_pool_filling_critical`     | El lago está usado en más de 80 % (90 %) y se llenará en menos de 30 días                 | Añade un pool al lago ([Para añadir un pool al lago](../administer-the-installation/#para-añadir-un-pool-al-lago)).                                       |
+| `lake_pool_filling`, `lake_pool_filling_critical`     | El lago está usado en más de 80 % (90 %) y se llenará en menos de 30 días                 | Crece el disco de datos de las máquinas del lago o, en el diseño antiguo, añade un pool ([Cuando el lago se llena](../lake/capacity/#cuando-el-lago-se-llena)).                                       |
 | `memory_low`, `memory_low_critical`                   | A una máquina le queda menos de 10 % (5 %) de memoria disponible                          | Mira qué contenedor la usa en **Infraestructura**; una máquina que se queda ahí necesita más memoria.                                                      |
 | `network_errors`                                      | Una interfaz de red descarta o falla paquetes                                             | Avisa a quien opera la red, con la máquina y la interfaz.                                                                                                |
 | `clock_offset`, `clock_offset_critical`, `clock_unsynchronised` | El reloj de una máquina se desvía más de 1 s (30 s) o no está sincronizado     | Corrige la sincronización de hora de la máquina (NTP): los certificados y el inicio de sesión fallan con un reloj errado.                                  |
@@ -343,15 +343,15 @@ activa.
 - **Qué se disparó y cuándo**: **Alertas**, **History** (los cambios de
   estado de cada regla), o el detalle de una regla, pestaña **Historial**.
 
-## Sin Grafana: las ejecuciones del corte en Quality Data
+## Sin Grafana: las ejecuciones del corte en Calidad
 
-Quien corre los cortes puede no tener Grafana. En Quality Data, el menú
+Quien corre los cortes puede no tener Grafana. En Calidad, el menú
 **⋯** del dataset, **Cortes…** lista cada corte; uno fallido dice en qué
 paso (**Falló al extraer**, **Falló al evaluar**…), su error y, debajo,
 **El motor dijo: …** con el mensaje de Trino, la misma `cause` de los
 logs. Ver [Si una ejecución falla](../run-cuts/#si-una-ejecución-falla).
 
-![Las ejecuciones de un dataset en Quality Data, con el mensaje del motor](../../../../assets/guide/logs/runs-dialog-es.webp)
+![Las ejecuciones de un dataset en Calidad, con el mensaje del motor](../../../../assets/guide/logs/runs-dialog-es.webp)
 
 ## Límites conocidos
 

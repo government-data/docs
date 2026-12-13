@@ -18,11 +18,11 @@ its own every day when no update made one. A backup is a folder under
 `/var/lib/quality-data/backups/`, named by its time
 (`20261210T160631637Z`); the newest 10 are kept there. It holds:
 
-- every database of the installation's PostgreSQL (the core's, Quality
-  Data's, the orchestrator's, Superset's), each dumped and read back whole,
+- every database of the installation's PostgreSQL (the core's, Quality's,
+  the Orchestrator's, Analytics'), each dumped and read back whole,
   and the roles with their passwords (`globals.sql`);
 - the volumes each module marks as critical: the core's Settings key,
-  Quality Data's catalog (Dolt), Grafana's database, the query engine's
+  Quality's catalog (Dolt), Monitoring's (Grafana's) database, the query engine's
   catalogs;
 - the files each module marks as keys, the modules' signing keys among
   them;
@@ -40,7 +40,7 @@ Left out on purpose, each module's manifest says why:
 | Superset's cache and sessions (Valkey) | Rebuilt from Trino; people sign in again. |
 | Loki's, Mimir's and Alloy's local data | Write-ahead logs: logs and metrics are in the lake. A lost master loses what was not shipped yet, about two hours at most. |
 | PostgreSQL's data folder | Its databases are in the dumps. |
-| The lake (RustFS) | It is on its own machine; see [With one lake machine](#with-one-lake-machine). |
+| The lake (RustFS) | It is on its own machine and dumped there before each update; see [Backups and the lake](../lake/backups-and-the-lake/). |
 | Trino's workers' and the query engine's spill | Working files. |
 
 The lake machines and Trino's workers keep their own pieces: they are not
@@ -49,8 +49,9 @@ in the master's backup.
 ### The joined machines' own dumps
 
 A module whose critical volume lives on a joined machine (the lake's
-data, `lake-rustfs`, unless a copy kept as [The lake's
-copies](../lake-copies/) says covers it) is dumped **on that machine**,
+data, `lake-rustfs`, on every lake machine, a DRBD replica included; only
+an [older lake](../lake/older-lakes/) whose bucket-replicated replica is in
+sync is not dumped) is dumped **on that machine**,
 never copied to the master. When the master takes a backup, the agent asks
 the core, under the backup's name, and each approved machine of the role
 does it with its `qd-node`, asking the core every minute what it has to
@@ -185,15 +186,15 @@ machine loses the lake and the copies on it, but not the master's own
 backups. If the master and the lake machine are both lost, there is no
 copy to restore from: add a target outside the installation (next
 section) where that risk matters. A lake replica
-([The lake's copies](../lake-copies/)) keeps a synchronous copy of the
+([The lake's copies](../lake/copies/)) keeps a synchronous copy of the
 lake machine's whole disk, this bucket included: with one, a lost lake
 machine loses no copy, and the agent's copies follow the lake by its
 stable name `qd-lake` to whichever machine holds it. A kit written before
 the lake moved to another machine names the old address (unless the lake
 has an address of its own): `qd doctor` asks for a new one. If the master
 and the machine holding the lake are lost together, the replica keeps the
-copies: [The lake's copies](../lake-copies/#if-the-master-and-the-lakes-machine-are-lost-together)
-says how to restore from it.
+copies: [The lake's copies](../lake/copies/#to-promote-a-replica-by-hand)
+says how to make it the lake, then restore from it.
 
 ### A target outside the installation (optional)
 
@@ -251,7 +252,7 @@ address or bucket key makes the kept one outdated.
 | `WARN lake backups: … no object lock on the bucket` | The backups bucket can be emptied by a lake administrator. | Restart the lake module (it sets the lock); see its logs. |
 | `FAIL backup key: …` | The key is missing: no copy can be made. | Restore `backup.key` from the kit (`qd backup kit import`). |
 | `WARN backups: the newest … is … h old` | No backup here lately. | `qd backup`. |
-| `WARN lake disk: 85 % full on lake-1 …` | The lake (with 30 days of locked copies) is at or over 80 % of its data disk (`QD_DOCTOR_LAKE_FULL_PERCENT` sets another threshold). | Grow every lake machine's data disk ([The lake's copies](../lake-copies/#when-the-disk-grows)). |
+| `WARN lake disk: 85 % full on lake-1 …` | The lake (with 30 days of locked copies) is at or over 80 % of its data disk (`QD_DOCTOR_LAKE_FULL_PERCENT` sets another threshold). | Grow every lake machine's data disk ([Capacity](../lake/capacity/#grow-the-disk)). |
 | `WARN lake backup room: lake-2 has … bytes free where its role backups go …` | That lake machine could not take the lake's dump before an update if it held the lake. | Grow its system disk (or the disk `QD_BACKUP_DIR` names), or free room there. |
 
 The age that warns is 36 hours.
@@ -353,7 +354,7 @@ from it, and the browsers' (people reach the domain).
 ### If the lake machine is lost too
 
 With a lake replica, restore from the replica as
-[The lake's copies](../lake-copies/#if-the-master-and-the-lakes-machine-are-lost-together)
+[The lake's copies](../lake/copies/#to-promote-a-replica-by-hand)
 says. Without one there is nothing on the lake to restore from. With a target of the
 entity (above), restore from it: install the same version, domain and
 machine name, then `qd backup remote set` (the same bucket),

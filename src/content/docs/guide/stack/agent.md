@@ -361,7 +361,8 @@ received    1 release(s): 0.1.0
 ### Modules
 
 These are refused while the agent's service runs: stop it first and
-start it again after, as in the first example.
+start it again after, as in the first example. What each module requires,
+the machines it needs and the order to add them: [Modules](../../modules/).
 
 #### `qd module add NAME`
 

@@ -19,7 +19,9 @@ snapshot on purpose.
 
 The **Iceberg REST catalog** is the service that lists the tables and
 points at their current metadata. In Government Data it is served by
-[RustFS](../rustfs/) itself, over HTTPS behind the lake's gate.
+[RustFS](../rustfs/) itself, over HTTPS behind the lake's gate, and kept
+inside the warehouse bucket in a hidden folder
+([Buckets and stores](../../lake/buckets-and-stores/)).
 
 ## The three layers
 
@@ -59,5 +61,8 @@ the access their token grants.
 
 In the lake, on RustFS: the data files, the metadata and the catalog.
 Maintenance jobs compact small files and remove superseded loads; old
-snapshots are kept, so a past cut can always be read as it was. The lake's
-replica keeps a copy of everything.
+snapshots are kept, so a past cut can always be read as it was. When the
+lake has a replica on DRBD, it holds a synchronous copy of the whole disk,
+catalog included ([The lake's copies](../../lake/copies/)); without one,
+the lake is protected by its dump before every update
+([Backups and the lake](../../lake/backups-and-the-lake/)).

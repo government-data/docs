@@ -5,8 +5,15 @@ sidebar:
   label: Trino
 ---
 
-**Module:** `query-trino`. It provides the capability "SQL query" and
-needs the capability "lake".
+**Modules:** `engine-trino` (the coordinator, on the master) and
+`query-trino` (the workers, on machines of their own). `engine-trino`
+provides the capability "SQL query" and needs the capabilities "lake" and
+"orchestration".
+
+Trino is administered from the [orchestrator](../orchestrator/): it runs
+its coordinator and its configuration, and its web follows the runs that
+reach Trino. It has no screen to change Trino's settings, catalogs or
+workers.
 
 ## What it does
 
@@ -74,8 +81,38 @@ the other, and a query too big for the memory spills to a disk of its own.
 Before Trino restarts for an update, the orchestrator lets the running
 jobs finish and holds new ones.
 
+![Grafana's Trino dashboard (Spanish only): queries, failures by cause, cluster and resource-group memory, and per node the JVM heap and query memory](../../../../assets/guide/trino/g-trino.webp)
+
 ## Where its data lives
 
 Nowhere of its own: Trino keeps no data between queries. What it writes
 goes to the lake; its spill disk holds temporary files only while a query
 runs.
+
+## Install these modules
+
+A new installation has both. To add them again, `engine-trino` first:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add engine-trino
+$ sudo qd module add query-trino
+$ sudo systemctl start quality-data-agent
+```
+
+- **`engine-trino`**, the coordinator, on the master, with the
+  orchestrator's job runners and the rules service. **Requires:** the
+  core, `lake` (`lake-rustfs` and an **approved lake machine**: without
+  one, the `add` waits up to 10 minutes, then stops; run it again) and
+  `orchestration` (`orchestrator`). **Required by:** `quality` and
+  `bi-superset` (`sql-query`), `query-trino` (`trino-cluster`).
+- **`query-trino`**, the workers. **Requires:** the core and
+  `trino-cluster` at the Trino release `engine-trino` ships (484 today),
+  exactly. **Runs on:** nothing on the master; each machine joined with
+  the role `trino-worker` in **Settings**, **Machines** and approved
+  ([Joining a machine](../../install/#joining-a-machine)). The workers are
+  **optional**: with none approved, the coordinator runs the queries
+  itself. Removing `query-trino` is refused while a worker machine is
+  approved: retire it first.
+
+Order, refusals and removal: [Modules](../../modules/).

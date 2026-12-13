@@ -5,7 +5,7 @@ sidebar:
   order: 11
 ---
 
-Every figure Quality Data shows rests on a few assumptions. Knowing them
+Every figure Quality shows rests on a few assumptions. Knowing them
 tells you how far a figure can be trusted and what it cannot say.
 
 ## What the method assumes

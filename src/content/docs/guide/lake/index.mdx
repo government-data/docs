@@ -1,0 +1,123 @@
+---
+title: The lake
+description: What the installation's lake is, what it holds, who reads and writes it, and how its machines, its gate, Trino and the core fit together.
+sidebar:
+  label: Overview
+---
+
+import LakeFigure from "../../../../components/LakeFigure.astro";
+
+**For** whoever runs the installation or reviews it technically. **At the
+end** you know what the lake holds, which machines take part in it, how a
+request reaches it, and where each concept is explained in this section.
+
+## What the lake is
+
+The lake is the installation's object storage: one service,
+[RustFS](../stack/rustfs/), speaking the S3 protocol and the Iceberg REST
+catalog, on a machine of its own joined with the role **lake**. RustFS runs
+on one machine at a time; that machine is the one that **holds the lake**.
+Clients never write to a disk directly: they go through the **gate** of the
+lake machine, which lets in only machines of the installation
+([Access to the lake](./access/)).
+
+The module that provides it is `lake-rustfs`. Its three services run on
+every lake machine: RustFS, the gate (a Traefik) and the **lake adapter**,
+the small service through which the core makes buckets and users, reads the
+lake's health and manages its pools ([Reference](./reference/)).
+
+## What it holds
+
+| Bucket | What is in it | Written by |
+|---|---|---|
+| `qd-lake` | The installation's warehouse: every Iceberg table, in the layers bronze (data as copied from the sources), silver (data as mapped) and gold (the quality results), and their catalog | Trino, for the jobs |
+| `qd-store-observability-logs` | Loki's logs, 90 days | Loki, on the master |
+| `qd-store-observability-metrics` | Mimir's metrics, 395 days | Mimir, on the master |
+| `qd-store-core-backups` | The master's backups, encrypted, under a lock nobody can shorten | The master's update agent |
+
+Each bucket, its users, its versions and its retention are in [Buckets
+and stores](./buckets-and-stores/). The lake does **not** hold the
+installation's PostgreSQL databases, Dolt's rule catalog, nor the audit
+log: those live on the master and go into its backups
+([Backups and recovery](../backups/)).
+
+## Who reads and writes it
+
+- **Trino**, the query engine: its coordinator on the master and its
+  workers on their own machines read and write the tables, each through a
+  **lake proxy** beside it that presents the machine's certificate.
+- **Loki and Mimir**, on the master, keep their data in their own buckets.
+- **The update agent**, on the master, copies each backup into the backups
+  bucket.
+- **The core** never reads data: it asks the adapter to make the warehouse,
+  the stores and their users, reads the lake's state for **Settings**,
+  **Lake**, and answers the gate whether a machine may pass.
+- **People** only through the lake console, and there only see bucket
+  names unless they administer the lake
+  ([Console and permissions](./console-and-permissions/)). Data is read
+  through Trino, which filters it per dataset and person.
+
+## The machines and the paths
+
+<LakeFigure kind="topology" lang="en" />
+
+- The lake machine's gate listens on port 443. Every client presents a
+  certificate signed by the installation's CA. For every request but the
+  backups path, the gate asks the core's **lake check** on the master
+  ([Access to the lake](./access/)).
+- RustFS listens on port 9000 on the machine's loopback only, unless the
+  lake is the older layout with pools, whose machines talk to each other on
+  it ([Layouts](./layouts/)).
+- The name clients use is `qd-lake` when the lake's disk is under DRBD (the
+  default): it follows whichever machine holds the lake
+  ([The lake's copies](./copies/)).
+
+## How it is laid out
+
+A lake starts on **one machine with one data disk**. A second machine, a
+**replica**, can be added later: it keeps a synchronous copy of the disk
+and takes the lake if the first fails. The disk grows in place when it
+needs room. An older layout of several drives per machine, grown by
+**pools**, is still served. The three layouts, and how a machine ends up in
+one, are in [Layouts](./layouts/).
+
+## Install this module
+
+The lake is the module `lake-rustfs`. A new installation has it already.
+To add it again:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add lake-rustfs
+$ sudo systemctl start quality-data-agent
+```
+
+- **Requires:** the core only.
+- **Runs on:** nothing on the master. Its services start on a machine
+  joined with the role `lake` (one blank data disk) and approved in
+  **Settings**, **Machines** ([Joining a machine](../install/#joining-a-machine));
+  a second machine with the role `lake-replica` is optional
+  ([The lake's copies](./copies/)).
+- **Required by:** `engine-trino` (Trino) and `observability`
+  (Monitoring), and through Trino, Quality and Analytics. Those two wait
+  for an approved lake machine when they are added. The agent also keeps
+  the master's backup copies in the lake.
+- Removing it is refused while those modules are installed or a lake
+  machine is approved.
+
+Order, refusals and removal: [Modules](../modules/).
+
+## In this section
+
+| Page | What it explains |
+|---|---|
+| [Layouts](./layouts/) | One disk, one disk with a replica, several drives with pools; how joining chooses |
+| [Buckets and stores](./buckets-and-stores/) | Every bucket, its users, versions, locks and retention |
+| [Access to the lake](./access/) | The gate, the core's check, certificates and their renewal, Trino's proxies and time limits |
+| [Console and permissions](./console-and-permissions/) | Who may open the lake console and what they see |
+| [The lake's copies](./copies/) | The DRBD replica: quorum, tiebreaker, failover, switch, removal |
+| [Capacity](./capacity/) | Growing the disk, pools in the older layout, the filling alert |
+| [Backups and the lake](./backups-and-the-lake/) | The dump before each update, and the master's copies kept in the lake |
+| [Failure scenarios](./failure-scenarios/) | What happens and what to do, case by case |
+| [Reference](./reference/) | Settings, audit actions, alerts, `qd doctor`, ports, files, units |
+| [Older lakes](./older-lakes/) | Bucket replication between two lakes, for lakes not on DRBD |

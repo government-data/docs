@@ -1,0 +1,51 @@
+---
+title: Cuando el lago falla
+description: Una guía de guardia para las fallas del lago, caso por caso (una máquina del lago perdida con o sin réplica, una partición de red, una copia atrasada, el master perdido, el master y quien tiene el lago perdidos a la vez, un disco lleno, una renovación de certificado, un kernel sin DRBD, Trino contra un lago muerto), con qué pasa, qué ves y qué hacer.
+sidebar:
+  label: Escenarios de falla
+---
+
+**Para** quien está de guardia en la instalación. **Al final** puedes
+saber por lo que ves en qué caso estás y qué hacer.
+
+Los conceptos detrás de cada caso están en sus propias páginas:
+[las copias del lago](../copies/), [el acceso](../access/),
+[respaldos y el lago](../backups-and-the-lake/).
+
+## Dónde mirar
+
+- **Configuración**, **Lago**: _El lago principal_ (si responde, discos en
+  línea y fuera de línea) y, en un lago DRBD, _Las copias del lago_ (el
+  papel de cada máquina, su copia, su espacio y los avisos).
+- **Configuración**, **Máquinas**: el estado de cada máquina y cuándo se
+  supo de ella por última vez.
+- Las alertas, en Monitorización y por correo ([Logs y alertas](../../logs-and-alerts/)):
+  `machine_silent`, `cut_failed`, `lake_pool_filling`, `disk_low`.
+- El registro de auditoría: `certificate_refused` con `lake:certificate`
+  nombra una máquina que el lago rechazó.
+- En una máquina del lago, como root: `drbdadm status qd-lake`,
+  `journalctl -u qd-node`, `docker ps` del proyecto `lake-rustfs`.
+
+## Caso por caso
+
+| Caso | Qué pasa | Qué ves | Qué hacer |
+|---|---|---|---|
+| **Se pierde una máquina del lago, sin réplica** | RustFS no está: toda consulta que lee o escribe el lago falla en cerca de un minuto, los gráficos de Análisis fallan, Loki y Mimir guardan en sus logs locales lo que no pueden subir, los respaldos del master no se copian | `machine_silent`; `cut_failed` para cada corte; _No se pudo llegar al lago principal_ | Devuelve la máquina: su disco tiene el lago. Si se pierde su disco de datos, se pierden los datos del lago: los volcados antes de las actualizaciones están en la misma máquina. Consulta a quien da soporte a la instalación; los cortes pueden correrse otra vez desde las fuentes, los cortes anteriores no |
+| **Se pierde la máquina que tiene el lago, con réplica** | La réplica, al día y con el voto del master, toma el lago en cerca de un minuto, sin perder escrituras; las consultas en curso fallan | La réplica **Tiene el lago**; la máquina perdida _Sin noticias desde …_, su copia _Desconocida_ | Nada urgente. Devuelve la máquina: vuelve a entrar como copia y se pone al día. Si se perdió para siempre, quítala del lago (se ofrece en cuanto otra máquina tiene el lago) y retírala; luego añade una réplica nueva ([Las copias del lago](../copies/#para-quitar-una-máquina-del-lago)) |
+| **Una partición de red** | Una máquina del lago que no ve ni la otra copia ni el master pierde el quórum y deja de escribir (sus escrituras fallan); el lado con dos votos conserva o toma el lago | _no tiene quórum_ en esa máquina | Arregla la red. La máquina aislada vuelve a entrar como copia y se pone al día; nunca escribió nada que les falte a las otras |
+| **La copia que queda está atrasada** | La máquina que tenía el lago falló mientras la otra copia estaba desconectada o aún copiando: esa copia nunca se promueve; el lago espera | La copia muestra **Atrasada** o **Copiando**; nada **Tiene el lago** | Devuelve la máquina que tuvo el lago por última vez: tiene los datos más nuevos. Forzar a la copia atrasada a tomar el lago (`qd-node lake promote --force`) pierde lo que le faltó: solo si esa máquina se perdió para siempre |
+| **Dos copias y ningún desempate** | El núcleo no conoce la dirección del master: el quórum y el promotor están apagados; una falla no se toma de forma automática | _Dos copias y ningún master que desempate_ | Avisa a quien da soporte a la instalación (`QD_CORE_ADDRESS`). Mientras tanto, cambia el lago a mano si falla quien lo tiene |
+| **Se pierde el master, el lago está intacto** | La puerta no puede preguntar al núcleo, así que al lago no llega nada salvo el camino de los respaldos; con réplica, las dos máquinas del lago siguen teniendo quórum | Toda la plataforma está caída | Devuelve el master desde el kit de recuperación ([Respaldos y recuperación](../../backups/#devolver-la-instalación-a-un-master-nuevo)); las máquinas del lago se dejan como están |
+| **Se pierden a la vez el master y la máquina que tiene el lago, con réplica** | La réplica no ve ni la otra copia ni el master: tiene un voto de tres, no distingue si se perdieron o si se cortó la red, y no toma el lago | La réplica está arriba, nada tiene el lago | Cuando estés seguro de que ambos se perdieron (apagados o destruidos, no solo inalcanzables), en la réplica `sudo qd-node lake promote` ([Las copias del lago](../copies/#para-promover-una-réplica-a-mano)): en unos 20 segundos tiene el lago. Luego devuelve el master desde el kit; en cuanto responde, el diseño se aplica de nuevo y el quórum vuelve a ser de mayoría |
+| **Se pierden a la vez el master y la máquina del lago, sin réplica** | Se pierden la instalación y sus copias | Nada responde | Restaura desde un destino fuera de la instalación, si se añadió uno ([Respaldos y recuperación](../../backups/#si-también-se-pierde-la-máquina-del-lago)) |
+| **El disco del lago está lleno** | RustFS rechaza escrituras: los cortes fallan; las lecturas siguen funcionando | Primero `lake_pool_filling`, luego `cut_failed` | Crece el disco de cada máquina del lago, o añade un pool en el diseño antiguo ([Capacidad](../capacity/)) |
+| **Al disco del sistema de la máquina del lago le falta espacio para el volcado** | La actualización se niega antes de que el master drene o detenga nada; sin cambios (una máquina a la que le falta después, en el volcado mismo, la hace fallar igual) | Antes, `lake backup room` de `qd doctor`; el resultado de la actualización: _not updated: no room for a role backup: …_ (o, en el volcado, _not enough free space for the dump_) | Libera espacio en el disco del sistema de la máquina del lago, o agrándalo a 10 GB + 2,2 × su disco de datos ([Respaldos y el lago](../backups-and-the-lake/#espacio-para-el-volcado)) |
+| **Se renueva un certificado** | Normal, cada 8 horas: el certificado anterior sigue pasando 10 minutos mientras la puerta y los proxies cargan el nuevo | Nada; si una recarga sigue fallando, el contenedor se reinicia solo tras 10 intentos | Si sigue llegando `certificate_refused` con `lake:certificate` para una máquina, mira la salud y los logs de su proxy del lago o de su puerta ([Acceso](../access/#renovación-de-certificados)) |
+| **Un kernel sin el módulo de DRBD** | Una máquina del lago que arranca con él sube sin DRBD: sin copia allí; si tenía el lago, la réplica lo toma (o, sola, el lago se detiene) | _tiene kernels sin módulo DRBD compilado_ antes del reinicio | Instala los headers de ese kernel para que DKMS compile el módulo (`apt install linux-headers-<versión>`), y reinicia otra vez; cambia el lago antes de reiniciar a quien lo tiene |
+| **Trino contra un lago muerto** | Sus llamadas al catálogo fallan tras 60 segundos sin respuesta, sus lecturas de archivos tras 30 segundos y 3 reintentos | `cut_failed` con _El motor dijo:_ un error del lago | Arregla el lago; corre el corte otra vez a mano o espera su programación ([Acceso](../access/#cuando-el-lago-deja-de-responder)) |
+
+:::caution[Por validar]
+Tras un cambio automático la consola del lago puede no abrir hasta que el
+lago vuelva a su primera máquina ([Consola y permisos](../console-and-permissions/)).
+Leído del código, no probado.
+:::

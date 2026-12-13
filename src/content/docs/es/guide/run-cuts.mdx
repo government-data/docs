@@ -19,7 +19,7 @@ todos los cortes que siguen.
 ## Qué es un corte
 
 Un **corte** son los datos de un dataset tal como estaban en una fecha.
-Quality Data copia la tabla de la fuente a su propio almacenamiento, el
+Calidad copia la tabla de la fuente a su propio almacenamiento, el
 lago, y evalúa esa copia con las reglas que hay en `main` en ese momento. Un
 dataset tiene a lo sumo un corte por fecha.
 
@@ -76,6 +76,8 @@ no se puede volver a ejecutar.
 5. Deja marcada **Habilitada**. La línea junto a los botones dice la
    programación en palabras; revísala y elige **Guardar**.
 
+![El diálogo de ejecución de clientes_naturales, pestaña Programaciones: cada lunes a las 05:00 y la próxima vez que corre](../../../../assets/guide/quality/q-schedules-es.webp)
+
 **Deberías ver** la programación en **Programaciones**, descrita en
 palabras, con _próxima_ y la fecha y hora en que se dispara la próxima vez.
 Un corte programado lleva la fecha del día en que se dispara, en la zona
@@ -109,6 +111,8 @@ vez evaluado, sus registros:
 - **Evaluado:** listo. Sus resultados están en el **Dashboard** del dataset.
 - **Falló:** ver la sección siguiente.
 
+![El diálogo de ejecución de clientes_naturales, pestaña Cortes: Ejecutar ahora y el corte del 2026-12-11, evaluado, con 394.619 registros](../../../../assets/guide/quality/q-cuts-es.webp)
+
 La lista no se actualiza sola: recarga la página y vuelve a abrir
 **Cortes** para ver avanzar el corte. El último resultado de una
 programación aparece a su lado: **Encolado**, **Reemplazado**, **Bloqueado**
@@ -120,7 +124,7 @@ Un corte que falla muestra **Falló** y, a su lado, **Falló al extraer** o
 **Falló al evaluar**, seguido de un motivo técnico corto, en inglés, que
 nombra el paso en que se detuvo. Cuando el motor rechazó una sentencia,
 sigue **El motor dijo: …** con su mensaje: puede citar un valor de los
-datos. Antes de fallar, Quality Data reintenta el paso por su cuenta, tres
+datos. Antes de fallar, Calidad reintenta el paso por su cuenta, tres
 veces en total.
 
 - **Falló al extraer:** no se pudo copiar la tabla de la fuente. Revisa la

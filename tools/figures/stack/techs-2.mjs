@@ -45,7 +45,7 @@ export const TECHS_2 = [
   },
   {
     id: "superset",
-    name: "Apache Superset · the indicators",
+    name: "Apache Superset · Analytics",
     short: "Superset",
     note: "the dashboards of the quality indicators, read from gold through Trino",
     parts: [
@@ -80,7 +80,7 @@ export const TECHS_2 = [
   },
   {
     id: "grafana",
-    name: "Grafana · operations",
+    name: "Grafana · Monitoring",
     short: "Grafana",
     note: "dashboards and alerts for whoever runs the installation (being built)",
     parts: [

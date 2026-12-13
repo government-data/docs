@@ -34,8 +34,8 @@ export const TECHS_1 = [
   },
   {
     id: "core",
-    name: "Quality Data · the platform core",
-    short: "Quality Data",
+    name: "The platform · its core",
+    short: "Platform",
     note: "the core every module needs: its server in Rust and its web app in SolidJS",
     parts: [
       pt(

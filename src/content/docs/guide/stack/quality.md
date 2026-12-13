@@ -1,8 +1,8 @@
 ---
-title: Quality Data
+title: Quality
 description: The data quality module, written in Rust with a SolidJS web app, that owns the quality objects, compiles every quality job and keeps the rules catalog.
 sidebar:
-  label: Quality Data
+  label: Quality
 ---
 
 **Module:** `quality`. It requires the [core](../core/), a SQL query
@@ -10,10 +10,14 @@ engine ([Trino](../trino/)) and the [orchestrator](../orchestrator/).
 
 ## What it does
 
-Quality Data owns the business objects of data quality: sources, datasets
+Quality owns the business objects of data quality: sources, datasets
 and their mappings, the rules and their history, schedules, cuts, the
 remediation queues and the advisors' campaigns. It shows in the apps menu
 to whoever may view its rules, at `/quality/`.
+
+![The Campaigns dialog: the campaign «Campaña inicial» as a draft, its dates and its goal](../../../../assets/guide/quality/q-campaigns-en.webp)
+
+![The Campaigns dialog, Advisors tab: people and their advisor code, with Link, and the delegations form (code, delegate, until, reason)](../../../../assets/guide/quality/q-advisors-en.webp)
 
 It **writes every SQL statement** a quality job runs. When a cut is due,
 it compiles the rules on the catalog's main line into statements for
@@ -50,3 +54,27 @@ the signature and send the statements to Trino.
   that signs the bundles, and Dolt's passwords, as files beside the module.
 
 All three are backed up, and the backup checked, before every update.
+
+## Install this module
+
+A new installation has it already. To add it again:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add quality
+$ sudo systemctl start quality-data-agent
+```
+
+- **Requires:** the core, `sql-query` (from `engine-trino`, Trino) and
+  `orchestration` (from `orchestrator`); through `engine-trino`, the lake
+  and an approved lake machine. Campaigns also need mail set in
+  **Settings**, **Mail** (Quality sends through the core: no manifest
+  setting, no SMTP secret of its own).
+- **Runs on:** the master only (its server and Dolt).
+- **Provides:** `quality-results`: the tables it writes to the lake and
+  its actions (`quality:ViewResults` and the advisors' ones).
+- **Required by:** Analytics (`bi-superset`), through `quality-results`:
+  it is installed after Quality, `qd module add bi-superset` is refused
+  without it, and Quality cannot be removed while Analytics is installed.
+
+Order, refusals and removal: [Modules](../../modules/).

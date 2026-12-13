@@ -106,7 +106,7 @@ dice lo que querías.
 
 `format` toma tu propio `pattern`, una expresión regular que debe
 coincidir con el valor **completo** (aquí, diez dígitos), o un formato con
-nombre (`named`) que mantiene Quality Data, como `email`.
+nombre (`named`) que mantiene Calidad, como `email`.
 
 Fíjate qué pasa con un celular vacío: `MOB-01` falla y `MOB-02` **no
 aplica**. Toda regla da uno de tres resultados para un registro: falla,
@@ -301,7 +301,7 @@ y en [Llevar un cambio a main](../rules-to-main/). Las reglas que están en
 ## Siguiente
 
 - [Lenguaje de reglas](../rule-language/): cada clave, las expresiones y
-  sus funciones, y lo que Quality Data decide para toda regla.
+  sus funciones, y lo que Calidad decide para toda regla.
 - [Patrones de reglas](../rule-patterns/): los catorce patrones, uno por
   uno.
 - [Hallazgos del linter](../rule-files/): cada mensaje del revisor del

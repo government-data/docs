@@ -7,7 +7,7 @@ sidebar:
 
 **For** whoever supports an installation and puts it on the organisation's
 server. The installer sets up the platform's core and the agent, which
-then installs every module of the version, Quality Data among them. **At
+then installs every module of the version, Quality among them. **At
 the end** the platform runs on the server and its first administrator has
 a link to choose their password.
 
@@ -17,20 +17,27 @@ a link to choose their password.
 
 An installation runs on several Linux machines: the main server, where
 the installer runs, and the machines that join it afterwards from
-**Settings**, **Execution**. The sizes are proposed starting points for a
+**Settings**, **Machines**. The sizes are proposed starting points for a
 first installation, not measurements: size the lake from the data it will
 copy from the sources.
 
 | Machine | How many | Disk | CPU | RAM | Reached by people |
 | ------- | -------- | ---- | --- | --- | ----------------- |
 | Main server | 1 | 500 GB SSD | 8 vCPU | 32 GB | Yes, on 443 (HTTPS) |
-| Lake server | 1 | One data disk (4 TB) and a system disk sized for it, see [The lake machines' disks](#the-lake-machines-disks) | 4 vCPU | 16 GB | No |
+| Lake server | 1 | System disk, plus **one** blank data disk for the lake; both sized as in [The lake machines' disks](#the-lake-machines-disks) | 4 vCPU | 16 GB | No |
 | Trino worker | 1 to start; more for big data | 100 GB SSD | 8 vCPU | 16 GB | No |
-| Lake replica (optional) | 1, at another site | As the lake server, both disks | 2 vCPU | 8 GB | No |
+| Lake replica (optional) | 1, close to the lake server (same network segment) | As the lake server, both disks: one data disk at least as big | 2 vCPU | 8 GB | No |
 
 What fills each one first: the main server's memory (it holds the most
 services at once), the worker's memory (a query runs in it and spills to
 its disk past it) and the lake's disk (it grows with every cut).
+
+A lake machine has **one** data disk, kept under DRBD so a replica can be
+added later; it grows by growing that disk. The replica keeps a
+synchronous copy, so it must be close to the lake server, not at another
+site. The lake machine's system disk also holds the dump of the lake's
+data before every update. See [Layouts](../lake/layouts/), [The lake's copies](../lake/copies/)
+and [Backups and the lake](../lake/backups-and-the-lake/).
 
 ### The lake machines' disks
 
@@ -70,9 +77,13 @@ needs (its data and a tenth); Grafana's machines alerts warn at 10 % free
 on any disk. An update refuses before it stops anything when the machine
 holding the lake has no room for its dump (`not updated: no room for a
 role backup: lake-1, which holds the lake, has … bytes free …`). To grow
-the data disk, see [The lake's copies](../lake-copies/#when-the-disk-grows);
-to grow the system disk, grow the virtual disk, then `growpart` and
-`resize2fs` (or your file system's tool) on the machine.
+the data disk, see [Capacity](../lake/capacity/#grow-the-disk); to grow the
+system disk, grow the virtual disk, then `growpart` and `resize2fs` (or
+your file system's tool) on the machine.
+
+:::caution[To be confirmed]
+The lake machines run the lake's DRBD kit built for Ubuntu 24.04 (amd64).
+:::
 
 ### Software, on every machine
 
@@ -294,7 +305,7 @@ sh qd-join.sh --url 'https://datos.example.org' --internal-url 'https://qd-maste
 | `--token TOKEN` | The one-time join token; it is never printed. Required. |
 | `--name NAME` | The machine's name; by default its host name, in lower case. |
 | `--pin sha256//PIN` | Pin the public address's key, instead of trusting the system's roots. |
-| `--disks auto\|none\|DEVICE[,DEVICE…]` | For a lake role (`lake`, `lake-replica`) only, the machine's data disk: `auto` (the default for those roles) takes its only blank whole disk (with several blank disks, each becomes a drive of the older layout, with no replica possible), `none` takes none, or name it. A disk that holds anything is never formatted. See [The lake's copies](../lake-copies/). |
+| `--disks auto\|none\|DEVICE[,DEVICE…]` | For a lake role (`lake`, `lake-replica`) only, the machine's data disk: `auto` (the default for those roles) takes its only blank whole disk (with several blank disks, each becomes a drive of the older layout, with no replica possible), `none` takes none, or name it. A disk that holds anything is never formatted. See [Layouts](../lake/layouts/#how-joining-chooses). |
 
 It installs `qd-node`, the machine's agent, as the `qd-node` service; the
 machine then waits for a person to approve it in **Settings**, **Machines**.

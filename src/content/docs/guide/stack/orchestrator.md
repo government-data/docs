@@ -29,6 +29,13 @@ The orchestrator also runs and manages [Trino](../trino/)'s
 Trino may restart. Trino's workers, which do the heavy query work, run on
 machines of their own.
 
+That is why [Trino](../trino/), the query engine, is administered from the
+orchestrator: its module carries the coordinator's configuration (each
+query's memory and the resource groups that keep jobs apart from
+dashboards) and its web shows the tasks of engine Trino, each run with its
+**Log**, which names the query in Trino and, when it failed, what Trino
+said.
+
 ## Its web
 
 The orchestrator has a web of its own, at `/orchestrator/`, opened from

@@ -8,6 +8,11 @@ sidebar:
 **Módulo:** `query-trino`. Ofrece la capacidad "consulta SQL" y necesita
 la capacidad "lago".
 
+Trino se administra desde el [orquestador](../orchestrator/): corre su
+coordinador y su configuración, y en su web se siguen las ejecuciones que
+llegan a Trino. No tiene una pantalla para cambiar la configuración de
+Trino, sus catálogos ni sus workers.
+
 ## Qué hace
 
 Trino es un motor de consultas SQL distribuido. En Government Data es **el

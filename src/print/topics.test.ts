@@ -20,7 +20,10 @@ const sidebar: SidebarEntry[] = [
     link("Conceptos", "/docs/es/guide/concepts/"),
   ]),
   group("Vacío", [link("Fuera", "https://example.org/")]),
-  group("Trino", [link("Trino", "/docs/es/guide/stack/trino/")]),
+  group("Orquestador", [
+    link("Orquestador", "/docs/es/guide/stack/orchestrator/"),
+    group("Trino", [link("Trino", "/docs/es/guide/stack/trino/")]),
+  ]),
   link("Descargar PDF", "/docs/es/print/"),
 ];
 
@@ -29,13 +32,15 @@ describe("the topics", () => {
     expect(topicsOf(sidebar, "/docs/")).toEqual([
       { label: "Plataforma", href: "/docs/es/guide/platform/", index: 0 },
       { label: "Calidad", href: "/docs/es/guide/methodology/", index: 1 },
-      { label: "Trino", href: "/docs/es/guide/stack/trino/", index: 3 },
+      { label: "Orquestador", href: "/docs/es/guide/stack/orchestrator/", index: 3 },
     ]);
   });
 
   it("give a page the group that holds it, at any depth", () => {
     expect(topicOf(sidebar, ["es/guide/manage-access"], "/docs/")).toBe(0);
     expect(topicOf(sidebar, ["es/guide/methodology"], "/docs/")).toBe(1);
+    expect(topicOf(sidebar, ["es/guide/stack/orchestrator"], "/docs/")).toBe(3);
+    // Trino's pages are a group inside the orchestrator's: its tab.
     expect(topicOf(sidebar, ["es/guide/stack/trino"], "/docs/")).toBe(3);
   });
 
@@ -74,6 +79,12 @@ describe("the sidebar of a topic", () => {
     );
   });
 
+  it("draws a nested group inside its topic (Trino in the orchestrator's)", () => {
+    const drawn = sidebarOf(sidebar, 3);
+    expect(drawn.map((e) => e.label)).toEqual(["Orquestador", "Trino", "Descargar PDF"]);
+    expect(inTopic(sidebar, 3, "/docs/es/guide/stack/trino/", "/docs/")).toBe(true);
+  });
+
   it("keeps prev/next within the topic", () => {
     expect(inTopic(sidebar, 1, "/docs/es/guide/concepts/", "/docs/")).toBe(true);
     expect(inTopic(sidebar, 1, "/docs/es/guide/manage-access/", "/docs/")).toBe(false);
@@ -94,6 +105,7 @@ describe("the print book", () => {
       "es/guide/manage-access",
       "es/guide/methodology",
       "es/guide/concepts",
+      "es/guide/stack/orchestrator",
       "es/guide/stack/trino",
     ]);
   });

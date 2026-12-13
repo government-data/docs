@@ -81,7 +81,7 @@ function movedCharts(base) {
 // A tab is named as the platform's apps menu names its product, in each
 // language, the same name the apps menu and the pages use: Platform,
 // Installation & updates, Quality, Lake, Monitoring, Analytics,
-// Orchestrator, Trino.
+// Orchestrator (Trino's pages are a group inside it).
 
 // The platform (the core): what every installation has, whatever runs on it.
 const PLATFORM = {
@@ -264,18 +264,22 @@ const BI = {
   items: ["guide/stack/superset", "guide/stack/valkey"],
 };
 
+// The orchestrator, then the SQL engine its flows run on (Trino has no app
+// of its own in the apps menu: it is under the orchestrator's tab).
 const ORCHESTRATOR = {
   label: "Orchestrator",
   translations: { es: "Orquestador" },
-  items: ["guide/stack/orchestrator"],
+  items: [
+    "guide/stack/orchestrator",
+    {
+      label: "Trino",
+      translations: { es: "Trino" },
+      items: ["guide/stack/trino"],
+    },
+  ],
 };
 
-const TRINO = {
-  label: "Trino",
-  items: ["guide/stack/trino"],
-};
-
-const TOPICS = [PLATFORM, INSTALLATION, QUALITY, LAKE, OBSERVABILITY, BI, ORCHESTRATOR, TRINO];
+const TOPICS = [PLATFORM, INSTALLATION, QUALITY, LAKE, OBSERVABILITY, BI, ORCHESTRATOR];
 
 export default defineConfig({
   base: isPublic ? "/" : "/docs",

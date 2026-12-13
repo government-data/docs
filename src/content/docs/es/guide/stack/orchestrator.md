@@ -30,6 +30,13 @@ El orquestador también corre y administra el **coordinador** de
 cuándo Trino puede reiniciarse. Los workers de Trino, que hacen el
 trabajo pesado de las consultas, corren en máquinas propias.
 
+Por eso [Trino](../trino/), el motor de consultas, se administra desde el
+orquestador: su módulo trae la configuración del coordinador (la memoria
+de cada consulta y los grupos de recursos que separan los trabajos de los
+dashboards) y su web muestra los tasks de motor Trino, con cada ejecución
+y su **Registro**, que nombra la consulta en Trino y, si falló, lo que dijo
+Trino.
+
 ## Su web
 
 El orquestador tiene una web propia, en `/orchestrator/`, que se abre desde

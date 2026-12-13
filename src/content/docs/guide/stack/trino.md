@@ -8,6 +8,11 @@ sidebar:
 **Module:** `query-trino`. It provides the capability "SQL query" and
 needs the capability "lake".
 
+Trino is administered from the [orchestrator](../orchestrator/): it runs
+its coordinator and its configuration, and its web follows the runs that
+reach Trino. It has no screen to change Trino's settings, catalogs or
+workers.
+
 ## What it does
 
 Trino is a distributed SQL query engine. In Government Data it is **the one

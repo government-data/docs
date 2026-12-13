@@ -305,7 +305,7 @@ sh qd-join.sh --url 'https://datos.example.org' --internal-url 'https://qd-maste
 | `--token TOKEN` | The one-time join token; it is never printed. Required. |
 | `--name NAME` | The machine's name; by default its host name, in lower case. |
 | `--pin sha256//PIN` | Pin the public address's key, instead of trusting the system's roots. |
-| `--disks auto\|none\|DEVICE[,DEVICE…]` | For a lake role (`lake`, `lake-replica`) only, the machine's data disk: `auto` (the default for those roles) takes its only blank whole disk (with several blank disks, each becomes a drive of the older layout, with no replica possible), `none` takes none, or name it. A disk that holds anything is never formatted. See [Layouts](../lake/layouts/#how-joining-chooses). |
+| `--disks auto\|none\|DEVICE[,DEVICE…]` | For a lake role (`lake`, `lake-replica`) only, the machine's data disk: `auto` (the default for those roles) takes its only blank whole disk (with several blank disks it stops, nothing written, and says how to choose: name one, or ask for the older layout with `QD_JOIN_LAKE_DRIVES=xfs`), `none` takes none, or name it (several only with `QD_JOIN_LAKE_DRIVES=xfs`). A disk that holds anything is never formatted. See [Layouts](../lake/layouts/#how-joining-chooses). |
 
 It installs `qd-node`, the machine's agent, as the `qd-node` service; the
 machine then waits for a person to approve it in **Settings**, **Machines**.
@@ -317,8 +317,10 @@ before starting the service and skips the checks of systemd and Docker,
 `QD_JOIN_ROOT=DIR` writes every file under DIR, `QD_JOIN_DISKS_ONLY=1`
 only prepares the disks (with `QD_JOIN_DISK_TYPES` and
 `QD_JOIN_DISK_CANDIDATES` to choose which devices `auto` may take), and
-`QD_JOIN_LAKE_DRIVES=xfs` keeps the older layout of one XFS drive per
-blank disk instead of DRBD.
+`QD_JOIN_LAKE_DRIVES=xfs` asks for the older layout of one XFS drive per
+blank disk instead of DRBD (the commands **Add a pool** gives carry it).
+A lake machine with several blank disks joins only once one is named or
+that layout is asked for.
 
 ## Once installed
 

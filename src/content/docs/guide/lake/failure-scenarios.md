@@ -44,8 +44,6 @@ The concepts behind each case are on their own pages:
 | **A kernel without DRBD's module** | A lake machine rebooted into it comes up without DRBD: no copy there; if it held the lake, the replica takes it (or, alone, the lake stops) | _has kernels with no DRBD module built_ before the reboot | Install that kernel's headers so DKMS builds the module (`apt install linux-headers-<version>`), then reboot again; switch the lake away before rebooting a holder |
 | **Trino against a dead lake** | Its catalog calls fail after 60 seconds without an answer, its file reads after 30 seconds and 3 retries | `cut_failed` with _The engine said:_ a lake error | Fix the lake; run the cut again by hand or wait for its schedule ([Access](../access/#when-the-lake-stops-answering)) |
 
-:::caution[To be confirmed]
-After a failover the lake console may not open until the lake is switched
-back to its first machine ([Console and permissions](../console-and-permissions/)).
-Read from the code, not tested.
-:::
+After a failover the lake console follows the lake: within about a minute
+it opens on the machine that holds it now ([Console and
+permissions](../console-and-permissions/#where-the-console-is-reached)).

@@ -318,7 +318,7 @@ sh qd-join.sh --url 'https://datos.example.org' --internal-url 'https://qd-maste
 | `--token TOKEN` | El token de unión de un solo uso; nunca se imprime. Obligatoria. |
 | `--name NOMBRE` | El nombre de la máquina; por defecto su nombre de host, en minúsculas. |
 | `--pin sha256//PIN` | Fija la llave de la dirección pública, en vez de confiar en las raíces del sistema. |
-| `--disks auto\|none\|DISPOSITIVO[,DISPOSITIVO…]` | Solo para un rol del lago (`lake`, `lake-replica`), el disco de datos de la máquina: `auto` (por defecto para esos roles) toma su único disco entero en blanco (con varios discos en blanco, cada uno es un disco del diseño antiguo, sin réplica posible), `none` no toma ninguno, o nómbralo. Un disco que tenga algo nunca se formatea. Ver [Diseños](../lake/layouts/#cómo-elige-la-unión). |
+| `--disks auto\|none\|DISPOSITIVO[,DISPOSITIVO…]` | Solo para un rol del lago (`lake`, `lake-replica`), el disco de datos de la máquina: `auto` (por defecto para esos roles) toma su único disco entero en blanco (con varios discos en blanco se detiene, sin escribir nada, y dice cómo elegir: nombra uno, o pide el diseño antiguo con `QD_JOIN_LAKE_DRIVES=xfs`), `none` no toma ninguno, o nómbralo (varios solo con `QD_JOIN_LAKE_DRIVES=xfs`). Un disco que tenga algo nunca se formatea. Ver [Diseños](../lake/layouts/#cómo-elige-la-unión). |
 
 Instala `qd-node`, el agente de la máquina, como el servicio `qd-node`; la
 máquina queda esperando que una persona la apruebe en **Configuración**,
@@ -331,8 +331,10 @@ detiene antes de arrancar el servicio y salta las comprobaciones de
 systemd y Docker, `QD_JOIN_ROOT=DIR` escribe cada archivo bajo DIR,
 `QD_JOIN_DISKS_ONLY=1` solo prepara los discos (con `QD_JOIN_DISK_TYPES` y
 `QD_JOIN_DISK_CANDIDATES` para elegir qué dispositivos puede tomar
-`auto`), y `QD_JOIN_LAKE_DRIVES=xfs` mantiene la disposición anterior de
-una unidad XFS por disco en blanco en vez de DRBD.
+`auto`), y `QD_JOIN_LAKE_DRIVES=xfs` pide la disposición anterior de una
+unidad XFS por disco en blanco en vez de DRBD (la llevan los comandos que da
+**Añadir un pool**). Una máquina del lago con varios discos en blanco se une
+solo cuando se nombra uno o se pide esa disposición.
 
 ## Después de instalar
 

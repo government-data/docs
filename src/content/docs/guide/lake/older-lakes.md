@@ -6,8 +6,8 @@ sidebar:
 ---
 
 **For** whoever runs an installation whose lake machines joined **without
-DRBD**: in the older layout of several drives, with `--disks none`, or
-before DRBD existed. A lake on DRBD has none of this: its replica is a copy
+DRBD**: in the older layout of several drives (asked at the join with
+`QD_JOIN_LAKE_DRIVES=xfs`), with `--disks none`, or before DRBD existed. A lake on DRBD has none of this: its replica is a copy
 of its disk ([The lake's copies](../copies/)).
 
 ## The older replica

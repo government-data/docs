@@ -70,19 +70,15 @@ por defecto. En este orden:
 3. La máquina ya tiene discos con la etiqueta `qd-drive-<n>` (se unió antes
    en el diseño antiguo): se conservan, diseño antiguo.
 4. `--disks auto`, la máquina nunca nombró un disco DRBD y tiene **dos o más
-   discos en blanco**: el diseño antiguo, cada disco en blanco un disco del
-   lago, sin réplica posible. El script lo dice en una línea.
+   discos en blanco**: **se rechaza**, antes de escribir nada. El script
+   nombra los discos en blanco y dice cómo elegir: córrelo de nuevo con
+   `--disks DISPOSITIVO` para el diseño DRBD (los otros discos se dejan
+   como están), o con `QD_JOIN_LAKE_DRIVES=xfs` en el entorno para el
+   diseño antiguo. `--disks` con varios discos sin esa variable se rechaza
+   igual. Una máquina del lago guarda **un** disco de datos; el diseño
+   antiguo nunca se toma por sorpresa.
 5. Si no, el diseño DRBD: `--disks auto` toma el **único** disco en blanco
    (ninguno es un rechazo), o `--disks DISPOSITIVO` lo nombra.
-
-:::caution[Por validar]
-El paso 4 es lo que hace hoy el script de unión: con varios discos en
-blanco y `auto` elige el diseño antiguo de discos y pools, que no admite
-réplica, y solo imprime una línea que lo dice. La decisión DRBD del lago
-dice que `auto` debería rechazar cuando encuentra varios discos en blanco.
-Mientras no se decida, une una máquina del lago que tenga más de un disco
-en blanco con `--disks /dev/<el disco>` para obtener el diseño DRBD.
-:::
 
 Un disco está **en blanco** cuando es un disco entero de al menos 1 GiB,
 escribible, sin sistema de archivos, sin tabla de particiones, sin firma de

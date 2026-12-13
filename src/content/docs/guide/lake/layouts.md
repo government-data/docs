@@ -69,19 +69,15 @@ roles **lake** and **lake-replica** the option `--disks` defaults to
 3. The machine already has drives labelled `qd-drive-<n>` (it joined
    before in the older layout): kept, the older layout.
 4. `--disks auto`, the machine has never named a DRBD disk, and it has
-   **two or more blank disks**: the older layout, each blank disk a drive,
-   with no replica possible. The script says so in one line.
+   **two or more blank disks**: **refused**, before anything is written.
+   The script names the blank disks and says how to choose: run it again
+   with `--disks DEVICE` for the DRBD layout (the other disks are left
+   alone), or with `QD_JOIN_LAKE_DRIVES=xfs` in the environment for the
+   older layout. `--disks` naming several disks without that variable is
+   refused the same way. A lake machine keeps **one** data disk; the older
+   layout is never taken by surprise.
 5. Otherwise the DRBD layout: `--disks auto` takes the **only** blank
    disk (none is a refusal), or `--disks DEVICE` names it.
-
-:::caution[To be confirmed]
-Step 4 is what the join script does today: with several blank disks and
-`auto` it picks the older layout of drives and pools, which can take no
-replica, and only prints a line saying so. The lake's DRBD decision says
-`auto` should refuse when it finds several blank disks. Until this is
-ruled, join a lake machine that has more than one blank disk with
-`--disks /dev/<the disk>` to get the DRBD layout.
-:::
 
 A disk is **blank** when it is a whole disk of at least 1 GiB, writable,
 with no file system, no partition table, no RAID, LVM or DRBD signature,

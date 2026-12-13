@@ -6,8 +6,9 @@ sidebar:
 ---
 
 **Para** quien opera una instalación cuyas máquinas del lago se unieron
-**sin DRBD**: en el diseño antiguo de varios discos, con `--disks none`, o
-antes de que existiera DRBD. Un lago sobre DRBD no tiene nada de esto: su
+**sin DRBD**: en el diseño antiguo de varios discos (pedido al unirse con
+`QD_JOIN_LAKE_DRIVES=xfs`), con `--disks none`, o antes de que existiera
+DRBD. Un lago sobre DRBD no tiene nada de esto: su
 réplica es una copia de su disco ([Las copias del lago](../copies/)).
 
 ## La réplica antigua

@@ -126,9 +126,15 @@ y `lake:pool:removed` sobre `lake/pool:<nombre>`.
 
 ### Límites de los pools
 
-- **Sin rebalanceo.** RustFS no mueve los objetos existentes a un pool
-  nuevo: los pools viejos siguen tan llenos como estaban; solo las
-  escrituras nuevas usan el nuevo.
+- **El rebalanceo es de RustFS, todavía no de la plataforma.** Al añadir
+  un pool, las escrituras nuevas también lo usan, pero los objetos ya
+  escritos se quedan en los pools viejos. RustFS puede repartirlos entre los pools por
+  su cuenta (su rebalanceo: `rebalance start`, `status` y `stop` en su API
+  de administración y su comando `rc admin rebalance`, y una página en su
+  consola; mira
+  [RustFS: rebalanceo de datos](https://docs.rustfs.com/en/operations/scaling/data-rebalancing)),
+  pero la plataforma aún no lo dirige: **Configuración**, **Lago** no
+  tiene un botón para ello y el adaptador del lago nunca lo inicia.
 - `main` nunca se saca, y un pool planeado que nunca se formó no se puede
   borrar.
 - Vaciar una máquina de un pool no está protegido.

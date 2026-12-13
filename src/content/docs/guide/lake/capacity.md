@@ -119,8 +119,14 @@ Audited as `lake:pool:decommission`, `lake:pool:decommission-canceled` and
 
 ### Limits of pools
 
-- **No rebalance.** RustFS does not move existing objects onto a new pool:
-  the old pools stay as full as they were; only new writes use the new one.
+- **Rebalance is RustFS's own, not yet the platform's.** Once a pool is
+  added, new writes use it too, but the objects already written stay in
+  the older pools. RustFS can spread them across the pools itself (its
+  rebalance: `rebalance start`, `status` and `stop` in its admin API and
+  its `rc admin rebalance` command, and a page in its console; see
+  [RustFS: data rebalancing](https://docs.rustfs.com/en/operations/scaling/data-rebalancing)),
+  but the platform does not drive it yet: **Settings**, **Lake** has no
+  button for it and the lake's adapter never starts one.
 - `main` is never taken out, and a planned pool that never formed cannot be
   deleted.
 - Draining a pool's machine is not guarded.

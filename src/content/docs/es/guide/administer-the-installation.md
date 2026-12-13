@@ -39,71 +39,19 @@ dice que la recuperación no está disponible.
 
 ## Para que se entre con el directorio de la empresa
 
-Las personas pueden entrar con la cuenta que usan en el trabajo, mediante
-el directorio de la organización, por LDAP (protocolo ligero de acceso a
-directorios), como Active Directory. Las cuentas locales siguen
-funcionando. El directorio nombra cada cuenta y cada grupo por su DN
-(nombre distintivo), su nombre completo allí.
-
-1. En **Configuración**, elige **LDAP / Active Directory**.
-2. Marca **Permitir iniciar sesión con cuentas del directorio**.
-3. En **Conexión**, escribe la **URL del servidor**; en **Cuenta de
-   servicio**, el **DN de la cuenta** y la **Contraseña** de una cuenta que
-   pueda leer el directorio; en **Usuarios y grupos**, la **Base de
-   búsqueda (DN)** y el **Filtro de usuario**. Cada campo trae su ayuda;
-   pídele los valores al administrador del directorio.
-4. En **Grupos de administradores**, escribe los grupos del directorio
-   cuyos miembros son Administradores aquí, uno por línea.
-5. En **Probar la conexión**, escribe el correo de un colaborador y elige
-   **Probar**: muestra su **Correo**, su **Nombre**, si es
-   **Administrador** y sus **Grupos directos**, sin revisar ninguna
-   contraseña.
-6. Elige **Guardar**.
-
-**Deberías ver** _Guardado. El inicio de sesión LDAP ya usa esta
-configuración._
-
-Quién puede entrar entonces con el directorio:
-
-- Los miembros de un grupo de **Grupos de administradores**, como
-  Administradores.
-- Los miembros de un grupo del directorio que esté en los **Grupos del
-  directorio** de un grupo
-  ([grupos](../manage-access/#para-dar-políticas-a-varias-personas-grupos)),
-  como usuarios con las políticas de ese grupo. Copia el DN de cada grupo
-  tal como lo muestra **Probar** en **Grupos directos**; los grupos dentro
-  de otros grupos no cuentan.
-- Nadie más: reciben **Correo o contraseña incorrectos.**, como con una
-  contraseña errada.
-
-La nota bajo **Grupos de administradores** todavía dice que solo los
-administradores entran con el directorio: los **Grupos del directorio** de
-los grupos dejan entrar a otras personas también. Una cuenta del directorio
-aparece como **Directorio (LDAP)** en **Usuarios**; el directorio pone su
-nombre y su rol en cada inicio de sesión. Un correo que ya tiene cuenta
-local sigue entrando con su contraseña local.
+Las personas pueden entrar con su cuenta de trabajo, mediante el
+directorio de la organización por LDAP, como Active Directory, en
+**Configuración**, **LDAP / Active Directory**. Los campos, la CA del
+directorio, los grupos y los mensajes están en [Entrar con el directorio
+de la empresa (LDAP)](../sign-in-with-ldap/).
 
 ## Para que se entre con Microsoft, Google u otro proveedor
 
 Un botón **Continuar con …** en la pantalla de inicio de sesión puede
-llevar a un proveedor externo que hable OIDC (OpenID Connect).
-
-1. En **Configuración**, elige **OAuth2 / OIDC**.
-2. En **Agregar proveedor**, elige **+ Microsoft Entra ID** (antes escribe
-   en la casilla el id del tenant de tu organización), **+ Google** u
-   **+ Otro proveedor OIDC**.
-3. Copia la **URL de retorno (regístrala en el proveedor)** en la
-   configuración de la aplicación en el proveedor, y copia de allá el **Id
-   de cliente** y el **Secreto de cliente**.
-4. Para otro proveedor, escribe su **Emisor (issuer)** y elige **Descubrir
-   endpoints**.
-5. Elige **Guardar proveedores**.
-
-**Deberías ver** _Guardado. 1 proveedor activo en el inicio de sesión._ y,
-en **Iniciar sesión**, un botón **Continuar con …**. Una persona entra solo
-si ya tiene una cuenta con ese correo (cuando el proveedor lo da por
-verificado), o después de vincular el proveedor en **Configuración**, **Mi
-cuenta**, **Cuentas vinculadas**, **Vincular**.
+llevar a Microsoft Entra ID, Google u otro proveedor OpenID Connect, en
+**Configuración**, **OAuth2 / OIDC**. Cómo agregarlo, qué registrar en el
+proveedor y cómo se encuentra la cuenta de cada persona está en [Entrar
+con un proveedor externo (OIDC)](../sign-in-with-oidc/).
 
 ## Para instalar actualizaciones
 
@@ -196,10 +144,6 @@ saca para siempre, después de confirmar.
 | Lo que ves                                                                                                   | Qué significa y qué hacer                                                                                                                                    |
 | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | No hay tarjeta de correo, directorio o inicio de sesión externo en **Configuración**                         | Tus políticas no permiten configurarlos.                                                                                                                     |
-| **Conexión correcta, pero el filtro no encontró a ese usuario.**                                             | Revisa el **Filtro de usuario** y la **Base de búsqueda (DN)**.                                                                                              |
-| Un colaborador del directorio recibe **Correo o contraseña incorrectos.** con la contraseña correcta         | Ninguno de sus grupos directos está en **Grupos de administradores** ni en los **Grupos del directorio** de un grupo.                                        |
-| **El directorio no responde. Inténtalo más tarde.**, en **Iniciar sesión**                                   | La plataforma no llega al directorio: revisa la **URL del servidor** y la red.                                                                                |
-| **No se pudo entrar con el proveedor. …**                                                                    | Casi siempre ninguna cuenta tiene ese correo: la persona entra con contraseña y vincula el proveedor.                                                        |
 | **Actualizaciones** dice **Sin servicio** o **No responde**                                                  | El servicio de actualizaciones del servidor no está corriendo. Avísale a quien da soporte a tu instalación.                                                  |
 | **Actualizaciones** dice **Esta instalación no se actualiza desde aquí …**                                   | Se actualiza de otra forma: pregúntale a quien da soporte a tu instalación.                                                                                  |
 | **Esta instalación aún no tiene autoridad de certificación: ninguna máquina puede unirse.**, en **Máquinas** | Todavía no se pueden unir máquinas. Pregúntale a quien da soporte a tu instalación.                                                                          |

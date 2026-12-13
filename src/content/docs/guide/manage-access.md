@@ -112,7 +112,7 @@ There is no way to switch an account off and on again. Either:
 4. If your organisation signs in through its directory, list under
    **Directory groups** the directory groups whose members join it at
    sign-in, one per line ([directory
-   sign-in](../administer-the-installation/#to-let-people-sign-in-with-the-company-directory)).
+   sign-in](../sign-in-with-ldap/#to-let-in-people-who-are-not-administrators)).
 5. Choose **Save**.
 
 **You should see** _Group … saved._ Deleting a group takes from its people

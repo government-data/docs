@@ -37,68 +37,19 @@ created, and **Forgot your password?** says recovery is not available.
 
 ## To let people sign in with the company directory
 
-People can sign in with the account they use at work, through the
-organisation's directory, over LDAP (Lightweight Directory Access
-Protocol), such as Active Directory. Local accounts keep working. The
-directory names each account and group by its DN (distinguished name), its
-full name there.
-
-1. In **Settings**, choose **LDAP / Active Directory**.
-2. Tick **Allow signing in with directory accounts**.
-3. Under **Connection**, type the **Server URL**; under **Service
-   account**, the **Account DN** and **Password** of an account that may
-   read the directory; under **Users and groups**, the **Search base
-   (DN)** and the **User filter**. Each field has its help; ask your
-   directory's administrator for the values.
-4. Under **Administrator groups**, list the directory groups whose members
-   are Administrators here, one per line.
-5. Under **Test the connection**, type a colleague's e-mail and choose
-   **Test**: it shows their **Email**, **Name**, whether they are
-   **Administrator**, and their **Direct groups**, without checking any
-   password.
-6. Choose **Save**.
-
-**You should see** _Saved. LDAP sign-in now uses these settings._
-
-Who can then sign in with the directory:
-
-- Members of an **Administrator groups** group, as Administrators.
-- Members of a directory group listed under a group's **Directory groups**
-  ([groups](../manage-access/#to-give-policies-to-several-people-groups)),
-  as users with that group's policies. Copy each group's DN exactly as
-  **Test** shows it under **Direct groups**; groups inside groups do not
-  count.
-- Nobody else: they get **Invalid email or password.**, as with a wrong
-  password.
-
-The note under **Administrator groups** still says that only
-administrators sign in with the directory: the groups' **Directory groups**
-let other people in too. A directory account shows **Directory (LDAP)**
-under **Users**; the directory sets its name and role at every sign-in. An
-e-mail that already has a local account keeps signing in with its local
-password.
+People can sign in with their work account, through the organisation's
+directory over LDAP, such as Active Directory, under **Settings**, **LDAP
+/ Active Directory**. The fields, the directory's CA, groups and messages
+are in [Sign in with the company directory
+(LDAP)](../sign-in-with-ldap/).
 
 ## To let people sign in with Microsoft, Google or another provider
 
-A **Continue with …** button on the sign-in page can send people to an
-external provider that speaks OIDC (OpenID Connect).
-
-1. In **Settings**, choose **OAuth2 / OIDC**.
-2. Under **Add provider**, choose **+ Microsoft Entra ID** (type your
-   organisation's tenant ID in the box first), **+ Google** or **+ Another
-   OIDC provider**.
-3. Copy the **Redirect URL (register it at the provider)** into the
-   provider's application settings, and copy from there the **Client ID**
-   and the **Client secret**.
-4. For another provider, type its **Issuer** and choose **Discover
-   endpoints**.
-5. Choose **Save providers**.
-
-**You should see** _Saved. 1 provider active on the sign-in page._ and,
-on **Sign in**, a **Continue with …** button. A person gets in only if
-they already have an account with that e-mail (when the provider vouches
-for it), or once they link the provider under **Settings**, **My account**,
-**Linked accounts**, **Link**.
+A **Continue with …** button on the sign-in page can send people to
+Microsoft Entra ID, Google or another OpenID Connect provider, under
+**Settings**, **OAuth2 / OIDC**. How to add one, what to register at the
+provider and how each person's account is found are in [Sign in with an
+external provider (OIDC)](../sign-in-with-oidc/).
 
 ## To install updates
 
@@ -186,10 +137,6 @@ confirmation.
 | What you see                                                                                  | What it means and what to do                                                                                                                          |
 | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | No card for mail, directory or external sign-in under **Settings**                            | Your policies do not allow configuring them.                                                                                                          |
-| **Connection OK, but the filter did not find that user.**                                     | Check the **User filter** and the **Search base (DN)**.                                                                                               |
-| A directory colleague gets **Invalid email or password.** with the right password             | None of their direct groups is an **Administrator groups** group or in a group's **Directory groups**.                                                |
-| **The directory is not responding. Please try again later.**, on **Sign in**                  | The platform cannot reach the directory: check the **Server URL** and the network.                                                                    |
-| **Signing in with the provider did not work. …**                                              | Usually no account has that e-mail: the person signs in with a password and links the provider.                                                       |
 | **Updates** says **No service** or **Not responding**                                         | The update service on the server is not running. Tell whoever supports your installation.                                                             |
 | **Updates** says **This installation is not updated from here …**                             | It is updated another way: ask whoever supports your installation.                                                                                    |
 | **This installation has no certificate authority yet: no machine can join.**, in **Machines** | Machines cannot join yet. Ask whoever supports your installation.                                                                                     |

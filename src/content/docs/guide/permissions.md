@@ -57,7 +57,7 @@ holds them, and `auditor` holds **View audit log**.
 
 | Permission                        | What it lets someone do                                                                                                                                        | Auditor | Admin |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-----: | :---: |
-| **Configure (mail, LDAP, OAuth)** | Set up outgoing mail, sign-in with the company directory and with an external provider ([Mail, sign-in and updates](../administer-the-installation/)) |         |   ✓   |
+| **Configure (mail, LDAP, OAuth)** | Set up outgoing mail, sign-in with the company directory and with an external provider ([directory](../sign-in-with-ldap/), [external provider](../sign-in-with-oidc/)) |         |   ✓   |
 | **Manage users**                  | Register, edit and delete accounts, and resend activation links                                                                                                |         |   ✓   |
 | **Manage groups and policies**    | Create groups and policies, and attach policies to people and groups                                                                                           |         |   ✓   |
 | **Manage secrets**                | Register the connections and keys kept encrypted under **Settings**, **Secrets**                                                                               |         |   ✓   |

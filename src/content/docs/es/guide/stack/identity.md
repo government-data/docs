@@ -23,8 +23,9 @@ Las cuentas son del núcleo. Una persona puede entrar con:
 - un **proveedor externo** que hable OIDC, como Microsoft Entra ID o
   Google, vinculado a una cuenta existente.
 
-Cómo configurarlos está en [Correo, inicio de sesión y
-actualizaciones](../../administer-the-installation/).
+Cómo configurarlos está en [Entrar con el directorio de la empresa
+(LDAP)](../../sign-in-with-ldap/) y [Entrar con un proveedor externo
+(OIDC)](../../sign-in-with-oidc/).
 
 ## Los permisos viajan con la persona
 

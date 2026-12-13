@@ -115,7 +115,7 @@ No hay forma de apagar una cuenta y volver a encenderla. Puedes:
 4. Si tu organización entra con su directorio, escribe en **Grupos del
    directorio** los grupos del directorio cuyos miembros entran al grupo al
    iniciar sesión, uno por línea ([inicio de sesión con el
-   directorio](../administer-the-installation/#para-que-se-entre-con-el-directorio-de-la-empresa)).
+   directorio](../sign-in-with-ldap/#para-que-entren-personas-que-no-son-administradores)).
 5. Elige **Guardar**.
 
 **Deberías ver** _Grupo … guardado._ Eliminar un grupo les quita a sus

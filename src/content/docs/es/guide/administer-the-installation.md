@@ -12,6 +12,8 @@ sidebar:
 puede usarla. Las cuentas, los grupos y las políticas están en [Administrar
 usuarios y accesos](../manage-access/).
 
+![La página Configuración: tarjetas de Mi cuenta, Usuarios y acceso, Actualizaciones, Máquinas, Lago, Auditoría, LDAP / Active Directory, Correo saliente, OAuth2 / OIDC y Plataforma](../../../../assets/guide/platform/settings-es.webp)
+
 ## Para configurar el correo saliente
 
 La plataforma envía por correo los enlaces que activan cuentas y recuperan
@@ -122,6 +124,8 @@ queda detenida: avisa a quien da soporte a tu instalación, que corrige la
 causa y corre [`qd restore`](../stack/agent/#qd-restore-respaldo) en el
 servidor.
 
+![La página Actualizaciones: la versión instalada 1.4.18 con soporte, el origen de las versiones, cuándo se actualiza (con aprobación) y el historial con actualizaciones hechas, preparaciones fallidas y vueltas a la versión anterior](../../../../assets/guide/install/updates-es.webp)
+
 Cuando quien publica **retiró** la versión instalada, o terminó su
 **soporte**, **Actualizaciones** lo dice en **Soporte**, con el motivo y la
 versión a la que actualizar, y un aviso sobre todas las pantallas lo
@@ -184,6 +188,8 @@ máquina recibe los archivos de su rol desde su módulo y arranca por sí sola
 los servicios de su rol, en más o menos un minuto. **Vaciar**
 deja que una termine lo que tiene sin recibir nada nuevo; **Retirar** la
 saca para siempre, después de confirmar.
+
+![La página Máquinas: cada máquina con su rol (app, lake-replica, trino-worker, updater), su estado (Aprobada o Retirada) y hasta cuándo vale su certificado, con Vaciar y Retirar](../../../../assets/guide/install/machines-es.webp)
 
 ## Problemas
 

@@ -22,6 +22,8 @@ platform and each of its applications.
 | **Monitoring**        | Logs and metrics of every machine, dashboards and alerts, with Grafana                                  | **Monitoring**   | [Grafana](../stack/grafana/), [Logs and alerts](../logs-and-alerts/) |
 | **The user guide**    | These pages, served inside every installation and also published openly                                | **User guide**   | This guide                                    |
 
+![The profile menu open: My account, Settings and, under Applications, Analytics, User guide, Lake console, Monitoring, Orchestrator and Quality](../../../assets/guide/platform/menu-en.webp)
+
 The apps menu, at the top right under **Applications**, shows each person
 only the applications their permissions open; which permission opens each
 is in [Permissions](../permissions/#the-applications-and-the-apps-menu).

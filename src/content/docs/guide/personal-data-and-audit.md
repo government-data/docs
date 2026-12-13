@@ -117,6 +117,8 @@ machines' logs and metrics and never reads Quality's database. Until
 there is a screen for it, ask whoever supports your installation for who
 viewed what, with its purpose, reference, rows and fields.
 
+![Settings, Audit, Events tab: filters by period, event, who and resource, and the list of events with time, event, who, action, resource and IP](../../../assets/guide/platform/audit-en.webp)
+
 ## What the audit trail covers today
 
 | Recorded                                                                          | Not recorded yet                                         |

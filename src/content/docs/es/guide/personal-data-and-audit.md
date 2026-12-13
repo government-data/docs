@@ -126,6 +126,8 @@ la base de datos de Calidad. Hasta que haya una pantalla para ello,
 pide a quien da soporte a tu instalación quién vio qué, con su propósito,
 referencia, filas y campos.
 
+![Configuración, Auditoría, pestaña Eventos: filtros por periodo, evento, quién y recurso, y la lista de eventos con hora, evento, quién, acción, recurso e IP](../../../../assets/guide/platform/audit-es.webp)
+
 ## Qué cubre hoy el rastro de auditoría
 
 | Queda registrado                                                                                     | Todavía no queda registrado                                             |

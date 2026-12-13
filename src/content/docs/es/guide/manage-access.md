@@ -33,6 +33,8 @@ administrador](../start-admin/); esta página es el recorrido completo.
 Vienen con el producto, llevan la marca **incluida** y no se pueden cambiar
 ni eliminar.
 
+![Usuarios y acceso, pestaña Políticas: las políticas incluidas (administrator, auditor, las de Análisis, el lago y la monitorización) con sus reglas y a cuántos se asignan](../../../../assets/guide/platform/policies-es.webp)
+
 | Política          | Para                                      | Permite                                                                                                                                         | No permite                                                          |
 | ----------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `quality:Steward` | Quien es dueño de las reglas y los cortes | Todas las acciones de calidad de datos: fuentes, mapeo, escribir y aprobar reglas, ejecutar y programar cortes, plazos de las colas, la consola | Ver datos personales: los valores de las fuentes salen enmascarados |

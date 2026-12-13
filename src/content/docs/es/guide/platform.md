@@ -23,6 +23,8 @@ aplicaciones.
 | **Monitorización**   | Registros y métricas de cada máquina, tableros y alertas, con Grafana                                          | **Monitorización**         | [Grafana](../stack/grafana/), [Logs y alertas](../logs-and-alerts/) |
 | **La guía de usuario** | Estas páginas, servidas dentro de cada instalación y publicadas también abiertamente                         | **Guía de usuario**        | Esta guía                                     |
 
+![El menú del perfil abierto: Mi cuenta, Configuración y, bajo Aplicaciones, Análisis, Guía de usuario, Consola del lago, Monitorización, Orquestador y Calidad](../../../../assets/guide/platform/menu-es.webp)
+
 El menú de aplicaciones, arriba a la derecha bajo **Aplicaciones**, muestra
 a cada persona solo las aplicaciones que sus permisos abren; qué permiso
 abre cada una está en

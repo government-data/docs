@@ -34,6 +34,10 @@ Vienen con la instalación, en la carpeta **Government Data ·
 Monitorización**, y se actualizan con ella; no se pueden cambiar en
 Grafana. Están solo en español.
 
+![Los paneles de control de Grafana: las carpetas Government Data · Monitorización y Government Data · Máquinas](../../../../../assets/guide/monitoring/g-dashboards-es.webp)
+
+![El tablero Infraestructura de la máquina lake-2: CPU, memoria, red, discos, desfase del reloj y la tabla de recursos](../../../../../assets/guide/monitoring/g-infra.webp)
+
 | Tablero                | Qué muestra                                                                                                                      |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | **Infraestructura**    | Una máquina a la vez: CPU, memoria, red, cada disco, el desfase del reloj, sus recursos en una tabla y sus alertas activas          |
@@ -56,6 +60,8 @@ Data · Máquinas · Machines**, en tres grupos:
 - **logs**: errores registrados por un contenedor, un corte fallido (con
   la causa del motor), correos que no se enviaron.
 
+![Las reglas de alerta de Grafana: los grupos heartbeat, logs, machines, orchestrator y trino de la carpeta Government Data · Máquinas](../../../../../assets/guide/monitoring/g-alerts-es.webp)
+
 Cada alerta, cuando se dispara y cuando se resuelve, se **envía por
 correo** a los **Buzones de las alertas** de **Configuración**, **Correo
 saliente**, de la plataforma, y **llega al núcleo**, que guarda las alertas
@@ -72,6 +78,8 @@ Cada hora que Grafana muestra, en los tableros, en Explorar y en los
 correos de las alertas, está en la zona horaria de la plataforma
 (**Configuración**, **Plataforma**). El agente aplica un cambio en pocos
 minutos; mientras no haya una zona, Grafana usa la del navegador.
+
+![Configuración, Plataforma: la zona horaria (UTC) y la duración de las sesiones (8 h sin uso, 12 h como máximo)](../../../../../assets/guide/platform/platform-settings-es.webp)
 
 ## Quién entra
 

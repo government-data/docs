@@ -33,6 +33,10 @@ They come with the installation, in the folder **Government Data ·
 Monitorización**, and are updated with it; they cannot be changed in
 Grafana. They are in Spanish only.
 
+![Grafana's dashboards: the folders Government Data · Monitorización and Government Data · Máquinas](../../../../assets/guide/monitoring/g-dashboards-en.webp)
+
+![The Infraestructura dashboard (Spanish only) for machine lake-2: CPU, memory, network, disks, clock offset and the resources table](../../../../assets/guide/monitoring/g-infra.webp)
+
 | Dashboard              | What it shows                                                                                                                  |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | **Infraestructura**    | One machine at a time: CPU, memory, network, each disk, the clock's offset, its resources in a table and its active alerts      |
@@ -55,6 +59,8 @@ Grafana checks its rules every minute. They are in the folder
 - **logs**: errors logged by a container, a failed cut (with the engine's
   cause), e-mails that were not sent.
 
+![Grafana's alert rules: the groups heartbeat, logs, machines, orchestrator and trino in the folder Government Data · Máquinas](../../../../assets/guide/monitoring/g-alerts-en.webp)
+
 Each alert, when it fires and when it is resolved, is **mailed** to the
 **Alert mailboxes** set in the platform's **Settings**, **Outgoing mail**,
 and **sent to the core**, which keeps the alerts firing per machine.
@@ -70,6 +76,8 @@ what it means and what to do first:
 Every time Grafana shows, in dashboards, Explore and the alert e-mails, is
 in the platform's time zone (**Settings**, **Platform**). The agent applies
 a change within minutes; until a zone is set, Grafana uses the browser's.
+
+![Settings, Platform: the time zone (UTC) and how long sessions last (8 h idle, 12 h at most)](../../../../assets/guide/platform/platform-settings-en.webp)
 
 ## Who gets in
 

@@ -12,6 +12,8 @@ sidebar:
 Accounts, groups and policies are in [Manage users and
 access](../manage-access/).
 
+![The Settings page: cards for My account, Users and access, Updates, Machines, Lake, Audit, LDAP / Active Directory, Outgoing mail, OAuth2 / OIDC and Platform](../../../assets/guide/platform/settings-en.webp)
+
 ## To set up outgoing mail
 
 The platform sends by e-mail the links that activate accounts and recover
@@ -115,6 +117,8 @@ _It failed and could not go back_, the platform is stopped: tell whoever
 supports your installation, who fixes the cause and runs
 [`qd restore`](../stack/agent/#qd-restore-backup) on the server.
 
+![The Updates page: installed version 1.4.18, supported, where releases come from, when it updates (with approval) and the history with updates done, failed preparations and rollbacks](../../../assets/guide/install/updates-en.webp)
+
 When the publisher **withdrew** the installed version, or its **support**
 ended, **Updates** says so under **Support**, with the reason and the
 version to update to, and a notice above every screen reminds
@@ -174,6 +178,8 @@ role's files from its module and starts its role's services by itself,
 within about a minute. **Drain** lets one finish what it has
 and take nothing new; **Retire** takes it out for good, after a
 confirmation.
+
+![The Machines page: each machine with its role (app, lake-replica, trino-worker, updater), its state (Approved or Retired) and when its certificate ends, with Drain and Retire](../../../assets/guide/install/machines-en.webp)
 
 ## Problems
 

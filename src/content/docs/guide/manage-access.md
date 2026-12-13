@@ -31,6 +31,8 @@ administrator](../start-admin/); this page is the fuller account.
 They come with the product, are marked **built-in**, and cannot be changed
 or deleted.
 
+![Users and access, Policies tab: the included policies (administrator, auditor, those of Analytics, the lake and monitoring) with their rules and how many hold each](../../../assets/guide/platform/policies-en.webp)
+
 | Policy            | For                             | Allows                                                                                                                         | Does not allow                                                   |
 | ----------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
 | `quality:Steward` | Whoever owns the rules and cuts | Every data quality action: sources, mapping, writing and approving rules, running and scheduling cuts, queue SLAs, the console | Seeing personal data: values from sources show masked            |

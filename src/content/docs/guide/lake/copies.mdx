@@ -34,7 +34,9 @@ system lives on that device, not on the disk itself.
   itself on first access (`auto-promote no`): promotion is the promoter's
   (below).
 - **Disk states.** A copy is **Up to date** (`UpToDate`), **Copying**
-  (being synchronised, with a percent), **Not complete yet**
+  (being written by a sync, with how much of its disk is in sync: only the
+  copy being written shows it; the copy it comes from stays **Up to
+  date**), **Not complete yet**
   (`Inconsistent`) or **Behind** (`Outdated`: it was disconnected while the
   lake wrote). DRBD promotes only an up-to-date disk.
 - **Node ids.** The core gives each lake machine a DRBD node id at its first
@@ -173,12 +175,13 @@ lake writes): about an hour per terabyte at best.
 3. Approve the machine in **Machines**.
 
 Within a minute the replica starts copying. In **Settings**, **Lake**,
-**The lake's copies** shows it with **Copying: N %**; the lake keeps serving.
+**The lake's copies** shows it with **Copying: N %**, and the machine
+holding the lake **Up to date**; the lake keeps serving.
 **You should see**, once done, both machines **Up to date**, one **Holds
 the lake**, and _The master breaks ties between the copies (it holds no
 copy)._
 
-![The lake's copies while lake-1 joins again: lake-2 holds the lake and lake-1 keeps a copy, both Copying, with their percentage](../../../../assets/guide/lake/lake-sync-en.webp)
+![The lake's copies while lake-1 joins again: lake-2 holds the lake, Up to date, and lake-1 keeps a copy, Copying with its percentage, with Remove from the lake](../../../../assets/guide/lake/lake-sync-en.webp)
 
 ![Settings, Lake, The lake's copies: lake-2 holds the lake and lake-1 keeps a copy, both Up to date, with Switch the lake and Remove from the lake, the master's tiebreak and the lake's address](../../../../assets/guide/lake/lake-copies-en.webp)
 
@@ -200,11 +203,17 @@ the data keeps an up-to-date copy on another machine. In **Settings**,
 confirm. It is offered:
 
 - on a machine that answers, when it does not hold the lake and another
-  copy is up to date (switch the lake first if it holds it);
+  copy is up to date (switch the lake first if it holds it). That includes
+  a copy still **Copying** or **Not complete yet**: taking it out gives up
+  the replica being added. The lake never served from that copy, so no
+  data is lost; its confirmation says so, with how far the copy came, and
+  the lake goes on alone on the machine that holds it;
 - on a machine that has not answered for more than three minutes (lost or
   cut off), only while **another machine holds the lake** with its copy up
   to date. Its last word is not believed: a lost machine whose last word
   was **Holds the lake** may still hold it somewhere.
+
+![The Remove from the lake confirmation for lake-1 while its copy is still being made: not complete yet (0.4 % copied), the lake never served from it, taking it out stops the copy and the lake keeps serving on the machine that holds it](../../../../assets/guide/lake/p2-remove-incomplete-en.webp)
 
 ![The Remove from the lake confirmation for lake-1: it leaves within a minute, its copy is wiped and the lake keeps serving on the other machine; then retire it in Machines](../../../../assets/guide/lake/p2-remove-dialog-en.webp)
 

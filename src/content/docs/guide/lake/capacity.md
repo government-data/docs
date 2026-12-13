@@ -79,8 +79,10 @@ port 9000, each presenting its machine certificate.
    or more; several machines take one name with consecutive numbers
    (`lake-3, lake-4`), at most 16.
 3. Choose **Get the commands**. **You should see** one command per machine,
-   each working once until the time it shows. Run each, as root, on the
-   server of that name.
+   each working once until the time it shows, each running the join script
+   with `QD_JOIN_LAKE_DRIVES=xfs` (the older layout, every blank disk a
+   drive) and the machine's name. Run each, as root, on the server of that
+   name.
 4. Approve each machine in **Settings**, **Machines**.
 
 Until it forms, the table says why the pool waits: for its machines
@@ -89,21 +91,10 @@ earlier pool, because its machines' drives differ, or because the main
 lake machine has fewer than two drives. Once in the lake, **You should
 see** _In the lake_, its drives and its raw space.
 
-:::caution[To be confirmed]
-The commands **Add a pool** gives do not set the older layout: a pool
-machine with **one** blank disk would be prepared for DRBD instead and
-never start its part of the pool. Give each pool machine two blank disks or
-more, or run its command with `QD_JOIN_LAKE_DRIVES=xfs` in the environment.
-Read from the code, not tested.
-:::
-
-:::caution[To be confirmed]
-**The lake's pools** is shown in **Settings**, **Lake** on every lake, also
-on a lake on DRBD, where a pool can be planned but never forms (it waits
-with _Waiting: the main lake machine must have joined with two drives or
-more_).
-Whether the card should be hidden on a DRBD lake is not ruled yet.
-:::
+**The lake's pools** is shown in **Settings**, **Lake** only on a lake not
+on DRBD. A lake on DRBD has no pools: the card is not shown, `GET
+/lake/pools` lists no main pool for it, and **The lake's copies** says in
+one line that such a lake grows by enlarging its machines' data disk.
 
 ### To take a pool out
 

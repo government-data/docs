@@ -36,7 +36,9 @@ dispositivo, no sobre el disco mismo.
   solo al primer acceso (`auto-promote no`): promover es tarea del promotor
   (abajo).
 - **Estados del disco.** Una copia está **Al día** (`UpToDate`),
-  **Copiando** (sincronizándose, con un porcentaje), **Aún incompleta**
+  **Copiando** (escrita por una sincronización, con cuánto de su disco está
+  sincronizado: solo lo muestra la copia que se escribe; la copia de la que
+  viene sigue **Al día**), **Aún incompleta**
   (`Inconsistent`) o **Atrasada** (`Outdated`: estuvo desconectada mientras
   el lago escribía). DRBD promueve solo un disco al día.
 - **Ids de nodo.** El núcleo da a cada máquina del lago un id de nodo DRBD
@@ -178,12 +180,12 @@ el lago escribe): cerca de una hora por terabyte en el mejor caso.
 3. Aprueba la máquina en **Máquinas**.
 
 En un minuto la réplica empieza a copiar. En **Configuración**, **Lago**,
-**Las copias del lago** la muestra con **Copiando: N %**; el lago sigue
-sirviendo. **Deberías ver**, al terminar, las dos máquinas **Al día**, una
+**Las copias del lago** la muestra con **Copiando: N %**, y la máquina que
+tiene el lago **Al día**; el lago sigue sirviendo. **Deberías ver**, al terminar, las dos máquinas **Al día**, una
 **Tiene el lago**, y _El master desempata entre las copias (no guarda
 copia)._
 
-![Las copias del lago mientras lake-1 se une de nuevo: lake-2 tiene el lago y lake-1 guarda una copia, las dos en Copiando, con su porcentaje](../../../../../assets/guide/lake/lake-sync-es.webp)
+![Las copias del lago mientras lake-1 se une de nuevo: lake-2 tiene el lago, Al día, y lake-1 guarda una copia, Copiando con su porcentaje, con Quitar del lago](../../../../../assets/guide/lake/lake-sync-es.webp)
 
 ![Configuración, Lago, Las copias del lago: lake-2 tiene el lago y lake-1 guarda una copia, las dos Al día, con Cambiar el lago y Quitar del lago, el desempate del master y la dirección del lago](../../../../../assets/guide/lake/lake-copies-es.webp)
 
@@ -206,11 +208,17 @@ que los datos sigan con una copia al día en otra máquina. En
 lago** en ella y confirma. Se ofrece:
 
 - en una máquina que responde, cuando no tiene el lago y otra copia está al
-  día (si lo tiene, cambia primero el lago);
+  día (si lo tiene, cambia primero el lago). Eso incluye una copia aún
+  **Copiando** o **Aún incompleta**: quitarla abandona la réplica que se
+  estaba agregando. El lago nunca sirvió desde esa copia, así que no se
+  pierde ningún dato; su confirmación lo dice, con cuánto avanzó la copia,
+  y el lago sigue solo en la máquina que lo tiene;
 - en una máquina que no responde desde hace más de tres minutos (perdida o
   aislada), solo mientras **otra máquina tiene el lago** con su copia al
   día. Su última palabra no se cree: una máquina perdida cuya última
   palabra fue **Tiene el lago** puede seguir teniéndolo en algún lado.
+
+![La confirmación Quitar del lago para lake-1 mientras su copia aún se hace: aún incompleta (0.4 % copiado), el lago nunca sirvió desde ella, quitarla detiene la copia y el lago sigue sirviendo en la máquina que lo tiene](../../../../../assets/guide/lake/p2-remove-incomplete-es.webp)
 
 ![La confirmación Quitar del lago para lake-1: sale del lago en un minuto, su copia se borra y el lago sigue en la otra máquina; luego se retira en Máquinas](../../../../../assets/guide/lake/p2-remove-dialog-es.webp)
 

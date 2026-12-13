@@ -84,8 +84,10 @@ presentando su certificado de máquina.
    máquina necesita dos discos o más; varias máquinas llevan un mismo nombre
    con números consecutivos (`lake-3, lake-4`), 16 como máximo.
 3. Elige **Obtener los comandos**. **Deberías ver** un comando por máquina,
-   cada uno válido una vez hasta la hora que muestra. Corre cada uno, como
-   root, en el servidor de ese nombre.
+   cada uno válido una vez hasta la hora que muestra, cada uno corriendo el
+   script de unión con `QD_JOIN_LAKE_DRIVES=xfs` (el diseño antiguo, cada
+   disco en blanco un disco del lago) y el nombre de la máquina. Corre cada
+   uno, como root, en el servidor de ese nombre.
 4. Aprueba cada máquina en **Configuración**, **Máquinas**.
 
 Hasta que se forma, la tabla dice por qué espera el pool: a sus máquinas
@@ -94,21 +96,11 @@ un pool anterior, porque los discos de sus máquinas difieren, o porque la
 máquina principal del lago tiene menos de dos discos. Una vez en el lago,
 **Deberías ver** _En el lago_, sus discos y su espacio bruto.
 
-:::caution[Por validar]
-Los comandos que da **Añadir un pool** no fijan el diseño antiguo: una
-máquina de pool con **un** disco en blanco se prepararía para DRBD y nunca
-arrancaría su parte del pool. Da a cada máquina de pool dos discos en
-blanco o más, o corre su comando con `QD_JOIN_LAKE_DRIVES=xfs` en el
-entorno. Leído del código, no probado.
-:::
-
-:::caution[Por validar]
-**Los pools del lago** se muestra en **Configuración**, **Lago** en todo
-lago, también en un lago sobre DRBD, donde un pool puede planearse pero
-nunca se forma (_Esperando: la máquina principal del lago debe haberse
-unido con dos discos o más_). No está decidido si la tarjeta
-debería ocultarse en un lago DRBD.
-:::
+**Los pools del lago** se muestra en **Configuración**, **Lago** solo en un
+lago que no está sobre DRBD. Un lago sobre DRBD no tiene pools: la tarjeta
+no se muestra, `GET /lake/pools` no lista para él ningún pool principal, y
+**Las copias del lago** dice en una línea que ese lago crece agrandando el
+disco de datos de sus máquinas.
 
 ### Para sacar un pool
 

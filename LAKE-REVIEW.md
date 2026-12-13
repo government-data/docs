@@ -15,7 +15,7 @@ a test recorded in AGENTS.md, not in our code.
 | Lake roles default to `--disks auto` | core-local-dev/infra/join/join.sh:43 | code |
 | `QD_JOIN_LAKE_DRIVES=xfs` selects the older layout | core-local-dev/infra/join/join.sh:216 | code |
 | Existing `qd-drive-<n>` labels are kept, older layout | core-local-dev/infra/join/join.sh:166-172, 229 | code |
-| `auto` with several blank disks and no `QD_LAKE_DRBD_DISK` → older layout, one line said (**To be confirmed (a)**; decision 0109 says refuse) | core-local-dev/infra/join/join.sh:368-379 | code |
+| `auto` with several blank disks (or `--disks` naming several) and no `QD_JOIN_LAKE_DRIVES` → refused before anything is written, saying how to choose (`--disks DEVICE` or `QD_JOIN_LAKE_DRIVES=xfs`) (**resolved (a)**, core 2840905, as decision 0109 says) | core-local-dev/infra/join/join.sh `choose_lake_layout`; tools/verify/join_lake_disks.sh case (8) | code + test (loop devices) |
 | Blank = whole disk ≥ 1 GiB, writable, no fs/ptable/signatures/holders, unmounted, not swap | core-local-dev/infra/join/join.sh:179-201 | code |
 | DRBD disk recorded in `qd-node.env` (`QD_LAKE_DRBD`, `QD_LAKE_DRBD_DISK`, `QD_DRIVES=1`) | core-local-dev/infra/join/join.sh:429, 471 | code |
 | A DRBD node is never a pool machine | core-local-dev/crates/auth-gateway/src/domain/lake_drbd.rs:168-170 | code |
@@ -52,7 +52,7 @@ a test recorded in AGENTS.md, not in our code.
 |---|---|---|
 | `readonly` ← UseConsole, `consoleAdmin` ← Administer; readonly reads no object | rustfs/module.yaml:53, 65-66 | code |
 | Menu label is still "Lake console / Consola del lago" in code; the pages say **Lake / Lago** per the naming ruling | rustfs/module.yaml:93 | code (label to change) |
-| Console route goes to the first approved `lake` machine by name (**To be confirmed**: after a failover it may not open) | core-local-dev/crates/api/src/updater_v1_gates.rs:28-40 | inferred |
+| Console route follows the main lake: on DRBD `qd-lake` at the lake's address (floating, else the holder), else the main lake machine (first `lake`, or first `lake-replica` with none); rewritten by the agent every minute (**resolved**, core 4d399db) | core-local-dev/crates/api/src/updater_v1_gates.rs `main_lake_gate`; sdk/crates/agent/src/service.rs `sync_gate_routes` | code + VM (see AGENTS.md, 2026-12-13) |
 
 ## Copies, DRBD (`copies`)
 
@@ -60,6 +60,8 @@ a test recorded in AGENTS.md, not in our code.
 |---|---|---|
 | Protocol C, `auto-promote no`, `on-no-quorum io-error`, `rr-conflict retry-connect` | core-local-dev/infra/lake/qd-lake-drbd:199-209 | code |
 | Resync 200 MB/s, at least 20 MB/s | core-local-dev/infra/lake/qd-lake-drbd:212-214 | code |
+| _Copying: N %_ only on the copy being written (its own peer device in SyncTarget/PausedSyncT/…); the holder stays _Up to date_ (core 4901500) | core-local-dev/crates/api/src/machines/lake_drbd.rs `sync_target_percent`; packages/feature-settings/src/lakeDrbd.ts `copyLine` | code + VM |
+| _Remove from the lake_ is offered on a copy not complete yet (the API allows it: no data lost), with its own confirmation (core 4901500) | core-local-dev/packages/feature-settings/src/lakeDrbd.ts `incomplete`, `drbdConfirmBody` | code + VM |
 | TCP 7789 | core-local-dev/infra/lake/qd-lake-drbd:81 | code |
 | `--max-peers` set at create-md | core-local-dev/infra/lake/qd-lake-drbd:29, 402 | code |
 | Node ids: replicas up to 30, tiebreaker 31 | core-local-dev/crates/auth-gateway/src/domain/lake_drbd.rs:24-26, 177 | code |
@@ -82,8 +84,8 @@ a test recorded in AGENTS.md, not in our code.
 | Statement | Source | Confidence |
 |---|---|---|
 | Alert expressions (used ratio and 30-day `predict_linear`), 80 % / 90 %, 1 h | grafana/config/grafana/provisioning/alerting/rules.yml:123, 157 | code |
-| Pool join commands add `--name` only, not `QD_JOIN_LAKE_DRIVES` (**To be confirmed**) | core-local-dev/crates/application/src/machines/install_files.rs:188-193 | code; effect inferred |
-| Pools card always shown, also on a DRBD lake (**To be confirmed (b)**) | core-local-dev/packages/feature-settings/src/LakePage.tsx:74 | code |
+| Pool join commands run the script with `QD_JOIN_LAKE_DRIVES=xfs` and `--name` (**resolved**, core 2840905) | core-local-dev/crates/application/src/machines/install_files.rs `join_command` | code + unit test |
+| Pools card shown only on a lake not on DRBD; `GET /lake/pools` lists no main pool on DRBD; the copies card says a DRBD lake has no pools (**resolved (b)**, core 4901500) | core-local-dev/packages/feature-settings/src/LakePage.tsx; crates/application/src/machines/lake_pool_out.rs | code + VM |
 | Waiting reason "the main lake machine must have joined with two drives or more" | core-local-dev/packages/feature-settings/src/locales/en.json:657 | code |
 | Disk rule: data ≥ 1.25 × (lake + 30 days of locked backups); system (or `QD_BACKUP_DIR`'s disk) ≥ 10 GB + 2.2 × data; dev 30 GB / 80 GB (user's ruling 2026-12-12, "puedes tomar más espacio") | sdk/infra/dev-vm/variables.tf:38, 62-64; docs 94e5083 (install) | code + ruling |
 | `qd doctor` `lake disk` (80 %, `QD_DOCTOR_LAKE_FULL_PERCENT`) and `lake backup room` (free < lake used × 1.1) | sdk/crates/agent/src/lake_room.rs:11, 28, 65, 126-138 | code |

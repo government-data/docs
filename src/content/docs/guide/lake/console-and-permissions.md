@@ -56,13 +56,18 @@ Give this policy to as few people as possible: a deletion in `qd-lake`
 reaches a DRBD replica at once, and is undone only from a dump
 ([Backups and the lake](../backups-and-the-lake/)).
 
-:::caution[To be confirmed]
-The console is routed to the gate of the first approved machine of role
-**lake** (by name). On a DRBD lake whose replica holds the lake after a
-switch or a failover, that route still points at the first machine, where
-RustFS is not running, so the console does not answer until the lake is
-switched back. This is read from the code, not tested.
-:::
+## Where the console is reached
+
+The platform's Traefik reaches the console through the gate of the machine
+that holds the lake, presenting the master's machine certificate. On a lake
+on DRBD the route names the lake's own name, `qd-lake`, at the lake's
+address (its own address when one is set, else the machine holding the
+lake now): it follows a switch, a failover and the removal of the lake's
+first machine. On a lake not on DRBD it is the main lake machine's gate
+(the first machine of role **lake**, or the first **lake-replica** once no
+**lake** machine is left). The agent writes the route again before each of
+its rounds, every minute, so after a failover the console opens again
+within about a minute.
 
 :::note[Screenshot pending]
 Not in this prototype: the lake console as a person with

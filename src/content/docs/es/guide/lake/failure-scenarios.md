@@ -44,8 +44,6 @@ Los conceptos detrás de cada caso están en sus propias páginas:
 | **Un kernel sin el módulo de DRBD** | Una máquina del lago que arranca con él sube sin DRBD: sin copia allí; si tenía el lago, la réplica lo toma (o, sola, el lago se detiene) | _tiene kernels sin módulo DRBD compilado_ antes del reinicio | Instala los headers de ese kernel para que DKMS compile el módulo (`apt install linux-headers-<versión>`), y reinicia otra vez; cambia el lago antes de reiniciar a quien lo tiene |
 | **Trino contra un lago muerto** | Sus llamadas al catálogo fallan tras 60 segundos sin respuesta, sus lecturas de archivos tras 30 segundos y 3 reintentos | `cut_failed` con _El motor dijo:_ un error del lago | Arregla el lago; corre el corte otra vez a mano o espera su programación ([Acceso](../access/#cuando-el-lago-deja-de-responder)) |
 
-:::caution[Por validar]
-Tras un cambio automático la consola del lago puede no abrir hasta que el
-lago vuelva a su primera máquina ([Consola y permisos](../console-and-permissions/)).
-Leído del código, no probado.
-:::
+Tras un cambio automático la consola del lago sigue al lago: en cerca de un
+minuto abre en la máquina que lo tiene ahora ([Consola y
+permisos](../console-and-permissions/#dónde-se-llega-a-la-consola)).

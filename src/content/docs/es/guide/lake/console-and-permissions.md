@@ -58,13 +58,19 @@ Da esta política a la menor cantidad de personas posible: un borrado en
 `qd-lake` llega de inmediato a una réplica DRBD, y solo se deshace desde un
 volcado ([Respaldos y el lago](../backups-and-the-lake/)).
 
-:::caution[Por validar]
-La consola se enruta a la puerta de la primera máquina aprobada con rol
-**lake** (por nombre). En un lago DRBD cuya réplica tiene el lago tras un
-cambio o un cambio automático, esa ruta sigue apuntando a la primera
-máquina, donde RustFS no corre, así que la consola no responde hasta que el
-lago vuelva a ella. Esto se lee del código, no se ha probado.
-:::
+## Dónde se llega a la consola
+
+El Traefik de la plataforma llega a la consola por la puerta de la máquina
+que tiene el lago, presentando el certificado de máquina del master. En un
+lago sobre DRBD la ruta nombra el nombre propio del lago, `qd-lake`, en la
+dirección del lago (su propia dirección cuando hay una, si no la máquina que
+tiene el lago ahora): sigue un cambio, un cambio automático y la salida de
+la primera máquina del lago. En un lago que no está sobre DRBD es la puerta
+de la máquina principal del lago (la primera máquina de rol **lake**, o la
+primera **lake-replica** cuando ya no queda ninguna **lake**). El agente
+vuelve a escribir la ruta antes de cada una de sus rondas, cada minuto, así
+que tras un cambio automático la consola vuelve a abrir en cerca de un
+minuto.
 
 :::note[Captura pendiente]
 No incluida en este prototipo: la consola del lago como una persona con

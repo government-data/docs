@@ -25,6 +25,14 @@ el cuerpo de la petición de token. La configuración trae atajos para
 demás, como Keycloak, Okta o el que tenga tu organización. Un proveedor
 solo OAuth2, sin OIDC, no sirve.
 
+La plataforma revisa el token de identidad (ID token) que devuelve el
+proveedor: su firma contra las claves que el proveedor publica (el JWKS del
+`jwks_uri` de su documento de descubrimiento), y su emisor (`iss`), su
+audiencia (`aud`), su vencimiento (`exp`) y el `nonce` del inicio de
+sesión. Por eso el proveedor debe publicar `jwks_uri` en su documento de
+descubrimiento y firmar sus tokens con RS*, PS*, ES* o EdDSA; uno que firma
+con HS* (un secreto compartido) o que no firma (`none`) se rechaza.
+
 ## Cómo se encuentra la cuenta de cada persona
 
 El proveedor no crea cuentas en la plataforma: solo deja entrar a quien ya
@@ -38,6 +46,19 @@ tiene una. Al volver del proveedor:
    del proveedor**.
 3. Si no hay cuenta con ese correo, o el correo no está verificado, no
    entra: la pantalla de inicio de sesión dice que no se pudo.
+
+La cuenta encontrada tiene que poder usarse, como con contraseña:
+
+- **Bloqueada por intentos fallidos**: la persona no entra, esté la cuenta
+  vinculada o encontrada por correo, y no se vincula nada.
+- **Invitación aún sin activar**: la primera entrada con un proveedor que
+  verifica ese mismo correo la toma: la misma cuenta, ya activa y
+  vinculada al proveedor; los enlaces de activación de la invitación dejan
+  de servir. Si el proveedor no verifica el correo, o da otro, la persona
+  no entra.
+
+En esos rechazos la pantalla de inicio de sesión muestra el mismo mensaje
+general que cuando no se encuentra la cuenta.
 
 La persona entra con el rol, las políticas y los grupos de su cuenta en la
 plataforma; el proveedor no los cambia. Sirve para cuentas locales y para
@@ -149,11 +170,18 @@ a la cuenta, y quedan en la auditoría como **Cuenta externa vinculada** y
 | **No se pudo vincular la cuenta: se canceló o el proveedor no respondió. …**     | Vuelve a intentarlo; si sigue, revisa el id de cliente, el secreto y la URL de retorno.                                                                                                                           |
 | **Escribe el id del tenant de Entra ID para agregar Microsoft.**                 | Escribe el id del tenant en la casilla antes de elegir **+ Microsoft Entra ID**.                                                                                                                                  |
 | **Requerido** o **URL http(s) requerida**, bajo un campo                          | Falta el id o el secreto de cliente, o una de las URL de un proveedor activo.                                                                                                                                     |
+| **Repetido**, bajo el **Id**                                                      | Dos proveedores tienen el mismo id: cambia uno.                                                                                                                                                                   |
 | **No hay inicio de sesión con proveedores configurado. …**, en **Mi cuenta**      | Ningún proveedor está activo.                                                                                                                                                                                     |
 
-Cada vuelta fallida queda en el registro del servidor como una advertencia,
-_oauth: callback failed: …_, con el motivo, como _no local admin is linked
-to this identity_ (ninguna cuenta con ese correo). Cómo buscarla está en
+Cada entrada fallida queda una vez en el registro del servidor como una
+advertencia, _oauth sign-in failed: …_, con el proveedor (`provider`) y el
+motivo, como _no local admin is linked to this identity_ (ninguna cuenta
+con ese correo), _the provider does not vouch for this identity's email_,
+_the account is locked by failed sign-in attempts_ o _the account is an
+invitation that has not been activated_. El correo de la persona no
+aparece: el registro lo oculta, como todo dato personal. Cuando la persona
+cancela en el proveedor, la línea es _oauth sign-in failed: the provider
+declined_, con el proveedor y su código de error. Cómo buscarlas está en
 [Logs y alertas](../logs-and-alerts/).
 
 ## A dónde ir después

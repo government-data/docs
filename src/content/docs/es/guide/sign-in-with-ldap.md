@@ -85,8 +85,9 @@ configuración._ y, arriba, quién la guardó y cuándo.
 
 ![La página LDAP / Active Directory: el inicio de sesión con el directorio permitido; la conexión ldaps://10.80.0.1:636 con la CA del directorio pegada y la verificación del certificado activa; la cuenta de servicio con su contraseña guardada; la base de búsqueda, el filtro de usuario y el grupo de administradores](../../../../assets/guide/platform/ldap-settings-es.webp)
 
-La nota bajo **Grupos de administradores** llama **Áreas y acceso** a lo
-que hoy es **Usuarios y acceso**. Si la instalación trae el directorio
+La nota bajo **Grupos de administradores** recuerda que los demás entran
+si están en un grupo enlazado en **Usuarios y acceso** (ver abajo). Si la
+instalación trae el directorio
 configurado en las variables de entorno del servidor, la página lo dice;
 **Volver a las variables de entorno** olvida lo guardado aquí.
 
@@ -101,8 +102,10 @@ correo de una persona, la busca. No verifica ninguna contraseña.
 2. Elige **Probar**.
 
 **Deberías ver** _Conexión correcta. Usuario encontrado._, con su **DN**,
-su **Correo**, su **Nombre**, si es **Administrador** y sus grupos. Bajo
-**Grupos directos** salen también los grupos que la contienen (anidados):
+su **Correo**, su **Nombre**, si es **Administrador** (_Sí_, o _No (entra
+si está en un grupo enlazado en Usuarios y acceso)_) y sus grupos. Bajo
+**Grupos (directos y anidados)** salen también los grupos que la
+contienen:
 en la imagen, la persona es miembro de `QD-Anidado`, que está dentro de
 `QD-Stewards`. Sin correo, el mensaje es _Conexión y cuenta de servicio
 correctas._
@@ -198,7 +201,7 @@ correcta, la pantalla de inicio de sesión dice por qué:
 Cada rechazo por el directorio queda en el registro del servidor como una
 advertencia: _the directory refused a sign-in with the right password_,
 con el DN y el motivo, o _directory user has no mapped group; refused_,
-con el usuario. Cómo buscarlos en Grafana está en [Logs y
+también con el DN y el motivo (`directory_no_access`). Cómo buscarlos en Grafana está en [Logs y
 alertas](../logs-and-alerts/).
 
 ## A dónde ir después

@@ -25,6 +25,14 @@ The settings have shortcuts for **Microsoft Entra ID** and **Google**;
 organisation's own. A provider that speaks only OAuth2, without OIDC,
 does not work.
 
+The platform checks the ID token the provider sends back: its signature
+against the keys the provider publishes (the JWKS at the `jwks_uri` of its
+discovery document), and its issuer (`iss`), audience (`aud`), expiry
+(`exp`) and the sign-in's `nonce`. So the provider must publish `jwks_uri`
+in its discovery document and sign its tokens with RS*, PS*, ES* or EdDSA;
+a provider that signs with HS* (a shared secret) or does not sign (`none`)
+is refused.
+
 ## How each person's account is found
 
 The provider does not create accounts on the platform: it only lets in
@@ -37,6 +45,19 @@ whoever already has one. Back from the provider:
    verified, or if the provider has **Trust the provider’s email** ticked.
 3. If no account has that e-mail, or the e-mail is not verified, the
    person does not get in: the sign-in page says it did not work.
+
+The account found must be usable, as with a password:
+
+- **Locked by failed attempts**: the person does not get in, whether the
+  account was linked or found by e-mail, and nothing is linked.
+- **Invitation not yet activated**: the first sign-in with a provider that
+  verifies that very e-mail takes it over: the same account, now active
+  and linked to the provider; the activation links in the invitation stop
+  working. If the provider does not verify the e-mail, or gives another
+  one, the person does not get in.
+
+In those refusals the sign-in page shows the same general message as
+when no account is found.
 
 The person signs in with their platform account's role, policies and
 groups; the provider does not change them. It works for local accounts
@@ -144,13 +165,20 @@ as **External account linked** and **External account unlinked**.
 | **That account is already linked to another user. …**, on **My account**         | That provider account already belongs to someone else: they have to unlink it.                                                                                                                       |
 | **The account could not be linked: it was cancelled or the provider did not answer. …** | Try again; if it persists, check the client ID, the secret and the redirect URL.                                                                                                              |
 | **Enter the Entra ID tenant ID to add Microsoft.**                               | Type the tenant ID in the box before choosing **+ Microsoft Entra ID**.                                                                                                                              |
-| **Requerido** or **URL http(s) requerida** under a field (in Spanish)             | An active provider is missing its client ID or secret, or one of its URLs.                                                                                                                           |
+| **Required** or **An http(s) URL is required** under a field                      | An active provider is missing its client ID or secret, or one of its URLs.                                                                                                                           |
+| **Already used by another provider** under the **ID**                             | Two providers have the same ID: change one.                                                                                                                                                          |
 | **No sign-in provider is configured. …**, on **My account**                      | No provider is active.                                                                                                                                                                               |
 
-Every failed return lands in the server's log as a warning, _oauth:
-callback failed: …_, with the reason, such as _no local admin is linked to
-this identity_ (no account with that e-mail). How to search for it is in
-[Logs and alerts](../logs-and-alerts/).
+Every failed sign-in lands in the server's log once, as a warning,
+_oauth sign-in failed: …_, with the provider (`provider`) and the reason,
+such as _no local admin is linked to this identity_ (no account with that
+e-mail), _the provider does not vouch for this identity's email_, _the
+account is locked by failed sign-in attempts_ or _the account is an
+invitation that has not been activated_. The person's e-mail does not
+appear: the log hides it, as all personal data. When the person cancels at
+the provider, the line is _oauth sign-in failed: the provider declined_,
+with the provider and its error code. How to search for them is in [Logs
+and alerts](../logs-and-alerts/).
 
 ## Where next
 

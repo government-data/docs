@@ -82,8 +82,9 @@ at the top, who saved them and when.
 
 ![The LDAP / Active Directory page: directory sign-in allowed; the connection ldaps://10.80.0.1:636 with the directory's CA pasted and certificate verification on; the service account with its password saved; the search base, the user filter and the administrator group](../../../assets/guide/platform/ldap-settings-en.webp)
 
-The note under **Administrator groups** calls **Areas and access** what
-is now **Users and access**. If the installation has the directory set in
+The note under **Administrator groups** reminds you that everyone else
+signs in when in a group bound in **Users and access** (see below). If the
+installation has the directory set in
 the server's environment variables, the page says so; **Go back to
 the environment variables** forgets what was saved here.
 
@@ -98,9 +99,10 @@ person's e-mail, looks them up. It does not check any password.
 2. Choose **Test**.
 
 **You should see** _Connection OK. User found._, with their **DN**,
-**Email**, **Name**, whether they are **Administrator**, and their
-groups. Under **Direct groups** the groups that contain theirs (nested)
-show too: in the picture, the person is a member of `QD-Anidado`, which is
+**Email**, **Name**, whether they are **Administrator** (_Yes_, or _No
+(signs in when in a group bound in Users and access)_), and their groups.
+Under **Groups (direct and nested)** the groups that contain theirs show
+too: in the picture, the person is a member of `QD-Anidado`, which is
 inside `QD-Stewards`. Without an e-mail, the message is _Connection and
 service account OK._
 
@@ -194,8 +196,8 @@ sign-in page says why:
 
 Every refusal by the directory lands in the server's log as a warning:
 _the directory refused a sign-in with the right password_, with the DN
-and the reason, or _directory user has no mapped group; refused_, with
-the user. How to search for them in Grafana is in [Logs and
+and the reason, or _directory user has no mapped group; refused_, also
+with the DN and the reason (`directory_no_access`). How to search for them in Grafana is in [Logs and
 alerts](../logs-and-alerts/).
 
 ## Where next

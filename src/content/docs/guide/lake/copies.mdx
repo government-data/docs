@@ -178,12 +178,9 @@ Within a minute the replica starts copying. In **Settings**, **Lake**,
 the lake**, and _The master breaks ties between the copies (it holds no
 copy)._
 
-![Settings, Lake, The lake's copies: lake-2 holds the lake and lake-1 keeps a copy, both Up to date, with Switch the lake and Remove from the lake, the master's tiebreak and the lake's address](../../../../assets/guide/lake/lake-copies-en.webp)
+![The lake's copies while lake-1 joins again: lake-2 holds the lake and lake-1 keeps a copy, both Copying, with their percentage](../../../../assets/guide/lake/lake-sync-en.webp)
 
-:::note[Screenshot pending]
-Not in this prototype: **The lake's copies** with a replica **Copying:
-N %**, as an administrator.
-:::
+![Settings, Lake, The lake's copies: lake-2 holds the lake and lake-1 keeps a copy, both Up to date, with Switch the lake and Remove from the lake, the master's tiebreak and the lake's address](../../../../assets/guide/lake/lake-copies-en.webp)
 
 ## To switch the lake to the other machine
 
@@ -210,6 +207,8 @@ confirm. It is offered:
   was **Holds the lake** may still hold it somewhere.
 
 ![The Remove from the lake confirmation for lake-1: it leaves within a minute, its copy is wiped and the lake keeps serving on the other machine; then retire it in Machines](../../../../assets/guide/lake/p2-remove-dialog-en.webp)
+
+![The lake's copies with one machine: lake-2 holds the lake, Up to date, and the notice One copy: no automatic switch until a replica joins](../../../../assets/guide/lake/lake-alone-en.webp)
 
 Within a minute a machine that answers leaves: its promoter stops, its
 resource goes down, its DRBD metadata and signatures are wiped, and its

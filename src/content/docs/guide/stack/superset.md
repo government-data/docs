@@ -73,12 +73,12 @@ $ sudo qd module add bi-superset
 $ sudo systemctl start quality-data-agent
 ```
 
-- **Requires:** the core and `sql-query`, from `engine-trino` (Trino, and
-  through it the lake and the orchestrator).
-- **Needs, though its manifest does not say so:** `quality`. Its
-  dashboards read the tables Quality writes, and who may open it is
-  decided by Quality's actions besides its own; without Quality it has
-  nothing to show. The organisation's dashboards come with its
+- **Requires:** the core; `sql-query`, from `engine-trino` (Trino, and
+  through it the lake and the orchestrator); and `quality-results`, from
+  `quality`: its dashboards read the tables Quality writes, and who may
+  open it is decided by Quality's actions besides its own. Without
+  Quality it is refused (`not added: bi-superset requires quality-results
+  1 (NoProvider)`). The organisation's dashboards come with its
   configuration release.
 - **Runs on:** the master only (Superset and Valkey).
 - **Required by:** no module.

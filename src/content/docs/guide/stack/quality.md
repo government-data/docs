@@ -68,8 +68,13 @@ $ sudo systemctl start quality-data-agent
 - **Requires:** the core, `sql-query` (from `engine-trino`, Trino) and
   `orchestration` (from `orchestrator`); through `engine-trino`, the lake
   and an approved lake machine. Campaigns also need mail set in
-  **Settings**, **Mail**.
+  **Settings**, **Mail** (Quality sends through the core: no manifest
+  setting, no SMTP secret of its own).
 - **Runs on:** the master only (its server and Dolt).
-- **Required by:** no module. Analytics (`bi-superset`) draws its results.
+- **Provides:** `quality-results`: the tables it writes to the lake and
+  its actions (`quality:ViewResults` and the advisors' ones).
+- **Required by:** Analytics (`bi-superset`), through `quality-results`:
+  it is installed after Quality, `qd module add bi-superset` is refused
+  without it, and Quality cannot be removed while Analytics is installed.
 
 Order, refusals and removal: [Modules](../../modules/).

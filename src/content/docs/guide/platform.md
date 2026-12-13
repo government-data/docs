@@ -61,9 +61,9 @@ in that order, refuses to add a module whose requirements are not there
 | `orchestrator` | core | `orchestration`: schedules and runs the jobs; the events of each run |
 | `engine-trino` | core, `lake`, `orchestration` | `sql-query`: Trino, the SQL engine; `trino-cluster`, for its workers |
 | `query-trino` | core, `trino-cluster` | More Trino workers, on machines of their own |
-| `bi-superset` | core, `sql-query` | Analytics: the dashboards |
+| `bi-superset` | core, `sql-query`, `quality-results` | Analytics: the dashboards |
 | `observability` | core, `lake` (its stores for logs and metrics) | `metrics`: Grafana, logs and metrics |
-| `quality` | core, `sql-query`, `orchestration` | Quality; reads the orchestrator's and the core's events |
+| `quality` | core, `sql-query`, `orchestration` | `quality-results`: Quality, its results in the lake and its actions; reads the orchestrator's and the core's events |
 | `docs` | core | This guide |
 
 So Quality needs, besides the core, the orchestrator and Trino, and

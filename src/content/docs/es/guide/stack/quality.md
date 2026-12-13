@@ -73,9 +73,13 @@ $ sudo systemctl start quality-data-agent
 - **Requiere:** el núcleo, `sql-query` (de `engine-trino`, Trino) y
   `orchestration` (de `orchestrator`); a través de `engine-trino`, el lago
   y una máquina del lago aprobada. Las campañas necesitan además el correo
-  configurado en **Configuración**, **Correo**.
+  configurado en **Configuración**, **Correo** (Calidad envía a través del
+  núcleo: ni configuración en su manifiesto ni secreto SMTP propio).
 - **Corre en:** solo el master (su servidor y Dolt).
-- **Lo requiere:** ningún módulo. Análisis (`bi-superset`) dibuja sus
-  resultados.
+- **Provee:** `quality-results`: las tablas que escribe en el lago y sus
+  acciones (`quality:ViewResults` y las de los asesores).
+- **Lo requiere:** Análisis (`bi-superset`), por `quality-results`: se
+  instala después de Calidad, `qd module add bi-superset` se rechaza sin
+  ella y Calidad no se puede quitar mientras Análisis esté instalado.
 
 Orden, rechazos y cómo quitarlo: [Módulos](../../modules/).

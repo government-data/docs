@@ -32,7 +32,7 @@ otro: esto es **TLS mutuo** (mTLS).
 ## Cómo se une un servidor
 
 1. Un administrador pide un comando para el rol del nuevo servidor, en
-   **Configuración**, **Ejecución**, **Añadir una máquina** (ver [Correo,
+   **Configuración**, **Máquinas**, **Añadir una máquina** (ver [Correo,
    inicio de sesión y
    actualizaciones](../../administer-the-installation/#para-añadir-una-máquina)).
    El comando lleva un token de unión que sirve **una vez, dentro de una

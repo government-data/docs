@@ -56,8 +56,8 @@ module is added or removed.
 | Orchestrator | `orchestrator` | core | `engine-trino`, `quality` (capability `orchestration`) | The master |
 | Orchestrator, Trino | `engine-trino` | core, `lake`, `orchestration` | `quality`, `bi-superset` (capability `sql-query`); `query-trino` (capability `trino-cluster`) | The master: Trino's coordinator, its lake proxy, the rules service and the job runner |
 | Orchestrator, Trino | `query-trino` | core, `trino-cluster` at Trino 484 exactly | — | Nothing on the master: each machine joined with the role `trino-worker` (Trino worker and its lake proxy) |
-| Quality | `quality` | core, `sql-query`, `orchestration` | — | The master |
-| Analytics | `bi-superset` | core, `sql-query` | — | The master |
+| Quality | `quality` | core, `sql-query`, `orchestration` | `bi-superset` (capability `quality-results`) | The master |
+| Analytics | `bi-superset` | core, `sql-query`, `quality-results` | — | The master |
 
 The same as a graph, by capability (provider, then who requires it):
 
@@ -65,6 +65,10 @@ The same as a graph, by capability (provider, then who requires it):
 - **`lake`** (`lake-rustfs`) → `engine-trino`, `observability`.
 - **`orchestration`** (`orchestrator`) → `engine-trino`, `quality`.
 - **`sql-query`** (`engine-trino`) → `quality`, `bi-superset`.
+- **`quality-results`** (`quality`) → `bi-superset`: the tables Quality
+  writes to the lake, which the dashboards read, and the Quality actions
+  (`quality:ViewResults` and the advisors' ones) that decide who may open
+  Analytics.
 - **`trino-cluster`** at 484 (`engine-trino`) → `query-trino`: the
   workers run the same Trino release as the coordinator. A release where
   the two differ is refused when it is published and before the agent
@@ -72,8 +76,8 @@ The same as a graph, by capability (provider, then who requires it):
 - **`metrics`** (`observability`) → no module requires it.
 
 So Quality needs, besides the core, `orchestrator` and `engine-trino`, and
-through `engine-trino` the lake. Analytics needs `engine-trino` (and so
-the lake and the orchestrator).
+through `engine-trino` the lake. Analytics needs `quality` and
+`engine-trino` (and so the lake and the orchestrator).
 
 ### What no manifest says
 
@@ -84,13 +88,10 @@ the lake and the orchestrator).
 - **Trino's workers are optional.** With no approved `trino-worker`
   machine the coordinator runs the queries itself; once one is approved
   it only plans and the workers run them. See [Trino](../stack/trino/#sizing).
-- **Analytics draws Quality's results.** `bi-superset` requires only
-  `sql-query`, but its dashboards read the tables Quality writes to the
-  lake, and who may open it is decided by Quality's actions
-  (`quality:ViewResults` and the advisors' ones) besides its own. Without
-  `quality` it installs and has nothing to show.
 - **Quality's campaigns need mail.** Approving a campaign is refused until
-  mail is set in **Settings**, **Mail**.
+  mail is set in **Settings**, **Mail**. Quality sends through the core,
+  so its manifest asks for no mail setting: the agent hands it no SMTP
+  server nor password.
 
 ## The lake machine comes first
 
@@ -100,17 +101,16 @@ buckets from the core once a lake machine is approved. Without one, their
 minutes, and logs:
 
 ```text
-waiting for a lake machine to be approved (up to 10 minutes): join a lake machine in Settings → Execution and approve it; this goes on by itself
+waiting for a lake machine to be approved (up to 10 minutes): join a lake machine in Settings → Machines and approve it; this goes on by itself
 ```
 
-The page is **Settings**, **Machines** (the message calls it by an older
-name). Join the machine with the role `lake` and approve it ([Joining a
-machine](../install/#joining-a-machine), [To add a
+In **Settings**, **Machines**, join the machine with the role `lake` and
+approve it ([Joining a machine](../install/#joining-a-machine), [To add a
 machine](../administer-the-installation/#to-add-a-machine)); the `add`
 goes on by itself. If the 10 minutes pass first, it stops:
 
 ```text
-error: engine-trino requires the lake, and no lake machine is approved yet: join a lake machine in Settings → Execution, approve it, then run the command again (engine-trino stopped at lake: qd module add engine-trino resumes it)
+error: engine-trino requires the lake, and no lake machine is approved yet: join a lake machine in Settings → Machines, approve it, then run the command again (engine-trino stopped at lake: qd module add engine-trino resumes it)
 ```
 
 Run the same command again once the machine is approved; it resumes where
@@ -145,7 +145,7 @@ $ sudo systemctl start quality-data-agent
   what it requires, nothing is added:
 
   ```text
-  error: not added: bi-superset requires sql-query 1 (NoProvider)
+  error: not added: bi-superset requires quality-results 1 (NoProvider)
   ```
 
   `NoProvider`: no installed module provides it; `OtherVersions([…])`:
@@ -195,6 +195,9 @@ sign in until the module is added again). With the service stopped, as
   error: not removed: engine-trino requires lake 1 from lake-rustfs; observability requires lake 1 from lake-rustfs
   ```
 
+  or, for Quality while Analytics is installed, `not removed:
+  bi-superset requires quality-results 1 from quality`;
+
 - while an approved machine holds one of its roles (`lake-rustfs`,
   `query-trino`): `not removed: query-trino runs on the approved machines
   trino-worker-1 (trino-worker): retire them first`. Retire the machine
@@ -205,8 +208,9 @@ sign in until the module is added again). With the service stopped, as
   registered with it, with counts (`not removed: engine-trino:
   orchestrator refuses: …`).
 
-To take out a module others require, remove those first: for the lake,
-`bi-superset` and `quality` (they require `sql-query`), `query-trino`,
+To take out a module others require, remove those first: for Quality,
+`bi-superset`; for the lake, `bi-superset` and `quality` (they require
+`sql-query`), `query-trino`,
 `engine-trino` and `observability`, then `lake-rustfs`.
 
 ## Rotate a module's secrets

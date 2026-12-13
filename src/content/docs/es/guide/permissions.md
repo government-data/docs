@@ -63,7 +63,7 @@ salvo **Administrar secretos**, que se puede limitar a un secreto con
 | **Administrar secretos**             | Registrar las conexiones y claves que se guardan cifradas en **Configuración**, **Secretos**                                                                                                            |         |   ✓   |
 | **Ver auditoría**                    | Leer el rastro de auditoría ([Datos personales y el rastro de auditoría](../personal-data-and-audit/#para-saber-quién-vio-qué))                                                      |    ✓    |   ✓   |
 | **Administrar actualizaciones**      | Instalar actualizaciones y elegir cuándo se instalan                                                                                                                                                    |         |   ✓   |
-| **Administrar máquinas**             | Aprobar, vaciar y retirar las máquinas que hacen el trabajo pesado, en **Configuración**, **Ejecución**                                                                                                 |         |   ✓   |
+| **Administrar máquinas**             | Aprobar, vaciar y retirar las máquinas que hacen el trabajo pesado, en **Configuración**, **Máquinas**                                                                                                  |         |   ✓   |
 
 Algunas cosas no necesitan permiso: cualquiera que haya iniciado sesión
 puede cambiar su propio perfil y sus cuentas vinculadas, y crear cuentas de

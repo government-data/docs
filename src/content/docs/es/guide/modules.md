@@ -56,8 +56,8 @@ quitar un módulo.
 | Orquestador | `orchestrator` | núcleo | `engine-trino`, `quality` (capacidad `orchestration`) | El master |
 | Orquestador, Trino | `engine-trino` | núcleo, `lake`, `orchestration` | `quality`, `bi-superset` (capacidad `sql-query`); `query-trino` (capacidad `trino-cluster`) | El master: el coordinador de Trino, su proxy del lago, el servicio de reglas y el ejecutor de jobs |
 | Orquestador, Trino | `query-trino` | núcleo, `trino-cluster` en Trino 484 exacto | — | Nada en el master: cada máquina unida con el rol `trino-worker` (el worker de Trino y su proxy del lago) |
-| Calidad | `quality` | núcleo, `sql-query`, `orchestration` | — | El master |
-| Análisis | `bi-superset` | núcleo, `sql-query` | — | El master |
+| Calidad | `quality` | núcleo, `sql-query`, `orchestration` | `bi-superset` (capacidad `quality-results`) | El master |
+| Análisis | `bi-superset` | núcleo, `sql-query`, `quality-results` | — | El master |
 
 Lo mismo como grafo, por capacidad (quién la da, y luego quién la
 requiere):
@@ -66,6 +66,10 @@ requiere):
 - **`lake`** (`lake-rustfs`) → `engine-trino`, `observability`.
 - **`orchestration`** (`orchestrator`) → `engine-trino`, `quality`.
 - **`sql-query`** (`engine-trino`) → `quality`, `bi-superset`.
+- **`quality-results`** (`quality`) → `bi-superset`: las tablas que Calidad
+  escribe en el lago, que leen los tableros, y las acciones de Calidad
+  (`quality:ViewResults` y las de los asesores) que deciden quién puede
+  abrir Análisis.
 - **`trino-cluster`** en 484 (`engine-trino`) → `query-trino`: los
   workers corren la misma versión de Trino que el coordinador. Una versión
   de la plataforma en que difieren se rechaza al publicarla y antes de que
@@ -73,8 +77,8 @@ requiere):
 - **`metrics`** (`observability`) → ningún módulo la requiere.
 
 Así, Calidad necesita, además del núcleo, `orchestrator` y `engine-trino`,
-y a través de `engine-trino` el lago. Análisis necesita `engine-trino` (y
-con él el lago y el orquestador).
+y a través de `engine-trino` el lago. Análisis necesita `quality` y
+`engine-trino` (y con él el lago y el orquestador).
 
 ### Lo que ningún manifiesto dice
 
@@ -86,14 +90,11 @@ con él el lago y el orquestador).
   aprobada, el coordinador corre las consultas él mismo; con una aprobada,
   solo planea y los workers las corren. Ver
   [Trino](../stack/trino/#dimensionamiento).
-- **Análisis dibuja los resultados de Calidad.** `bi-superset` requiere
-  solo `sql-query`, pero sus tableros leen las tablas que Calidad escribe
-  en el lago, y quién puede abrirlo lo deciden las acciones de Calidad
-  (`quality:ViewResults` y las de los asesores) además de las suyas. Sin
-  `quality` se instala y no tiene nada que mostrar.
 - **Las campañas de Calidad necesitan el correo.** Aprobar una campaña se
   rechaza mientras el correo no esté configurado en **Configuración**,
-  **Correo**.
+  **Correo**. Calidad envía a través del núcleo, así que su manifiesto no
+  pide ninguna configuración de correo: el agente no le entrega servidor
+  SMTP ni contraseña.
 
 ## La máquina del lago va primero
 
@@ -103,17 +104,17 @@ su `add` (o el instalador) espera, preguntando cada 20 segundos durante
 hasta 10 minutos, y deja en el log:
 
 ```text
-waiting for a lake machine to be approved (up to 10 minutes): join a lake machine in Settings → Execution and approve it; this goes on by itself
+waiting for a lake machine to be approved (up to 10 minutes): join a lake machine in Settings → Machines and approve it; this goes on by itself
 ```
 
-La página es **Configuración**, **Máquinas** (el mensaje la llama por un
-nombre anterior). Une la máquina con el rol `lake` y apruébala ([Unir una
+En **Configuración**, **Máquinas** (en inglés, _Settings → Machines_, como
+dice el mensaje), une la máquina con el rol `lake` y apruébala ([Unir una
 máquina](../install/#unir-una-máquina), [Para añadir una
 máquina](../administer-the-installation/#para-añadir-una-máquina)); el
 `add` sigue solo. Si pasan antes los 10 minutos, se detiene:
 
 ```text
-error: engine-trino requires the lake, and no lake machine is approved yet: join a lake machine in Settings → Execution, approve it, then run the command again (engine-trino stopped at lake: qd module add engine-trino resumes it)
+error: engine-trino requires the lake, and no lake machine is approved yet: join a lake machine in Settings → Machines, approve it, then run the command again (engine-trino stopped at lake: qd module add engine-trino resumes it)
 ```
 
 Corre el mismo comando otra vez cuando la máquina esté aprobada: sigue
@@ -148,7 +149,7 @@ $ sudo systemctl start quality-data-agent
   requiere, no se agrega nada:
 
   ```text
-  error: not added: bi-superset requires sql-query 1 (NoProvider)
+  error: not added: bi-superset requires quality-results 1 (NoProvider)
   ```
 
   `NoProvider`: ningún módulo instalado la da; `OtherVersions([…])`: solo
@@ -198,6 +199,9 @@ Con el servicio detenido, como `add`. Se rechaza:
   error: not removed: engine-trino requires lake 1 from lake-rustfs; observability requires lake 1 from lake-rustfs
   ```
 
+  o, para Calidad mientras Análisis está instalado, `not removed:
+  bi-superset requires quality-results 1 from quality`;
+
 - mientras una máquina aprobada tiene uno de sus roles (`lake-rustfs`,
   `query-trino`): `not removed: query-trino runs on the approved machines
   trino-worker-1 (trino-worker): retire them first`. Retira la máquina en
@@ -208,8 +212,9 @@ Con el servicio detenido, como `add`. Se rechaza:
   módulo de motor esté registrado en él, con conteos (`not removed:
   engine-trino: orchestrator refuses: …`).
 
-Para sacar un módulo que otros requieren, quita antes esos: para el lago,
-`bi-superset` y `quality` (requieren `sql-query`), `query-trino`,
+Para sacar un módulo que otros requieren, quita antes esos: para Calidad,
+`bi-superset`; para el lago, `bi-superset` y `quality` (requieren
+`sql-query`), `query-trino`,
 `engine-trino` y `observability`, y luego `lake-rustfs`.
 
 ## Rotar los secretos de un módulo

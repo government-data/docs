@@ -63,7 +63,7 @@ holds them, and `auditor` holds **View audit log**.
 | **Manage secrets**                | Register the connections and keys kept encrypted under **Settings**, **Secrets**                                                                               |         |   ✓   |
 | **View audit log**                | Read the audit trail ([Personal data and the audit trail](../personal-data-and-audit/#to-see-who-viewed-what))                                              |    ✓    |   ✓   |
 | **Manage updates**                | Install updates and choose when they install                                                                                                                   |         |   ✓   |
-| **Manage machines**               | Approve, drain and retire the machines that do the heavy work, under **Settings**, **Execution**                                                               |         |   ✓   |
+| **Manage machines**               | Approve, drain and retire the machines that do the heavy work, under **Settings**, **Machines**                                                                |         |   ✓   |
 
 Some things need no permission: anyone signed in can change their own
 profile and linked accounts, and create service accounts for their own

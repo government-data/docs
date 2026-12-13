@@ -75,13 +75,13 @@ $ sudo qd module add bi-superset
 $ sudo systemctl start quality-data-agent
 ```
 
-- **Requiere:** el núcleo y `sql-query`, de `engine-trino` (Trino, y a
-  través de él el lago y el orquestador).
-- **Necesita, aunque su manifiesto no lo diga:** `quality`. Sus tableros
-  leen las tablas que escribe Calidad, y quién puede abrirlo lo deciden las
-  acciones de Calidad además de las suyas; sin Calidad no tiene nada que
-  mostrar. Los tableros de la organización llegan con su versión de
-  configuración.
+- **Requiere:** el núcleo; `sql-query`, de `engine-trino` (Trino, y a
+  través de él el lago y el orquestador); y `quality-results`, de
+  `quality`: sus tableros leen las tablas que escribe Calidad, y quién
+  puede abrirlo lo deciden las acciones de Calidad además de las suyas.
+  Sin Calidad se rechaza (`not added: bi-superset requires
+  quality-results 1 (NoProvider)`). Los tableros de la organización llegan
+  con su versión de configuración.
 - **Corre en:** solo el master (Superset y Valkey).
 - **Lo requiere:** ningún módulo.
 

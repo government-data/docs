@@ -65,9 +65,9 @@ quitar uno que otro necesita (`qd module remove`); ver [El agente
 | `orchestrator` | núcleo | `orchestration`: programa y corre los trabajos; los eventos de cada ejecución |
 | `engine-trino` | núcleo, `lake`, `orchestration` | `sql-query`: Trino, el motor SQL; `trino-cluster`, para sus workers |
 | `query-trino` | núcleo, `trino-cluster` | Más workers de Trino, en máquinas propias |
-| `bi-superset` | núcleo, `sql-query` | Análisis: los tableros |
+| `bi-superset` | núcleo, `sql-query`, `quality-results` | Análisis: los tableros |
 | `observability` | núcleo, `lake` (sus almacenes de logs y métricas) | `metrics`: Grafana, logs y métricas |
-| `quality` | núcleo, `sql-query`, `orchestration` | Calidad; lee los eventos del orquestador y del núcleo |
+| `quality` | núcleo, `sql-query`, `orchestration` | `quality-results`: Calidad, sus resultados en el lago y sus acciones; lee los eventos del orquestador y del núcleo |
 | `docs` | núcleo | Esta guía |
 
 Así, Calidad necesita, además del núcleo, el orquestador y Trino, y

@@ -33,7 +33,7 @@ TLS** (mTLS).
 ## How a server joins
 
 1. An administrator asks for a command for the new server's role, in
-   **Settings**, **Execution**, **Add a machine** (see [Mail, sign-in and
+   **Settings**, **Machines**, **Add a machine** (see [Mail, sign-in and
    updates](../../administer-the-installation/#to-add-a-machine)). The
    command carries a join token that works **once, within an hour**.
 2. Whoever supports the installation runs it on the new server. The server

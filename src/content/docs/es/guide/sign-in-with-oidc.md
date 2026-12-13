@@ -1,0 +1,166 @@
+---
+title: "Tareas: entrar con un proveedor externo (OAuth2 / OIDC)"
+description: "Cómo poner en la pantalla de inicio de sesión un botón «Continuar con …» que lleva a Microsoft Entra ID, Google u otro proveedor OpenID Connect: los campos de OAuth2 / OIDC, la URL de retorno que se registra en el proveedor, cómo se encuentra la cuenta de cada persona, las cuentas vinculadas y los mensajes."
+sidebar:
+  label: Entrar con un proveedor externo (OIDC)
+  order: 2.97
+---
+
+**Quién lo hace:** un administrador: una cuenta con el rol
+**Administrador**, o una con la política `administrator`. Necesitas poder
+registrar una aplicación en el proveedor, o pedírselo a quien lo
+administra. **Al terminar**, la pantalla de inicio de sesión tiene un botón
+**Continuar con …** por proveedor, y quien ya tiene una cuenta en la
+plataforma entra con su cuenta de ese proveedor.
+
+## Qué proveedores sirven
+
+Cualquiera que hable OpenID Connect (OIDC), el protocolo de inicio de
+sesión construido sobre OAuth 2.0, y publique su documento de
+descubrimiento (`<emisor>/.well-known/openid-configuration`) con los
+endpoints de autorización, de token y de userinfo. La plataforma usa el
+flujo de código de autorización con PKCE y envía el secreto de cliente en
+el cuerpo de la petición de token. La configuración trae atajos para
+**Microsoft Entra ID** y **Google**; **Otro proveedor OIDC** sirve para los
+demás, como Keycloak, Okta o el que tenga tu organización. Un proveedor
+solo OAuth2, sin OIDC, no sirve.
+
+## Cómo se encuentra la cuenta de cada persona
+
+El proveedor no crea cuentas en la plataforma: solo deja entrar a quien ya
+tiene una. Al volver del proveedor:
+
+1. Si esa cuenta del proveedor ya está vinculada a una cuenta de la
+   plataforma, entra con ella.
+2. Si no, la plataforma busca una cuenta con el correo que da el
+   proveedor. La vincula y entra solo si el proveedor dice que el correo
+   está verificado, o si el proveedor tiene marcado **Confiar en el correo
+   del proveedor**.
+3. Si no hay cuenta con ese correo, o el correo no está verificado, no
+   entra: la pantalla de inicio de sesión dice que no se pudo.
+
+La persona entra con el rol, las políticas y los grupos de su cuenta en la
+plataforma; el proveedor no los cambia. Sirve para cuentas locales y para
+cuentas del directorio ([entrar con el
+directorio](../sign-in-with-ldap/)): estas siguen revisándose en el
+directorio cada 5 minutos. La foto que da el proveedor pasa a ser la foto
+del perfil, salvo que la persona haya subido una propia.
+
+## Para agregar un proveedor
+
+1. En **Configuración** (el menú de arriba a la derecha), elige **OAuth2 /
+   OIDC**.
+2. En **Agregar proveedor**, elige:
+   - **+ Microsoft Entra ID**, después de escribir en la casilla el **Id del
+     tenant de Entra ID** de tu organización. La plataforma llena el emisor
+     `https://login.microsoftonline.com/<tenant>/v2.0` y marca **Confiar en
+     el correo del proveedor**, porque Entra ID no dice si el correo está
+     verificado y el tenant de la empresa solo entrega sus propios correos.
+     Con un tenant compartido (`common`, `organizations`, `consumers`) queda
+     desmarcado.
+   - **+ Google**: la plataforma llena el emisor `https://accounts.google.com`.
+   - **+ Otro proveedor OIDC**: deja el emisor vacío.
+3. Revisa el **Id**: minúsculas, números y guiones. Va en la URL de retorno
+   y es el texto del botón: el id `google` da **Continuar con Google**. Si
+   lo cambias después, hay que cambiar la URL de retorno en el proveedor.
+4. Copia la **URL de retorno (regístrala en el proveedor)** con **Copiar**
+   y regístrala en la aplicación del proveedor (abajo). Tiene la forma
+   `https://<la instalación>/api/auth/oauth/<id>/callback`.
+5. Copia del proveedor el **Id de cliente** y el **Secreto de cliente**.
+   El secreto se guarda cifrado y no se vuelve a mostrar; si lo dejas vacío
+   se conserva el guardado. Cuando vence en el proveedor, el botón deja de
+   funcionar.
+6. Escribe el **Emisor (issuer)** si falta y elige **Descubrir endpoints**:
+   llena **Autorización**, **Token** y **Userinfo**, que se ven en
+   **Endpoints y alcances**. Ahí están también los **Alcances (scopes)**,
+   separados por espacios; con `openid email profile`, que trae, basta.
+7. Deja marcada la casilla con el id del proveedor (apagada, el botón no
+   aparece) y elige **Guardar proveedores**.
+
+**Deberías ver** _Guardado. 1 proveedor activo en el inicio de sesión._ Al
+guardar se exigen, para cada proveedor marcado, el id de cliente, el
+secreto y las cuatro URL http(s).
+
+![La página Inicio de sesión OAuth2 / OIDC: Agregar proveedor con el id del tenant y los botones Microsoft Entra ID, Google y Otro proveedor OIDC; un proveedor de prueba «dex» activo con su id, la URL de retorno y Copiar, el id de cliente, el secreto guardado, el emisor con Descubrir endpoints, Confiar en el correo del proveedor desmarcado y Endpoints y alcances; abajo, Guardar proveedores](../../../../assets/guide/platform/oidc-settings-es.webp)
+
+**Quitar** saca un proveedor de la lista; se va al guardar. Si la
+instalación trae proveedores en las variables de entorno del servidor, la
+página lo dice, y **Volver a las variables de entorno** olvida lo guardado
+aquí.
+
+## En el proveedor
+
+Los atajos dan en la ayuda de cada campo lo que hay que hacer allá:
+
+- **Microsoft Entra ID**: en el registro de aplicación, **Autenticación**,
+  plataforma **Web**, agrega la URL de retorno como URI de redirección. El
+  **Id de cliente** es el Id. de aplicación (cliente); el secreto se crea en
+  **Certificados y secretos**; el id del tenant está en la información
+  general.
+- **Google**: en las credenciales OAuth de tipo aplicación web, agrega la
+  URL de retorno a los URI de redireccionamiento autorizados; de ahí salen
+  el id y el secreto de cliente.
+- **Otro proveedor OIDC**: crea un cliente confidencial con el flujo de
+  código de autorización, la URL de retorno como URI de redirección y los
+  alcances `openid email profile`. Su userinfo debe dar `email` y, salvo
+  que marques **Confiar en el correo del proveedor**, `email_verified`.
+
+## Para entrar con el proveedor
+
+En **Iniciar sesión**, bajo el formulario, hay un botón por proveedor
+activo. La persona elige **Continuar con …**, entra en el proveedor y
+vuelve a la plataforma, a la página que había pedido.
+
+![La pantalla Iniciar sesión con el correo, la contraseña y, debajo de «o», el botón Continuar con Dex](../../../../assets/guide/platform/oidc-login-es.webp)
+
+Salir de la plataforma cierra solo su sesión: la del proveedor sigue
+abierta, y **Continuar con …** puede entrar otra vez sin pedir la
+contraseña. Cuánto dura la sesión de la plataforma se fija en
+**Configuración**, **Plataforma**.
+
+## Para vincular una cuenta del proveedor
+
+Quien tiene en el proveedor un correo distinto al de su cuenta, o un
+proveedor que no verifica el correo, vincula su cuenta una vez:
+
+1. Entra con tu correo y tu contraseña.
+2. En **Configuración**, elige **Mi cuenta**.
+3. En **Cuentas vinculadas**, elige **Vincular** en la fila del proveedor y
+   entra allá.
+
+**Deberías ver** _Listo: tu cuenta de … quedó vinculada. Desde ahora puedes
+entrar con ella._ y la cuenta en la lista. **Desvincular** la quita;
+**Vincular otra** agrega otra cuenta del mismo proveedor. Una cuenta del
+proveedor se vincula a una sola cuenta de la plataforma. Con el correo
+saliente configurado, cada vínculo y cada desvínculo se le avisa por correo
+a la cuenta, y quedan en la auditoría como **Cuenta externa vinculada** y
+**Cuenta externa desvinculada**.
+
+![Mi cuenta: los datos de la cuenta y, en Cuentas vinculadas, la cuenta del proveedor Dex con su correo, Desvincular y Vincular otra](../../../../assets/guide/platform/oidc-linked-es.webp)
+
+## Mensajes que pueden aparecer
+
+![La pantalla Iniciar sesión con el mensaje «No se pudo entrar con el proveedor. Si es la primera vez y tu correo allí no es el de tu usuario, entra con tu contraseña y vincula la cuenta en Configuración → Cuentas vinculadas.»](../../../../assets/guide/platform/oidc-after-fail-es.webp)
+
+| Lo que ves                                                                       | Qué significa y qué hacer                                                                                                                                                                                         |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **No se pudo entrar con el proveedor. …**, en **Iniciar sesión**                 | Casi siempre ninguna cuenta tiene ese correo, o el proveedor no lo da por verificado: la persona entra con contraseña y vincula el proveedor. También sale si se canceló en el proveedor o pasaron más de 10 minutos. |
+| **Esa cuenta ya está vinculada a otro usuario. …**, en **Mi cuenta**             | Esa cuenta del proveedor ya es de otra persona: tiene que desvincularla ella.                                                                                                                                     |
+| **No se pudo vincular la cuenta: se canceló o el proveedor no respondió. …**     | Vuelve a intentarlo; si sigue, revisa el id de cliente, el secreto y la URL de retorno.                                                                                                                           |
+| **Escribe el id del tenant de Entra ID para agregar Microsoft.**                 | Escribe el id del tenant en la casilla antes de elegir **+ Microsoft Entra ID**.                                                                                                                                  |
+| **Requerido** o **URL http(s) requerida**, bajo un campo                          | Falta el id o el secreto de cliente, o una de las URL de un proveedor activo.                                                                                                                                     |
+| **No hay inicio de sesión con proveedores configurado. …**, en **Mi cuenta**      | Ningún proveedor está activo.                                                                                                                                                                                     |
+
+Cada vuelta fallida queda en el registro del servidor como una advertencia,
+_oauth: callback failed: …_, con el motivo, como _no local admin is linked
+to this identity_ (ninguna cuenta con ese correo). Cómo buscarla está en
+[Logs y alertas](../logs-and-alerts/).
+
+## A dónde ir después
+
+- [Entrar con el directorio de la empresa](../sign-in-with-ldap/).
+- [Administrar usuarios y accesos](../manage-access/): crear las cuentas
+  con las que luego se entra por el proveedor.
+- [Correo, inicio de sesión y
+  actualizaciones](../administer-the-installation/): el resto de la
+  configuración.

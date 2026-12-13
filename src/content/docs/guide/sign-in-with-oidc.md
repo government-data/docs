@@ -1,0 +1,161 @@
+---
+title: "Tasks: sign in with an external provider (OAuth2 / OIDC)"
+description: "How to put a «Continue with …» button on the sign-in page that goes to Microsoft Entra ID, Google or another OpenID Connect provider: the OAuth2 / OIDC fields, the redirect URL to register at the provider, how each person's account is found, linked accounts, and the messages."
+sidebar:
+  label: Sign in with an external provider (OIDC)
+  order: 2.97
+---
+
+**Who does it:** an administrator: an account with the **Administrator**
+role, or one with the `administrator` policy. You need to be able to
+register an application at the provider, or ask whoever runs it. **At the
+end** the sign-in page has one **Continue with …** button per provider,
+and whoever already has an account on the platform signs in with their
+account at that provider.
+
+## Which providers work
+
+Any that speaks OpenID Connect (OIDC), the sign-in protocol built on
+OAuth 2.0, and publishes its discovery document
+(`<issuer>/.well-known/openid-configuration`) with the authorization,
+token and userinfo endpoints. The platform uses the authorization code
+flow with PKCE and sends the client secret in the token request's body.
+The settings have shortcuts for **Microsoft Entra ID** and **Google**;
+**Another OIDC provider** covers the rest, such as Keycloak, Okta or your
+organisation's own. A provider that speaks only OAuth2, without OIDC,
+does not work.
+
+## How each person's account is found
+
+The provider does not create accounts on the platform: it only lets in
+whoever already has one. Back from the provider:
+
+1. If that provider account is already linked to a platform account, the
+   person signs in with it.
+2. If not, the platform looks for an account with the e-mail the provider
+   gives. It links it and signs in only if the provider says the e-mail is
+   verified, or if the provider has **Trust the provider’s email** ticked.
+3. If no account has that e-mail, or the e-mail is not verified, the
+   person does not get in: the sign-in page says it did not work.
+
+The person signs in with their platform account's role, policies and
+groups; the provider does not change them. It works for local accounts
+and for directory accounts ([sign in with the
+directory](../sign-in-with-ldap/)): those keep being checked against the
+directory every 5 minutes. The provider's picture becomes the profile
+picture, unless the person uploaded one of their own.
+
+## To add a provider
+
+1. In **Settings** (the menu at the top right), choose **OAuth2 / OIDC**.
+2. Under **Add provider**, choose:
+   - **+ Microsoft Entra ID**, after typing your organisation's **Entra ID
+     tenant ID** in the box. It fills the issuer
+     `https://login.microsoftonline.com/<tenant>/v2.0` and ticks **Trust the
+     provider’s email**, because Entra ID does not say whether the e-mail
+     is verified and the company's tenant only hands out its own
+     addresses. With a shared tenant (`common`, `organizations`,
+     `consumers`) it stays unticked.
+   - **+ Google**: it fills the issuer `https://accounts.google.com`.
+   - **+ Another OIDC provider**: the issuer is left empty.
+3. Check the **ID**: lowercase letters, numbers and hyphens. It goes in
+   the redirect URL and is the button's text: the ID `google` gives
+   **Continue with Google**. If you change it later, change the redirect
+   URL at the provider too.
+4. Copy the **Redirect URL (register it at the provider)** with **Copy**
+   and register it in the provider's application (below). It looks like
+   `https://<the installation>/api/auth/oauth/<id>/callback`.
+5. Copy the **Client ID** and **Client secret** from the provider. The
+   secret is stored encrypted and never shown again; left empty, the saved
+   one is kept. When it expires at the provider, the button stops working.
+6. Type the **Issuer** if it is missing and choose **Discover endpoints**:
+   it fills **Authorization**, **Token** and **Userinfo**, shown under
+   **Endpoints and scopes**. The **Scopes** are there too, separated by
+   spaces; `openid email profile`, the default, is enough.
+7. Leave the box with the provider's ID ticked (unticked, the button does
+   not show) and choose **Save providers**.
+
+**You should see** _Saved. 1 provider active on the sign-in page._ Saving
+requires, for each ticked provider, the client ID, the secret and the
+four http(s) URLs.
+
+![The OAuth2 / OIDC sign-in page: Add provider with the tenant ID and the Microsoft Entra ID, Google and Another OIDC provider buttons; a test provider «dex», active, with its ID, the redirect URL and Copy, the client ID, the saved secret, the issuer with Discover endpoints, Trust the provider’s email unticked and Endpoints and scopes; below, Save providers](../../../assets/guide/platform/oidc-settings-en.webp)
+
+**Remove** takes a provider off the list; it goes when you save. If the
+installation has providers set in the server's environment variables,
+the page says so, and **Go back to the environment variables** forgets
+what was saved here.
+
+## At the provider
+
+The shortcuts say in each field's help what to do there:
+
+- **Microsoft Entra ID**: in the app registration, **Authentication**,
+  platform **Web**, add the redirect URL as a redirect URI. The **Client
+  ID** is the Application (client) ID; the secret is made under
+  **Certificates & secrets**; the tenant ID is on the overview.
+- **Google**: in the OAuth credentials of type web application, add the
+  redirect URL to the authorised redirect URIs; the client ID and secret
+  come from there.
+- **Another OIDC provider**: create a confidential client with the
+  authorization code flow, the redirect URL as a redirect URI and the
+  scopes `openid email profile`. Its userinfo must give `email` and,
+  unless you tick **Trust the provider’s email**, `email_verified`.
+
+## To sign in with the provider
+
+On **Sign in**, below the form, there is one button per active provider.
+The person chooses **Continue with …**, signs in at the provider and comes
+back to the platform, to the page they had asked for.
+
+![The Sign in page with e-mail, password and, below «or», the Continue with Dex button](../../../assets/guide/platform/oidc-login-en.webp)
+
+Signing out of the platform ends only its own session: the provider's
+stays open, and **Continue with …** may sign in again without asking for
+the password. How long the platform's session lasts is set under
+**Settings**, **Platform**.
+
+## To link a provider account
+
+Whoever has an e-mail at the provider other than their account's, or a
+provider that does not verify e-mails, links their account once:
+
+1. Sign in with your e-mail and password.
+2. In **Settings**, choose **My account**.
+3. Under **Linked accounts**, choose **Link** on the provider's row and
+   sign in there.
+
+**You should see** _Done: your … account is linked. From now on you can
+sign in with it._ and the account in the list. **Unlink** removes it;
+**Link another** adds another account of the same provider. A provider
+account links to one platform account only. With outgoing mail set up,
+each link and unlink is mailed to the account, and both are in the audit
+as **External account linked** and **External account unlinked**.
+
+![My account: the account's details and, under Linked accounts, the Dex provider's account with its e-mail, Unlink and Link another](../../../assets/guide/platform/oidc-linked-en.webp)
+
+## Messages you may see
+
+![The Sign in page with the message «Signing in with the provider did not work. If it is your first time and your email there is not your user's, sign in with your password and link the account under Settings → Linked accounts.»](../../../assets/guide/platform/oidc-after-fail-en.webp)
+
+| What you see                                                                     | What it means and what to do                                                                                                                                                                         |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Signing in with the provider did not work. …**, on **Sign in**                 | Almost always no account has that e-mail, or the provider does not vouch for it: the person signs in with a password and links the provider. It also shows if it was cancelled at the provider or took over 10 minutes. |
+| **That account is already linked to another user. …**, on **My account**         | That provider account already belongs to someone else: they have to unlink it.                                                                                                                       |
+| **The account could not be linked: it was cancelled or the provider did not answer. …** | Try again; if it persists, check the client ID, the secret and the redirect URL.                                                                                                              |
+| **Enter the Entra ID tenant ID to add Microsoft.**                               | Type the tenant ID in the box before choosing **+ Microsoft Entra ID**.                                                                                                                              |
+| **Requerido** or **URL http(s) requerida** under a field (in Spanish)             | An active provider is missing its client ID or secret, or one of its URLs.                                                                                                                           |
+| **No sign-in provider is configured. …**, on **My account**                      | No provider is active.                                                                                                                                                                               |
+
+Every failed return lands in the server's log as a warning, _oauth:
+callback failed: …_, with the reason, such as _no local admin is linked to
+this identity_ (no account with that e-mail). How to search for it is in
+[Logs and alerts](../logs-and-alerts/).
+
+## Where next
+
+- [Sign in with the company directory](../sign-in-with-ldap/).
+- [Manage users and access](../manage-access/): create the accounts that
+  then sign in through the provider.
+- [Mail, sign-in and updates](../administer-the-installation/): the rest
+  of the settings.

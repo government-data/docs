@@ -97,6 +97,8 @@ const PLATFORM = {
         "guide/permissions",
         "guide/personal-data-and-audit",
         "guide/administer-the-installation",
+        "guide/sign-in-with-ldap",
+        "guide/sign-in-with-oidc",
       ],
     },
     {

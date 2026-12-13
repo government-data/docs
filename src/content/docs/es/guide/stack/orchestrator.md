@@ -46,6 +46,10 @@ misma cuenta, y la web sigue el idioma elegido allí. Tiene tres pantallas:
   encontró un ejecutor de jobs, puede pedirle una nueva búsqueda e importa
   los flujos elegidos, una vez confirmado lo que el motor señaló.
 
+![La lista de tareas del orquestador: la tarea chains, de motor Trino, con sus ejecuciones exitosas y fallidas](../../../../../assets/guide/orchestrator/orch-list-es.webp)
+
+![El detalle de la tarea chains: motor, carpeta, estado, tiempo máximo, el gráfico de sus últimas 50 ejecuciones y la última ejecución](../../../../../assets/guide/orchestrator/orch-flow-es.webp)
+
 Lo que cada persona puede hacer allí sale de sus permisos
 ([Permisos](../../permissions/#las-aplicaciones-y-el-menú-de-aplicaciones)).
 Los recursos de los servidores, memoria, disco y procesador, no se

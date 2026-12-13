@@ -15,6 +15,8 @@ exploración de datos. En Government Data dibuja los **indicadores de
 calidad**: el dashboard de cada dataset, sus gráficas y su evolución de un
 corte a otro.
 
+![El inicio de Análisis: los paneles de control Calidad de los datos, Calidad por asesor, Ingresos de clientes y CIIU persona natural, y sus gráficos](../../../../../assets/guide/analytics/bi-home-es.webp)
+
 - El dashboard del dataset aparece **dentro de la propia página de la
   aplicación**, incrustado, así que las personas no salen de Calidad
   para leerlo.

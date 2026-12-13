@@ -14,6 +14,11 @@ Apache Superset is an open-source application for dashboards and data
 exploration. In Government Data it draws the **quality indicators**: each
 dataset's dashboard, its charts and their evolution from cut to cut.
 
+![Analytics' home: the dashboards Calidad de los datos, Calidad por asesor, Ingresos de clientes and CIIU persona natural, and their charts](../../../../assets/guide/analytics/bi-home-en.webp)
+
+The dashboards themselves, their names and charts, are in Spanish only;
+Analytics' menus and pages follow your language.
+
 - The dataset's dashboard appears **inside the application's own page**,
   embedded, so people do not leave Quality to read it.
 - People with `bi-superset:Author` can also open Superset itself, from

@@ -77,6 +77,8 @@ consulta demasiado grande para la memoria se apoya en un disco propio.
 Antes de que Trino se reinicie por una actualización, el orquestador deja
 terminar los trabajos en curso y retiene los nuevos.
 
+![El tablero Trino de Grafana: consultas, fallas por causa, memoria del clúster y por grupo de recursos, y por nodo el heap de la JVM y la memoria de consultas](../../../../../assets/guide/trino/g-trino.webp)
+
 ## Dónde quedan sus datos
 
 En ningún lugar propio: Trino no guarda datos entre consultas. Lo que

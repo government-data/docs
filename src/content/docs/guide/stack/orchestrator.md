@@ -45,6 +45,10 @@ screens:
   runner found, can ask it for a new scan, and imports the flows picked,
   once what the engine flagged is confirmed.
 
+![The orchestrator's task list: the chains task, engine Trino, with its successful and failed runs](../../../../assets/guide/orchestrator/orch-list-en.webp)
+
+![The chains task's detail: engine, folder, state, time limit, the chart of its last 50 runs and the last run](../../../../assets/guide/orchestrator/orch-flow-en.webp)
+
 What each person may do there comes from their permissions
 ([Permissions](../../permissions/#the-applications-and-the-apps-menu)).
 The servers' resources, memory, disk and processor, are not shown here:

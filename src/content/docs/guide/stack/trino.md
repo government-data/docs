@@ -74,6 +74,8 @@ the other, and a query too big for the memory spills to a disk of its own.
 Before Trino restarts for an update, the orchestrator lets the running
 jobs finish and holds new ones.
 
+![Grafana's Trino dashboard (Spanish only): queries, failures by cause, cluster and resource-group memory, and per node the JVM heap and query memory](../../../../assets/guide/trino/g-trino.webp)
+
 ## Where its data lives
 
 Nowhere of its own: Trino keeps no data between queries. What it writes

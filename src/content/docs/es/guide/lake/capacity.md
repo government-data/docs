@@ -143,10 +143,11 @@ y `lake:pool:removed` sobre `lake/pool:<nombre>`.
 - La retirada se verificó contra RustFS en una prueba, aún no en una
   instalación completa.
 
+![Configuración, Lago, Los pools del lago: el pool principal main, en el lago desde el 11/12/2026, con una máquina de un disco, y Añadir un pool](../../../../../assets/guide/lake/lake-pools-es.webp)
+
 :::note[Captura pendiente]
-No incluida en este prototipo: **Configuración**, **Lago**, **Los pools del
-lago** con un pool esperando a sus máquinas y uno **En el lago**, como
-administrador.
+No incluida en este prototipo: **Los pools del lago** con un pool
+esperando a sus máquinas, como administrador.
 :::
 
 ## Cuando el lago se llena
@@ -158,6 +159,8 @@ cada máquina del lago:
 |---|---|---|
 | `lake_pool_filling` (aviso) | el lago está usado en más del **80 %** **y**, al ritmo de los últimos 30 días, se llenará en 30 días | 1 hora |
 | `lake_pool_filling_critical` | lo mismo, por encima del **90 %** | 1 hora |
+
+![El tablero Infraestructura de Grafana, fila «Lago: espacio de los buckets»: registros (90 días), métricas (395 días), crecimiento en 24 horas y el tamaño de cada bucket en siete días](../../../../../assets/guide/lake/g-buckets.webp)
 
 Qué hacer depende del diseño:
 

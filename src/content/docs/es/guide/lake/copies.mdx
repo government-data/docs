@@ -183,10 +183,11 @@ sirviendo. **Deberías ver**, al terminar, las dos máquinas **Al día**, una
 **Tiene el lago**, y _El master desempata entre las copias (no guarda
 copia)._
 
+![Configuración, Lago, Las copias del lago: lake-2 tiene el lago y lake-1 guarda una copia, las dos Al día, con Cambiar el lago y Quitar del lago, el desempate del master y la dirección del lago](../../../../../assets/guide/lake/lake-copies-es.webp)
+
 :::note[Captura pendiente]
-No incluida en este prototipo: **Configuración**, **Lago**, **Las copias
-del lago** con una réplica **Copiando: N %**, y luego las dos **Al día**,
-como administrador.
+No incluida en este prototipo: **Las copias del lago** con una réplica
+**Copiando: N %**, como administrador.
 :::
 
 ## Para cambiar el lago a la otra máquina
@@ -213,6 +214,8 @@ lago** en ella y confirma. Se ofrece:
   aislada), solo mientras **otra máquina tiene el lago** con su copia al
   día. Su última palabra no se cree: una máquina perdida cuya última
   palabra fue **Tiene el lago** puede seguir teniéndolo en algún lado.
+
+![La confirmación Quitar del lago para lake-1: sale del lago en un minuto, su copia se borra y el lago sigue en la otra máquina; luego se retira en Máquinas](../../../../../assets/guide/lake/p2-remove-dialog-es.webp)
 
 En un minuto una máquina que responde sale: su promotor se detiene, su
 recurso baja, sus metadatos DRBD y firmas se borran, y sus bloques se

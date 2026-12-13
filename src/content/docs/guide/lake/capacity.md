@@ -136,10 +136,11 @@ Audited as `lake:pool:decommission`, `lake:pool:decommission-canceled` and
 - The decommission has been verified against RustFS in a test, not yet on
   a full installation.
 
+![Settings, Lake, The lake's pools: the main pool, in the lake since Dec 11, 2026, with one machine of one drive, and Add a pool](../../../../assets/guide/lake/lake-pools-en.webp)
+
 :::note[Screenshot pending]
-Not in this prototype: **Settings**, **Lake**, **The lake's pools** with a
-pool waiting for its machines and one **In the lake**, as an
-administrator.
+Not in this prototype: **The lake's pools** with a pool waiting for its
+machines, as an administrator.
 :::
 
 ## When the lake fills
@@ -151,6 +152,8 @@ machine:
 |---|---|---|
 | `lake_pool_filling` (warning) | the lake is more than **80 %** used **and**, at the rate of the last 30 days, will be full within 30 days | 1 hour |
 | `lake_pool_filling_critical` | the same, over **90 %** | 1 hour |
+
+![Grafana's Infraestructura dashboard (Spanish only), row «Lago: espacio de los buckets»: logs (90 days), metrics (395 days), growth in 24 hours and each bucket's size over seven days](../../../../assets/guide/lake/g-buckets.webp)
 
 What to do depends on the layout:
 

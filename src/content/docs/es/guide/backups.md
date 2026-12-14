@@ -326,6 +326,18 @@ Cuando se pierde el master y no la máquina del lago:
    de Trino) siguen funcionando sin volver a unirse: confían en la misma
    CA y el núcleo las conoce. Las personas inician sesión como antes; los
    navegadores que confiaban en la CA de la instalación siguen confiando.
+
+   Una máquina unida renueva su certificado cada 8 horas, así que la
+   copia suele registrar uno más antiguo que el que la máquina tiene. El
+   núcleo retoma automáticamente el certificado renovado de la máquina la
+   primera vez que esta lo presenta (en menos de un minuto: su agente de
+   nodo consulta al núcleo cada minuto): firmado por la CA de la
+   instalación, para el nombre y el rol de esa máquina, más nuevo que el
+   que registró la copia, sin vencer y sin revocar. Cada cambio queda en
+   el registro de auditoría como `certificate_adopted` (el serial
+   anterior y el nuevo). No hay que hacer nada a mano; un certificado más
+   antiguo que el registrado, el de una máquina retirada o uno del master
+   perdido (revocados arriba) sigue rechazado.
 5. Escribe un kit de recuperación nuevo (`qd backup kit --out FILE`) y
    destruye el anterior: su certificado está revocado y su secreto del
    lago reemplazado, así que ya no llega a las copias. `qd doctor` avisa

@@ -311,6 +311,17 @@ When the master is lost and the lake machine is not:
    workers) keep working without joining again: they trust the same CA,
    and the core knows them. People sign in as before; the browsers that
    trusted the installation's CA keep trusting it.
+
+   A joined machine renews its certificate every 8 hours, so the copy
+   usually records an older one than the machine holds. The core takes
+   the machine's renewed certificate back automatically the first time
+   the machine presents it (within a minute: its node agent asks the
+   core every minute): signed by the installation's CA, for that
+   machine's name and role, newer than the one the copy recorded, not
+   expired and not revoked. Each such change is in the audit log as
+   `certificate_adopted` (the old and the new serial). Nothing is done
+   by hand; an older certificate than the recorded one, a retired
+   machine's, or one of the lost master's (revoked above) stays refused.
 5. Write a new recovery kit (`qd backup kit --out FILE`) and destroy the
    old one: its certificate is revoked and its lake secret replaced, so
    it no longer reaches the copies. `qd doctor` warns until you do.

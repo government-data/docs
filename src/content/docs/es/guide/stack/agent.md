@@ -124,8 +124,17 @@ cómo guarda el lago la próxima actualización (una copia al día aparte, o un
 volcado; `WARN` mientras una copia está aparte), y `lake backup room`,
 cuando el lago se volcaría, `WARN` si una máquina del lago tiene menos
 espacio del que necesita la copia del rol del lago (ver [Los discos de las máquinas del
-lago](../../install/#los-discos-de-las-máquinas-del-lago)). No cambia
-nada; código de salida 1 si una revisión falla (un `WARN` no).
+lago](../../install/#los-discos-de-las-máquinas-del-lago)). Para los pools
+del lago ([Pools del lago](../../lake/pools/)): `lake move` dice `WARN`
+cuando el lago guarda más que el tamaño al que se aconseja el traslado a
+pools, y en qué va un traslado mientras corre; `lake pool leaving` dice
+`WARN` mientras un pool sale del lago (las escrituras del lago se pausan
+hasta que sus tablas se registran de nuevo); `lake pools` da el espacio de
+cada pool una vez trasladado el lago, `WARN` desde el mismo 80 %. Para los
+respaldos: `lake backups` y `off-host backups` dicen qué tan reciente es
+la copia más nueva en cada destino, `recovery kit` si se escribió un kit y
+si aún alcanza las copias. No cambia nada; código de salida 1 si una
+revisión falla (un `WARN` no).
 
 ```console
 $ sudo qd doctor
@@ -293,7 +302,7 @@ Qué guarda un respaldo, cómo guardar cada respaldo fuera del servidor y
 cómo restaurar en un servidor nuevo está en
 [Respaldos y recuperación](../../backups/).
 
-#### `qd backup [now]`, `status`, `list`, `verify NOMBRE|latest`
+#### `qd backup [now]`, `status`, `list`, `verify NOMBRE|latest`, `check`
 
 Un respaldo ahora, como el de antes de una actualización, y luego sus
 copias: al lago de la instalación (que el agente prepara solo cuando se
@@ -301,7 +310,8 @@ aprueba una máquina del lago) y al destino propio de la entidad si lo hay;
 mientras el servicio corre, el servicio lo toma en su siguiente ronda.
 `status` muestra los destinos, el id de la llave, el kit de recuperación y
 qué respaldos están copiados dónde; `list` las copias en un destino;
-`verify` lee una y la revisa. `--from lake|remote` elige el destino.
+`verify` lee una y la revisa; `check` lista un destino y escribe, lee y
+borra allí una prueba. `--from lake|remote` elige el destino.
 
 #### `qd backup kit --out ARCHIVO`, `qd backup kit import ARCHIVO`
 

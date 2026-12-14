@@ -35,8 +35,9 @@ its disk past it) and the lake's disk (it grows with every cut).
 A lake machine has **one** data disk, kept under DRBD so a replica can be
 added later; it grows by growing that disk. The replica keeps a
 synchronous copy, so it must be close to the lake server, not at another
-site. The lake machine's system disk also holds the dump of the lake's
-data before every update. See [Layouts](../lake/layouts/), [The lake's copies](../lake/copies/)
+site. Without a replica, the lake machine's system disk also holds the
+dump of the lake's data before every update; with one, an update keeps the
+replica's copy apart instead. See [Layouts](../lake/layouts/), [The lake's copies](../lake/copies/)
 and [Backups and the lake](../lake/backups-and-the-lake/).
 
 ### The lake machines' disks
@@ -51,20 +52,23 @@ sized together:
   the lake plus 30 days of backups, with a quarter more, so that it stays
   under `qd doctor`'s 80 % warning. Every copy's data disk is at least as
   big: the lake takes the smallest.
-- **The system disk** holds the role backup. Before each update, `qd-node`
-  on the machine holding the lake dumps the lake's whole data (backups
-  included) to `/var/lib/qd-node/backups` and keeps it until the next
-  update's dump is read back: the disk holds that dump and the next one
-  beside it. Any copy may come to hold the lake, so every lake machine
-  needs it. `QD_BACKUP_DIR` in `/etc/qd-node/qd-node.env` names another disk
-  for the dumps instead.
+- **The system disk** holds the role backup of a lake **without a
+  replica**. Before each update, `qd-node` on the machine holding the lake
+  dumps the lake's whole data (backups included) to
+  `/var/lib/qd-node/backups` and keeps it until the next update's dump is
+  read back: the disk holds that dump and the next one beside it.
+  `QD_BACKUP_DIR` in `/etc/qd-node/qd-node.env` names another disk for the
+  dumps instead. With a DRBD replica up to date, an update keeps the
+  replica's copy apart as its rollback point and does not dump the lake
+  ([Backups and the lake](../lake/backups-and-the-lake/#a-copy-kept-apart-instead-of-the-dump));
+  only an update made while the replica is down or behind dumps it.
 
 The rule:
 
 | Disk | At least |
 | ---- | -------- |
 | Data | 1.25 × (the lake + 30 days of backups) |
-| System (or the dumps' disk) | 10 GB + 2.2 × the data disk |
+| System (or the dumps' disk), without a replica | 10 GB + 2.2 × the data disk |
 
 For example, the development machines: a lake of 0.6 GB and backups of
 about 0.5 GB each, many of them (several updates a day: 12 GB of locked
@@ -72,10 +76,10 @@ backups in a week), on a **30 GB** data disk and an **80 GB** system disk.
 
 Before it breaks: `qd doctor` warns (`lake disk`) when the lake is 80 %
 full (`QD_DOCTOR_LAKE_FULL_PERCENT` sets another threshold) and (`lake
-backup room`) when a lake machine has less room for the dump than the lake
-needs (its data and a tenth); Grafana's machines alerts warn at 10 % free
-on any disk. An update refuses before it stops anything when the machine
-holding the lake has no room for its dump (`not updated: no room for a
+backup room`) when the lake would be dumped and a lake machine has less
+room for the dump than the lake needs (its data and a tenth); Grafana's machines alerts warn at 10 % free
+on any disk. An update that would dump the lake refuses before it stops
+anything when the machine holding the lake has no room for its dump (`not updated: no room for a
 role backup: lake-1, which holds the lake, has … bytes free …`). To grow
 the data disk, see [Capacity](../lake/capacity/#grow-the-disk); to grow the
 system disk, grow the virtual disk, then `growpart` and `resize2fs` (or

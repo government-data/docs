@@ -50,9 +50,12 @@ no están en el respaldo del master.
 ### Los volcados propios de las máquinas unidas
 
 Un módulo cuyo volumen crítico vive en una máquina unida (los datos del
-lago, `lake-rustfs`, en cada máquina del lago, una réplica DRBD incluida;
-solo no se vuelca un [lago antiguo](../lake/older-lakes/) cuya réplica por
-replicación de buckets está al día) se vuelca **en esa máquina**, nunca se copia
+lago, `lake-rustfs`, en cada máquina del lago; no cuando una réplica DRBD
+está al día, cuya copia se mantiene aparte para la actualización en su
+lugar ([Respaldos y el
+lago](../lake/backups-and-the-lake/#una-copia-aparte-en-vez-del-volcado)),
+ni en un [lago antiguo](../lake/older-lakes/) cuya réplica por replicación
+de buckets está al día) se vuelca **en esa máquina**, nunca se copia
 al master. Cuando el master toma un respaldo, el agente se lo pide al
 núcleo, con el nombre del respaldo, y cada máquina aprobada del rol lo
 hace con su `qd-node`, que le pregunta al núcleo cada minuto qué tiene que
@@ -77,8 +80,8 @@ máquina.
 Así, el disco adonde van los volcados (el del sistema, salvo que
 `QD_BACKUP_DIR` nombre otro) guarda el volcado del último respaldo y
 espacio para el siguiente al lado: en una máquina del lago, todos los
-datos del lago, copias bloqueadas incluidas. Dimensiónalo en al menos
-10 GB más 2,2 veces el disco de datos del lago ([Los discos de las
+datos del lago, copias bloqueadas incluidas. Sin réplica, dimensiónalo en
+al menos 10 GB más 2,2 veces el disco de datos del lago ([Los discos de las
 máquinas del lago](../install/#los-discos-de-las-máquinas-del-lago)). El
 agente lee del núcleo el espacio de cada máquina del lago antes de una
 actualización: cuando la máquina que tiene el lago no tiene suficiente, la

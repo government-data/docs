@@ -16,10 +16,20 @@ discos dimensionados juntos ([Los discos de las máquinas del lago](../../instal
 | Disco | Guarda | Al menos |
 |---|---|---|
 | Datos | el lago y 30 días de los respaldos bloqueados del master ([Respaldos y el lago](../backups-and-the-lake/#los-respaldos-del-master-guardados-en-el-lago)) | 1,25 × (el lago + 30 días de copias) |
-| Sistema (o el disco que nombra `QD_BACKUP_DIR`) | el volcado del lago antes de cada actualización, y el siguiente al lado ([Espacio para el volcado](../backups-and-the-lake/#espacio-para-el-volcado)) | 10 GB + 2,2 × el disco de datos |
+| Sistema (o el disco que nombra `QD_BACKUP_DIR`) | sin réplica: el volcado del lago antes de cada actualización, y el siguiente al lado ([Espacio para el volcado](../backups-and-the-lake/#espacio-para-el-volcado)) | sin réplica: 10 GB + 2,2 × el disco de datos; con réplica DRBD: lo que necesite el propio sistema |
 
 Las máquinas de desarrollo, por ejemplo, tienen un disco de datos de
 **30 GB** y un disco del sistema de **80 GB**.
+
+La regla del disco del sistema es para un lago **sin réplica**. Con una
+réplica DRBD, una actualización mantiene aparte la copia al día en vez de
+volcar el lago ([Una copia aparte en vez del
+volcado](../backups-and-the-lake/#una-copia-aparte-en-vez-del-volcado)), así
+que el disco del sistema no necesita espacio para el lago. Una
+actualización hecha mientras la réplica está caída o atrasada sí vuelca el
+lago, y se niega cuando ese volcado no cabría: conserva la regla si la
+réplica puede quedarse caída durante una ventana de actualización, o
+devuélvela antes.
 
 ## Crecer el disco
 
@@ -41,9 +51,9 @@ conectadas; una copia caída lo detiene hasta que vuelva. Un disco crecido
 en una sola máquina no cambia nada: el lago es tan grande como su copia más
 pequeña.
 
-Crece con él el disco del sistema de cada máquina del lago (a 10 GB + 2,2 ×
-el disco de datos nuevo): guarda el volcado del lago antes de cada
-actualización. Agranda el disco virtual y luego `growpart` y `resize2fs` (o
+Sin réplica, crece con él el disco del sistema de la máquina del lago (a
+10 GB + 2,2 × el disco de datos nuevo): guarda el volcado del lago antes de
+cada actualización. Agranda el disco virtual y luego `growpart` y `resize2fs` (o
 la herramienta de su sistema de archivos) en la máquina.
 
 ## Pools en el diseño antiguo
@@ -170,12 +180,19 @@ Qué hacer depende del diseño:
 
 `qd doctor` avisa antes, en el master: `lake disk` cuando el lago está
 lleno al **80 %** (`QD_DOCTOR_LAKE_FULL_PERCENT` fija otro umbral), y `lake
-backup room` cuando una máquina del lago tiene menos espacio libre para el
-volcado que los datos del lago y una décima. Las alertas de máquinas de
+backup room` cuando el lago se volcaría y una máquina del lago tiene menos
+espacio libre para el volcado que los datos del lago y una décima (con una
+copia al día que mantener aparte, dice que el espacio no hace falta). Las alertas de máquinas de
 Grafana avisan con 10 % libre en cualquier disco.
 
-Recuerda el espacio que necesita en la máquina del lago el volcado antes de
-cada actualización ([Respaldos y el lago](../backups-and-the-lake/#espacio-para-el-volcado)):
-un lago más lleno necesita más, y una actualización se niega, antes de
-detener nada, cuando la máquina que tiene el lago no tiene espacio para su
-volcado.
+Recuerda el espacio que necesita en una máquina del lago sin réplica el
+volcado antes de cada actualización ([Respaldos y el
+lago](../backups-and-the-lake/#espacio-para-el-volcado)): un lago más lleno
+necesita más, y una actualización se niega, antes de detener nada, cuando
+la máquina que tiene el lago no tiene espacio para su volcado.
+
+**Las versiones también ocupan.** `qd-lake` guarda 7 días los datos de un
+objeto reemplazado o borrado ([Buckets y
+stores](../buckets-and-stores/#el-almacén-qd-lake)): el espacio que libera un
+mantenimiento vuelve una semana después, y el tamaño del lago en Grafana
+cuenta esas versiones.

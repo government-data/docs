@@ -16,10 +16,19 @@ together ([The lake machines' disks](../../install/#the-lake-machines-disks)):
 | Disk | Holds | At least |
 |---|---|---|
 | Data | the lake and 30 days of the master's locked backups ([Backups and the lake](../backups-and-the-lake/#the-masters-backups-kept-in-the-lake)) | 1.25 × (the lake + 30 days of backups) |
-| System (or the disk `QD_BACKUP_DIR` names) | the dump of the lake before each update, and the next one beside it ([Room for the dump](../backups-and-the-lake/#room-for-the-dump)) | 10 GB + 2.2 × the data disk |
+| System (or the disk `QD_BACKUP_DIR` names) | without a replica: the dump of the lake before each update, and the next one beside it ([Room for the dump](../backups-and-the-lake/#room-for-the-dump)) | without a replica: 10 GB + 2.2 × the data disk; with a DRBD replica: the system's own needs |
 
 The development machines, for example, have a **30 GB** data disk and an
 **80 GB** system disk.
+
+The system disk's rule is for a lake **without a replica**. With a DRBD
+replica an update keeps the copy up to date apart instead of dumping the
+lake ([A copy kept apart instead of the
+dump](../backups-and-the-lake/#a-copy-kept-apart-instead-of-the-dump)), so
+the system disk needs no room for the lake. An update made while the
+replica is down or behind still dumps the lake, and is refused when that
+dump would not fit: keep the rule if the replica may stay down across an
+update window, or bring it back first.
 
 ## Grow the disk
 
@@ -38,8 +47,8 @@ without a replica) **the lake grows by growing its disk**, online:
 is down holds it until it is back. A disk grown on one machine only changes
 nothing: the lake is as big as its smallest copy.
 
-Grow each lake machine's system disk with it (to 10 GB + 2.2 × the new data
-disk): it holds the lake's dump before each update. Grow the virtual disk,
+Without a replica, grow the lake machine's system disk with it (to 10 GB +
+2.2 × the new data disk): it holds the lake's dump before each update. Grow the virtual disk,
 then `growpart` and `resize2fs` (or your file system's tool) on the
 machine.
 
@@ -162,11 +171,18 @@ What to do depends on the layout:
 
 `qd doctor` warns earlier, on the master: `lake disk` when the lake is
 **80 %** full (`QD_DOCTOR_LAKE_FULL_PERCENT` sets another threshold), and
-`lake backup room` when a lake machine has less free room for the dump than
-the lake's data and a tenth. Grafana's machines alerts warn at 10 % free on
+`lake backup room` when the lake would be dumped and a lake machine has
+less free room for the dump than the lake's data and a tenth (with a copy
+up to date to keep apart, it says the room is not needed). Grafana's machines alerts warn at 10 % free on
 any disk.
 
-Remember the room the dump before each update needs on the lake machine
-([Backups and the lake](../backups-and-the-lake/#room-for-the-dump)): a
-fuller lake needs more of it, and an update is refused, before it stops
+Remember the room the dump before each update needs on a lake machine
+without a replica ([Backups and the lake](../backups-and-the-lake/#room-for-the-dump)):
+a fuller lake needs more of it, and an update is refused, before it stops
 anything, when the machine holding the lake has no room for its dump.
+
+**Versions take room too.** `qd-lake` keeps a replaced or deleted object's
+data for 7 days ([Buckets and
+stores](../buckets-and-stores/#the-warehouse-qd-lake)): the space a
+maintenance frees comes back a week later, and the lake's size in Grafana
+counts those versions.

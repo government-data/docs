@@ -67,19 +67,23 @@ registro de auditoría: viven en el master y van en sus respaldos
   petición salvo el camino de los respaldos, la puerta pregunta a la
   **revisión del lago** del núcleo, en el master ([Acceso al lago](./access/)).
 - RustFS escucha en el puerto 9000 solo en el loopback de la máquina, salvo
-  en el diseño antiguo con pools, cuyas máquinas hablan entre sí por él
+  cuando el lago está en pools, cuyas máquinas hablan entre sí por él
   ([Diseños](./layouts/)).
 - El nombre que usan los clientes es `qd-lake` cuando el disco del lago está
   bajo DRBD (lo normal): sigue a la máquina que tenga el lago
-  ([Las copias del lago](./copies/)).
+  ([Las copias del lago](./copies/)). Cuando el lago se trasladó a pools,
+  `qd-lake` nombra un nodo de los pools y los proxies del lago se reparten
+  entre todos los nodos ([Pools del lago](./pools/)).
 
 ## Cómo se organiza
 
 Un lago empieza en **una máquina con un disco de datos**. Más tarde se
 puede añadir una segunda máquina, una **réplica**: guarda una copia
 síncrona del disco y toma el lago si la primera falla. El disco crece en su
-sitio cuando hace falta espacio. Un diseño antiguo de varios discos por
-máquina, que crece por **pools**, se sigue atendiendo. Los tres diseños, y
+sitio cuando hace falta espacio. Pasados unos pocos terabytes el lago se
+traslada, una vez, a **pools** de cuatro máquinas de un disco cada una y
+crece añadiendo pools ([Pools del lago](./pools/)). Un diseño antiguo de
+varios discos por máquina se sigue atendiendo. Los diseños, y
 cómo una máquina termina en uno, están en [Diseños](./layouts/).
 
 ## Instalar este módulo
@@ -112,12 +116,13 @@ Orden, rechazos y cómo quitarlo: [Módulos](../modules/).
 
 | Página | Qué explica |
 |---|---|
-| [Diseños](./layouts/) | Un disco, un disco con réplica, varios discos con pools; cómo elige la unión |
+| [Diseños](./layouts/) | Un disco, un disco con réplica, pools de cuatro, varios discos en lagos antiguos; cómo elige la unión |
 | [Buckets y stores](./buckets-and-stores/) | Cada bucket, sus usuarios, versiones, bloqueos y retención |
 | [Acceso al lago](./access/) | La puerta, la revisión del núcleo, los certificados y su renovación, los proxies de Trino y los tiempos límite |
 | [Consola y permisos](./console-and-permissions/) | Quién puede abrir la consola del lago y qué ve |
 | [Las copias del lago](./copies/) | La réplica DRBD: quórum, desempate, cambio automático, cambio a mano, retiro |
-| [Capacidad](./capacity/) | Crecer el disco, los pools del diseño antiguo, la alerta de llenado |
+| [Capacidad](./capacity/) | Crecer el disco, cuándo trasladarse a pools, las alertas de llenado |
+| [Pools del lago](./pools/) | El traslado a un pool de cuatro, añadir pools, rebalanceo, sacar un pool |
 | [Respaldos y el lago](./backups-and-the-lake/) | El lago antes de cada actualización (una copia aparte, o un volcado), y las copias del master guardadas en el lago |
 | [Escenarios de falla](./failure-scenarios/) | Qué pasa y qué hacer, caso por caso |
 | [Referencia](./reference/) | Configuración, acciones de auditoría, alertas, `qd doctor`, puertos, archivos, unidades |

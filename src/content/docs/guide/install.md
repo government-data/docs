@@ -27,6 +27,7 @@ copy from the sources.
 | Lake server | 1 | System disk, plus **one** blank data disk for the lake; both sized as in [The lake machines' disks](#the-lake-machines-disks) | 4 vCPU | 16 GB | No |
 | Trino worker | 1 to start; more for big data | 100 GB SSD | 8 vCPU | 16 GB | No |
 | Lake replica (optional) | 1, close to the lake server (same network segment) | As the lake server, both disks: one data disk at least as big | 2 vCPU | 8 GB | No |
+| Lake pool (later, once the lake outgrows one machine) | 4 per pool, none at install ([Lake pools](../lake/pools/)) | Each a system disk and **one** blank data disk, sized as the lake server's | 4 vCPU | 16 GB | No |
 
 What fills each one first: the main server's memory (it holds the most
 services at once), the worker's memory (a query runs in it and spills to

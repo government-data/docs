@@ -65,7 +65,7 @@ is written to a page or a log.
 ## What Settings shows
 
 On a lake not on DRBD, **Settings**, **Lake** shows, below **The main lake**
-and **The lake's pools**:
+and **Move into pools**:
 
 - **The replica**: whether the replica answers, through its gate, and its
   drives online and offline; _No replica_ when none is approved, or which
@@ -80,3 +80,13 @@ and **The lake's pools**:
 Not in this prototype: **Settings**, **Lake** on an older lake, showing
 **The replica** and **The replication**, as an administrator.
 :::
+
+## How an older lake grows
+
+An older lake's pools of several drives per machine no longer form: a pool
+planned that way waits (_Waiting: the lake has not moved into pools_). An
+older lake grows the same way as a lake on DRBD: it moves, once, into a
+pool of four machines of one disk each ([Lake pools](../pools/)); the move
+copies its buckets with RustFS's site replication whatever its drives. Its
+bucket replica then has nothing to replicate to: retire it with the old
+lake machine. Moving an older lake has not been tested yet.

@@ -66,19 +66,23 @@ log: those live on the master and go into its backups
   backups path, the gate asks the core's **lake check** on the master
   ([Access to the lake](./access/)).
 - RustFS listens on port 9000 on the machine's loopback only, unless the
-  lake is the older layout with pools, whose machines talk to each other on
-  it ([Layouts](./layouts/)).
+  lake is in pools, whose machines talk to each other on it
+  ([Layouts](./layouts/)).
 - The name clients use is `qd-lake` when the lake's disk is under DRBD (the
   default): it follows whichever machine holds the lake
-  ([The lake's copies](./copies/)).
+  ([The lake's copies](./copies/)). Once the lake moved into pools,
+  `qd-lake` names a node of the pools and the lake proxies spread over
+  every node ([Lake pools](./pools/)).
 
 ## How it is laid out
 
 A lake starts on **one machine with one data disk**. A second machine, a
 **replica**, can be added later: it keeps a synchronous copy of the disk
 and takes the lake if the first fails. The disk grows in place when it
-needs room. An older layout of several drives per machine, grown by
-**pools**, is still served. The three layouts, and how a machine ends up in
+needs room. Past a few terabytes the lake moves, once, into **pools** of
+four machines of one disk each and grows by adding pools
+([Lake pools](./pools/)). An older layout of several drives per machine is
+still served. The layouts, and how a machine ends up in
 one, are in [Layouts](./layouts/).
 
 ## Install this module
@@ -111,12 +115,13 @@ Order, refusals and removal: [Modules](../modules/).
 
 | Page | What it explains |
 |---|---|
-| [Layouts](./layouts/) | One disk, one disk with a replica, several drives with pools; how joining chooses |
+| [Layouts](./layouts/) | One disk, one disk with a replica, pools of four, several drives in older lakes; how joining chooses |
 | [Buckets and stores](./buckets-and-stores/) | Every bucket, its users, versions, locks and retention |
 | [Access to the lake](./access/) | The gate, the core's check, certificates and their renewal, Trino's proxies and time limits |
 | [Console and permissions](./console-and-permissions/) | Who may open the lake console and what they see |
 | [The lake's copies](./copies/) | The DRBD replica: quorum, tiebreaker, failover, switch, removal |
-| [Capacity](./capacity/) | Growing the disk, pools in the older layout, the filling alert |
+| [Capacity](./capacity/) | Growing the disk, when to move into pools, the filling alerts |
+| [Lake pools](./pools/) | The move into a pool of four, adding pools, rebalance, taking a pool out |
 | [Backups and the lake](./backups-and-the-lake/) | The lake before each update (a copy kept apart, or a dump), and the master's copies kept in the lake |
 | [Failure scenarios](./failure-scenarios/) | What happens and what to do, case by case |
 | [Reference](./reference/) | Settings, audit actions, alerts, `qd doctor`, ports, files, units |

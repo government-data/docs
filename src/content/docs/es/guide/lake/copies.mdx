@@ -310,6 +310,9 @@ reporta el tamaño nuevo de su disco; en cuanto cada copia activa reportó un
 disco mayor, el primario crece el dispositivo DRBD al menor de ellos y luego
 el sistema de archivos, en línea: sin detener, sin copiar. Necesita todas
 las copias conectadas. Ver [Capacidad](../capacity/#crecer-el-disco).
+Cerca del tamaño que aconseja **Configuración**, **Lago** (4 TiB por
+omisión), traslada el lago a un pool de cuatro máquinas
+([Pools del lago](../pools/)): un lago en DRBD no forma pools propios.
 
 ## Actualizaciones del kernel
 

@@ -16,11 +16,14 @@ Los conceptos detrás de cada caso están en sus propias páginas:
 
 - **Configuración**, **Lago**: _El lago principal_ (si responde, discos en
   línea y fuera de línea) y, en un lago DRBD, _Las copias del lago_ (el
-  papel de cada máquina, su copia, su espacio y los avisos).
+  papel de cada máquina, su copia, su espacio y los avisos); en pools, _Los
+  pools del lago_ y _Traslado a pools_ (un pool saliendo, escrituras en
+  pausa).
 - **Configuración**, **Máquinas**: el estado de cada máquina y cuándo se
   supo de ella por última vez.
 - Las alertas, en Monitorización y por correo ([Logs y alertas](../../logs-and-alerts/)):
-  `machine_silent`, `cut_failed`, `lake_pool_filling`, `disk_low`.
+  `machine_silent`, `cut_failed`, `lake_pool_filling`, `lake_disk_filling`,
+  `disk_low`.
 - El registro de auditoría: `certificate_refused` con `lake:certificate`
   nombra una máquina que el lago rechazó.
 - En una máquina del lago, como root: `drbdadm status qd-lake`,
@@ -46,6 +49,9 @@ Los conceptos detrás de cada caso están en sus propias páginas:
 | **Se renueva un certificado** | Normal, cada 8 horas: el certificado anterior sigue pasando 10 minutos mientras la puerta y los proxies cargan el nuevo | Nada; si una recarga sigue fallando, el contenedor se reinicia solo tras 10 intentos | Si sigue llegando `certificate_refused` con `lake:certificate` para una máquina, mira la salud y los logs de su proxy del lago o de su puerta ([Acceso](../access/#renovación-de-certificados)) |
 | **Un kernel sin el módulo de DRBD** | Una máquina del lago que arranca con él sube sin DRBD: sin copia allí; si tenía el lago, la réplica lo toma (o, sola, el lago se detiene) | _tiene kernels sin módulo DRBD compilado_ antes del reinicio | Instala los headers de ese kernel para que DKMS compile el módulo (`apt install linux-headers-<versión>`), y reinicia otra vez; cambia el lago antes de reiniciar a quien lo tiene |
 | **Trino contra un lago muerto** | Sus llamadas al catálogo fallan tras 60 segundos sin respuesta, sus lecturas de archivos tras 30 segundos y 3 reintentos | `cut_failed` con _El motor dijo:_ un error del lago | Arregla el lago; corre el corte otra vez a mano o espera su programación ([Acceso](../access/#cuando-el-lago-deja-de-responder)) |
+| **El traslado a pools falla antes del cambio** | El lago sigue en su máquina y sirve; las escrituras siguen si estaban en pausa (15 minutos como mucho) | La tarjeta del traslado: _Su último paso falló …_ | Arregla la causa (una máquina del pool caída, la red entre las puertas); el paso se da de nuevo. O **Abandonar el traslado**: nada cambió ([Pools del lago](../pools/#para-abandonar-el-traslado)) |
+| **Se detienen una o dos máquinas de un pool** | Una: el pool lee y escribe desde las otras tres. Dos: lee, sus escrituras fallan | `machine_silent`; con dos, `cut_failed` | Devuélvelas; RustFS repara lo que no recibieron ([Pools del lago](../pools/#cuando-falla-una-máquina-de-un-pool)) |
+| **Se llenan los discos de un pool** | RustFS escribe en los pools con espacio; un pool lleno no recibe más | `lake_disk_filling`, la línea `lake pools` de `qd doctor` | Añade un pool de cuatro y rebalancea ([Pools del lago](../pools/#para-añadir-un-pool)) |
 
 Tras un cambio automático la consola del lago sigue al lago: en cerca de un
 minuto abre en la máquina que lo tiene ahora ([Consola y

@@ -87,12 +87,42 @@ a test recorded in AGENTS.md, not in our code.
 |---|---|---|
 | Alert expressions (used ratio and 30-day `predict_linear`), 80 % / 90 %, 1 h | grafana/config/grafana/provisioning/alerting/rules.yml:123, 157 | code |
 | Pool join commands run the script with `QD_JOIN_LAKE_DRIVES=xfs` and `--name` (**resolved**, core 2840905) | core-local-dev/crates/application/src/machines/install_files.rs `join_command` | code + unit test |
-| Pools card shown only on a lake not on DRBD; `GET /lake/pools` lists no main pool on DRBD; the copies card says a DRBD lake has no pools (**resolved (b)**, core 4901500) | core-local-dev/packages/feature-settings/src/LakePage.tsx; crates/application/src/machines/lake_pool_out.rs | code + VM |
+| Pools card shown only once the lake moved into pools (superseded the older "only not on DRBD"); older pools wait `not_moved`; the copies card points to the move | core-wt-pools/packages/feature-settings/src/LakePage.tsx; crates/auth-gateway/src/domain/lake_topology.rs | code |
+| Two alerts per lake disk, `lake_disk_filling` 80 % / `_critical` 85 %, 30 min, `rustfs_system_drive_*` by vm and drive | grafana-wt-pools/config/grafana/provisioning/alerting/rules.yml:181 | code; expression run against the VMs' Mimir |
 | RustFS has its own rebalance (admin `/rustfs/admin/v3/rebalance/{start,status,stop}`, `rc admin rebalance`, console page), present in the 1.0.5 and 1.0.7 binaries; the adapter calls only `pools/list`, `pools/decommission`, `pools/cancel`, no Settings button | https://docs.rustfs.com/en/operations/scaling/data-rebalancing; rustfs/crates/lake-rustfs-admin/src/pools.rs | code + upstream docs |
 | Waiting reason "the main lake machine must have joined with two drives or more" | core-local-dev/packages/feature-settings/src/locales/en.json:657 | code |
 | Disk rule: data ≥ 1.25 × (lake + 30 days of locked backups); system (or `QD_BACKUP_DIR`'s disk) ≥ 10 GB + 2.2 × data **only without a replica** (with one, a copy is kept apart instead of the dump; user's ruling 2026-12-13); dev 30 GB / 80 GB (user's ruling 2026-12-12, "puedes tomar más espacio") | sdk/infra/dev-vm/variables.tf:38, 62-64; docs 94e5083 (install) | code + ruling |
 | `qd doctor` `lake disk` (80 %, `QD_DOCTOR_LAKE_FULL_PERCENT`), `lake rollback point` (copy or dump; WARN while a copy is apart) and `lake backup room` (free < lake used × 1.1; _not needed_ with a copy) | sdk/crates/agent/src/lake_room.rs `doctor`, `rollback_finding` | code + unit tests |
 | qd-node reports `backups_bytes` / `backups_free_bytes`; `GET /updater/v1/lake/drbd` answers `disks` | core-local-dev/crates/api/src/updater_v1_lake.rs:104; api/src/machines/lake_drbd.rs:110 | code |
+
+## Pools (`pools`)
+
+Worktrees of 2026-12-13 (branches `lake-pools-move` in core and rustfs,
+`lake-pools-proxy` in trino and orchestrator, `lake-pools-pause` in
+quality, `lake-pools-agent` in sdk, `lake-pools-alerts` in grafana; after
+the merge, the same paths in each `local-dev`).
+
+| Statement | Source | Confidence |
+|---|---|---|
+| A pool is exactly four distinct machines | core-wt-pools/crates/auth-gateway/src/domain/lake_move.rs:24; lake_topology.rs:101 | code + unit test |
+| Advised size `LAKE_MOVE_ADVISE_BYTES`, default 4 TiB | core-wt-pools/crates/api/src/machines/lake_move.rs:35 | code |
+| Move steps planned → replicating → frozen → switched → done; writes paused 10 s grace, at most 15 min | core-wt-pools/crates/application/src/machines/lake_move_drive.rs:1-31 | code + VM run |
+| Site replication carries buckets, versions, locks, IAM; goes gate to gate on 443 (`peer` entry point 9100 on the module's network) | rustfs-wt-pools/crates/lake-rustfs-admin/src/lake_move.rs:38-40, 168; compose/lake-gate.sh:62-70 | code + lab (`tools/verify/rustfs_move.sh`) |
+| Settle: rules re-applied, warehouse table-enabled, tables registered at the source's metadata | rustfs-wt-pools/crates/lake-rustfs-admin/src/lake_move_settle.rs:1-22 | code + lab |
+| RustFS's hidden table catalog does not move with a decommission: every object of the table bucket refused until the catalog is made again | rustfs-wt-pools/tools/verify/rustfs_expand.sh (d) | lab (RustFS 1.0.7) |
+| A pool leaving: inventory kept, writes paused, catalog re-registered on the pools left | core-wt-pools/crates/application/src/machines/lake_pool_handover.rs:30-39 | code + lab |
+| Decommission needs twice the pool's use free on the others; `last` | core-wt-pools/crates/application/src/machines/lake_pool_out.rs:286-299 | code + unit test |
+| Rebalance threshold 10 %; refusals `running`, `decommissioning`, `one_pool`, `even`, `not_moved` | core-wt-pools/crates/application/src/machines/lake_rebalance.rs:18, 46 | code + lab |
+| `qd-lake` = first approved node of a pool not leaving; `qd-lake-n1…` per node | core-wt-pools/crates/application/src/machines/lake_move.rs:274; api/src/machines/role_values.rs:119 | code + VM run |
+| Lake proxies spread over `qd-lake-n*`, health every 5 s, 3 attempts | trino-wt-pools/proxy/entrypoint.sh:61, 90; proxy/dynamic.yml:30 | code + lab (`tools/verify/lake_proxy_pools.sh`) |
+| Quality: cuts and fires wait `lake_moving` while writes pause | quality-wt-pools/crates/quality/src/lake_pause.rs:16-19 | code |
+| Agent: backup copy into the lake skipped while writes pause; doctor `lake move`, `lake pool leaving`, `lake pools` | sdk-wt-pools/crates/agent/src/offsite/lake.rs:310; lake_pools.rs:66 | code + unit test |
+| Dev VMs: lake-p1…p4 all or none, 1 vCPU, one data disk | sdk-wt-pools/infra/dev-vm/variables.tf:59 | code |
+| Role dump before an update on pool machines: each of the four dumps its own drive (~4 GB each on the dev VMs, ~4 min) | sdk updater engine/drain.rs; core node-agent role_backup.rs | VM run 2026-12-14 (throwaway 1.4.11) |
+| The move on the dev VMs (one disk + DRBD copy → lake-p1…p4, 1 vCPU each): copied in ~10 min, writes paused 56 s at the switch, table counts equal after, old machines retired by hand | VM run 2026-12-14 | VM |
+| Site replication's add answers after its buckets are made (up to minutes): the adapter waits 180 s and, when an add was cut short (sites joined, buckets missing), removes it and lets the core ask again | rustfs-wt-pools/crates/lake-rustfs-admin/src/lake_move.rs `start`, `missing_buckets` | code + unit tests + VM |
+| The update's rollout counts a lake machine current on its own revision (role revision with its pools' values), as its role-state answer gives it | core-wt-pools/crates/application/src/updates/role_rollout.rs `rollout`; api/src/updater_v1_rollout.rs `looked_at` | code + unit test + VM |
+| Second pool, rebalance, decommission | rustfs-wt-pools/tools/verify/rustfs_expand.sh | lab only (RustFS 1.0.7, Docker); not run on the VMs |
 
 ## Backups and the lake (`backups-and-the-lake`)
 

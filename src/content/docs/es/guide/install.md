@@ -27,6 +27,7 @@ dimensiona según los datos que va a copiar de las fuentes.
 | Servidor del lago | 1 | Disco del sistema, más **un** disco de datos en blanco para el lago; los dos dimensionados como en [Los discos de las máquinas del lago](#los-discos-de-las-máquinas-del-lago) | 4 vCPU | 16 GB | No |
 | Worker de Trino | 1 para empezar; más para datos grandes | 100 GB SSD | 8 vCPU | 16 GB | No |
 | Réplica del lago (opcional) | 1, cerca del servidor del lago (mismo segmento de red) | Como el servidor del lago, los dos discos: un disco de datos al menos igual de grande | 2 vCPU | 8 GB | No |
+| Pool del lago (después, cuando el lago ya no cabe en una máquina) | 4 por pool, ninguna al instalar ([Pools del lago](../lake/pools/)) | Cada una un disco de sistema y **un** disco de datos en blanco, dimensionados como los del servidor del lago | 4 vCPU | 16 GB | No |
 
 Lo que primero se llena en cada una: la memoria del servidor principal
 (tiene más servicios a la vez), la memoria del worker (una consulta corre

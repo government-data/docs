@@ -63,15 +63,20 @@ update freezes that copy:
    written meanwhile; **The lake's copies** shows it **Copying** for a
    moment, then **Up to date**.
 5. **When the backup is restored** (the previous version did not answer
-   either), the lake goes back with the database: the machine holding the
-   lake steps down, the copy kept apart takes the lake (audited
+   either), the lake goes back with the database. The databases are
+   restored first, with every module stopped; then the core alone starts
+   on its restored database (which records the copy kept apart) and the
+   agent hands it the modules and the registry token, so every lake
+   machine reports again. Once the machine holding the lake has reported,
+   it steps down, the copy kept apart takes the lake (audited
    `lake:drbd:rollback-revert`), and once it serves, the old holder
-   reconnects, drops what it wrote since and copies back from it. Only
-   then is the database restored. Everything written to the lake during the
-   update is lost, as with any restore.
+   reconnects, drops what it wrote since and copies back from it. The
+   agent then points every module's `qd-lake` at the copy's address, and
+   only then do the other modules start. Everything written to the lake during
+   the update is lost, as with any restore.
 6. **When the update goes critical**, the copy stays apart as it was
    before the update; [`qd restore`](../../stack/agent/#qd-restore-backup)
-   puts the lake back from it, then the database.
+   restores the databases and puts the lake back from it the same way.
 
 When the copy does not go apart in time, or the core finds no copy up to
 date, the agent releases it and dumps the lake instead, after checking the

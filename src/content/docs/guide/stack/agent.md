@@ -230,8 +230,9 @@ database is dropped and made again from its dump, so nothing the newer
 version created in it is left, then the modules' volumes and keys; then
 it starts every module and checks them. Before dropping anything it reads
 every dump back whole; a backup that does not read back changes nothing.
-When a lake copy was kept apart for the update, it first puts the lake
-back from that copy (see [A copy kept apart instead of the
+When a lake copy was kept apart for the update, the lake goes back from
+that copy after the databases are restored and before any other module
+starts, with the core alone running (see [A copy kept apart instead of the
 dump](../../lake/backups-and-the-lake/#a-copy-kept-apart-instead-of-the-dump)).
 `BACKUP` restores another backup instead, by its name under
 `/var/lib/quality-data/backups/`. It refuses unless the update is

@@ -238,8 +238,9 @@ no queda nada de lo que la versión nueva creó en ella, y luego los
 volúmenes y llaves de los módulos; después arranca todos los módulos y los
 revisa. Antes de borrar nada lee de nuevo cada volcado completo; un
 respaldo que no se lee no cambia nada. Cuando se mantuvo aparte una copia
-del lago para la actualización, primero devuelve el lago desde esa copia
-(ver [Una copia aparte en vez del
+del lago para la actualización, el lago vuelve desde esa copia después de
+restaurar las bases de datos y antes de que arranque cualquier otro
+módulo, con solo el núcleo corriendo (ver [Una copia aparte en vez del
 volcado](../../lake/backups-and-the-lake/#una-copia-aparte-en-vez-del-volcado)).
 `RESPALDO` restaura otro respaldo,
 por su nombre bajo `/var/lib/quality-data/backups/`. Se niega si la

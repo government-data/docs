@@ -66,16 +66,21 @@ actualización congela esa copia:
    escritos mientras tanto; **Las copias del lago** la muestra
    **Copiándose** un momento y luego **Al día**.
 5. **Cuando se restaura el respaldo** (la versión anterior tampoco
-   respondió), el lago vuelve con la base de datos: la máquina que tiene el
-   lago se retira, la copia aparte toma el lago (auditado
+   respondió), el lago vuelve con la base de datos. Primero se restauran
+   las bases de datos, con todos los módulos detenidos; luego arranca solo
+   el núcleo sobre su base restaurada (que registra la copia aparte) y el
+   agente le entrega los módulos y el token del registro, para que cada
+   máquina del lago vuelva a informar. Cuando la máquina que tiene el lago
+   ha informado, se retira, la copia aparte toma el lago (auditado
    `lake:drbd:rollback-revert`) y, en cuanto sirve, la que lo tenía se
    reconecta, descarta lo que escribió desde entonces y se copia desde
-   ella. Solo entonces se restaura la base de datos. Todo lo escrito en el
+   ella. El agente apunta entonces el `qd-lake` de cada módulo a la
+   dirección de la copia, y solo entonces arrancan los demás módulos. Todo lo escrito en el
    lago durante la actualización se pierde, como en cualquier restauración.
 6. **Cuando la actualización queda crítica**, la copia sigue aparte tal
    como estaba antes de actualizar;
-   [`qd restore`](../../stack/agent/#qd-restore-respaldo) devuelve el lago
-   desde ella y luego la base de datos.
+   [`qd restore`](../../stack/agent/#qd-restore-respaldo) restaura las
+   bases de datos y devuelve el lago desde ella de la misma forma.
 
 Cuando la copia no queda aparte a tiempo, o el núcleo no encuentra ninguna
 copia al día, el agente la suelta y vuelca el lago, después de comprobar el

@@ -77,7 +77,8 @@ tarjeta muestra cada paso y se lee de nuevo cada 10 segundos:
 | _El lago se trasladó a … el …_ | Se muestra cuando las máquinas antiguas del lago están retiradas |
 
 Las lecturas nunca se pausan. Las escrituras se pausan durante la última
-comparación y el catálogo, normalmente bastante menos de un minuto; si
+comparación y el catálogo, normalmente menos de un minuto (56 segundos
+en máquinas de prueba de una CPU cada una); si
 ambos lados no son iguales en **15 minutos**, las escrituras siguen, el
 traslado vuelve a copiar y la tarjeta dice por qué. Un paso fallido se
 muestra bajo el estado (_Su último paso falló; se intenta de nuevo cada

@@ -76,7 +76,7 @@ shows each step, read again every 10 seconds:
 | _The lake moved into … on …_ | Shown once the old lake machines are retired |
 
 Reads never pause. Writes pause for the last comparison and the catalog,
-usually well under a minute; if both sides are not equal within **15
+usually under a minute (56 seconds on test machines of one CPU each); if both sides are not equal within **15
 minutes** writes go on, the move goes back to copying and the card shows
 why. A failed step is shown under the state (_Its last step failed, tried
 again every few seconds: …_) and taken again.

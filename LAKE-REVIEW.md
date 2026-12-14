@@ -118,7 +118,11 @@ the merge, the same paths in each `local-dev`).
 | Quality: cuts and fires wait `lake_moving` while writes pause | quality-wt-pools/crates/quality/src/lake_pause.rs:16-19 | code |
 | Agent: backup copy into the lake skipped while writes pause; doctor `lake move`, `lake pool leaving`, `lake pools` | sdk-wt-pools/crates/agent/src/offsite/lake.rs:310; lake_pools.rs:66 | code + unit test |
 | Dev VMs: lake-p1…p4 all or none, 1 vCPU, one data disk | sdk-wt-pools/infra/dev-vm/variables.tf:59 | code |
-| Role dump before an update on pool machines | — | not verified |
+| Role dump before an update on pool machines: each of the four dumps its own drive (~4 GB each on the dev VMs, ~4 min) | sdk updater engine/drain.rs; core node-agent role_backup.rs | VM run 2026-12-14 (throwaway 1.4.11) |
+| The move on the dev VMs (one disk + DRBD copy → lake-p1…p4, 1 vCPU each): copied in ~10 min, writes paused 56 s at the switch, table counts equal after, old machines retired by hand | VM run 2026-12-14 | VM |
+| Site replication's add answers after its buckets are made (up to minutes): the adapter waits 180 s and, when an add was cut short (sites joined, buckets missing), removes it and lets the core ask again | rustfs-wt-pools/crates/lake-rustfs-admin/src/lake_move.rs `start`, `missing_buckets` | code + unit tests + VM |
+| The update's rollout counts a lake machine current on its own revision (role revision with its pools' values), as its role-state answer gives it | core-wt-pools/crates/application/src/updates/role_rollout.rs `rollout`; api/src/updater_v1_rollout.rs `looked_at` | code + unit test + VM |
+| Second pool, rebalance, decommission | rustfs-wt-pools/tools/verify/rustfs_expand.sh | lab only (RustFS 1.0.7, Docker); not run on the VMs |
 
 ## Backups and the lake (`backups-and-the-lake`)
 

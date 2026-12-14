@@ -49,9 +49,11 @@ in the master's backup.
 ### The joined machines' own dumps
 
 A module whose critical volume lives on a joined machine (the lake's
-data, `lake-rustfs`, on every lake machine, a DRBD replica included; only
-an [older lake](../lake/older-lakes/) whose bucket-replicated replica is in
-sync is not dumped) is dumped **on that machine**,
+data, `lake-rustfs`, on every lake machine; not when a DRBD replica is up
+to date, whose copy is kept apart for the update instead ([Backups and the
+lake](../lake/backups-and-the-lake/#a-copy-kept-apart-instead-of-the-dump)),
+nor on an [older lake](../lake/older-lakes/) whose bucket-replicated
+replica is in sync) is dumped **on that machine**,
 never copied to the master. When the master takes a backup, the agent asks
 the core, under the backup's name, and each approved machine of the role
 does it with its `qd-node`, asking the core every minute what it has to
@@ -74,8 +76,8 @@ copies in the lake: they stay on their machine.
 So the disk where the dumps go (the system disk unless `QD_BACKUP_DIR`
 names another) holds the dump kept from the last backup and room for the
 next one beside it: on a lake machine, the lake's whole data, the locked
-backups included. Size it at least 10 GB plus 2.2 times the lake's data
-disk ([The lake machines' disks](../install/#the-lake-machines-disks)).
+backups included. Without a replica, size it at least 10 GB plus 2.2 times
+the lake's data disk ([The lake machines' disks](../install/#the-lake-machines-disks)).
 The agent reads each lake machine's room from the core before an update:
 when the machine holding the lake has not enough, the update fails before
 anything stops (`not updated: no room for a role backup: lake-1, which

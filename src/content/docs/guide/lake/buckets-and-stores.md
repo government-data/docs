@@ -23,21 +23,54 @@ S3 listing of the bucket does not show and no client may write directly.
 It goes wherever the bucket's disk goes: on a DRBD lake both machines hold
 it, since the whole disk is copied ([The lake's copies](../copies/)).
 
-**Versions.** `qd-lake` keeps object versions only on an older lake with a
-replica fed by bucket replication: the step that sets that replication up
-turns versioning on and removes old versions 7 days after they are
-replaced ([Older lakes](../older-lakes/)). On a lake of one disk, with or
-without a DRBD replica, `qd-lake` is **not versioned**: an object
-overwritten or deleted is gone from the bucket. Iceberg itself never
-overwrites a data file: each write adds files and a new snapshot, and old
-snapshots are kept, so a past cut is still readable as it was.
+**Versions.** `qd-lake` is **versioned** on every lake: an object
+overwritten or deleted keeps its earlier data as a **noncurrent version**
+for **7 days** (lifecycle rule `qd-noncurrent`), and a delete marker left
+with no version behind it is removed. The adapter sets both again each time
+it is asked for the warehouse (every hour), on a new lake and on one made
+before. Iceberg itself never overwrites a data file: each write adds files
+and a new snapshot, and old snapshots are kept, so a past cut is still
+readable as it was.
 
-:::caution[To be confirmed]
-That `qd-lake` has no object versions on a lake of one disk (with or
-without a DRBD replica) is what the code does today: only the older bucket
-replication turns versioning on. Whether the warehouse should keep versions
-of its own on every lake is not ruled yet.
-:::
+What that means:
+
+- **Maintenance** (`maintain`) still deletes the files no snapshot reads;
+  under versioning each becomes a delete marker and its data a noncurrent
+  version, so the **space comes back 7 days later**, not at once.
+- **The lake's size** in Grafana (Infraestructura, _Lago: espacio de los buckets_) and RustFS's
+  usage count every version: during the week after a maintenance the lake
+  looks bigger than its tables.
+- The catalog (`.rustfs-table/`) is RustFS's own and is not affected; a
+  table is still dropped by the platform's maintenance, never by `DROP
+  TABLE` (RustFS refuses it, with or without versions).
+- On an older lake fed by bucket replication the same rule was already
+  set by that replication ([Older lakes](../older-lakes/)).
+
+### To restore an object deleted or overwritten
+
+Within 7 days, as root on the machine holding the lake, with the RustFS
+client in the lake's container (its keys and certificate never leave it;
+replace `lake-1` by that machine's name):
+
+```console
+$ sudo docker exec -it lake-rustfs-rustfs-1 sh
+# T=/run/rustfs-tls; export HOME=/tmp/rc
+# rc alias set qd https://lake-1:9000 "$RUSTFS_ACCESS_KEY" "$RUSTFS_SECRET_KEY" \
+    --client-cert $T/rustfs_cert.pem --client-key $T/rustfs_key.pem --ca-bundle $T/client_ca.crt -q
+# rc bucket version list qd/qd-lake/PATH/TO/OBJECT
+# rc undo --dry-run qd/qd-lake/PATH/TO/OBJECT
+# rc undo qd/qd-lake/PATH/TO/OBJECT
+# rm -rf /tmp/rc; exit
+```
+
+`version list` shows each version and delete marker with its time; `undo`
+removes the delete marker of a deleted object, or puts the previous
+version back over an overwritten one (`--version-id ID` names another);
+`--dry-run` shows what it would do. The history is kept: the version undone
+stays a noncurrent version. Restoring a file Iceberg's maintenance removed
+does not bring a table back by itself: a table goes back as a whole with
+[a dump](../backups-and-the-lake/) or the copy kept apart during an update.
+Ask whoever supports the installation before undoing more than one object.
 
 ## Module stores, `qd-store-<module>-<store>`
 

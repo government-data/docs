@@ -322,8 +322,11 @@ before rebooting it.
 
 **A copy is not a backup.** A deletion, a table overwritten by mistake, a
 bad maintenance or a corrupted file reach every copy at once. What protects
-against those is the dump before every update and the master's own backups
-([Backups and the lake](../backups-and-the-lake/)). A replica protects
+against those is the warehouse's object versions, kept 7 days ([Buckets and
+stores](../buckets-and-stores/#to-restore-an-object-deleted-or-overwritten)),
+the copy kept apart during each update or the dump without a replica
+([Backups and the lake](../backups-and-the-lake/)), and the master's own
+backups. A replica protects
 against a lake machine or its disk failing, and keeps the lake answering
 while one machine is down. The lake machines and the master should not
 share one point of failure (one physical host, one power supply, one
@@ -335,7 +338,10 @@ switch).
   compiled on each machine from its own mirror's packages.
 - A master whose host name differs from its machine name has not been
   tested as tiebreaker.
-- The copy is not versioned: see [Buckets and stores](../buckets-and-stores/#the-warehouse-qd-lake).
+- During an update one copy is kept apart as its rollback point: the lake
+  has a single connected copy until the update ends ([A copy kept apart
+  instead of the
+  dump](../backups-and-the-lake/#a-copy-kept-apart-instead-of-the-dump)).
 
 Losing the master and the machine holding the lake together, and every
 other failure: [Failure scenarios](../failure-scenarios/).

@@ -21,6 +21,11 @@ Reading the page and acting on it need `admin:ManageMachines`.
 | **Rebalance** | Once the lake moved into pools | How far apart the pools' used shares are against the 10 % threshold, or why a rebalance waits; each pool's status and what moved; **Start a rebalance**, **Stop the rebalance** |
 | **The replica**, **The replication** | Older lakes not on DRBD | See [Older lakes](../older-lakes/) |
 
+Each row of **The lake's copies** carries, in the API, `rollback`: the
+machine's part in an update's rollback point (`aside` asked apart, `apart`
+kept apart, `step_down`, `take`, `rejoin` while the lake is put back from
+it; none outside an update).
+
 ## API
 
 Under the platform's `/api`, with a session holding `admin:ManageMachines`:
@@ -41,6 +46,15 @@ Under the platform's `/api`, with a session holding `admin:ManageMachines`:
 | `GET /lake/rebalance`, `POST /lake/rebalance/start`, `/stop` | The rebalance, and why it would wait (`running`, `decommissioning`, `one_pool`, `even`; 409 `not_moved` before the move) |
 | `GET /lake/replica/state` | The older replica's answer |
 
+The update agent, with the master's certificate, under `/updater/v1`
+(feature `lake-rollback-point`):
+
+| Call | What it does |
+|---|---|
+| `GET /updater/v1/lake/drbd` | The master's part of the DRBD lake, each lake machine's disks, and `rollback_point`: how an update would keep the lake now (`{path: none}`, `{path: dump, why}`, `{path: replica, machine, state}`) |
+| `POST /updater/v1/lake/drbd/rollback` | `{id, action}`, `action` one of `set_aside`, `read`, `release`, `revert`: an update's rollback point ([A copy kept apart](../backups-and-the-lake/#a-copy-kept-apart-instead-of-the-dump)); answers as `rollback_point`, its `state` one of `asked`, `apart`, `lost`, `reverting`, `reverted`, `released` |
+| `GET /updater/v1/modules/lake-rustfs/replica` | `in_sync` when a copy up to date can be kept apart (the lake is then not dumped), `no_replica` otherwise |
+
 Refusals worth knowing: `lake_drbd_primary`, `lake_drbd_no_peer_in_sync`,
 `lake_drbd_no_peer_holds`, `lake_drbd_not_primary`, `lake_drbd_not_active`,
 and on retiring a machine `lake_drbd_in_lake` (still a DRBD node) and
@@ -58,10 +72,11 @@ answers new writes 503 `lake_paused`.
 | `lake:drbd:node-removed`, `lake:drbd:node-removed-silent` | `machine/<name>` | A person took a machine out of the lake (answering, or silent) |
 | `lake:drbd:manual-promotion`, `lake:drbd:manual-promotion-forced` | `machine/<name>` | A copy was made the lake by hand with `qd-node lake promote` (`--force`), audited by no one when the core hears of it |
 | `lake:drbd:address`, `lake:drbd:address-cleared` | `lake/drbd` | The lake's address set or cleared |
+| `lake:drbd:rollback-aside`, `lake:drbd:rollback-released`, `lake:drbd:rollback-revert` | `machine/<name>` | An update kept that machine's copy apart, let it reconnect, or put the lake back from it |
 | `lake:pool:decommission`, `lake:pool:decommission-canceled`, `lake:pool:removed` | `lake/pool:<name>` | A pool's decommission started, canceled; the pool removed |
 | `lake:move:started`, `lake:move:aborted` | `lake/pool:<name>` | A person asked the move into that pool, or gave it up |
 | `lake:rebalance:started`, `lake:rebalance:stopped` | `lake/pools` | A person started or stopped a rebalance |
-| `lake:warehouse:made`, `lake:warehouse:failed:<step>` | `lake/pool:main/<warehouse>` | The warehouse made, or a step failed |
+| `lake:warehouse:made`, `lake:warehouse:failed:<step>` | `lake/pool:main/<warehouse>` | The warehouse made, or a step failed (`source_versioning`, `source_lifecycle` among the steps) |
 | `lake:store`, `lake:store-failed` | `lake/<lake>/store/<bucket>` | A module's store made (or not), for its agent |
 | `install:lake`, `install:lake-replica` | `lake/pool:main`, `lake/replica` | A lake's root keys handed to a machine (never the keys) |
 | `lake:certificate`, `lake:gate`, `lake:unnamed` (event `certificate_refused`) | the machine | The lake check refused a machine, a non-gate asker, or a request naming no machine |
@@ -74,7 +89,7 @@ answers new writes 503 `lake_paused`.
 | `lake_pool_filling`, `lake_pool_filling_critical` | The lake over 80 % (90 %) used and full within 30 days at the last 30 days' rate, for an hour ([Capacity](../capacity/#when-the-lake-fills)) |
 | `lake_disk_filling`, `lake_disk_filling_critical` | One lake disk over 80 % (85 %) used, for 30 minutes; in a lake of pools each pool machine's disk |
 | `machine_silent` | A machine that stopped sending metrics, a lake machine included |
-| `disk_low`, `disk_critical`, `disk_filling` | Every machine's disks, the lake machine's system disk (where the dumps go) included |
+| `disk_low`, `disk_critical`, `disk_filling` | Every machine's disks, the lake machine's system disk (where a dump goes) included |
 | `cut_failed` | A cut failed, with the engine's message (a lake error among them) |
 | `certificate_expiring`, `node_certificate_low` | Machine certificates close to their end |
 
@@ -84,6 +99,9 @@ Every rule's first action: [Logs and alerts](../../logs-and-alerts/).
 
 | Line | Says |
 |---|---|
+| **lake disk** | How full the lake's file system is (WARN at 80 %, `QD_DOCTOR_LAKE_FULL_PERCENT`) |
+| **lake rollback point** | How the next update keeps the lake: a copy kept apart (no dump) or a dump, and why; WARN while a copy is kept apart |
+| **lake backup room** | When the lake would be dumped: whether every lake machine has room for the dump (WARN when not); _not needed_ with a copy to keep apart |
 | **lake backups** | How many whole copies of the master's backups are in the lake, the newest, the key that opens them, and the bucket's object lock (WARN without it) |
 | **recovery kit** | Whether a kit was written, whether it still matches (the lake's address, the agent's certificate) |
 | **off-host backups** | Before a lake machine is approved: the backups are on the master only |
@@ -118,7 +136,7 @@ On a lake machine:
 | `/var/lib/qd-lake/drives/1` | The lake's file system, mounted on the machine holding the lake (older layout: `/var/lib/qd-lake/drives/<n>`, one per drive) |
 | `/var/lib/qd-node/lake-drbd/` | The tool's state (prepared, the address taken, the size grown for) and `promotions.log`, one JSON line per promotion by hand |
 | `/var/lib/qd-node/machine-copies/lake-rustfs/` | The lake module's copy of the machine's certificate, with `revoked-serials` and `revoked-before` |
-| `/var/lib/qd-node/backups/lake-rustfs/<backup>/` | The dump before the last update |
+| `/var/lib/qd-node/backups/lake-rustfs/<backup>/` | The dump before the last update that dumped the lake |
 
 On the master:
 

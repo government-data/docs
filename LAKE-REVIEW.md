@@ -26,7 +26,9 @@ a test recorded in AGENTS.md, not in our code.
 | Statement | Source | Confidence |
 |---|---|---|
 | Catalog kept in hidden `.rustfs-table/` inside `qd-lake`, not listable over S3 | AGENTS.md lake-replication tests (2026-12-09) | lab |
-| `qd-lake` versioned only by the older replication step, noncurrent 7 days (`qd-noncurrent`) (**To be confirmed (c)**) | rustfs/crates/lake-rustfs-admin/src/replication.rs:23, 92, 172 | code |
+| `qd-lake` versioned on every lake, noncurrent versions 7 days and expired delete markers removed (`qd-noncurrent`), set again at every warehouse call (**resolved (c)**, user's ruling 2026-12-13) | rustfs/crates/lake-rustfs-admin/src/warehouse.rs `versioning_xml`, `lifecycle_xml`; replication.rs `lifecycle_days_xml` | code + local test (`tools/verify/rustfs_lake_versioning.sh`, RustFS 1.0.7, Trino 484) + VM |
+| Maintain's deletions become delete markers, their data kept as noncurrent versions (space back after 7 days); DROP TABLE refused with or without versioning (RustFS 406) | rustfs/tools/verify/rustfs_lake_versioning.sh | local test |
+| An object restored by copying an old version over it, or by deleting its delete marker | rustfs/tools/verify/rustfs_lake_versioning.sh | local test + VM |
 | Stores versioned, noncurrent 1 day, re-applied at every call | rustfs/crates/lake-rustfs-admin/src/store.rs:5-17, 31 | code |
 | Backups store under Object Lock COMPLIANCE, `QD_BACKUPS_LOCK_DAYS` (30) | rustfs/crates/lake-rustfs-admin/src/store.rs:10-13, 46, 62 | code |
 | Loki 90 days | grafana/config/loki/loki.yml:68 | code |
@@ -89,8 +91,8 @@ a test recorded in AGENTS.md, not in our code.
 | Two alerts per lake disk, `lake_disk_filling` 80 % / `_critical` 85 %, 30 min, `rustfs_system_drive_*` by vm and drive | grafana-wt-pools/config/grafana/provisioning/alerting/rules.yml:181 | code; expression run against the VMs' Mimir |
 | RustFS has its own rebalance (admin `/rustfs/admin/v3/rebalance/{start,status,stop}`, `rc admin rebalance`, console page), present in the 1.0.5 and 1.0.7 binaries; the adapter calls only `pools/list`, `pools/decommission`, `pools/cancel`, no Settings button | https://docs.rustfs.com/en/operations/scaling/data-rebalancing; rustfs/crates/lake-rustfs-admin/src/pools.rs | code + upstream docs |
 | Waiting reason "the main lake machine must have joined with two drives or more" | core-local-dev/packages/feature-settings/src/locales/en.json:657 | code |
-| Disk rule: data ≥ 1.25 × (lake + 30 days of locked backups); system (or `QD_BACKUP_DIR`'s disk) ≥ 10 GB + 2.2 × data; dev 30 GB / 80 GB (user's ruling 2026-12-12, "puedes tomar más espacio") | sdk/infra/dev-vm/variables.tf:38, 62-64; docs 94e5083 (install) | code + ruling |
-| `qd doctor` `lake disk` (80 %, `QD_DOCTOR_LAKE_FULL_PERCENT`) and `lake backup room` (free < lake used × 1.1) | sdk/crates/agent/src/lake_room.rs:11, 28, 65, 126-138 | code |
+| Disk rule: data ≥ 1.25 × (lake + 30 days of locked backups); system (or `QD_BACKUP_DIR`'s disk) ≥ 10 GB + 2.2 × data **only without a replica** (with one, a copy is kept apart instead of the dump; user's ruling 2026-12-13); dev 30 GB / 80 GB (user's ruling 2026-12-12, "puedes tomar más espacio") | sdk/infra/dev-vm/variables.tf:38, 62-64; docs 94e5083 (install) | code + ruling |
+| `qd doctor` `lake disk` (80 %, `QD_DOCTOR_LAKE_FULL_PERCENT`), `lake rollback point` (copy or dump; WARN while a copy is apart) and `lake backup room` (free < lake used × 1.1; _not needed_ with a copy) | sdk/crates/agent/src/lake_room.rs `doctor`, `rollback_finding` | code + unit tests |
 | qd-node reports `backups_bytes` / `backups_free_bytes`; `GET /updater/v1/lake/drbd` answers `disks` | core-local-dev/crates/api/src/updater_v1_lake.rs:104; api/src/machines/lake_drbd.rs:110 | code |
 
 ## Pools (`pools`)
@@ -122,7 +124,11 @@ the merge, the same paths in each `local-dev`).
 
 | Statement | Source | Confidence |
 |---|---|---|
-| States `in_sync` / `no_replica` decide the dump | sdk/crates/updater/src/engine/replica.rs:29-44 | code |
+| States `in_sync` / `no_replica` decide the dump; on a DRBD lake the core answers `in_sync` when a copy can be kept apart | sdk/crates/updater/src/engine/replica.rs:29-44; core crates/application/src/machines/lake_sync.rs `replica_sync`, lake_drbd_rollback.rs `lake_rollback_point_now` | code |
+| The copy kept apart: fresh, active, Secondary, UpToDate, connected to an UpToDate Primary holder, no part already, not evicted; freshest report then lowest node id | core crates/application/src/machines/lake_drbd_rollback.rs `rollback_candidate` | code + unit tests |
+| Parts `aside` → `apart` → (`step_down` → `take` → `rejoin`); audits `lake:drbd:rollback-{aside,released,revert}`; migration 0053 | core lake_drbd_rollback.rs `set_aside`, `revert`, `follow_lake_rollback`; infra/lake/qd-lake-drbd `rollback_*` | code + unit tests + VM |
+| The holder keeps quorum (2 of 3 votes) with the copy apart; the lake keeps answering | VM test 2026-12-13 (lake-2 disconnected by hand, lake-1 quorum yes) | VM |
+| Agent: apart within 4 min else released and dumped (room checked); released at the end unless critical; revert before `restore_database`, 15 min | sdk/crates/updater/src/engine/lake.rs `keep`, `end`, `revert`; drain.rs, recover.rs | code + unit tests + VM |
 | Dump timeout 2 h | sdk/crates/updater/src/policy.rs:82; engine/drain.rs:120 | code |
 | Free space = size + 10 %, else "not enough free space for the dump" | core-local-dev/crates/node-agent/src/role_backup.rs:16, 228-232 | code |
 | Dumps on the system disk unless `QD_BACKUP_DIR` (point (d): its room is now ruled, system disk ≥ 10 GB + 2.2 × data; still open: the dump's time past 2 h on a large lake) | core-local-dev/crates/node-agent/src/role_backup.rs; join.sh sets no `QD_BACKUP_DIR`; sdk/infra/dev-vm/variables.tf:62 | code + ruling |

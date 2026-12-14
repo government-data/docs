@@ -78,6 +78,12 @@ When the last update did not end **Updated**, `why:` says what failed: the
 module and service, and then the last lines of each container that failed
 (see [When an update fails](#when-an-update-fails)).
 
+With the lake under DRBD, `lake:` says how the update under way keeps the
+lake (`the copy on lake-2 is kept apart (update-1.5.0-…)`, `dumped (…)`),
+and after an update that ended **Updated**, how it kept it (see [The
+lake's data before each
+update](../../lake/backups-and-the-lake/#the-lakes-data-before-each-update)).
+
 `agent:` is the agent's own version, and when it replaced itself, from
 which one. Below it, `a release's agent is on trial` while a new agent's
 first start is not over, and `the release's agent X did not take over: …`
@@ -110,9 +116,11 @@ IT's), when Docker is outside the supported versions, the server needs a
 reboot or has security updates waiting (see [Security
 updates](../../security-updates/)). With the lake under DRBD, `lake disk`
 says `WARN` when the lake is 80 % full (`QD_DOCTOR_LAKE_FULL_PERCENT` sets
-another threshold) and `lake backup room` when a lake machine has less
-room for the lake's role backup than it needs (see [The lake machines'
-disks](../../install/#the-lake-machines-disks)). Changes nothing; exit
+another threshold), `lake rollback point` how the next update keeps the
+lake (a copy up to date kept apart, or a dump; `WARN` while a copy is kept
+apart), and `lake backup room`, when the lake would be dumped, `WARN` when
+a lake machine has less room for the lake's role backup than it needs
+(see [The lake machines' disks](../../install/#the-lake-machines-disks)). Changes nothing; exit
 status 1 when a check fails (a `WARN` does not).
 
 ```console
@@ -222,6 +230,10 @@ database is dropped and made again from its dump, so nothing the newer
 version created in it is left, then the modules' volumes and keys; then
 it starts every module and checks them. Before dropping anything it reads
 every dump back whole; a backup that does not read back changes nothing.
+When a lake copy was kept apart for the update, the lake goes back from
+that copy after the databases are restored and before any other module
+starts, with the core alone running (see [A copy kept apart instead of the
+dump](../../lake/backups-and-the-lake/#a-copy-kept-apart-instead-of-the-dump)).
 `BACKUP` restores another backup instead, by its name under
 `/var/lib/quality-data/backups/`. It refuses unless the update is
 critical, and while the service runs. Exit status 1 unless it ended
@@ -568,7 +580,11 @@ messages go to the service's log: `journalctl -u quality-data-agent`.
    within the limit set under **Settings**, **Updates**.
 4. It **backs up** every critical piece of data, databases, volumes and
    keys, and **checks the backup**. If a critical piece cannot be backed
-   up, there is no update.
+   up, there is no update. The lake's data is not copied when another lake
+   machine holds an up-to-date DRBD copy: that copy is **kept apart** for
+   the whole update as its rollback point and catches up when it ends;
+   otherwise it is dumped on the lake machine (see [The lake's data before
+   each update](../../lake/backups-and-the-lake/#the-lakes-data-before-each-update)).
 5. It applies the new version **in steps**. Before each step it writes
    down where it is, so after a power cut it resumes, and every step can
    run twice. Only the modules that **changed** are recreated: those whose
@@ -602,7 +618,8 @@ messages go to the service's log: `journalctl -u quality-data-agent`.
    one by itself, recreating only the modules it had brought up with the
    new version, and waits for the joined machines to follow back (they
    do within a minute; what does not is told in the outcome). If the
-   previous one does not come up either, it **restores the backup**: every
+   previous one does not come up either, it **restores the backup**: the
+   lake first, from the copy kept apart (when there is one), then every
    database exactly as it was backed up. If even that fails, every module
    is left stopped and the update is **critical**: a person fixes the
    cause and runs [`qd restore`](#qd-restore-backup).

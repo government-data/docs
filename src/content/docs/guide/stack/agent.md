@@ -120,7 +120,15 @@ another threshold), `lake rollback point` how the next update keeps the
 lake (a copy up to date kept apart, or a dump; `WARN` while a copy is kept
 apart), and `lake backup room`, when the lake would be dumped, `WARN` when
 a lake machine has less room for the lake's role backup than it needs
-(see [The lake machines' disks](../../install/#the-lake-machines-disks)). Changes nothing; exit
+(see [The lake machines' disks](../../install/#the-lake-machines-disks)). For the lake's pools
+([Lake pools](../../lake/pools/)): `lake move` says `WARN` once the lake
+holds more than the size the move into pools is advised at, and where a
+move stands while one runs; `lake pool leaving` says `WARN` while a pool
+leaves the lake (the lake's writes pause until its tables are registered
+again); `lake pools` gives each pool's space once the lake moved, `WARN`
+from the same 80 %. For the backups: `lake backups` and `off-host backups`
+say how fresh the newest copy at each target is, `recovery kit` whether a
+kit was written and still reaches the copies. Changes nothing; exit
 status 1 when a check fails (a `WARN` does not).
 
 ```console
@@ -283,15 +291,15 @@ removed core_pgdata (PostgreSQL 16)
 What a backup holds, how to keep every backup off the server and how to
 restore on a new server are in [Backups and recovery](../../backups/).
 
-#### `qd backup [now]`, `status`, `list`, `verify NAME|latest`
+#### `qd backup [now]`, `status`, `list`, `verify NAME|latest`, `check`
 
 A backup now, as the one before an update, then its copies: to the
 installation's lake (made by itself once a lake machine is approved) and
 to the entity's own target if one is set; while the service runs, the
 service takes it at its next round. `status` shows the targets, the key's
 id, the recovery kit and which backups are copied where; `list` the copies
-at a target; `verify` reads one back and checks it. `--from lake|remote`
-chooses the target.
+at a target; `verify` reads one back and checks it; `check` lists a target and writes,
+reads and deletes a probe there. `--from lake|remote` chooses the target.
 
 #### `qd backup kit --out FILE`, `qd backup kit import FILE`
 

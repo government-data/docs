@@ -43,102 +43,19 @@ disk): it holds the lake's dump before each update. Grow the virtual disk,
 then `growpart` and `resize2fs` (or your file system's tool) on the
 machine.
 
-## Pools in the older layout
+## Past one machine: pools
 
-A lake of the older layout ([Layouts](../layouts/)) has several drives per
-machine and grows by **pools**.
+A disk cannot grow for ever. Near the size **Settings**, **Lake** advises
+(4 TiB by default), the lake moves, once, into a **pool of four machines
+of one disk each**, and from then on grows by adding pools of four, evens
+them out with a rebalance and can take a pool out with its data kept. The
+move, the pools, the rebalance and the decommission: [Lake
+pools](../pools/).
 
-**What a pool is.** RustFS spreads each object over a set of drives with
-erasure coding. A **pool** is one such group of drives: the lake's first
-machine with its drives is the pool `main`; a further pool is a set of new
-lake machines, each with the same number of drives. Every lake machine is
-started with the same list of pools, in order; new objects land on any
-pool, objects already written stay where they are.
-
-**Why `main` needs two drives or more.** RustFS refuses to add a pool beside
-a first pool of one machine with one drive: such a lake never grows by
-pools. That is why a lake on DRBD (one disk per machine) forms no pool, and
-why the older layout advises four drives.
-
-**How a pool forms.** A pool is planned before its machines join, with
-their names. It **forms** once every one of its machines is approved with
-the same number of drives, only after the pools planned before it, and only
-when `main` has two drives or more. Then every lake machine takes the new
-list within a minute (each restarts its RustFS in turn), and the pool stays
-in the list for good: RustFS refuses to start without a pool it has
-written to. The machines of a pool talk to each other directly on RustFS's
-port 9000, each presenting its machine certificate.
-
-### To add a pool
-
-1. In **Settings**, **Lake**, under **The lake's pools**, choose **Add a
-   pool**.
-2. In **Pool name** type a name (lowercase letters, digits and hyphens; not
-   `main`; kept for good). In **Machines** type the names the new servers
-   will have, separated by commas. A pool of one machine needs two drives
-   or more; several machines take one name with consecutive numbers
-   (`lake-3, lake-4`), at most 16.
-3. Choose **Get the commands**. **You should see** one command per machine,
-   each working once until the time it shows, each running the join script
-   with `QD_JOIN_LAKE_DRIVES=xfs` (the older layout, every blank disk a
-   drive) and the machine's name. Run each, as root, on the server of that
-   name.
-4. Approve each machine in **Settings**, **Machines**.
-
-Until it forms, the table says why the pool waits: for its machines
-(**Join commands** gives new commands for those not joined yet), for an
-earlier pool, because its machines' drives differ, or because the main
-lake machine has fewer than two drives. Once in the lake, **You should
-see** _In the lake_, its drives and its raw space.
-
-**The lake's pools** is shown in **Settings**, **Lake** only on a lake not
-on DRBD. A lake on DRBD has no pools: the card is not shown, `GET
-/lake/pools` lists no main pool for it, and **The lake's copies** says in
-one line that such a lake grows by enlarging its machines' data disk.
-
-### To take a pool out
-
-A pool other than `main` can be taken out with its data kept: RustFS moves
-every object of the pool onto the other pools while it keeps serving. The
-other pools need room for it.
-
-1. Choose **Decommission** on the pool's row and confirm. While it runs,
-   the row shows the objects and bytes moved and failed, read again every
-   10 seconds. **Cancel decommission** stops it: the pool serves again, and
-   what moved stays where it went. If it fails, start it again or cancel
-   it.
-2. When the row says _Decommission complete_, choose **Remove from the
-   lake** and confirm. This cannot be undone. Within a minute every other
-   lake machine restarts without the pool, and the pool's machines stop
-   their RustFS and wait.
-3. Retire the pool's machines in **Settings**, **Machines**. A machine of a
-   pool still in the lake is not retired (409 `lake_pool_in_lake`).
-
-Audited as `lake:pool:decommission`, `lake:pool:decommission-canceled` and
-`lake:pool:removed` on `lake/pool:<name>`.
-
-### Limits of pools
-
-- **Rebalance is RustFS's own, not yet the platform's.** Once a pool is
-  added, new writes use it too, but the objects already written stay in
-  the older pools. RustFS can spread them across the pools itself (its
-  rebalance: `rebalance start`, `status` and `stop` in its admin API and
-  its `rc admin rebalance` command, and a page in its console; see
-  [RustFS: data rebalancing](https://docs.rustfs.com/en/operations/scaling/data-rebalancing)),
-  but the platform does not drive it yet: **Settings**, **Lake** has no
-  button for it and the lake's adapter never starts one.
-- `main` is never taken out, and a planned pool that never formed cannot be
-  deleted.
-- Draining a pool's machine is not guarded.
-- The decommission has been verified against RustFS in a test, not yet on
-  a full installation.
-
-![Settings, Lake, The lake's pools: the main pool, in the lake since Dec 11, 2026, with one machine of one drive, and Add a pool](../../../../assets/guide/lake/lake-pools-en.webp)
-
-:::note[Screenshot pending]
-Not in this prototype: **The lake's pools** with a pool waiting for its
-machines, as an administrator.
-:::
+The older layout's pools (several drives on the lake's first machine, pools
+of any size beside it) are no longer formed: a pool planned that way waits
+(_Waiting: the lake has not moved into pools_). Such a lake also moves into
+pools of four ([Older lakes](../older-lakes/)).
 
 ## When the lake fills
 
@@ -149,6 +66,8 @@ machine:
 |---|---|---|
 | `lake_pool_filling` (warning) | the lake is more than **80 %** used **and**, at the rate of the last 30 days, will be full within 30 days | 1 hour |
 | `lake_pool_filling_critical` | the same, over **90 %** | 1 hour |
+| `lake_disk_filling` (warning) | one lake disk (in a lake of pools, each pool machine's disk) is more than **80 %** used | 30 minutes |
+| `lake_disk_filling_critical` | the same, over **85 %** | 30 minutes |
 
 ![Grafana's Infraestructura dashboard (Spanish only), row «Lago: espacio de los buckets»: logs (90 days), metrics (395 days), growth in 24 hours and each bucket's size over seven days](../../../../assets/guide/lake/g-buckets.webp)
 
@@ -157,7 +76,8 @@ What to do depends on the layout:
 | Layout | Do |
 |---|---|
 | One disk, with or without a replica | Grow the data disk of every lake machine ([above](#grow-the-disk)). |
-| Several drives, pools | Add a pool ([above](#to-add-a-pool)). |
+| Pools of four | Add a pool, then rebalance ([Lake pools](../pools/#to-add-a-pool)). |
+| Near the advised size, on one machine | Move into a pool of four ([Lake pools](../pools/)). |
 | No data disk (`--disks none`) | The lake lives on the system disk and cannot grow in place: free room on that disk, or move to a new lake. |
 
 `qd doctor` warns earlier, on the master: `lake disk` when the lake is

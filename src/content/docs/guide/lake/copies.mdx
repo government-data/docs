@@ -302,7 +302,10 @@ cloud console). Within a minute each machine reports its disk's new size;
 once every active copy has reported a bigger disk, the primary grows the
 DRBD device to the smallest of them and then the file system, online: no
 stop, no copy. It needs every copy connected. See
-[Capacity](../capacity/#grow-the-disk).
+[Capacity](../capacity/#grow-the-disk). Near the size **Settings**,
+**Lake** advises (4 TiB by default), move the lake into a pool of four
+machines instead ([Lake pools](../pools/)): a lake on DRBD forms no pool
+of its own.
 
 ## Kernel updates
 

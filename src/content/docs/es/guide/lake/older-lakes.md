@@ -70,7 +70,7 @@ llave se escribe en una página ni en un log.
 ## Lo que muestra Configuración
 
 En un lago sin DRBD, **Configuración**, **Lago** muestra, debajo de **El
-lago principal** y **Los pools del lago**:
+lago principal** y **Traslado a pools**:
 
 - **La réplica**: si la réplica responde, a través de su puerta, y sus
   discos en línea y fuera de línea; _Sin réplica_ cuando no hay ninguna
@@ -85,3 +85,14 @@ lago principal** y **Los pools del lago**:
 No incluida en este prototipo: **Configuración**, **Lago** en un lago
 antiguo, con **La réplica** y **La replicación**, como administrador.
 :::
+
+## Cómo crece un lago antiguo
+
+Los pools de varios discos por máquina de un lago antiguo ya no se forman:
+un pool planeado así espera (_En espera: el lago no se ha trasladado a
+pools_). Un lago antiguo crece igual que un lago en DRBD: se traslada, una
+vez, a un pool de cuatro máquinas de un disco cada una ([Pools del
+lago](../pools/)); el traslado copia sus buckets con la replicación de sitio
+de RustFS sean cuales sean sus discos. Su réplica por buckets ya no tiene a
+dónde replicar: retírala con la máquina antigua del lago. El traslado de un
+lago antiguo aún no se ha probado.

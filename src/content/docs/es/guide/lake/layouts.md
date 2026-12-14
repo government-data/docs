@@ -1,6 +1,6 @@
 ---
 title: Los diseños del lago
-description: Las tres formas en que una máquina del lago guarda sus datos (un disco, un disco con réplica DRBD, varios discos con pools), cómo elige entre ellas la unión de una máquina, y por qué la elección es definitiva.
+description: Las formas en que un lago guarda sus datos (un disco, un disco con réplica DRBD, pools de cuatro máquinas tras el traslado, varios discos con pools en lagos antiguos), cómo elige entre ellas la unión de una máquina, y por qué la elección es definitiva.
 sidebar:
   label: Diseños
 ---
@@ -9,7 +9,7 @@ sidebar:
 diseño tendrá una máquina del lago antes de correr su comando de unión, y
 qué puede y qué no puede hacer cada diseño después.
 
-## Los tres diseños
+## Los diseños
 
 **Una máquina, un disco de datos (lo normal).** La máquina del lago tiene un
 único disco de datos además del disco del sistema. El disco queda bajo
@@ -34,27 +34,34 @@ disco de datos en blanco de la máquina se formatea XFS con la etiqueta
 hasta 32 por máquina. RustFS reparte cada objeto entre los discos de la
 máquina con códigos de borrado (erasure coding), así un conjunto de discos
 tolera perder algunos. El lago crece añadiendo **pools** de máquinas nuevas
-junto a la primera ([Capacidad](../capacity/#pools-en-el-diseño-antiguo)).
+junto a la primera ([Capacidad](../capacity/#más-allá-de-una-máquina-pools)).
 Este diseño no admite réplica DRBD; allí una réplica es un lago propio
 alimentado por replicación de buckets ([Lagos antiguos](../older-lakes/)).
+
+**Pools de cuatro máquinas (tras el traslado).** Cuando un lago ya no cabe
+en una máquina se traslada, una vez, a un **pool** de cuatro máquinas del
+lago nuevas con un disco de datos cada una (XFS, `qd-drive-1`, como en el
+diseño antiguo), y crece añadiendo pools de cuatro. RustFS reparte cada
+objeto entre los cuatro discos de un pool con dos discos de paridad:
+cualquier máquina del pool puede detenerse. Sin DRBD: las copias son la
+paridad. Todo sobre él: [Pools del lago](../pools/).
 
 También existe **ningún disco de datos** (`--disks none`): RustFS guarda sus
 datos en un volumen de Docker en el disco del sistema. Es para pruebas; ese
 lago nunca crece en su sitio y no admite réplica DRBD.
 
-| | Un disco | Un disco + réplica | Varios discos, pools |
-|---|---|---|---|
-| Discos de datos por máquina del lago | 1 | 1 en cada una | 2 a 32 (se aconsejan 4) |
-| Falla un disco | El lago se detiene; se devuelve desde el último volcado | Sirve la copia de la otra máquina | Los códigos de borrado de RustFS cubren algunos discos de un conjunto |
-| Falla la máquina del lago | El lago se detiene hasta que vuelva | La réplica toma el lago en cerca de un minuto, sin perder escrituras | El lago se detiene (una réplica antigua por buckets guarda una copia, ver [Lagos antiguos](../older-lakes/)) |
-| Crece | Creciendo el disco, en línea | Creciendo ambos discos, en línea | Añadiendo un pool de máquinas nuevas |
-| Nombre que usan los clientes | `qd-lake` | `qd-lake`, sigue a quien lo tiene | El nombre propio de la primera máquina del lago |
-| Respaldo antes de cada actualización | Volcado en la máquina | Volcado en cada máquina | Volcado en la máquina, salvo que una réplica antigua esté al día |
+| | Un disco | Un disco + réplica | Pools de cuatro (tras el traslado) | Varios discos, pools (antiguo) |
+|---|---|---|---|---|
+| Discos de datos por máquina del lago | 1 | 1 en cada una | 1 en cada una, 4 máquinas por pool | 2 a 32 (se aconsejan 4) |
+| Falla un disco | El lago se detiene; se devuelve desde el último volcado | Sirve la copia de la otra máquina | El pool sirve desde las otras tres | Los códigos de borrado de RustFS cubren algunos discos de un conjunto |
+| Falla una máquina del lago | El lago se detiene hasta que vuelva | La réplica toma el lago en cerca de un minuto, sin perder escrituras | El pool sirve desde las otras tres; los proxies del lago la dejan fuera en segundos | El lago se detiene (una réplica antigua por buckets guarda una copia, ver [Lagos antiguos](../older-lakes/)) |
+| Crece | Creciendo el disco, en línea | Creciendo ambos discos, en línea | Añadiendo un pool de cuatro máquinas | Ya no: se traslada a pools de cuatro |
+| Nombre que usan los clientes | `qd-lake` | `qd-lake`, sigue a quien lo tiene | `qd-lake` (un nodo de los pools), y `qd-lake-n1` … para los proxies del lago | El nombre propio de la primera máquina del lago |
+| Respaldo antes de cada actualización | Volcado en la máquina | Volcado en cada máquina | El volcado de cada máquina, aún no verificado con pools | Volcado en la máquina, salvo que una réplica antigua esté al día |
 
-Los diseños DRBD y los pools **se excluyen**: un pool se forma solo cuando la
-primera máquina del lago tiene dos discos o más, cosa que una máquina DRBD
-nunca tiene, y una máquina que pertenece a un pool nunca pasa a ser un nodo
-DRBD.
+Los diseños DRBD y los pools **se excluyen**: un pool se forma solo cuando
+el lago dejó sus máquinas DRBD, y una máquina que pertenece a un pool nunca
+pasa a ser un nodo DRBD. Los pools del diseño antiguo ya no se forman.
 
 ## Cómo elige la unión
 

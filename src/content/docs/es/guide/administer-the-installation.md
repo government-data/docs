@@ -101,7 +101,7 @@ como **lake** (el servidor del lago, del módulo del lago) y
 **trino-worker** (un worker de Trino, del módulo de consulta); sin ninguno
 de esos módulos instalado está vacía y aún no hay nada que unir. Los
 servidores de un pool del lago se añaden en **Configuración**, **Lago**
-([Capacidad](../lake/capacity/#para-añadir-un-pool)). Elige **Obtener el comando**. **Deberías ver** el comando con
+([Pools del lago](../lake/pools/#para-añadir-un-pool)). Elige **Obtener el comando**. **Deberías ver** el comando con
 **Copiar**, y hasta cuándo sirve: una hora, una vez. Se muestra solo esta
 vez; cópialo antes de **Ya lo copié, cerrar**, o pide uno nuevo. Quien da
 soporte a tu instalación lo ejecuta como root en el servidor nuevo, que

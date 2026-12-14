@@ -94,7 +94,7 @@ In **Settings**, **Machines**, choose **Add a machine** and pick the
 **lake** (the lake's server, from the lake module) and **trino-worker** (a
 Trino worker, from the query module); with no such module installed it is
 empty and there is nothing to join yet. A lake pool's servers are added in
-**Settings**, **Lake** ([Capacity](../lake/capacity/#to-add-a-pool)). Choose **Get the command**. **You should
+**Settings**, **Lake** ([Lake pools](../lake/pools/#to-add-a-pool)). Choose **Get the command**. **You should
 see** the command with **Copy**, and until when it works: an hour, once. It
 is shown only this once; copy it before **I have copied it, close**, or ask
 for a new one. Whoever supports your installation runs it as root on the

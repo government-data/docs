@@ -237,6 +237,7 @@ const LAKE = {
     "guide/lake/console-and-permissions",
     "guide/lake/copies",
     "guide/lake/capacity",
+    "guide/lake/pools",
     "guide/lake/backups-and-the-lake",
     "guide/lake/failure-scenarios",
     "guide/lake/reference",

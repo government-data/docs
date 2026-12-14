@@ -16,11 +16,13 @@ The concepts behind each case are on their own pages:
 
 - **Settings**, **Lake**: _The main lake_ (whether it answers, drives
   online and offline) and, on a DRBD lake, _The lake's copies_ (each
-  machine's role, copy, space, and warnings).
+  machine's role, copy, space, and warnings); once in pools, _The lake's
+  pools_ and _Move into pools_ (a pool leaving, writes paused).
 - **Settings**, **Machines**: each machine's state and when it was last
   heard from.
 - The alerts, in Monitoring and by mail ([Logs and alerts](../../logs-and-alerts/)):
-  `machine_silent`, `cut_failed`, `lake_pool_filling`, `disk_low`.
+  `machine_silent`, `cut_failed`, `lake_pool_filling`, `lake_disk_filling`,
+  `disk_low`.
 - The audit log: `certificate_refused` with `lake:certificate` names a
   machine the lake refused.
 - On a lake machine, as root: `drbdadm status qd-lake`,
@@ -43,6 +45,9 @@ The concepts behind each case are on their own pages:
 | **A certificate is renewed** | Normal, every 8 hours: the previous certificate still passes for 10 minutes while the gate and proxies reload the new one | Nothing; if a reload keeps failing, the container restarts itself after 10 tries | If `certificate_refused` with `lake:certificate` keeps coming for one machine, look at its lake proxy's or gate's health and logs ([Access](../access/#certificate-renewals)) |
 | **A kernel without DRBD's module** | A lake machine rebooted into it comes up without DRBD: no copy there; if it held the lake, the replica takes it (or, alone, the lake stops) | _has kernels with no DRBD module built_ before the reboot | Install that kernel's headers so DKMS builds the module (`apt install linux-headers-<version>`), then reboot again; switch the lake away before rebooting a holder |
 | **Trino against a dead lake** | Its catalog calls fail after 60 seconds without an answer, its file reads after 30 seconds and 3 retries | `cut_failed` with _The engine said:_ a lake error | Fix the lake; run the cut again by hand or wait for its schedule ([Access](../access/#when-the-lake-stops-answering)) |
+| **The move into pools fails before the switch** | The lake stays on its machine and serves; writes resume if they were paused (at most 15 minutes) | The move's card: _Its last step failed …_ | Fix the cause (a pool machine down, the network between the gates); the step is taken again. Or **Give up the move**: nothing changed ([Lake pools](../pools/#to-give-the-move-up)) |
+| **One or two machines of a pool stop** | One: the pool reads and writes from the other three. Two: it reads, its writes fail | `machine_silent`; with two, `cut_failed` | Bring them back; RustFS heals what they missed ([Lake pools](../pools/#when-a-pool-machine-fails)) |
+| **A pool's disks fill** | RustFS writes to the pools with room; a full pool takes no more | `lake_disk_filling`, `qd doctor`'s `lake pools` | Add a pool of four, then rebalance ([Lake pools](../pools/#to-add-a-pool)) |
 
 After a failover the lake console follows the lake: within about a minute
 it opens on the machine that holds it now ([Console and

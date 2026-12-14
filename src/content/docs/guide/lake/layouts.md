@@ -1,6 +1,6 @@
 ---
 title: The lake's layouts
-description: The three ways a lake machine keeps its data (one disk, one disk with a DRBD replica, several drives with pools), how joining a machine chooses between them, and why the choice is for good.
+description: The ways a lake keeps its data (one disk, one disk with a DRBD replica, pools of four machines after the move, several drives with pools in older lakes), how joining a machine chooses between them, and why the choice is for good.
 sidebar:
   label: Layouts
 ---
@@ -9,7 +9,7 @@ sidebar:
 layout a lake machine will get before you run its join command, and what
 each layout can and cannot do later.
 
-## The three layouts
+## The layouts
 
 **One machine, one data disk (the default).** The lake machine has a
 single data disk besides its system disk. The disk is put under
@@ -34,26 +34,33 @@ with `nofail`) and given to RustFS as one drive; up to 32 drives per
 machine. RustFS spreads each object over the machine's drives with
 erasure coding, so a set of drives tolerates losing some of them. The lake
 grows by adding **pools** of new machines beside the first
-([Capacity](../capacity/#pools-in-the-older-layout)). This layout takes no
+([Capacity](../capacity/#past-one-machine-pools)). This layout takes no
 DRBD replica; a replica there is a lake of its own fed by bucket
 replication ([Older lakes](../older-lakes/)).
+
+**Pools of four machines (after the move).** Once a lake outgrows one
+machine it moves, once, into a **pool** of four new lake machines with one
+data disk each (XFS, `qd-drive-1`, as in the older layout), and grows by
+adding pools of four. RustFS spreads every object over a pool's four disks
+with two parity drives: any one machine of a pool may stop. No DRBD there:
+the copies are the parity. Everything about it: [Lake pools](../pools/).
 
 There is also **no data disk at all** (`--disks none`): RustFS keeps its
 data in a Docker volume on the machine's system disk. It is meant for
 tests; that lake never grows in place and takes no DRBD replica.
 
-| | One disk | One disk + replica | Several drives, pools |
-|---|---|---|---|
-| Data disks per lake machine | 1 | 1 on each | 2 to 32 (4 advised) |
-| A disk fails | The lake stops; put it back from the last dump | The other machine's copy serves | RustFS's erasure coding covers some drives of a set |
-| The lake machine fails | The lake stops until it is back | The replica takes the lake in about a minute, no write lost | The lake stops (an older bucket replica keeps a copy, see [Older lakes](../older-lakes/)) |
-| Grows by | Growing the disk, online | Growing both disks, online | Adding a pool of new machines |
-| Name clients use | `qd-lake` | `qd-lake`, follows the holder | The first lake machine's own name |
-| Backed up before each update | Dumped on the machine | Dumped on each machine | Dumped on the machine, unless an older replica is in sync |
+| | One disk | One disk + replica | Pools of four (after the move) | Several drives, pools (older) |
+|---|---|---|---|---|
+| Data disks per lake machine | 1 | 1 on each | 1 on each, 4 machines per pool | 2 to 32 (4 advised) |
+| A disk fails | The lake stops; put it back from the last dump | The other machine's copy serves | The pool serves from the other three | RustFS's erasure coding covers some drives of a set |
+| A lake machine fails | The lake stops until it is back | The replica takes the lake in about a minute, no write lost | The pool serves from the other three; the lake proxies leave it out in seconds | The lake stops (an older bucket replica keeps a copy, see [Older lakes](../older-lakes/)) |
+| Grows by | Growing the disk, online | Growing both disks, online | Adding a pool of four machines | No longer: moves into pools of four |
+| Name clients use | `qd-lake` | `qd-lake`, follows the holder | `qd-lake` (a node of the pools), and `qd-lake-n1` … for the lake proxies | The first lake machine's own name |
+| Backed up before each update | Dumped on the machine | Dumped on each machine | Each machine's dump, not yet verified with pools | Dumped on the machine, unless an older replica is in sync |
 
-The DRBD layouts and pools **exclude each other**: a pool forms only when
-the lake's first machine has two drives or more, which a DRBD machine
-never has, and a machine that belongs to a pool never becomes a DRBD node.
+The DRBD layouts and pools **exclude each other**: a pool forms only once
+the lake moved off its DRBD machines, and a machine that belongs to a pool
+never becomes a DRBD node. The older layout's pools no longer form.
 
 ## How joining chooses
 

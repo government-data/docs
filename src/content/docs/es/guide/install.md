@@ -646,9 +646,9 @@ sus módulos. Todos los comandos del agente están en [El agente
 (qd)](../stack/agent/#sus-comandos).
 
 Cuando el repositorio de configuración que aplicas tiene una carpeta
-`seed/`, [Semilla](../stack/agent/#semilla) siembra sus tablas en un SQL
-Server reservado para eso y guarda la fuente de la instalación con ese
-servidor.
+`seed/`, [Semilla](../stack/agent/#semilla) crea las tablas que leen sus
+mapeos (vacías) en un SQL Server reservado para eso y guarda la fuente de
+la instalación con ese servidor.
 
 ## Lo que entregas
 

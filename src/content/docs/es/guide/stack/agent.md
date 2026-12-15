@@ -395,19 +395,25 @@ received    1 release(s): 0.1.0
 
 ### Semilla
 
-Un repositorio de configuración puede tener una carpeta `seed/`: las
-tablas de origen que leen sus mapeos, inventadas por un generador con una
-semilla fija (ninguna fila viene de una persona ni de los datos de la
-entidad) y sembradas en un SQL Server por **pasos**, como migraciones.
-Cada paso agrega algo (las tablas base, un segundo día de datos, una
-columna nueva); sembrar otra vez aplica solo los pasos que faltan, y la
-plataforma guarda qué pasos están sembrados en cada fuente. El
-`seed/README.md` del repositorio describe sus pasos.
+Un repositorio de configuración puede tener una carpeta `seed/`: la
+estructura que leen sus mapeos (bases de datos, tablas y columnas con los
+tipos de SQL Server de la entidad), creada en un SQL Server por
+**pasos**, como migraciones. La semilla no escribe filas: crea vacías las
+tablas que la configuración espera mapear y registra la fuente del
+repositorio con ese servidor. Cada paso agrega o cambia estructura (las
+tablas base, una columna nueva); sembrar otra vez aplica solo los pasos
+que faltan, y la plataforma guarda qué pasos están sembrados en cada
+fuente. El `seed/README.md` del repositorio describe sus pasos, y sus
+comprobaciones fallan cuando las tablas y columnas de los pasos no son
+exactamente las que leen sus mapeos.
 
 Siembra en un SQL Server reservado para eso (una demostración o una
-instalación de prueba), nunca en el servidor de producción de la entidad:
-el comando crea allí bases de datos, tablas, un esquema `qd_seed` y un
-login.
+instalación de prueba) o en uno vacío que prepare la entidad: el comando
+crea allí bases de datos, tablas, un esquema `qd_seed` y un login, y
+rechaza una tabla que ya exista. Las filas vienen de las cargas propias
+de la entidad; en un servidor de desarrollo o de demostración, la
+herramienta de desarrollo del sdk `tools/dev/seed-data` llena las tablas
+con filas inventadas.
 
 Lo que necesita, en una máquina que llegue a ese SQL Server y a la
 plataforma: `git` y [uv](https://docs.astral.sh/uv/); un login de SQL
@@ -439,12 +445,12 @@ plataforma y `ADMIN` por el correo de tu cuenta.
    `qd_reader` si falta (solo puede leer `dbo`), guarda la fuente del
    repositorio (la de Confiar: `sqlserver`) con ese servidor, su base de
    datos, `qd_reader` y su contraseña, y aplica los pasos que faltan, cada
-   uno en una transacción, imprimiendo las filas que escribió cada uno. Una
-   fuente que leía otro servidor se cambia solo después de que respondas
-   que sí.
+   uno en una transacción, imprimiendo lo que creó cada uno. Una fuente que
+   leía otro servidor se cambia solo después de que respondas que sí.
 
-3. Ejecuta el corte de cada dataset ([Para ejecutar un corte ahora](../../run-cuts/#para-ejecutar-un-corte-ahora)),
-   o espera las programaciones de la versión.
+3. Cuando las tablas tengan filas, ejecuta el corte de cada dataset ([Para ejecutar un corte ahora](../../run-cuts/#para-ejecutar-un-corte-ahora)),
+   o espera las programaciones de la versión. El corte de una tabla vacía
+   no lee registros.
 
 Con una versión posterior, descárgala (paso 1) y corre otra vez el paso 2:
 solo se aplican sus pasos nuevos. Estas opciones cambian lo que hace el
@@ -456,6 +462,7 @@ comando:
 | `--with-sqlserver` | primero inicia SQL Server 2022 en Docker en esta máquina (contenedor `gd-seed-sqlserver`, puerto `--port`), con la contraseña de SQL como la de `sa`; da `--source-host` |
 | `--until NNNN` | siembra hasta el paso `NNNN` |
 | `--dry-run` | dice qué pasos aplicaría o desharía, y no cambia nada |
+| `--check` | compara los pasos con los mapeos del repositorio e imprime sus hashes; sin servidor ni plataforma |
 | `--credentials-file ARCHIVO` | lee las contraseñas de un archivo que solo tú puedes leer (`chmod 600`), líneas `sql_password=`, `reader_password=`, `platform_password=`, para scripts |
 | `--ca-file ARCHIVO` | la CA de la instalación, cuando esta máquina no confía en ella |
 | `--yes` | responde que sí a cambiar una fuente que leía otro servidor |
@@ -467,18 +474,18 @@ Para deshacer pasos, del más reciente hacia atrás, conservando el paso
 uv run seed/sow.py --server SQLHOST --platform https://DOMAIN --email ADMIN --undo --to NNNN
 ```
 
-Una tabla que creó un paso se borra, las filas que insertó se eliminan
-(por sus ids reservados), una columna que agregó se quita, y las filas que
-cambió o eliminó vuelven desde la copia que guardó en `qd_seed` antes de
-cambiarlas. Cada deshacer también queda registrado.
+Una tabla que creó un paso se borra (con las filas que se le hayan cargado
+después), una columna que agregó se quita, una columna que cambió vuelve a
+su tipo y una que quitó se agrega otra vez, vacía. Cada deshacer también
+queda registrado.
 
 Un paso cambiado en el repositorio después de sembrado se rechaza;
 `--rebuild` deshace los pasos del más reciente hasta él y los siembra otra
 vez.
 
 El historial está en la plataforma: en el Explorador, el menú de la
-fuente, **Semilla**, lista cada paso (aplicado o deshecho), su versión,
-las filas que escribió y cuándo; **Todos los eventos** lista cada vez que
+fuente, **Semilla**, lista cada paso (aplicado o deshecho), su versión y
+cuándo; **Todos los eventos** lista cada vez que
 un paso se aplicó o se deshizo y con qué cuenta. Lo ve quien ve la fuente;
 solo el comando lo cambia.
 

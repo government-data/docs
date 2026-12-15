@@ -105,10 +105,12 @@ El disco de datos es la fila de `TYPE` `disk` sin nada en `FSTYPE`,
   discos en blanco sin `--disks` se rechazan; una máquina de un pool
   (`QD_JOIN_LAKE_DRIVES=xfs`) no se rechaza y formatea **todos** los discos
   en blanco, así que nombra allí también el tuyo.
-- **Ninguno:** en el diseño DRBD la unión se rechaza. Una máquina de un
-  pool (`QD_JOIN_LAKE_DRIVES=xfs`) **no** se rechaza: dice "no blank data
-  disk" y guarda los datos del lago en el disco del sistema, que nunca
-  crece. Agrega el disco antes de unir.
+- **Ninguno:** la unión se rechaza, antes de escribir nada, tanto en el
+  diseño DRBD como en una máquina de un pool (`QD_JOIN_LAKE_DRIVES=xfs`).
+  Una máquina de un pool dice "no blank data disk found", lista los discos
+  que ve y termina con error: necesita exactamente un disco de datos en
+  blanco, y el disco del sistema nunca se usa. Agrega el disco (o nómbralo
+  con `--disks DEV`) y corre el comando de nuevo.
 - **El disco que querías aún muestra un sistema de archivos o particiones**
   (un disco reutilizado): no se toma. Cuando estés seguro de que nada en él
   hace falta, límpialo con `wipefs -a /dev/sdX` (esto lo borra) y revisa de
@@ -122,9 +124,11 @@ Para los roles **lake** y **lake-replica** la opción `--disks` vale `auto`
 por defecto. En este orden:
 
 1. `--disks none`: sin disco de datos; RustFS usa el disco del sistema.
-2. La variable `QD_JOIN_LAKE_DRIVES=xfs` está en el entorno del comando: el
-   diseño antiguo, cada disco en blanco un disco del lago (o los nombrados
-   en `--disks DEV,DEV…`).
+   Se rechaza en una máquina de un pool (`QD_JOIN_LAKE_DRIVES=xfs`).
+2. La variable `QD_JOIN_LAKE_DRIVES=xfs` está en el entorno del comando
+   (una máquina de un pool): cada disco en blanco un disco del lago (o los
+   nombrados en `--disks DEV,DEV…`); sin disco en blanco se rechaza, el
+   disco del sistema nunca se toma.
 3. La máquina ya tiene discos con la etiqueta `qd-drive-<n>` (se unió antes
    en el diseño antiguo): se conservan, diseño antiguo.
 4. `--disks auto`, la máquina nunca nombró un disco DRBD y tiene **dos o más

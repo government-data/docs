@@ -237,6 +237,16 @@ sudo packaging/install.sh --code CODIGO \
   solicitud de certificado del servidor. Envíala a quien publica, que la
   firma (`qsdk sign-enrolment`) y te devuelve `certificate.pem`; corre el
   mismo comando otra vez agregando `--certificate certificate.pem`.
+- Una versión llega a las instalaciones por etapas: primero las piloto
+  de quien publica, luego un porcentaje creciente de instalaciones. Sin
+  `--version`, el instalador toma la versión más nueva que ya llega a
+  esta instalación, así que puede que aún no se le ofrezca la más nueva
+  (y se detiene con "the index has no version for this installation" si
+  ninguna llega). `--version 1.4.0` (que pasa a `qd install --version`)
+  instala esa versión aunque su
+  despliegue aún no llegue a esta instalación o quien publica la haya
+  pausado; una versión retirada se rechaza. Las actualizaciones
+  posteriores siguen las etapas (ver [Cómo va una actualización](../stack/agent/#cómo-va-una-actualización)).
 
 ### Desde un origen que no es el de AWS
 

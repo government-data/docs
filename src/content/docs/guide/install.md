@@ -616,6 +616,10 @@ right whatever fails; `sudo qd status` shows the installed version and its
 modules. Every command of the agent is in [The agent
 (qd)](../stack/agent/#its-commands).
 
+When the configuration repository you apply has a `seed/` folder,
+[Seed](../stack/agent/#seed) sows its tables into a SQL Server kept for
+it and saves the installation's source with that server.
+
 ## What you hand over
 
 The address people type and the first administrator's one-time link to

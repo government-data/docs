@@ -645,6 +645,11 @@ corregir lo que falla; `sudo qd status` muestra la versión instalada y
 sus módulos. Todos los comandos del agente están en [El agente
 (qd)](../stack/agent/#sus-comandos).
 
+Cuando el repositorio de configuración que aplicas tiene una carpeta
+`seed/`, [Semilla](../stack/agent/#semilla) siembra sus tablas en un SQL
+Server reservado para eso y guarda la fuente de la instalación con ese
+servidor.
+
 ## Lo que entregas
 
 La dirección que escribe la gente y el enlace de un solo uso del primer

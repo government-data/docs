@@ -393,6 +393,95 @@ applied by  ana
 received    1 release(s): 0.1.0
 ```
 
+### Semilla
+
+Un repositorio de configuración puede tener una carpeta `seed/`: las
+tablas de origen que leen sus mapeos, inventadas por un generador con una
+semilla fija (ninguna fila viene de una persona ni de los datos de la
+entidad) y sembradas en un SQL Server por **pasos**, como migraciones.
+Cada paso agrega algo (las tablas base, un segundo día de datos, una
+columna nueva); sembrar otra vez aplica solo los pasos que faltan, y la
+plataforma guarda qué pasos están sembrados en cada fuente. El
+`seed/README.md` del repositorio describe sus pasos.
+
+Siembra en un SQL Server reservado para eso (una demostración o una
+instalación de prueba), nunca en el servidor de producción de la entidad:
+el comando crea allí bases de datos, tablas, un esquema `qd_seed` y un
+login.
+
+Lo que necesita, en una máquina que llegue a ese SQL Server y a la
+plataforma: `git` y [uv](https://docs.astral.sh/uv/); un login de SQL
+Server que pueda crear bases de datos y logins (`sa` por defecto); una
+cuenta de la plataforma que pueda administrar la fuente del repositorio
+(`quality:ManageSources`); y el puerto 1433 de SQL Server abierto a las
+máquinas de la instalación (el maestro y los workers de Trino).
+
+Cada comando es una línea, desde la raíz del repositorio. Cambia
+`ORG/REPO` por el repositorio de configuración, `vX.Y.Z` por la versión
+aplicada, `SQLHOST` por la dirección de SQL Server, `DOMAIN` por la de la
+plataforma y `ADMIN` por el correo de tu cuenta.
+
+1. Descarga el repositorio en la versión aplicada:
+
+   ```sh
+   git clone --depth 1 --branch vX.Y.Z https://github.com/ORG/REPO.git && cd REPO
+   ```
+
+2. Siémbralo:
+
+   ```sh
+   uv run seed/sow.py --server SQLHOST --platform https://DOMAIN --email ADMIN --reader qd_reader
+   ```
+
+   Pregunta, sin mostrarlas, la contraseña del login de SQL que siembra, la
+   que recibe `qd_reader` si se crea y tu contraseña de la plataforma. Crea
+   las bases de datos que nombran los pasos, crea el login de solo lectura
+   `qd_reader` si falta (solo puede leer `dbo`), guarda la fuente del
+   repositorio (la de Confiar: `sqlserver`) con ese servidor, su base de
+   datos, `qd_reader` y su contraseña, y aplica los pasos que faltan, cada
+   uno en una transacción, imprimiendo las filas que escribió cada uno. Una
+   fuente que leía otro servidor se cambia solo después de que respondas
+   que sí.
+
+3. Ejecuta el corte de cada dataset ([Para ejecutar un corte ahora](../../run-cuts/#para-ejecutar-un-corte-ahora)),
+   o espera las programaciones de la versión.
+
+Con una versión posterior, descárgala (paso 1) y corre otra vez el paso 2:
+solo se aplican sus pasos nuevos. Estas opciones cambian lo que hace el
+comando:
+
+| Opción | Qué hace |
+| --- | --- |
+| `--source-host HOST` | la dirección con la que las máquinas de la instalación llegan a SQL Server, cuando no es `--server` (el comando no guarda `127.0.0.1`) |
+| `--with-sqlserver` | primero inicia SQL Server 2022 en Docker en esta máquina (contenedor `gd-seed-sqlserver`, puerto `--port`), con la contraseña de SQL como la de `sa`; da `--source-host` |
+| `--until NNNN` | siembra hasta el paso `NNNN` |
+| `--dry-run` | dice qué pasos aplicaría o desharía, y no cambia nada |
+| `--credentials-file ARCHIVO` | lee las contraseñas de un archivo que solo tú puedes leer (`chmod 600`), líneas `sql_password=`, `reader_password=`, `platform_password=`, para scripts |
+| `--ca-file ARCHIVO` | la CA de la instalación, cuando esta máquina no confía en ella |
+| `--yes` | responde que sí a cambiar una fuente que leía otro servidor |
+
+Para deshacer pasos, del más reciente hacia atrás, conservando el paso
+`NNNN` y los anteriores (`--to 0`: todos):
+
+```sh
+uv run seed/sow.py --server SQLHOST --platform https://DOMAIN --email ADMIN --undo --to NNNN
+```
+
+Una tabla que creó un paso se borra, las filas que insertó se eliminan
+(por sus ids reservados), una columna que agregó se quita, y las filas que
+cambió o eliminó vuelven desde la copia que guardó en `qd_seed` antes de
+cambiarlas. Cada deshacer también queda registrado.
+
+Un paso cambiado en el repositorio después de sembrado se rechaza;
+`--rebuild` deshace los pasos del más reciente hasta él y los siembra otra
+vez.
+
+El historial está en la plataforma: en el Explorador, el menú de la
+fuente, **Semilla**, lista cada paso (aplicado o deshecho), su versión,
+las filas que escribió y cuándo; **Todos los eventos** lista cada vez que
+un paso se aplicó o se deshizo y con qué cuenta. Lo ve quien ve la fuente;
+solo el comando lo cambia.
+
 ### Módulos
 
 Se rechazan mientras corre el servicio del agente: detenlo antes y

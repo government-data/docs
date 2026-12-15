@@ -102,10 +102,12 @@ The data disk is the row of `TYPE` `disk` with nothing in `FSTYPE`,
   blank disks without `--disks` are refused; a pool's machine
   (`QD_JOIN_LAKE_DRIVES=xfs`) is not refused and formats **every** blank
   disk, so name the one there too.
-- **None:** on the DRBD layout the join is refused. A pool's machine
-  (`QD_JOIN_LAKE_DRIVES=xfs`) is **not** refused: it says "no blank data
-  disk" and keeps the lake's data on the system disk, which never grows.
-  Add the disk before joining.
+- **None:** the join is refused, before anything is written, on the DRBD
+  layout and on a pool's machine (`QD_JOIN_LAKE_DRIVES=xfs`) alike. A
+  pool's machine says "no blank data disk found", lists the disks it sees
+  and exits non-zero: it needs exactly one blank data disk, and the system
+  disk is never used. Add the disk (or name it with `--disks DEV`) and run
+  the command again.
 - **The disk you meant still shows a file system or partitions** (a reused
   disk): it is not taken. Once you are sure nothing on it is needed, clear
   it with `wipefs -a /dev/sdX` (this erases it) and check again.
@@ -117,10 +119,12 @@ machine** gives ([Install](../../install/#joining-a-machine)). For the
 roles **lake** and **lake-replica** the option `--disks` defaults to
 `auto`. In this order:
 
-1. `--disks none`: no data disk; RustFS uses the system disk.
+1. `--disks none`: no data disk; RustFS uses the system disk. Refused on
+   a pool's machine (`QD_JOIN_LAKE_DRIVES=xfs`).
 2. The variable `QD_JOIN_LAKE_DRIVES=xfs` is set in the command's
-   environment: the older layout, every blank disk a drive (or the ones
-   named in `--disks DEV,DEV…`).
+   environment (a pool's machine): every blank disk a drive (or the ones
+   named in `--disks DEV,DEV…`); no blank disk is a refusal, the system
+   disk is never taken.
 3. The machine already has drives labelled `qd-drive-<n>` (it joined
    before in the older layout): kept, the older layout.
 4. `--disks auto`, the machine has never named a DRBD disk, and it has

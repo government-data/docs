@@ -147,10 +147,6 @@ the passwords.
 - **The enrolment certificate**, after the first run: you send the
   publisher the certificate request the installer prints and get back
   `certificate.pem`.
-- **The publisher's signing key** (OpenPGP), to check the installer's
-  download. For Quality Data 1.4.0 its fingerprint is
-  `64DC 0E55 C7E4 C1EE A9F5 8890 6F6E 15E7 5744 2F7F`: compare it with
-  the one the publisher tells you through another channel.
 
 ### Download and check the installer
 
@@ -158,22 +154,40 @@ The installer is published as a signed release:
 [Quality Data 1.4.0 installer](https://github.com/government-data/sdk/releases/tag/v1.4.0).
 It carries `quality-data-installer-1.4.0.tar.gz` (the installer, its
 systemd units, the agent for x86_64 and the index key), the same files
-on their own, `SHA256SUMS` and its signature `SHA256SUMS.asc`. On the
-server:
+on their own, `SHA256SUMS`, its signature `SHA256SUMS.asc` and the
+public key that signs it, `release-signing-key.asc`.
+
+`SHA256SUMS` is signed with the release signing key, an OpenPGP key
+named **Government Data release signing**, whose fingerprint is:
+
+```text
+1F0A 443D 7616 4E29 30C7  2642 3B90 295C CA40 E3FF
+```
+
+The key is also on this site:
+[release-signing-key.asc](../../release-signing-key.asc). Whichever copy
+you take, check that its fingerprint is this one before you import it.
+
+On the server:
 
 ```sh
 base=https://github.com/government-data/sdk/releases/download/v1.4.0
 curl -fLO "$base/quality-data-installer-1.4.0.tar.gz"
 curl -fLO "$base/SHA256SUMS"
 curl -fLO "$base/SHA256SUMS.asc"
-gpg --import publisher-key.asc   # the publisher's key, once
+curl -fLO "$base/release-signing-key.asc"
+gpg --show-keys --with-fingerprint release-signing-key.asc   # compare the fingerprint
+gpg --import release-signing-key.asc
 gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
 tar xzf quality-data-installer-1.4.0.tar.gz
 cd quality-data-installer-1.4.0
 ```
 
-- `gpg --verify` must say **Good signature** with the fingerprint above;
+- `gpg --show-keys` must show the fingerprint above. `gpg --verify` must
+  say **Good signature from "Government Data release signing"** with that
+  fingerprint (a warning that the key is not certified with a trusted
+  signature is expected);
   `sha256sum` must print `quality-data-installer-1.4.0.tar.gz: OK`. If
   either fails, do not run anything from the download.
 - Use the tarball: `install.sh` reads `docker-apt.sh` and the systemd

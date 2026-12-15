@@ -137,6 +137,7 @@ PASS  domain: datos.example.org resolves
 PASS  machine name: servidor-1 resolves
 PASS  web certificate: the installation's CA: browsers need that CA trusted (ca.crt), the machines and modules trust it already
 PASS  internal certificate: in place (qd renew renews it when due)
+PASS  enrolment certificate: 364 days left; renewed by the agent at two thirds of its life
 PASS  core: answers 1.4.0, the installed version
 PASS  modules: every module healthy
 PASS  docker: Docker Engine 29.10.0, Compose 5.8.0
@@ -485,6 +486,25 @@ not due: certificate 5f3b24ffd509c8ab3b06db20f9627692 until 2027-12-05 18:24:36 
 
 $ sudo qd renew --agent-only --force
 renewed: certificate 0a91c4e7b2d3f6085e1c9a7b4d2e6f13 until 2028-12-05 15:02:11 UTC
+```
+
+#### `qd renew --enrolment`
+
+The enrolment certificate (the one the server downloads releases with)
+renews itself: at two thirds of its life the service makes a new key and
+asks the enrolment service for a certificate of the same installation,
+proving who it is with the current certificate and a signature of its
+key. The new pair replaces the current one only once the new certificate
+checks; until then the current one keeps working, and a failure is tried
+again an hour later. This command renews it now (or asks the running
+service, at its next round). An installation enrolled offline (a request
+signed by hand) is not renewed here: `qd doctor` warns 30 days before the
+end, and the publisher signs a new request. The publisher sees each
+renewal in `qsdk installations show`; three in 30 days at most.
+
+```console
+$ sudo qd renew --enrolment
+enrolment  asked: the running service renews it at its next round (its log says when)
 ```
 
 #### `qd credentials sync`

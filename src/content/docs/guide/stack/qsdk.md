@@ -85,7 +85,8 @@ TEXT.
 #### `qsdk installations show ID [--json yes]`
 
 One installation: who it is for (entity, contact, note), its token's uses
-(when, what, from which address), its certificates, the addresses it may
+(when, what, from which address), its certificates (each renewal by the
+agent marked with the serial it replaced, revoked ones with when), the addresses it may
 download from, its monthly quota and any block, this and last month's
 downloads (bytes and objects read from the release bucket, image
 manifests and layers, what was pulled, from where) and its newest update

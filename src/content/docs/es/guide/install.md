@@ -163,14 +163,19 @@ las contraseñas.
 ### Descargar y comprobar el instalador
 
 El instalador se publica como una versión firmada:
-[instalador de Quality Data 1.4.0](https://github.com/government-data/sdk/releases/tag/v1.4.0).
-Trae `quality-data-installer-1.4.0.tar.gz` (el instalador, sus unidades
-de systemd, el agente para x86_64 y la clave del índice), `SHA256SUMS`,
-su firma `SHA256SUMS.asc` y la clave pública que la firma,
+[instalador de Quality Data 1.4.1](https://github.com/government-data/sdk/releases/tag/v1.4.1).
+El número del instalador es propio: el instalador 1.4.1 instala la
+versión 1.4.0 de la plataforma, la más reciente que ofrece el índice de
+versiones (solo se diferencia del instalador 1.4.0 en que imprime el
+enlace del primer administrador antes de esperar al lago). Trae
+`quality-data-installer-1.4.1.tar.gz` (el instalador, sus unidades de
+systemd, el agente para x86_64 y la clave del índice), `SHA256SUMS`, su
+firma `SHA256SUMS.asc` y la clave pública que la firma,
 `release-signing-key.asc`. El tarball es la única forma de instalar. Los
 archivos sueltos `quality-data-agent-x86_64` e `index-key.pem` que lo
-acompañan (y, en 1.4.0, un `install.sh` suelto) son copias de los del
-tarball solo para comprobar sus sumas, no una forma de instalar.
+acompañan (y, en el instalador 1.4.0, un `install.sh` suelto) son copias
+de los del tarball solo para comprobar sus sumas, no una forma de
+instalar.
 
 `SHA256SUMS` se firma con la clave de firma de versiones, una clave
 OpenPGP llamada **Government Data release signing**, cuya huella es:
@@ -186,8 +191,8 @@ copia que tomes, comprueba que su huella es esta antes de importarla.
 En el servidor:
 
 ```sh
-base=https://github.com/government-data/sdk/releases/download/v1.4.0
-curl -fLO "$base/quality-data-installer-1.4.0.tar.gz"
+base=https://github.com/government-data/sdk/releases/download/v1.4.1
+curl -fLO "$base/quality-data-installer-1.4.1.tar.gz"
 curl -fLO "$base/SHA256SUMS"
 curl -fLO "$base/SHA256SUMS.asc"
 curl -fLO "$base/release-signing-key.asc"
@@ -195,15 +200,15 @@ gpg --show-keys --with-fingerprint release-signing-key.asc   # compara la huella
 gpg --import release-signing-key.asc
 gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
-tar xzf quality-data-installer-1.4.0.tar.gz
-cd quality-data-installer-1.4.0
+tar xzf quality-data-installer-1.4.1.tar.gz
+cd quality-data-installer-1.4.1
 ```
 
 - `gpg --show-keys` debe mostrar la huella de arriba. `gpg --verify` debe
   decir **Good signature from "Government Data release signing"** (firma
   correcta) con esa huella (es normal un aviso de que la clave no está
   certificada con una firma de confianza); `sha256sum` debe imprimir
-  `quality-data-installer-1.4.0.tar.gz: OK`. Si alguno falla, no corras
+  `quality-data-installer-1.4.1.tar.gz: OK`. Si alguno falla, no corras
   nada de la descarga.
 - Usa el tarball: `install.sh` lee `docker-apt.sh` y las unidades de
   systemd que tiene al lado, así que un `install.sh` suelto no instala

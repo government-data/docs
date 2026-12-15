@@ -268,6 +268,7 @@ sudo bash install-government-data.sh --yes --verification-code 123456
 | `--platform-version V` | Instala la versión `V` de la plataforma aunque su despliegue aún no llegue a esta instalación o quien publica la haya pausado (una retirada se rechaza). Sin ella el instalador toma la versión más nueva que ya llega a esta instalación, y se detiene con "the index has no version for this installation" si ninguna llega: quien publica te dice qué versión dar. |
 | `--installer-version V` | Otra versión del instalador distinta de la del script. |
 | `--enrol-url URL` | Otro servicio de inscripción distinto del del instalador. |
+| `--token-file ARCHIVO` | Un token de inscripción de un solo uso hecho por quien publica (`qsdk new-installation`, o `qsdk token renew` para un servidor nuevo) en vez de registrar: no se preguntan la entidad, el contacto ni el código de 6 dígitos. |
 | `--code-file ARCHIVO`, `--code CÓDIGO`, `--certificate ARCHIVO` | Un código de instalación hecho por quien publica en vez de registrar (abajo). |
 | `--yes` | No preguntar nada. |
 | `-- OPCIONES…` | Todo lo que va después de `--` pasa tal cual a `install.sh`: `-- --address 10.0.0.5`, `-- --tls-mode acme --acme-email ti@tu-entidad.org`, `-- --restore-from kit.toml`. Ver [Todas las opciones del instalador](#todas-las-opciones-del-instalador). |
@@ -470,6 +471,8 @@ opción desconocida se rechaza antes de cambiar nada.
 | `--registry`, `--registry-auth`, `--registry-username`, `--registry-password-file` | El registro de ese origen; `--registry` es obligatorio salvo que el origen se lea con Roles Anywhere (entonces, el ECR de la cuenta). |
 | `--signing-helper ARCHIVO` | El `aws_signing_helper` de Roles Anywhere desde este archivo en vez de descargarlo; de cualquier forma debe coincidir con su SHA-256 fijado, y uno ya instalado se conserva. Solo para un origen leído con Roles Anywhere. |
 | `--index-key ARCHIVO` | La llave pública con la que se verifica el índice de versiones (el `index-key.pem` del tarball del instalador). |
+| `--token-file ARCHIVO`, `--token TOKEN` | El token de inscripción de un solo uso (`install-government-data.sh` lo pasa en un archivo 0600): el agente revisa su carácter de control, lo cambia en el servicio de inscripción por el código de la instalación y luego por su certificado, con la llave hecha en el servidor. Sin salida 10. No va con `--code`. El código queda en `/etc/government-data/enrolment/code`, así que otra corrida no necesita ninguno de los dos. |
+| `--enrol-url URL` | El servicio de inscripción, por defecto el que nombra la versión del instalador (`GD_ENROL_URL` lo cambia). |
 | `--certificate ARCHIVO` | El certificado de enrolamiento firmado por quien publica (`qsdk sign-enrolment`), en la segunda corrida. |
 | `--agent ARCHIVO` | El agente a instalar, o con el que reemplazar el instalado (el servicio se reinicia con él). Necesario la primera vez. Con `--code` debe ser ejecutable (`chmod +x ARCHIVO`). |
 | `--version VERSIÓN` | La versión del índice que se instala; con `--restore-from`, debe ser la de la copia. |

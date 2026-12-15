@@ -35,6 +35,14 @@ for as long as its disk can grow.
 
 ## Before the move
 
+:::caution[The data disk is formatted]
+Joining a pool's machine formats the machine's data disk: everything on it is lost.
+Only a blank whole disk is taken, never the system disk. Check first with
+`lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` and, with more than one
+blank disk, name it with `--disks DEVICE`
+([Before you join](../layouts/#before-you-join-the-data-disk-is-erased)).
+:::
+
 - **Four new servers**, each with a system disk and **one** blank data disk
   at least as large as what the lake holds now (each holds half the data
   with EC:2, but the lake keeps growing there). The system disk's rule is
@@ -115,6 +123,14 @@ Audited as `lake:move:started` and `lake:move:aborted` on
   machine ([Access](../access/)).
 
 ## To add a pool
+
+:::caution[The data disk is formatted]
+Joining a pool's machine formats the machine's data disk: everything on it is lost.
+Only a blank whole disk is taken, never the system disk. Check first with
+`lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` and, with more than one
+blank disk, name it with `--disks DEVICE`
+([Before you join](../layouts/#before-you-join-the-data-disk-is-erased)).
+:::
 
 When the pools fill (the `lake pools` doctor line, the
 `lake_disk_filling` alert), add a pool:

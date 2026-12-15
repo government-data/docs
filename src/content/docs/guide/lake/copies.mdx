@@ -165,6 +165,14 @@ lake writes): about an hour per terabyte at best.
 
 ## To add a replica
 
+:::caution[The data disk is formatted]
+Joining the replica (its whole disk is overwritten by the copy of the lake) formats the machine's data disk: everything on it is lost.
+Only a blank whole disk is taken, never the system disk. Check first with
+`lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` and, with more than one
+blank disk, name it with `--disks DEVICE`
+([Before you join](../layouts/#before-you-join-the-data-disk-is-erased)).
+:::
+
 1. Prepare a server with **one blank data disk**, at least as big as the
    lake machine's, close to it (above), with TCP 7789 open between it, the
    lake machine and the master, and with access to its own package mirror

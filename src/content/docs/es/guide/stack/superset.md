@@ -1,6 +1,6 @@
 ---
 title: Apache Superset
-description: La aplicación de analítica de la plataforma, que dibuja los indicadores de calidad a partir de las tablas gold del lago a través de Trino, como la persona que está mirando.
+description: La aplicación de análisis de la plataforma, que dibuja los indicadores de calidad a partir de las tablas gold del lago a través de Trino, como la persona que está mirando.
 sidebar:
   label: Apache Superset
 ---
@@ -15,8 +15,10 @@ exploración de datos. En Government Data dibuja los **indicadores de
 calidad**: el dashboard de cada dataset, sus gráficas y su evolución de un
 corte a otro.
 
+![El inicio de Análisis: los paneles de control Calidad de los datos, Calidad por asesor, Ingresos de clientes y CIIU persona natural, y sus gráficos](../../../../../assets/guide/analytics/bi-home-es.webp)
+
 - El dashboard del dataset aparece **dentro de la propia página de la
-  aplicación**, incrustado, así que las personas no salen de Quality Data
+  aplicación**, incrustado, así que las personas no salen de Calidad
   para leerlo.
 - Quien tiene `bi-superset:Author` también puede abrir Superset
   directamente, desde el menú de aplicaciones como **Análisis**, para
@@ -62,3 +64,25 @@ consultas guardadas y su registro de acciones. **Ningún indicador se
 guarda allí**: los números se quedan en gold. Los resultados de las
 consultas se guardan en caché en Valkey por unos minutos. Quitar el módulo
 conserva su base; solo una purga la borra, después de un respaldo.
+
+## Instalar este módulo
+
+Una instalación nueva ya lo tiene. Para agregarlo de nuevo:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add bi-superset
+$ sudo systemctl start quality-data-agent
+```
+
+- **Requiere:** el núcleo; `sql-query`, de `engine-trino` (Trino, y a
+  través de él el lago y el orquestador); y `quality-results`, de
+  `quality`: sus tableros leen las tablas que escribe Calidad, y quién
+  puede abrirlo lo deciden las acciones de Calidad además de las suyas.
+  Sin Calidad se rechaza (`not added: bi-superset requires
+  quality-results 1 (NoProvider)`). Los tableros de la organización llegan
+  con su versión de configuración.
+- **Corre en:** solo el master (Superset y Valkey).
+- **Lo requiere:** ningún módulo.
+
+Orden, rechazos y cómo quitarlo: [Módulos](../../modules/).

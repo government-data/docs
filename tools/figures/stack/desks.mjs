@@ -127,7 +127,7 @@ export function desks() {
       W.DESK,
       "desk",
       "People · browser",
-      ["Government Data", "Quality Data · rules", "Superset dashboards", "Grafana · operations", "this guide"],
+      ["Government Data", "Quality · rules", "Analytics · Superset", "Monitoring · Grafana", "this guide"],
       { unitId: "screen" },
     ),
     provider: desk(

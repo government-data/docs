@@ -10,7 +10,7 @@ sidebar:
 deploys, so it needs the right to deploy, which the `quality:Steward`
 policy gives ([Take a change to main](../rules-to-main/#who-may-do-which)).
 
-Use it to keep a copy of a dataset's rules outside Quality Data, to carry
+Use it to keep a copy of a dataset's rules outside Quality, to carry
 them from one installation to another (a test one to the one in use), or
 to edit many files at once in your own editor.
 

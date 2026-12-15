@@ -34,6 +34,10 @@ Vienen con la instalación, en la carpeta **Government Data ·
 Monitorización**, y se actualizan con ella; no se pueden cambiar en
 Grafana. Están solo en español.
 
+![Los paneles de control de Grafana: las carpetas Government Data · Monitorización y Government Data · Máquinas](../../../../../assets/guide/monitoring/g-dashboards-es.webp)
+
+![El tablero Infraestructura de la máquina lake-2: CPU, memoria, red, discos, desfase del reloj y la tabla de recursos](../../../../../assets/guide/monitoring/g-infra.webp)
+
 | Tablero                | Qué muestra                                                                                                                      |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | **Infraestructura**    | Una máquina a la vez: CPU, memoria, red, cada disco, el desfase del reloj, sus recursos en una tabla y sus alertas activas          |
@@ -56,6 +60,8 @@ Data · Máquinas · Machines**, en tres grupos:
 - **logs**: errores registrados por un contenedor, un corte fallido (con
   la causa del motor), correos que no se enviaron.
 
+![Las reglas de alerta de Grafana: los grupos heartbeat, logs, machines, orchestrator y trino de la carpeta Government Data · Máquinas](../../../../../assets/guide/monitoring/g-alerts-es.webp)
+
 Cada alerta, cuando se dispara y cuando se resuelve, se **envía por
 correo** a los **Buzones de las alertas** de **Configuración**, **Correo
 saliente**, de la plataforma, y **llega al núcleo**, que guarda las alertas
@@ -72,6 +78,8 @@ Cada hora que Grafana muestra, en los tableros, en Explorar y en los
 correos de las alertas, está en la zona horaria de la plataforma
 (**Configuración**, **Plataforma**). El agente aplica un cambio en pocos
 minutos; mientras no haya una zona, Grafana usa la del navegador.
+
+![Configuración, Plataforma: la zona horaria (UTC) y la duración de las sesiones (8 h sin uso, 12 h como máximo)](../../../../../assets/guide/platform/platform-settings-es.webp)
 
 ## Quién entra
 
@@ -109,3 +117,28 @@ actualización. Sus tableros y reglas de alerta vienen de los archivos del
 módulo; sus usuarios vuelven al iniciar sesión. El historial de los estados
 de las alertas queda en Loki. Los logs y las métricas que muestra son los
 de Loki y Mimir, en el lago.
+
+## Instalar este módulo
+
+Una instalación nueva ya lo tiene. Para agregarlo de nuevo:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add observability
+$ sudo systemctl start quality-data-agent
+```
+
+- **Requiere:** el núcleo y `lake`, con dos almacenes propios (logs y
+  métricas): `lake-rustfs` y una **máquina del lago aprobada**. Sin ella,
+  el `add` la espera hasta 10 minutos y luego se detiene; córrelo otra vez
+  cuando la máquina esté aprobada.
+- **Corre en:** el master (Grafana, Loki, Mimir y su puerta) y, con
+  [Alloy](../alloy/) y su puerta, en **cada** máquina de la instalación:
+  una máquina unida después los arranca sola una vez aprobada, sin ningún
+  comando.
+- **Toma del núcleo:** el correo de **Configuración**, **Correo** (y sus
+  buzones de alertas) y la zona horaria de la plataforma, que el agente
+  mantiene al día.
+- **Lo requiere:** ningún módulo.
+
+Orden, rechazos y cómo quitarlo: [Módulos](../../modules/).

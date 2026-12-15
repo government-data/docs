@@ -31,8 +31,8 @@ lo que comparten todos los módulos:
 Los módulos no comparten código con el núcleo. Se encuentran con él solo
 en ejecución, a través de sus API: un módulo las llama con su propio
 cliente de máquina, por la entrada interna, con un certificado de la
-instalación. La calidad de datos en sí es el [módulo Quality
-Data](../quality/).
+instalación. La calidad de datos en sí es el [módulo
+Calidad](../quality/).
 
 ## Cómo está hecho
 

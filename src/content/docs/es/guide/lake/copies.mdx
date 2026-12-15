@@ -1,0 +1,355 @@
+---
+title: Las copias del lago
+description: Cómo guarda el lago una copia síncrona de su disco en una réplica con DRBD (primario y secundario, quórum, el master como desempate, el cambio automático, el nombre y la dirección estables del lago, el aislamiento), y cómo añadir una réplica, cambiar el lago, quitar cualquier máquina, promover una réplica a mano, crecer los discos y actualizar kernels.
+sidebar:
+  label: Copias (DRBD)
+---
+
+import FlowDiagram from "../../../../../components/FlowDiagram.astro";
+import LakeFigure from "../../../../../components/LakeFigure.astro";
+import { lakeFlow } from "../../../../../components/lakeFlows";
+
+**Para** quien opera la instalación: tienes una cuenta de administrador
+(`admin:ManageMachines`) y, para añadir una máquina, una terminal en un
+servidor nuevo. **Al final** sabes cómo funcionan las copias del lago, qué
+pasa cuando falla una máquina, cómo añadir una réplica, cambiar el lago,
+quitar una máquina o promover una réplica a mano, y qué no protege una
+copia.
+
+## Los conceptos
+
+**DRBD** es un módulo del kernel de Linux que copia un dispositivo de
+bloques a otras máquinas por la red. En una máquina del lago del diseño
+normal ([Diseños](../layouts/)) el único disco de datos es el disco de
+respaldo de un **recurso** DRBD llamado `qd-lake` (dispositivo
+`/dev/drbd0`). El sistema de archivos XFS del lago vive sobre ese
+dispositivo, no sobre el disco mismo.
+
+- **Síncrono (protocolo C).** Una escritura se confirma a RustFS solo
+  cuando está en el disco de cada copia conectada. Una copia que estaba
+  conectada no ha perdido nada cuando falla la máquina que tiene el lago.
+- **Primario y secundario.** Solo una máquina a la vez es el **primario**
+  de DRBD: **tiene el lago**, monta el sistema de archivos en
+  `/var/lib/qd-lake/drives/1` y corre RustFS. Las demás son
+  **secundarias**: **guardan una copia**, no montan nada, y su contenedor
+  de RustFS espera, sano, sin arrancar. Nada promueve una máquina por sí
+  solo al primer acceso (`auto-promote no`): promover es tarea del promotor
+  (abajo).
+- **Estados del disco.** Una copia está **Al día** (`UpToDate`),
+  **Copiando** (escrita por una sincronización, con cuánto de su disco está
+  sincronizado: solo lo muestra la copia que se escribe; la copia de la que
+  viene sigue **Al día**), **Aún incompleta**
+  (`Inconsistent`) o **Atrasada** (`Outdated`: estuvo desconectada mientras
+  el lago escribía). DRBD promueve solo un disco al día.
+- **Ids de nodo.** El núcleo da a cada máquina del lago un id de nodo DRBD
+  en su primer reporte: la primera máquina del lago 0, cada réplica el menor
+  id libre desde 1 (hasta 30), el desempate del master 31. Los metadatos
+  del disco se hacen con lugar para 7 pares (`--max-peers 7`), aun en un
+  lago solo, porque DRBD no puede añadir ese lugar después.
+- **Puerto.** Las máquinas del lago y el master hablan DRBD por **TCP
+  7789**, cada nodo con cada otro (una malla completa). Los cortafuegos de
+  las máquinas deben dejarlo pasar entre ellas.
+
+## El quórum y el desempate
+
+Con dos discos, el master entra al recurso como **desempate sin disco**: no
+guarda datos pero cuenta como un voto. El **quórum** es una **mayoría**:
+dos de los tres deben verse para que una copia escriba. Un nodo que pierde
+el quórum convierte cada escritura en un error de E/S de inmediato
+(`on-no-quorum io-error`): nunca escribe datos que los otros no tendrán.
+
+<LakeFigure kind="vote" lang="es" />
+
+| Máquinas del lago con disco | Desempate | Quórum | Cambio automático |
+|---|---|---|---|
+| 1 | ninguno | apagado (no hay con quién votar) | no: no hay otra copia |
+| 2 | el master | mayoría de 3 | sí |
+| 2 | ninguno (el núcleo no conoce la dirección del master) | apagado | **no**: el promotor se apaga, una falla espera a una persona |
+
+La parte del master la corre su agente de actualización: antes de cada
+ronda el agente pregunta al núcleo cuál es la parte del master, descarga la
+herramienta y el kit DRBD que sirve el núcleo (revisando su SHA-256), y deja
+los argumentos en `/var/lib/quality-data/lake-drbd`; las unidades de root
+`qd-lake-tiebreaker.path` y `.timer` (cada 10 minutos) corren la
+herramienta, que instala DRBD en el master y levanta el desempate. La
+dirección por la que las máquinas del lago llegan al master es
+`QD_CORE_ADDRESS` del núcleo, o si no, la dirección de máquina del master.
+
+## El cambio automático
+
+En cada máquina que tiene un disco, el **promotor de drbd-reactor** maneja
+`qd-lake`. El nodo que puede promoverse (su disco al día, con quórum) pasa
+a primario y arranca, en orden, tres unidades:
+
+1. `qd-lake-mount.service` monta el sistema de archivos (y rechaza uno sin
+   el archivo marcador del lago);
+2. `qd-lake-rustfs.service` reinicia sobre él el contenedor de RustFS del
+   módulo del lago y espera a que esté sano;
+3. `qd-lake-address.service` toma la dirección propia del lago, si hay una.
+
+Al detenerse, hace lo contrario. Si un primario no puede bajar a secundario
+limpiamente, el promotor reinicia esa máquina de inmediato antes que
+arriesgar dos escritores.
+
+<FlowDiagram {...lakeFlow("failover", "es")} />
+
+- **Falla la máquina que tiene el lago.** La otra copia y el master tienen
+  la mayoría y un disco al día: toma el lago en cerca de un minuto, **sin
+  perder ninguna escritura**.
+- **La red la aísla.** Sola, pierde el quórum y deja de escribir de
+  inmediato; el otro lado toma el lago. Los dos lados nunca escriben datos
+  distintos.
+- **Una copia atrasada** nunca toma el lago: el lago espera entonces a la
+  máquina con los datos más nuevos.
+- **La máquina que falló vuelve.** Entra como secundaria, se pone al día con
+  lo que cambió mientras no estaba, y queda así: el lago no vuelve solo.
+
+## El nombre y la dirección del lago
+
+Los clientes nunca nombran una máquina del lago. El certificado de cada
+máquina del lago lleva los nombres estables `qd-lake` y `admin.qd-lake`; en
+cuanto la primera máquina del lago reporta que corre DRBD, el núcleo da a
+cada máquina y módulo el nombre `qd-lake` como el del lago, y lo resuelve:
+
+- a la **dirección propia** del lago (una dirección flotante) si hay una;
+- si no, a la dirección de la máquina cuyo nodo reporta, en los últimos
+  tres minutos, que es primario, o si no, a la de la primera máquina del
+  lago (o, retirada esa, a la de la primera réplica por nombre).
+
+El `qd-node` de cada máquina escribe ese nombre en los archivos de hosts de
+sus contenedores cada minuto; no se reinicia nada. Sin dirección propia,
+tras un cambio automático las conexiones nuevas llegan al nuevo primario en
+cerca de un minuto, mientras las ya abiertas esperan sus tiempos límite
+([Acceso al lago](../access/#cuando-el-lago-deja-de-responder)).
+
+**La dirección propia del lago** (`10.0.0.50/24`: una dirección IPv4 sin
+usar de la red de las máquinas del lago, con su prefijo) se mueve con el
+lago de inmediato:
+
+- en **un mismo segmento de red** (capa 2: en sitio, VMware, libvirt) el
+  primario la añade a la interfaz que la alcanza y la anuncia con ARP
+  gratuito; las otras no responden en ella;
+- en una **red de nube** (AWS, Azure, GCP) una dirección no se puede
+  anunciar así: pon en cada máquina del lago un ejecutable
+  `/etc/qd-node/lake-address-hook`, que se corre como `hook take
+  10.0.0.50/24` y `hook release 10.0.0.50/24` y mueve la dirección con la
+  API propia de la nube (en AWS, una dirección privada secundaria reasignada
+  a la interfaz de red de la instancia). Cuando el hook existe se usa en
+  lugar de ARP.
+
+Como la copia es síncrona sobre una sola dirección, **las máquinas del lago
+deben estar cerca**: en un mismo segmento de red para la dirección, con
+latencia baja para las escrituras (cada escritura espera a la copia más
+lejana). Una réplica "en otro sitio" no es para lo que sirve este diseño.
+
+:::caution[Por validar]
+El hook de nube se describe aquí como lo corre el código; ningún hook se ha
+probado aún en una nube.
+:::
+
+## Cómo entra un disco
+
+El script de unión nombra el disco y no escribe nada en él
+([Diseños](../layouts/#cómo-elige-la-unión)). Una vez aprobada la máquina,
+su `qd-node` pide al núcleo cada minuto el diseño del lago y lo aplica con
+la herramienta del host `qd-lake-drbd`:
+
+- **La primera máquina del lago**: los metadatos de DRBD en el disco, el
+  recurso arriba, promovido una vez a la fuerza (no hay de dónde copiar), un
+  sistema de archivos XFS con la etiqueta `qd-lake` creado en él con un
+  archivo marcador, y de vuelta a secundario. El promotor luego lo promueve
+  y arranca RustFS.
+- **Una réplica**: los metadatos de DRBD, el recurso arriba, su disco **Aún
+  incompleta**; copia el dispositivo entero desde el primario, y luego sigue
+  cada escritura.
+
+Un disco se escribe solo si sigue en blanco, o si ya tiene los metadatos
+DRBD del lago. La copia corre a hasta 200 MB/s (al menos 20 MB/s mientras
+el lago escribe): cerca de una hora por terabyte en el mejor caso.
+
+## Para añadir una réplica
+
+1. Prepara un servidor con **un disco de datos en blanco**, al menos tan
+   grande como el de la máquina del lago, cerca de ella (arriba), con TCP
+   7789 abierto entre él, la máquina del lago y el master, y con acceso a su
+   propio repositorio de paquetes para `dkms`, un compilador y los headers
+   del kernel en marcha.
+2. En **Configuración**, **Máquinas**, elige **Añadir una máquina**, rol
+   **lake-replica**, y corre como root en el servidor nuevo el comando que
+   muestra.
+3. Aprueba la máquina en **Máquinas**.
+
+En un minuto la réplica empieza a copiar. En **Configuración**, **Lago**,
+**Las copias del lago** la muestra con **Copiando: N %**, y la máquina que
+tiene el lago **Al día**; el lago sigue sirviendo. **Deberías ver**, al terminar, las dos máquinas **Al día**, una
+**Tiene el lago**, y _El master desempata entre las copias (no guarda
+copia)._
+
+![Las copias del lago mientras lake-1 se une de nuevo: lake-2 tiene el lago, Al día, y lake-1 guarda una copia, Copiando con su porcentaje, con Quitar del lago](../../../../../assets/guide/lake/lake-sync-es.webp)
+
+![Configuración, Lago, Las copias del lago: lake-2 tiene el lago y lake-1 guarda una copia, las dos Al día, con Cambiar el lago y Quitar del lago, el desempate del master y la dirección del lago](../../../../../assets/guide/lake/lake-copies-es.webp)
+
+## Para cambiar el lago a la otra máquina
+
+Para un trabajo planeado en la máquina que tiene el lago (un reinicio, una
+actualización del kernel), elige **Cambiar el lago** en ella y confirma. Se
+ofrece solo en la máquina que tiene el lago, y solo mientras otra copia
+esté al día. En un minuto su promotor se retira, RustFS se detiene allí y
+arranca en la otra máquina; el lago no responde durante cerca de un minuto y
+las consultas en curso pueden fallar. La máquina que dejaste guarda una
+copia y queda libre para reiniciar. Se audita como `lake:drbd:evict` sobre
+`machine/<nombre>`.
+
+## Para quitar una máquina del lago
+
+Cualquier máquina del lago puede salir de él, también la primera, siempre
+que los datos sigan con una copia al día en otra máquina. En
+**Configuración**, **Lago**, **Las copias del lago**, elige **Quitar del
+lago** en ella y confirma. Se ofrece:
+
+- en una máquina que responde, cuando no tiene el lago y otra copia está al
+  día (si lo tiene, cambia primero el lago). Eso incluye una copia aún
+  **Copiando** o **Aún incompleta**: quitarla abandona la réplica que se
+  estaba agregando. El lago nunca sirvió desde esa copia, así que no se
+  pierde ningún dato; su confirmación lo dice, con cuánto avanzó la copia,
+  y el lago sigue solo en la máquina que lo tiene;
+- en una máquina que no responde desde hace más de tres minutos (perdida o
+  aislada), solo mientras **otra máquina tiene el lago** con su copia al
+  día. Su última palabra no se cree: una máquina perdida cuya última
+  palabra fue **Tiene el lago** puede seguir teniéndolo en algún lado.
+
+![La confirmación Quitar del lago para lake-1 mientras su copia aún se hace: aún incompleta (0.4 % copiado), el lago nunca sirvió desde ella, quitarla detiene la copia y el lago sigue sirviendo en la máquina que lo tiene](../../../../../assets/guide/lake/p2-remove-incomplete-es.webp)
+
+![La confirmación Quitar del lago para lake-1: sale del lago en un minuto, su copia se borra y el lago sigue en la otra máquina; luego se retira en Máquinas](../../../../../assets/guide/lake/p2-remove-dialog-es.webp)
+
+![Las copias del lago con una sola máquina: lake-2 tiene el lago, Al día, y el aviso Una sola copia: sin cambio automático hasta que se una una réplica](../../../../../assets/guide/lake/lake-alone-es.webp)
+
+En un minuto una máquina que responde sale: su promotor se detiene, su
+recurso baja, sus metadatos DRBD y firmas se borran, y sus bloques se
+descartan donde el disco lo permite; los otros nodos la olvidan, y con un
+solo disco el quórum se apaga y el desempate del master baja. Una máquina
+que no responde no está para borrar nada: queda fuera del lago cuando la
+retiras, y su disco aún guarda una copia vieja; no la vuelvas a conectar
+como está. Luego retira la máquina en **Máquinas**. Se audita como
+`lake:drbd:node-removed` (o `lake:drbd:node-removed-silent`) sobre
+`machine/<nombre>`.
+
+Si el disco no puede descartar, sus bloques viejos aún guardan una copia de
+los datos del lago: bórralo antes de que el disco sirva para otra cosa (el
+log de la máquina lo dice). Una máquina que aún guarda una copia no se
+retira (409 `lake_drbd_in_lake`): primero se quita del lago. Retirada la
+primera máquina del lago, la réplica pasa a ser la máquina del lago; una
+máquina que se una después como **lake** o **lake-replica** es una copia
+nueva de ella. Para unir de nuevo una máquina retirada, primero, como root
+en ella, detén `qd-node` y borra `/var/lib/qd-node` y `/etc/qd-node/token`
+(y borra su disco si salió sin responder); la unión copia todo el lago otra
+vez.
+
+Los rechazos (409): `lake_drbd_primary` (tiene el lago),
+`lake_drbd_no_peer_in_sync` (ninguna otra copia al día),
+`lake_drbd_no_peer_holds` (no responde y ninguna otra máquina tiene el lago
+al día), `lake_drbd_not_active` (ya está saliendo).
+
+## Una máquina que no responde
+
+Cada máquina del lago dice cada minuto cómo está su copia. Cuando una no ha
+dicho nada en más de tres minutos, **Las copias del lago** muestra _Sin
+noticias desde …_ con su última palabra, su copia como _Desconocida_, y el
+aviso _no responde desde … (más de tres minutos): lo que se muestra de ella
+es desconocido_. Ni la página ni el núcleo toman esa última palabra por lo
+que la máquina es ahora: nada se cambia, se agranda ni se quita apoyado en
+ella, y el nombre del lago no apunta a ella.
+
+## Para promover una réplica a mano
+
+Cuando se pierden a la vez el master y la máquina que tiene el lago, la
+réplica sola tiene un voto de tres y no toma el lago
+([arriba](#el-quórum-y-el-desempate)): no distingue si se perdieron o si
+se cortó la red, y tomar el lago mientras la otra seguía escribiendo
+partiría los datos en dos (un **split brain**). Cuando estés seguro de que
+ambos se perdieron (apagados o destruidos, no solo inalcanzables desde
+donde estás), en la réplica, como root:
+
+```console
+$ sudo qd-node lake promote
+```
+
+Funciona sin el master. Primero comprueba que **ninguna otra máquina del
+lago responde** (la conexión de DRBD, su puerto 7789, un ping) y que **la
+copia de aquí está al día**, y si no, se niega y dice lo que vio. Luego
+explica el riesgo y pide escribir el nombre de la máquina. Apaga el quórum
+solo en esta máquina y deja que el promotor tome el lago: en unos 20
+segundos el disco está montado, RustFS en marcha y la dirección del lago en
+ella. Deja constancia en `/var/lib/qd-node/lake-drbd/promotions.log` y en
+el journal (etiqueta `qd-lake-drbd`); el núcleo lo audita como
+`lake:drbd:manual-promotion` cuando vuelve a saber de la máquina, y **Las
+copias del lago** avisa de ello.
+
+`--force` pasa por encima de sus comprobaciones (pide escribir `force
+<máquina>`; se audita `lake:drbd:manual-promotion-forced`): una copia que
+no está al día hace que el lago vuelva atrás en el tiempo, y una máquina
+que aún tuviera el lago escribiría aparte. Después devuelve el master desde
+el kit de recuperación ([Respaldos y el lago](../backups-and-the-lake/));
+en cuanto responde, el diseño se aplica de nuevo y el quórum vuelve solo a
+ser de mayoría.
+
+## Para fijar la dirección del lago
+
+En **Configuración**, **Lago**, **Las copias del lago**, escribe la
+dirección con su prefijo bajo **La dirección del lago** y elige **Guardar
+la dirección**; vacía la quita. Las máquinas del lago la toman en un minuto.
+Se audita como `lake:drbd:address` o `lake:drbd:address-cleared` sobre
+`lake/drbd`. Fíjala antes de escribir el kit de recuperación: el kit nombra
+la dirección del lago ([Respaldos y el lago](../backups-and-the-lake/)).
+
+## Cuando el disco crece
+
+Crece el disco de datos de cada máquina del lago (un disco virtual más
+grande, `lvextend`, la consola de la nube). En un minuto cada máquina
+reporta el tamaño nuevo de su disco; en cuanto cada copia activa reportó un
+disco mayor, el primario crece el dispositivo DRBD al menor de ellos y luego
+el sistema de archivos, en línea: sin detener, sin copiar. Necesita todas
+las copias conectadas. Ver [Capacidad](../capacity/#crecer-el-disco).
+Cerca del tamaño que aconseja **Configuración**, **Lago** (4 TiB por
+omisión), traslada el lago a un pool de cuatro máquinas
+([Pools del lago](../pools/)): un lago en DRBD no forma pools propios.
+
+## Actualizaciones del kernel
+
+El módulo de DRBD lo compila DKMS en cada máquina del lago y en el master
+para cada kernel instalado con sus headers; la unión instala el paquete de
+headers del sabor del kernel para que las actualizaciones del sistema los
+traigan. Si se instala un kernel sin el módulo de DRBD compilado, **Las
+copias del lago** avisa _tiene kernels sin módulo DRBD compilado_: no
+reinicies con él hasta instalar sus headers (`apt install
+linux-headers-<versión>`), porque la máquina subiría sin su copia. Cambia el
+lago a otra máquina antes de reiniciar la que lo tiene.
+
+## Qué no protege una copia
+
+**Una copia no es un respaldo.** Un borrado, una tabla sobrescrita por
+error, un mantenimiento malo o un archivo dañado llegan a todas las copias
+a la vez. Lo que protege de eso son las versiones de los objetos del
+almacén, guardadas 7 días ([Buckets y
+stores](../buckets-and-stores/#para-recuperar-un-objeto-borrado-o-sobrescrito)),
+la copia aparte durante cada actualización o el volcado sin réplica
+([Respaldos y el lago](../backups-and-the-lake/)), y los respaldos propios
+del master.
+Una réplica protege de que falle una máquina del lago o su disco, y
+mantiene el lago respondiendo mientras una máquina no está. Las máquinas
+del lago y el master no deberían compartir un único punto de falla (un
+mismo host físico, una fuente de energía, un switch).
+
+## Límites
+
+- El kit del lago está hecho para **Ubuntu 24.04 (amd64)**; el módulo de
+  DRBD se compila en cada máquina con los paquetes de su propio repositorio.
+- No se ha probado como desempate un master cuyo nombre de host difiere de
+  su nombre de máquina.
+- Durante una actualización una copia se mantiene aparte como su punto de
+  vuelta atrás: el lago tiene una sola copia conectada hasta que la
+  actualización termina ([Una copia aparte en vez del
+  volcado](../backups-and-the-lake/#una-copia-aparte-en-vez-del-volcado)).
+
+Perder a la vez el master y la máquina que tiene el lago, y toda otra
+falla: [Escenarios de falla](../failure-scenarios/).

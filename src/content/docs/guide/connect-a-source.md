@@ -1,6 +1,6 @@
 ---
 title: "Tasks: connect a source"
-description: Which databases Quality Data reads, what to ask your database administrator, and how to add, check, edit and remove a source.
+description: Which databases Quality reads, what to ask your database administrator, and how to add, check, edit and remove a source.
 sidebar:
   label: Connect a source
   order: 2.1
@@ -15,7 +15,7 @@ page is the fuller account.
 ## Which databases can be connected
 
 Today a source can be a **PostgreSQL**, **MySQL** or **SQL Server**
-database. Quality Data reads tables; spreadsheets and files cannot be a
+database. Quality reads tables; spreadsheets and files cannot be a
 source yet.
 
 The **Engine** list in the form also shows `oracle` and `openedge`. They are
@@ -27,9 +27,9 @@ not ready yet: a source of either kind cannot be read today.
   one (5432 for PostgreSQL, 3306 for MySQL, 1433 for SQL Server).
 - The **database** name.
 - A **user and password** that can read the tables you want to measure. Ask
-  for a read-only user: Quality Data never writes, but a user that cannot
+  for a read-only user: Quality never writes, but a user that cannot
   write makes that certain.
-- That the database accepts connections from the servers Quality Data runs
+- That the database accepts connections from the servers Quality runs
   on, including its workers, which are the ones that connect.
 - For SQL Server, any extra connection settings the server needs, such as
   how to encrypt the connection; they go in **Options**.
@@ -38,7 +38,7 @@ Each cut reads the whole table it measures, so a large table means a
 heavier read: agree with the administrator on a quiet hour for scheduled
 cuts.
 
-## What Quality Data does with a source
+## What Quality does with a source
 
 It **reads**, and only when asked:
 
@@ -49,12 +49,14 @@ It **reads**, and only when asked:
 - the whole table at each cut, copied into its own store, the lake;
 - a page of records when someone opens a table's **Records**.
 
+![Quality's explorer: the sqlserver source's server with its databases DMTransaccional and DMBdAgencias, the dbo schema and its mapped tables](../../../assets/guide/quality/q-explorer-en.webp)
+
 It **never** writes, changes or deletes anything in the source. Removing a
-source or a dataset in Quality Data leaves the database as it was.
+source or a dataset in Quality leaves the database as it was.
 
 ## How credentials are kept
 
-The user and password are stored sealed (encrypted) in Quality Data's own
+The user and password are stored sealed (encrypted) in Quality's own
 database. Nobody sees them again, not even an administrator: editing the
 source shows them empty. They never appear in logs or notices. A worker
 receives them only for the job that needs them.
@@ -79,7 +81,7 @@ audit trail, never their value.
 5. Choose **Save**.
 
 **You should see** the source in the Explorer, under **Sources**. Open it:
-Quality Data connects at once and lists its tables. The source shows its
+Quality connects at once and lists its tables. The source shows its
 database, then its schemas and tables, and a line that says how many tables
 it read and when.
 
@@ -118,7 +120,7 @@ values whole](../personal-data-and-audit/#to-show-values-whole)).
    ones.
 3. Choose **Save**.
 
-Quality Data lists the tables again with the new settings. The next cuts of
+Quality lists the tables again with the new settings. The next cuts of
 every dataset that reads the source use them.
 
 ## To remove a source
@@ -142,7 +144,7 @@ explains, or keep the source.
 | **Its tables have not been read yet.**                                                | Nobody has listed the source. Choose **List again**.                                                                                                                                                       |
 | **Only the first ones are shown: search for the one you need.**                       | The source has more tables than the Explorer shows. Type part of the name in the filter.                                                                                                                   |
 | **The name is not valid.**, **The port is not valid.**, **… is missing.**             | The form refused a field. Fix it and save again.                                                                                                                                                           |
-| A SQL Server source was saved, but a message says its catalog was not created         | Quality Data could not prepare the connection to it. Choose **Save** again to retry.                                                                                                                       |
+| A SQL Server source was saved, but a message says its catalog was not created         | Quality could not prepare the connection to it. Choose **Save** again to retry.                                                                                                                       |
 | **It cannot be deleted: these datasets read it: …**                                   | Remove the datasets named, or keep the source.                                                                                                                                                             |
 | On deleting, a message says the source's catalog was not dropped                      | Nothing was deleted. Try again.                                                                                                                                                                            |
 | **Could not load. Try again.**, and the Explorer stays empty                          | The installation cannot measure data yet. Tell your administrator.                                                                                                                                         |

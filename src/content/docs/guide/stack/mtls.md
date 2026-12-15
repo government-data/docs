@@ -22,7 +22,10 @@ TLS** (mTLS).
   it.
 - **Machine certificates are short-lived**: each lasts about a day. A
   small node agent on every server renews its certificate several times a
-  day, and the services take the new one without restarting.
+  day, and the services take the new one without restarting. Once a
+  renewed certificate is used, the one before it still passes for **ten
+  minutes**, so the server's other services can take the new one at their
+  own pace; then it is refused, and it can never renew.
 - A certificate names the server and its **role** (the core's server, a
   worker, a lake node, the replica…). A service accepts only the roles that
   should reach it.
@@ -30,7 +33,7 @@ TLS** (mTLS).
 ## How a server joins
 
 1. An administrator asks for a command for the new server's role, in
-   **Settings**, **Execution**, **Add a machine** (see [Mail, sign-in and
+   **Settings**, **Machines**, **Add a machine** (see [Mail, sign-in and
    updates](../../administer-the-installation/#to-add-a-machine)). The
    command carries a join token that works **once, within an hour**.
 2. Whoever supports the installation runs it on the new server. The server

@@ -37,7 +37,7 @@ const FLOWS: Record<TaskFlow, Record<Lang, Path>> = {
         ["Evaluate", "A notice says the dataset is ready", "#to-see-what-was-proposed", 1],
       ],
       caption:
-        "Mapping a table: you choose the table and the dataset's name; Quality Data samples the table, publishes the mapping and the rules it proposes, takes the first cut and evaluates it. Each step links to where it is explained.",
+        "Mapping a table: you choose the table and the dataset's name; Quality samples the table, publishes the mapping and the rules it proposes, takes the first cut and evaluates it. Each step links to where it is explained.",
     },
     es: {
       groups: ["Responsable de datos", "Automático"],
@@ -54,7 +54,7 @@ const FLOWS: Record<TaskFlow, Record<Lang, Path>> = {
         ["Evaluación", "Un aviso dice que el dataset está listo", "#para-ver-qué-se-propuso", 1],
       ],
       caption:
-        "Mapear una tabla: eliges la tabla y el nombre del dataset; Quality Data toma una muestra de la tabla, publica el mapeo y las reglas que propone, toma el primer corte y lo evalúa. Cada paso enlaza a donde se explica.",
+        "Mapear una tabla: eliges la tabla y el nombre del dataset; Calidad toma una muestra de la tabla, publica el mapeo y las reglas que propone, toma el primer corte y lo evalúa. Cada paso enlaza a donde se explica.",
     },
   },
   cut: {
@@ -197,7 +197,7 @@ const FLOWS: Record<TaskFlow, Record<Lang, Path>> = {
         ["Confirm", "Open drops at the new cut", "#to-confirm-at-the-next-cut", 0],
       ],
       caption:
-        "The remediation cycle: you find your group's queue and what makes it up, look at examples, have the records fixed in the source system, and the next cut confirms it. Quality Data only reads: nothing is fixed inside it.",
+        "The remediation cycle: you find your group's queue and what makes it up, look at examples, have the records fixed in the source system, and the next cut confirms it. Quality only reads: nothing is fixed inside it.",
       loop: "What still fails at the new cut stays open: start again from what remains.",
     },
     es: {
@@ -235,7 +235,7 @@ const FLOWS: Record<TaskFlow, Record<Lang, Path>> = {
         ],
       ],
       caption:
-        "El ciclo de remediación: encuentras la cola de tu grupo y lo que la forma, miras ejemplos, haces que se corrijan los registros en el sistema de origen, y el siguiente corte lo confirma. Quality Data solo lee: dentro de él no se corrige nada.",
+        "El ciclo de remediación: encuentras la cola de tu grupo y lo que la forma, miras ejemplos, haces que se corrijan los registros en el sistema de origen, y el siguiente corte lo confirma. Calidad solo lee: dentro de él no se corrige nada.",
       loop: "Lo que sigue fallando en el corte nuevo queda abierto: vuelve a empezar con lo que quede.",
     },
   },

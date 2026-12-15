@@ -13,11 +13,11 @@ policy. How policies are given, and which to give for each job, is in
 
 The ready-made policies, marked **built-in** in the product. The core's:
 **administrator** `administrator` (everything) and **auditor** `auditor`
-(the audit log). Quality Data's, from its module: **steward**
+(the audit log). Quality's, from its module: **steward**
 `quality:Steward`, **analyst** `quality:Analyst`, **viewer**
 `quality:Viewer`, **auditor** `quality:Auditor` (give it with the core's
 `auditor` for internal control) and **admin** `quality:Admin` (every
-Quality Data permission), and for the advisors' campaigns
+Quality permission), and for the advisors' campaigns
 `quality:Advisor`, `quality:OfficeSupervisor` and `quality:Supervisor`.
 
 ## Data quality
@@ -57,13 +57,13 @@ holds them, and `auditor` holds **View audit log**.
 
 | Permission                        | What it lets someone do                                                                                                                                        | Auditor | Admin |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-----: | :---: |
-| **Configure (mail, LDAP, OAuth)** | Set up outgoing mail, sign-in with the company directory and with an external provider ([Mail, sign-in and updates](../administer-the-installation/)) |         |   ✓   |
+| **Configure (mail, LDAP, OAuth)** | Set up outgoing mail, sign-in with the company directory and with an external provider ([directory](../sign-in-with-ldap/), [external provider](../sign-in-with-oidc/)) |         |   ✓   |
 | **Manage users**                  | Register, edit and delete accounts, and resend activation links                                                                                                |         |   ✓   |
 | **Manage groups and policies**    | Create groups and policies, and attach policies to people and groups                                                                                           |         |   ✓   |
 | **Manage secrets**                | Register the connections and keys kept encrypted under **Settings**, **Secrets**                                                                               |         |   ✓   |
 | **View audit log**                | Read the audit trail ([Personal data and the audit trail](../personal-data-and-audit/#to-see-who-viewed-what))                                              |    ✓    |   ✓   |
 | **Manage updates**                | Install updates and choose when they install                                                                                                                   |         |   ✓   |
-| **Manage machines**               | Approve, drain and retire the machines that do the heavy work, under **Settings**, **Execution**                                                               |         |   ✓   |
+| **Manage machines**               | Approve, drain and retire the machines that do the heavy work, under **Settings**, **Machines**                                                                |         |   ✓   |
 
 Some things need no permission: anyone signed in can change their own
 profile and linked accounts, and create service accounts for their own
@@ -80,10 +80,10 @@ application signs people in through the core.
 
 | Menu entry              | Opens                                         | Shown to whoever holds   |
 | ----------------------- | --------------------------------------------- | ------------------------ |
-| **Quality**             | Quality Data's web, at `/quality/`            | `quality:ViewRules`      |
+| **Quality**             | Quality's web, at `/quality/`            | `quality:ViewRules`      |
 | **Orchestrator**        | The orchestrator's web, at `/orchestrator/`   | `orchestrator:ViewFlows` |
 | **Analytics**           | Apache Superset, at `/bi/`                    | Any of `quality:ViewResults`, `quality:ViewOwnAdvisor`, `quality:ViewOfficeAdvisors`, `bi-superset:Author`, `bi-superset:Administer` |
-| **Lake console**        | The lake's console (RustFS), at `/rustfs/console/` | `lake-rustfs:UseConsole` |
+| **Lake**                | The lake's console (RustFS), at `/rustfs/console/` | `lake-rustfs:UseConsole` |
 | **Monitoring**          | Grafana, at `/grafana/`: the logs and metrics of every machine, and the alerts | `observability:View` |
 | **User guide**          | This guide, at `/docs/`                       | Anyone signed in         |
 

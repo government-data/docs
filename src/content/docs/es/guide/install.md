@@ -7,7 +7,7 @@ sidebar:
 
 **Para** quien da soporte a una instalación y la deja en el servidor de la
 organización. El instalador deja el núcleo de la plataforma y el agente,
-que luego instala cada módulo de la versión, Quality Data entre ellos.
+que luego instala cada módulo de la versión, Calidad entre ellos.
 **Al terminar**, la plataforma corre en el servidor y su primer
 administrador tiene un enlace para elegir su contraseña.
 
@@ -17,21 +17,87 @@ administrador tiene un enlace para elegir su contraseña.
 
 Una instalación corre en varias máquinas Linux: el servidor principal,
 donde corre el instalador, y las máquinas que se le unen después desde
-**Configuración**, **Ejecución**. Los tamaños son puntos de partida
+**Configuración**, **Máquinas**. Los tamaños son puntos de partida
 propuestos para una primera instalación, no mediciones: el lago se
 dimensiona según los datos que va a copiar de las fuentes.
 
 | Máquina | Cuántas | Disco | CPU | RAM | La gente entra a ella |
 | ------- | ------- | ----- | --- | --- | --------------------- |
 | Servidor principal | 1 | 500 GB SSD | 8 vCPU | 32 GB | Sí, por el 443 (HTTPS) |
-| Servidor del lago | 1 | 4 × 4 TB | 4 vCPU | 16 GB | No |
+| Servidor del lago | 1 | Disco del sistema, más **un** disco de datos en blanco para el lago; los dos dimensionados como en [Los discos de las máquinas del lago](#los-discos-de-las-máquinas-del-lago) | 4 vCPU | 16 GB | No |
 | Worker de Trino | 1 para empezar; más para datos grandes | 100 GB SSD | 8 vCPU | 16 GB | No |
-| Réplica del lago (opcional) | 1, en otra sede | Como el lago | 2 vCPU | 8 GB | No |
+| Réplica del lago (opcional) | 1, cerca del servidor del lago (mismo segmento de red) | Como el servidor del lago, los dos discos: un disco de datos al menos igual de grande | 2 vCPU | 8 GB | No |
+| Pool del lago (después, cuando el lago ya no cabe en una máquina) | 4 por pool, ninguna al instalar ([Pools del lago](../lake/pools/)) | Cada una un disco de sistema y **un** disco de datos en blanco, dimensionados como los del servidor del lago | 4 vCPU | 16 GB | No |
 
 Lo que primero se llena en cada una: la memoria del servidor principal
 (tiene más servicios a la vez), la memoria del worker (una consulta corre
 en ella y pasa a su disco cuando no cabe) y el disco del lago (crece con
 cada corte).
+
+Una máquina del lago tiene **un** disco de datos, bajo DRBD para que se
+pueda añadir una réplica después; crece creciendo ese disco. La réplica
+guarda una copia síncrona, así que debe estar cerca del servidor del lago,
+no en otra sede. Sin réplica, el disco del sistema de la máquina del lago
+guarda además el volcado de los datos del lago antes de cada
+actualización; con réplica, una actualización mantiene aparte la copia de
+la réplica en su lugar. Ver
+[Diseños](../lake/layouts/), [Las copias del lago](../lake/copies/) y
+[Respaldos y el lago](../lake/backups-and-the-lake/).
+
+### Los discos de las máquinas del lago
+
+Cada máquina del lago (el servidor del lago y cada réplica) necesita dos
+discos dimensionados juntos:
+
+- **El disco de datos** guarda el lago y las copias de seguridad del
+  núcleo. Cada corte agrega al lago, y cada copia (una al día y una antes
+  de cada actualización) se copia al almacén de copias del lago, donde
+  queda **bloqueada 30 días** ([Respaldos y recuperación](../backups/)): nada la
+  borra antes. Dimensiónalo para el lago más 30 días de copias, con una
+  cuarta parte más, para que quede bajo el aviso del 80 % de `qd doctor`.
+  El disco de datos de cada copia es al menos igual de grande: el lago
+  toma el menor.
+- **El disco del sistema** guarda la copia del rol de un lago **sin
+  réplica**. Antes de cada actualización, `qd-node` en la máquina que tiene
+  el lago vuelca todos los datos del lago (copias incluidas) a
+  `/var/lib/qd-node/backups` y guarda ese volcado hasta que el de la
+  siguiente actualización se lee completo: el disco guarda ese volcado y
+  el siguiente al lado. `QD_BACKUP_DIR` en `/etc/qd-node/qd-node.env`
+  nombra otro disco para los volcados. Con una réplica DRBD al día, una
+  actualización mantiene aparte la copia de la réplica como su punto de
+  vuelta atrás y no vuelca el lago
+  ([Respaldos y el lago](../lake/backups-and-the-lake/#una-copia-aparte-en-vez-del-volcado));
+  solo una actualización hecha mientras la réplica está caída o atrasada
+  lo vuelca.
+
+La regla:
+
+| Disco | Al menos |
+| ----- | -------- |
+| Datos | 1,25 × (el lago + 30 días de copias) |
+| Sistema (o el disco de los volcados), sin réplica | 10 GB + 2,2 × el disco de datos |
+
+Por ejemplo, las máquinas de desarrollo: un lago de 0,6 GB y copias de
+unos 0,5 GB cada una, muchas (varias actualizaciones al día: 12 GB de
+copias bloqueadas en una semana), en un disco de datos de **30 GB** y un
+disco del sistema de **80 GB**.
+
+Antes de que falle: `qd doctor` avisa (`lake disk`) cuando el lago está
+lleno al 80 % (`QD_DOCTOR_LAKE_FULL_PERCENT` fija otro umbral) y (`lake
+backup room`) cuando el lago se volcaría y una máquina del lago tiene
+menos espacio para el volcado del que el lago necesita (sus datos y una décima); las alertas de
+máquinas de Grafana avisan con 10 % libre en cualquier disco. Una
+actualización que volcaría el lago se niega antes de detener nada cuando la máquina que tiene
+el lago no tiene espacio para su volcado (`not updated: no room for a role
+backup: lake-1, which holds the lake, has … bytes free …`). Para agrandar el
+disco de datos, ve [Capacidad](../lake/capacity/#crecer-el-disco); para
+agrandar el disco del sistema, agranda el disco virtual y luego `growpart`
+y `resize2fs` (o la herramienta de su sistema de archivos) en la máquina.
+
+:::caution[Por validar]
+Las máquinas del lago corren el kit DRBD del lago hecho para Ubuntu 24.04
+(amd64).
+:::
 
 ### Software, en cada máquina
 
@@ -111,9 +177,9 @@ sudo ./install.sh --code CODIGO \
   nombre IANA, como `America/Bogota` o `UTC`); `--install-docker` instala
   Docker en Ubuntu 24.04 o 22.04 o Debian 12 si el servidor no lo tiene.
   Las tres son opcionales.
-- `--restore-from KIT` instala un maestro nuevo directamente sobre la
+- `--restore-from KIT` instala un master nuevo directamente sobre la
   copia más nueva de uno perdido, con su kit de recuperación: ver
-  [Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-maestro-nuevo).
+  [Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-master-nuevo).
 - El instalador no toca las actualizaciones del sistema operativo del
   servidor: son de TI de la empresa, con su propio proceso; `qd doctor`
   reporta un reinicio pendiente, actualizaciones de seguridad en espera y
@@ -127,8 +193,8 @@ sudo ./install.sh --code CODIGO \
 ### Desde un origen que no es el de AWS
 
 Cuando quien publica sirve las versiones desde otro lugar (cualquier
-servicio compatible con S3, un servidor HTTPS o CDN, otro registro; vea
-[Origen de las versiones](../release-origin/)), nómbrelo en lugar de
+servicio compatible con S3, un servidor HTTPS o CDN, otro registro; consulta
+[Origen de las versiones](../release-origin/)), nómbralo en lugar de
 `--code`:
 
 ```sh
@@ -176,6 +242,106 @@ En el instalador van dos nombres y una dirección, y los comprueba:
 Correr el instalador otra vez con un ajuste cambiado vuelve a crear solo
 los servicios del núcleo que lo leen y reinicia el agente, así que el
 cambio se aplica enseguida.
+
+## Todas las opciones del instalador
+
+`sudo ./install.sh --help` imprime las notas del propio instalador. Cada
+opción lleva un valor salvo `--install-docker` y `--admin-link`; una
+opción desconocida se rechaza antes de cambiar nada.
+
+**La instalación y de dónde vienen sus versiones**
+
+| Opción | Qué hace |
+| ------ | -------- |
+| `--code CÓDIGO` | El código de la instalación (`qsdk new-installation`): da `--installation`, `--region`, `--bucket`, los tres ARN, `--channel` y `--domain`. Si también se da una de esas, debe ser igual a la del código, y `--index-key` debe ser la llave que nombra el código. Lo lee el agente, así que necesita `--agent` (o un agente ya instalado). |
+| `--installation ID` | El identificador de la instalación, sin `--code`. Un servidor ya enrolado para otra instalación se rechaza: se reinstala, no se toma. |
+| `--channel stable\|patch` | El canal que sigue; `stable` por defecto. |
+| `--region REGIÓN` | La región de AWS del origen; `us-east-1` por defecto. |
+| `--bucket NOMBRE`, `--trust-anchor-arn ARN`, `--profile-arn ARN`, `--role-arn ARN` | El origen de AWS: el bucket de versiones, leído con IAM Roles Anywhere, y el ECR de su cuenta. Obligatorias (las cuatro) sin `--origin-url`. |
+| `--origin-url`, `--origin-auth`, `--origin-endpoint`, `--origin-ca-file`, `--access-key-file` | Cualquier otro origen: consulta [Desde un origen que no es el de AWS](#desde-un-origen-que-no-es-el-de-aws). Los tres ARN van solo con `--origin-auth roles-anywhere`. |
+| `--registry`, `--registry-auth`, `--registry-username`, `--registry-password-file` | El registro de ese origen; `--registry` es obligatorio salvo que el origen se lea con Roles Anywhere (entonces, el ECR de la cuenta). |
+| `--signing-helper ARCHIVO` | El `aws_signing_helper` de Roles Anywhere desde este archivo en vez de descargarlo; de cualquier forma debe coincidir con su SHA-256 fijado, y uno ya instalado se conserva. Solo para un origen leído con Roles Anywhere. |
+| `--index-key ARCHIVO` | La llave pública con la que se verifica el índice de versiones (la que viene con la instalación). |
+| `--certificate ARCHIVO` | El certificado de enrolamiento firmado por quien publica (`qsdk sign-enrolment`), en la segunda corrida. |
+| `--agent ARCHIVO` | El agente a instalar, o con el que reemplazar el instalado (el servicio se reinicia con él). Necesario la primera vez. |
+| `--version VERSIÓN` | La versión del índice que se instala; con `--restore-from`, debe ser la de la copia. |
+| `--helper-image REPO@sha256:DIGEST` | La imagen pequeña que corre el agente para vaciar un volumen antes de restaurar y para escribir los nombres de las demás máquinas en los contenedores que corren, cuando el registro de la instalación no la tiene en su lugar por defecto. Sin ella, se conserva la que ya está en `agent.toml`. |
+
+**El servidor**
+
+| Opción | Qué hace |
+| ------ | -------- |
+| `--domain DOMINIO` | La dirección que escribe la gente. La da `--code`. |
+| `--machine-name NOMBRE` | El nombre propio de este servidor, con el que lo alcanzan las demás máquinas; nunca igual a `--domain`. Obligatoria. |
+| `--address IP` | La dirección de este servidor (IPv4 o IPv6) en la red por la que lo alcanzan las máquinas unidas; si se omite, la que tenía o la de la ruta por defecto. |
+| `--updater-name NOMBRE` | El nombre en el certificado propio del agente de actualización ante el núcleo; `updater` por defecto. |
+| `--tls-mode file\|acme` | El certificado de la web: `file` (por defecto: `--tls-cert` y `--tls-key`, o uno que firma la CA de la instalación) o `acme` (Let's Encrypt). |
+| `--tls-cert ARCHIVO`, `--tls-key ARCHIVO` | El certificado de la organización y su llave, juntos, con `--tls-mode file`. La llave debe ser la del certificado y no tener frase de paso; se advierte si el certificado no nombra `--domain`. |
+| `--acme-email CORREO` | El contacto ante Let's Encrypt; obligatorio con `--tls-mode acme` y rechazado sin él. |
+| `--install-docker` | Instala Docker en Ubuntu 24.04 o 22.04 o Debian 12 cuando no hay. Sin valor. |
+
+**Después de instalar**
+
+| Opción | Qué hace |
+| ------ | -------- |
+| `--admin-email CORREO` | Crea el primer administrador e imprime su enlace de un solo uso, una vez. |
+| `--admin-link` | Con `--admin-email`, imprime un enlace nuevo aunque ya se haya impreso uno. Sin valor. |
+| `--timezone ZONA` | La zona horaria de la plataforma (un nombre IANA). |
+| `--restore-from KIT`, `--restore-name NOMBRE` | Hace de este servidor la instalación de un kit de recuperación, desde su copia más nueva en el lago o la copia NOMBRE (consulta [Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-master-nuevo)). `--restore-name` va solo con `--restore-from`. |
+| `--security-updates VALOR` | De comandos anteriores: se acepta y se ignora, con un aviso. |
+| `--root DIR` | Deja todo bajo DIR y no llama a `systemctl`: para pruebas. |
+
+Dos variables de entorno lo cambian, ambas para pruebas:
+`QD_SIGNING_HELPER_SHA256` reemplaza el SHA-256 fijado de
+`aws_signing_helper`, y `QD_DOCKER_BIN` nombra el comando `docker` que
+busca.
+
+Código de salida: **0** instalado; **1** falló un paso (córralo otra vez
+para seguir); **2** un error de uso o un rechazo, antes de cambiar nada;
+**10** esperando el certificado de enrolamiento firmado; **12** una
+restauración en una dirección nueva imprimió un comando por máquina unida
+(córralos, y luego el instalador otra vez).
+
+## Unir una máquina
+
+Las demás máquinas (el lago, los workers de Trino, una réplica del lago)
+se unen desde **Configuración**, **Máquinas**, que muestra el comando que
+descarga el script de unión, comprueba su SHA-256 y lo corre como root. Ese
+comando lleva los valores obligatorios (y `--name` para una máquina de un
+pool del lago); agrega los demás cuando hagan falta:
+
+```sh
+sh qd-join.sh --url 'https://datos.example.org' --internal-url 'https://qd-master.example.org/api' \
+  --role lake --ca-sha256 '…' --token 'qdj_…' [--name NOMBRE] \
+  [--pin 'sha256//…'] [--disks auto|none|DISPOSITIVO[,DISPOSITIVO…]]
+```
+
+| Opción | Qué hace |
+| ------ | -------- |
+| `--url URL` | La dirección que escribe la gente, `https://…`: dónde se une. Obligatoria. |
+| `--internal-url URL` | La API del master por su nombre de máquina, `https://<master>/api`; ese nombre debe resolver en esta máquina. Obligatoria. |
+| `--role ROL` | El rol de la máquina, uno que declare un módulo instalado (`app` y `updater` son los del master). Obligatoria. |
+| `--ca-sha256 HEX` | La huella de la CA de la instalación: otra CA lo detiene antes de enviar el token. Obligatoria. |
+| `--token TOKEN` | El token de unión de un solo uso; nunca se imprime. Obligatoria. |
+| `--name NOMBRE` | El nombre de la máquina; por defecto su nombre de host, en minúsculas. |
+| `--pin sha256//PIN` | Fija la llave de la dirección pública, en vez de confiar en las raíces del sistema. |
+| `--disks auto\|none\|DISPOSITIVO[,DISPOSITIVO…]` | Solo para un rol del lago (`lake`, `lake-replica`), el disco de datos de la máquina: `auto` (por defecto para esos roles) toma su único disco entero en blanco (con varios discos en blanco se detiene, sin escribir nada, y dice cómo elegir: nombra uno, o pide el diseño antiguo con `QD_JOIN_LAKE_DRIVES=xfs`), `none` no toma ninguno, o nómbralo (varios solo con `QD_JOIN_LAKE_DRIVES=xfs`). Un disco que tenga algo nunca se formatea. Ver [Diseños](../lake/layouts/#cómo-elige-la-unión). |
+
+Instala `qd-node`, el agente de la máquina, como el servicio `qd-node`; la
+máquina queda esperando que una persona la apruebe en **Configuración**,
+**Máquinas**. Corrido otra vez, escribe los mismos archivos y conserva el
+certificado de la máquina. Como el instalador, no cambia nada de las
+actualizaciones del sistema operativo de la máquina
+(`QD_JOIN_SECURITY_UPDATES`, de comandos anteriores, se ignora con un
+aviso). Sus otras variables son para pruebas: `QD_JOIN_NO_START=1` se
+detiene antes de arrancar el servicio y salta las comprobaciones de
+systemd y Docker, `QD_JOIN_ROOT=DIR` escribe cada archivo bajo DIR,
+`QD_JOIN_DISKS_ONLY=1` solo prepara los discos (con `QD_JOIN_DISK_TYPES` y
+`QD_JOIN_DISK_CANDIDATES` para elegir qué dispositivos puede tomar
+`auto`), y `QD_JOIN_LAKE_DRIVES=xfs` pide la disposición anterior de una
+unidad XFS por disco en blanco en vez de DRBD (la llevan los comandos que da
+**Añadir un pool**). Una máquina del lago con varios discos en blanco se une
+solo cuando se nombra uno o se pide esa disposición.
 
 ## Después de instalar
 

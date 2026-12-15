@@ -33,12 +33,14 @@ administrador](../start-admin/); esta página es el recorrido completo.
 Vienen con el producto, llevan la marca **incluida** y no se pueden cambiar
 ni eliminar.
 
+![Usuarios y acceso, pestaña Políticas: las políticas incluidas (administrator, auditor, las de Análisis, el lago y la monitorización) con sus reglas y a cuántos se asignan](../../../../assets/guide/platform/policies-es.webp)
+
 | Política          | Para                                      | Permite                                                                                                                                         | No permite                                                          |
 | ----------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `quality:Steward` | Quien es dueño de las reglas y los cortes | Todas las acciones de calidad de datos: fuentes, mapeo, escribir y aprobar reglas, ejecutar y programar cortes, plazos de las colas, la consola | Ver datos personales: los valores de las fuentes salen enmascarados |
 | `quality:Analyst` | Quien atiende las colas                   | Ver todo, datos personales incluidos, y ejecutar cortes                                                                                         | Cambiar fuentes, reglas, programaciones o plazos                    |
 | `quality:Viewer`  | Gerencia, dashboards                      | Leer dashboards, cortes y reglas                                                                                                                | Las fuentes y sus registros, datos personales, cambiar nada         |
-| `quality:Auditor` | Control interno                           | Ver todo en Quality Data sin datos personales | Cambiar nada                                                        |
+| `quality:Auditor` | Control interno                           | Ver todo en Calidad sin datos personales | Cambiar nada                                                        |
 | `auditor`         | Control interno                           | El rastro de auditoría | Cambiar nada                                                        |
 | `administrator`   | Quien administra la instalación           | Todo, también la Configuración                                                                                                                  | Cambiar o eliminar una cuenta Administrador, sin tener ese rol      |
 
@@ -113,7 +115,7 @@ No hay forma de apagar una cuenta y volver a encenderla. Puedes:
 4. Si tu organización entra con su directorio, escribe en **Grupos del
    directorio** los grupos del directorio cuyos miembros entran al grupo al
    iniciar sesión, uno por línea ([inicio de sesión con el
-   directorio](../administer-the-installation/#para-que-se-entre-con-el-directorio-de-la-empresa)).
+   directorio](../sign-in-with-ldap/#para-que-entren-personas-que-no-son-administradores)).
 5. Elige **Guardar**.
 
 **Deberías ver** _Grupo … guardado._ Eliminar un grupo les quita a sus

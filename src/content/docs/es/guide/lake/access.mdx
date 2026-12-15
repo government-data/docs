@@ -1,0 +1,180 @@
+---
+title: Acceso al lago
+description: "Cómo llega cada petición al lago: el TLS mutuo de la puerta, la revisión del lago en el núcleo, las sesiones de la consola de una persona, el paso directo al adaptador, el camino de los respaldos revisado sin el núcleo, las renovaciones de certificados, los proxies del lago de Trino y los tiempos límite que hacen fallar rápido un lago muerto."
+sidebar:
+  label: Acceso
+---
+
+import FlowDiagram from "../../../../../components/FlowDiagram.astro";
+import { lakeFlow } from "../../../../../components/lakeFlows";
+
+**Para** quien revisa la seguridad del lago o averigua por qué se rechazó
+una petición. **Al final** conoces cada revisión que pasa una petición,
+quién la decide y qué pasa cuando se renueva un certificado o el lago deja
+de responder.
+
+## La puerta
+
+Cada máquina del lago corre una **puerta**: un Traefik delante de RustFS,
+en el puerto **443**, el único puerto de la máquina del lago al que llegan
+otras máquinas (además del de DRBD, en un lago DRBD). La puerta:
+
+- presenta el certificado propio de la máquina del lago, que lleva el nombre
+  de la máquina, `admin.<máquina>`, y en toda máquina del lago los nombres
+  estables `qd-lake` y `admin.qd-lake`;
+- **exige un certificado de cliente** firmado por la CA de la instalación a
+  todo el que llama (TLS mutuo). Quien no lo tiene no llega a nada;
+- antes de cada petición, pregunta al núcleo si la máquina que está en la
+  puerta puede pasar (abajo), salvo en dos caminos: el nombre del adaptador y
+  el bucket de respaldos;
+- pasa la petición a RustFS por TLS en la misma máquina, verificada con el
+  nombre de la máquina y presentando el mismo certificado de máquina.
+
+RustFS mismo escucha en el puerto 9000 solo en el loopback de la máquina (en
+un lago antiguo con pools, sus pares también llegan allí, con sus
+certificados).
+
+## La revisión del lago en el núcleo
+
+Para toda petición salvo las dos excepciones, la puerta pregunta a la
+**revisión del lago** del núcleo (`GET /api/internal/machines/lake/check`,
+en la entrada interna del master `lakegate.<master>`), presentando el
+certificado de su propia máquina del lago, y nombra la máquina que está en
+su puerta (el sujeto y el serial de su certificado) en una cabecera que
+Traefik escribe encima de lo que haya mandado el cliente. El núcleo deja
+pasar la petición solo cuando:
+
+1. quien pregunta es una puerta: una máquina aprobada o en vaciado con rol
+   **lake** o **lake-replica**, por su certificado;
+2. la máquina de la puerta está aprobada o en vaciado, con un rol que lee o
+   escribe el lago: **trino-coordinator**, **trino-worker**, **lake**,
+   **lake-replica**, o el master (**app**);
+3. el serial de su certificado es el que está en uso, o el siguiente
+   (presentado por primera vez tras una renovación, pasa a ser el que está en
+   uso), o el anterior a una renovación dentro de su **gracia** (abajo).
+
+Un sí se guarda **5 segundos** por certificado y no se audita (hay uno por
+petición). Un no, no se guarda y se audita como `certificate_refused`, con
+la acción `lake:certificate` (la máquina de la puerta), `lake:gate` (quien
+pregunta no es una máquina del lago) o `lake:unnamed` (no se nombró ninguna
+máquina).
+
+La revisión necesita al master: mientras el núcleo no responde, la puerta no
+deja pasar nada salvo el camino de los respaldos.
+
+<FlowDiagram {...lakeFlow("read", "es")} />
+
+## La sesión de una persona en la consola
+
+Una petición que lleva credenciales hechas a partir del inicio de sesión de
+una persona (el token de sesión de la consola del lago) también nombra su
+**cliente de personas** en una cabecera que escribe la puerta
+(`X-Qd-People-Client`, el `lake-rustfs` de la consola). Esa petición pasa
+solo mientras la persona **tenga sesión en el núcleo** (cualquier sesión
+viva) y **siga teniendo** cada permiso detrás de los valores que lleva el
+token; si no, el núcleo responde 403 en segundos, sea cual sea la vida del
+token mismo (12 horas). Sin esa cabecera ese token nunca pasa. Las
+respuestas sobre una persona se guardan 5 segundos. Quién puede abrir la
+consola está en [Consola y permisos](../console-and-permissions/).
+
+## El nombre del adaptador: sin abrir
+
+Una conexión cuyo nombre TLS (SNI) es `admin.<máquina>` o `admin.qd-lake`
+**no la abre la puerta**: pasa como TCP al adaptador del lago, que hace su
+propio TLS mutuo con el certificado de quien llama y revisa él mismo su rol.
+Solo lo llama el núcleo (el certificado de máquina del master): para crear el
+almacén, los stores y sus usuarios, leer la salud del lago y gestionar los
+pools. En un lago DRBD el núcleo llama a `admin.qd-lake`, así sigue a la
+máquina que tiene el lago.
+
+## El camino de los respaldos
+
+Las peticiones al bucket de respaldos de la instalación,
+`qd-store-core-backups`, en estilo de ruta bajo el nombre de la máquina o
+`qd-lake`, **no preguntan al núcleo**: un master nuevo que se restaura aún
+no tiene núcleo. El camino sigue exigiendo un certificado de cliente de la
+CA y la firma de RustFS del único usuario de ese bucket. Antes de cada
+petición la puerta pregunta en cambio al **adaptador del lago**
+(`/backups/check` en la red propia del lago), que responde sí solo cuando:
+
+- la copia de la máquina de la lista de **seriales revocados** está y no
+  nombra el certificado de la puerta, y
+- la lista **revocados antes de** (revoked-before) no nombra la máquina de
+  ese certificado con un momento posterior al inicio del certificado (todo
+  certificado de una máquina que el núcleo firmó de nuevo, anterior al
+  nuevo).
+
+Sin las listas el camino está cerrado. El núcleo escribe esas listas cuando
+firma de nuevo una máquina en el momento (un master restaurado desde su
+copia revoca los certificados del master perdido, incluido el del kit de
+recuperación); el `qd-node` de cada máquina las guarda junto a su
+certificado. Lo propio de las copias: [Respaldos y el lago](../backups-and-the-lake/).
+
+## Renovación de certificados
+
+El agente de cada máquina renueva su certificado cada 8 horas. Dos cosas
+mantienen el lago alcanzable mientras tanto:
+
+- **Gracia del certificado anterior.** Después de que el certificado
+  renovado de una máquina se presenta por primera vez, el anterior sigue
+  pasando la revisión del lago **10 minutos**: los servicios de una misma
+  máquina toman el archivo nuevo en momentos distintos. Una máquina firmada
+  de nuevo en el momento (reemplazada o restaurada) no tiene gracia.
+- **Las conexiones no sobreviven a una renovación.** La puerta cierra la
+  conexión de un cliente tras **5 minutos** de keep-alive, así un cliente
+  de larga vida (las subidas de Loki y Mimir) vuelve a conectarse con el
+  certificado que tiene ahora.
+
+La puerta y cada proxy del lago vigilan la copia del certificado de la
+máquina (cada 30 segundos por defecto) y lo recargan sin reiniciar. Una
+recarga que falla se registra y se reintenta; tras 10 fallos seguidos el
+contenedor se detiene solo y Docker lo arranca otra vez con los archivos
+nuevos. Hasta que una recarga termina, o si su vigilante murió, el
+contenedor se reporta no sano.
+
+## Los proxies del lago de Trino
+
+Trino no presenta certificados. Su coordinador (en el master) y cada worker
+(en su propia máquina) hablan **HTTP sin cifrar con `127.0.0.1:9000`**
+dentro de su propio espacio de red, donde un contenedor **proxy del lago**
+(un Traefik que comparte ese espacio) abre TLS hacia la puerta del lago en
+`qd-lake:443` (o el nombre de la primera máquina del lago en un lago
+antiguo), revisa el certificado del lago contra la CA y presenta el
+certificado propio de la máquina. El mismo proxy vigila además:
+
+- el certificado de la máquina, como arriba;
+- su espacio de red: cuando el contenedor de Trino se recrea solo, el proxy
+  se detiene y Docker lo arranca en el nuevo.
+
+Trino firma cada petición con las llaves del usuario **motor de consultas**,
+o con las credenciales de corta vida de un trabajo
+([Buckets y stores](../buckets-and-stores/#los-usuarios-del-lago)).
+
+## Cuando el lago deja de responder
+
+Una máquina del lago que desaparece no manda ningún reset: sin límites un
+cliente espera a que el kernel se rinda (unos 15 minutos). La plataforma
+fija:
+
+| Dónde | Límite |
+|---|---|
+| El catálogo Iceberg de Trino | conectar 5 s, ningún byte en 60 s |
+| Los archivos de datos de Trino (S3) | conectar 5 s, ningún byte en 30 s, 3 reintentos |
+| Cada proxy del lago | conectar 5 s, cabeceras de respuesta 90 s, conexión inactiva 30 s |
+
+Así una consulta que lee o escribe un lago muerto falla en cerca de un
+minuto; una cortada a mitad de una escritura falla en unos tres. Una
+sentencia que falló en el lago hace fallar su ejecución: el Orquestador
+repite por sí mismo solo las ejecuciones cortadas porque Trino o el núcleo
+no respondían, no una sentencia que Trino reportó como fallida. El corte se
+muestra fallido con el mensaje del motor (y salta la alerta `cut_failed`);
+vuelve a correrlo a mano o espera a su próxima programación. En un lago DRBD
+con réplica, la réplica toma el lago en cerca de un minuto, y una conexión
+nueva a `qd-lake` llega a ella
+([Las copias del lago](../copies/#el-nombre-y-la-dirección-del-lago)).
+
+:::note[Captura pendiente]
+No incluida en este prototipo: el diálogo de cortes de un dataset
+cuyo corte falló porque el lago no respondía, con **El motor dijo**, como
+administrador (Calidad, **Datasets**, el dataset, sus cortes).
+:::

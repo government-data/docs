@@ -1,6 +1,6 @@
 ---
 title: Conceptos
-description: La cadena sobre la que está construido Quality Data, de una fuente a una cola de remediación, con un ejemplo que la recorre entera.
+description: La cadena sobre la que está construida Calidad, de una fuente a una cola de remediación, con un ejemplo que la recorre entera.
 sidebar:
   order: 1.5
 ---
@@ -9,7 +9,7 @@ import FlowDiagram from "../../../../components/FlowDiagram.astro";
 import OutcomeBars from "../../../../components/OutcomeBars.astro";
 import { chain } from "../../../../components/flows";
 
-Todo en Quality Data sigue una misma cadena, y cada paso le entrega su
+Todo en Calidad sigue una misma cadena, y cada paso le entrega su
 resultado al siguiente: **fuente → dataset y mapeo → reglas → corte →
 evaluación → resultados e indicadores → dashboard → cola de remediación**.
 
@@ -21,8 +21,8 @@ y las columnas `CustomerId`, `Email`, `Region` y `LastUpdate`.
 
 ## Fuente
 
-Una **fuente** es una base de datos que la organización ya tiene. Quality
-Data la lee y nunca escribe en ella; hoy lee PostgreSQL, MySQL y SQL Server.
+Una **fuente** es una base de datos que la organización ya tiene. Calidad
+la lee y nunca escribe en ella; hoy lee PostgreSQL, MySQL y SQL Server.
 Una fuente se agrega en **Fuentes** con su servidor y sus credenciales, que
 se guardan selladas y no se vuelven a mostrar. Sus tablas aparecen entonces
 en el **Explorador**. _Ejemplo:_ la base de clientes queda como fuente, y
@@ -31,7 +31,7 @@ en el **Explorador**. _Ejemplo:_ la base de clientes queda como fuente, y
 
 ## Dataset y mapeo
 
-Un **dataset** es una tabla de una fuente tal como Quality Data la lee: un
+Un **dataset** es una tabla de una fuente tal como Calidad la lee: un
 nombre, sus campos y las reglas que los revisan. Su **mapeo** dice cómo se
 lee la tabla: qué columna lee cada campo y con qué tipo, la **llave del
 registro** que distingue un registro de otro, la **prioridad** de cada campo
@@ -81,7 +81,7 @@ main](../rules-to-main/).
 ## Corte
 
 Un **corte** son los datos del dataset tal como estaban en una fecha.
-Quality Data copia la tabla de la fuente a su propio almacenamiento, el
+Calidad copia la tabla de la fuente a su propio almacenamiento, el
 **lago**, para poder volver a medir el corte después sin tocar la fuente. Un
 dataset tiene a lo sumo un corte por fecha, que se inicia con **Ejecutar
 ahora** en **Cortes** del dataset o con una **programación** (diaria,
@@ -132,7 +132,7 @@ Debajo de cada cifra hay dos ideas fijas:
   otra vez el corte de octubre de 2026 el año entrante da lo mismo.
 
 Más, como la forma en que se compara el texto, en
-[Lenguaje de reglas: lo que Quality Data decide](../rule-language/#lo-que-quality-data-decide-para-toda-regla).
+[Lenguaje de reglas: lo que Calidad decide](../rule-language/#lo-que-calidad-decide-para-toda-regla).
 
 ## Resultados e indicadores
 

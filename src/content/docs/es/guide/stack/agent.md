@@ -36,6 +36,15 @@ $ sudo qd --version
 quality-data-agent 0.25.2
 ```
 
+Si lo corre otro usuario, el comando se detiene antes de hacer nada y lo
+dice, con código de salida 2 (solo `qd version`, `qd code show` y
+`qd --help` corren para cualquiera):
+
+```console
+$ qd status
+error: qd runs as root (it reads the installation's keys and certificates and drives Docker): run it as root: sudo qd status
+```
+
 `qd version` imprime la misma línea. El agente se reemplaza por el que
 trae cada versión de la plataforma (ver [El agente y `qd-node` se
 actualizan solos](#el-agente-y-qd-node-se-actualizan-solos)), así que su
@@ -71,6 +80,12 @@ falló: el módulo y el servicio, y después las últimas líneas de cada
 contenedor que falló (ver [Cuando una actualización
 falla](#cuando-una-actualización-falla)).
 
+Con el lago bajo DRBD, `lake:` dice cómo guarda el lago la actualización en
+curso (`the copy on lake-2 is kept apart (update-1.5.0-…)`, `dumped (…)`),
+y después de una actualización que terminó **Actualizada**, cómo lo guardó
+(ver [Los datos del lago antes de cada
+actualización](../../lake/backups-and-the-lake/#los-datos-del-lago-antes-de-cada-actualización)).
+
 `agent:` es la versión del propio agente y, si se reemplazó a sí mismo,
 desde cuál. Debajo, `a release's agent is on trial` mientras el primer
 arranque de un agente nuevo no ha terminado, y `the release's agent X did
@@ -102,8 +117,24 @@ que el servicio leyó en su última revisión, hace a lo sumo una hora);
 servidor (las actualizaciones de su sistema operativo son de TI), cuando
 Docker está fuera de las versiones soportadas, el servidor necesita
 reiniciar o tiene actualizaciones de seguridad pendientes (ver
-[Actualizaciones de seguridad](../../security-updates/)). No cambia nada; código de salida 1
-si una revisión falla (un `WARN` no).
+[Actualizaciones de seguridad](../../security-updates/)). Con el lago
+bajo DRBD, `lake disk` dice `WARN` cuando el lago está lleno al 80 %
+(`QD_DOCTOR_LAKE_FULL_PERCENT` fija otro umbral), `lake rollback point`
+cómo guarda el lago la próxima actualización (una copia al día aparte, o un
+volcado; `WARN` mientras una copia está aparte), y `lake backup room`,
+cuando el lago se volcaría, `WARN` si una máquina del lago tiene menos
+espacio del que necesita la copia del rol del lago (ver [Los discos de las máquinas del
+lago](../../install/#los-discos-de-las-máquinas-del-lago)). Para los pools
+del lago ([Pools del lago](../../lake/pools/)): `lake move` dice `WARN`
+cuando el lago guarda más que el tamaño al que se aconseja el traslado a
+pools, y en qué va un traslado mientras corre; `lake pool leaving` dice
+`WARN` mientras un pool sale del lago (las escrituras del lago se pausan
+hasta que sus tablas se registran de nuevo); `lake pools` da el espacio de
+cada pool una vez trasladado el lago, `WARN` desde el mismo 80 %. Para los
+respaldos: `lake backups` y `off-host backups` dicen qué tan reciente es
+la copia más nueva en cada destino, `recovery kit` si se escribió un kit y
+si aún alcanza las copias. No cambia nada; código de salida 1 si una
+revisión falla (un `WARN` no).
 
 ```console
 $ sudo qd doctor
@@ -215,7 +246,12 @@ cada base de datos se borra y se crea otra vez desde su volcado, así que
 no queda nada de lo que la versión nueva creó en ella, y luego los
 volúmenes y llaves de los módulos; después arranca todos los módulos y los
 revisa. Antes de borrar nada lee de nuevo cada volcado completo; un
-respaldo que no se lee no cambia nada. `RESPALDO` restaura otro respaldo,
+respaldo que no se lee no cambia nada. Cuando se mantuvo aparte una copia
+del lago para la actualización, el lago vuelve desde esa copia después de
+restaurar las bases de datos y antes de que arranque cualquier otro
+módulo, con solo el núcleo corriendo (ver [Una copia aparte en vez del
+volcado](../../lake/backups-and-the-lake/#una-copia-aparte-en-vez-del-volcado)).
+`RESPALDO` restaura otro respaldo,
 por su nombre bajo `/var/lib/quality-data/backups/`. Se niega si la
 actualización no está crítica, y mientras el servicio corre. Código de
 salida 1 si no terminó restaurada; se puede correr de nuevo.
@@ -266,7 +302,7 @@ Qué guarda un respaldo, cómo guardar cada respaldo fuera del servidor y
 cómo restaurar en un servidor nuevo está en
 [Respaldos y recuperación](../../backups/).
 
-#### `qd backup [now]`, `status`, `list`, `verify NOMBRE|latest`
+#### `qd backup [now]`, `status`, `list`, `verify NOMBRE|latest`, `check`
 
 Un respaldo ahora, como el de antes de una actualización, y luego sus
 copias: al lago de la instalación (que el agente prepara solo cuando se
@@ -274,7 +310,8 @@ aprueba una máquina del lago) y al destino propio de la entidad si lo hay;
 mientras el servicio corre, el servicio lo toma en su siguiente ronda.
 `status` muestra los destinos, el id de la llave, el kit de recuperación y
 qué respaldos están copiados dónde; `list` las copias en un destino;
-`verify` lee una y la revisa. `--from lake|remote` elige el destino.
+`verify` lee una y la revisa; `check` lista un destino y escribe, lee y
+borra allí una prueba. `--from lake|remote` elige el destino.
 
 #### `qd backup kit --out ARCHIVO`, `qd backup kit import ARCHIVO`
 
@@ -337,22 +374,30 @@ schedule    asesores-semanal: made once on main (unless already made)
 schedule    clientes-naturales-semanal: made once on main (unless already made)
 ```
 
-#### `qd config status`
+#### `qd config status [--json]`
 
-El repositorio y la última versión de configuración aplicada, y en qué va.
+El repositorio y la última versión de configuración aplicada: en qué va,
+su etiqueta y commit, quién la aplicó, el commit de `main` y cuántos
+objetos de los tableros se importaron en qué módulo. `--json` imprime el
+registro entero como JSON (con el UUID de cada objeto importado).
 
 ```console
 $ sudo qd config status
 repository  example-org/government-data-config-example
 release     0.1.0 done
 main        b9699rgbd6f2luamvbrlce2ji8j58f9c
-dashboards  {"outcome":"imported","module":"bi-superset","uuids":["13d243d5-…", …]}
+dashboards  26 objects (dashboards, charts and datasets) imported into bi-superset
+source      v0.1.0 (commit 73ee62085558), archive sha256 795459eb90cb
+applied by  ana
+received    1 release(s): 0.1.0
 ```
 
 ### Módulos
 
 Se rechazan mientras corre el servicio del agente: detenlo antes y
-arráncalo de nuevo después, como en el primer ejemplo.
+arráncalo de nuevo después, como en el primer ejemplo. Lo que requiere
+cada módulo, las máquinas que necesita y el orden para agregarlos:
+[Módulos](../../modules/).
 
 #### `qd module add NOMBRE`
 
@@ -375,7 +420,9 @@ $ sudo systemctl start quality-data-agent
 #### `qd module remove NOMBRE`
 
 Quita un módulo y conserva sus datos. Se rechaza si otro módulo requiere
-algo que solo él da.
+algo que solo él da, y mientras una máquina aprobada tiene uno de sus
+roles (los trabajadores de Trino, para `query-trino`): retira antes esa
+máquina.
 
 ```console
 $ sudo qd module remove bi-superset
@@ -408,18 +455,53 @@ purge deletes bi-superset and its data after a backup; type bi-superset to go on
 purge bi-superset: done
 ```
 
+Un módulo agregado de nuevo después de su purga empieza vacío. Los
+tableros de Superset de la versión de configuración de la entidad están
+entre lo borrado: `qd module add` los importa otra vez desde la versión
+guardada en el master (aplicar de nuevo la misma versión no lo haría: una
+versión se entrega una sola vez) y dice cuántos objetos importó, o por qué
+no pudo (vuelve a ejecutar `qd module add`).
+
 ### Certificados
 
-#### `qd renew [--force]`
+#### `qd renew [--timeout MINUTOS]`
 
-Renueva el certificado interno cuando le quedan menos de 30 días, o ya con
-`--force`. Se rechaza mientras corre el servicio.
+Renueva ya todos los certificados de la instalación: el del propio agente
+(el servicio en marcha lo renueva en su siguiente ronda, en menos de un
+minuto), el certificado de máquina del maestro y el de cada máquina unida
+(el núcleo se lo pide al agente de nodo de cada máquina, que lo renueva en
+su siguiente consulta, en menos de un minuto). Imprime una línea por
+máquina y espera hasta que cada certificado renovado esté en uso, como
+mucho `--timeout` minutos (15 por defecto, 20 como máximo). Una máquina
+renovada hace menos de 10 minutos se deja como está: su certificado
+anterior aún vale esos minutos, y una segunda renovación lo rechazaría a
+los servicios que todavía lo presentan. No se le pide a una máquina
+desconectada, ni a una cuyo agente de nodo es más viejo que el núcleo.
+Código de salida 1 si un certificado no se renovó. Se rechaza mientras hay
+una actualización en curso.
 
 ```console
 $ sudo qd renew
-not due: certificate 5f3b24ffd509c8ab3b06db20f9627692 until 2027-12-05 18:24:36 UTC (`qd renew --force` renews now)
+agent           asked of the running service (its next round, within a minute)
+qd-master       asked: its node renews at its next ask
+lake-1          asked: its node renews at its next ask
+trino-worker    kept: renewed a moment ago, its certificate before passes until 2026-12-12T02:14:05Z
+agent           renewed: certificate 6586be66d1fbdfc95e0029b3e9ba2146 → 62c6e16850004907bf04fbca995978aa
+qd-master       renewed: certificate 1f0c… → 7a2d…
+lake-1          renewed: certificate 4be9… → 0c51…
+```
 
-$ sudo qd renew --force
+#### `qd renew --agent-only [--force]`
+
+Solo el certificado interno del agente, como hacía antes `qd renew`:
+cuando le quedan menos de 30 días, o ya con `--force`. Se rechaza mientras
+corre el servicio o hay una actualización en curso.
+
+```console
+$ sudo qd renew --agent-only
+not due: certificate 5f3b24ffd509c8ab3b06db20f9627692 until 2027-12-05 18:24:36 UTC (`qd renew --agent-only --force` renews now)
+
+$ sudo qd renew --agent-only --force
 renewed: certificate 0a91c4e7b2d3f6085e1c9a7b4d2e6f13 until 2028-12-05 15:02:11 UTC
 ```
 
@@ -531,7 +613,12 @@ quality-data-agent`.
    **Actualizaciones**.
 4. **Respalda** cada dato crítico, bases de datos, volúmenes y llaves, y
    **verifica el respaldo**. Si un dato crítico no se puede respaldar, no
-   hay actualización.
+   hay actualización. Los datos del lago no se copian cuando otra máquina
+   del lago tiene una copia DRBD al día: esa copia se **mantiene aparte**
+   durante toda la actualización como su punto de vuelta atrás y se pone
+   al día cuando termina; si no, se vuelcan en la máquina del lago (ver
+   [Los datos del lago antes de cada
+   actualización](../../lake/backups-and-the-lake/#los-datos-del-lago-antes-de-cada-actualización)).
 5. Aplica la nueva versión **por pasos**. Antes de cada paso anota dónde
    va, así que tras un corte de luz sigue donde quedó, y cada paso puede
    correr dos veces. Solo se recrean los módulos que **cambiaron**: aquellos
@@ -566,8 +653,9 @@ quality-data-agent`.
    recreando solo los módulos que había levantado con la nueva, y espera a
    que las máquinas unidas también vuelvan (lo hacen en menos de un
    minuto; lo que no, lo dice el resultado). Si la anterior tampoco
-   arranca, **restaura el respaldo**: cada base de datos exactamente como
-   se respaldó. Si aun eso falla, deja todos los módulos detenidos y la
+   arranca, **restaura el respaldo**: primero el lago, desde la copia
+   aparte (cuando la hay), y luego cada base de datos exactamente como se
+   respaldó. Si aun eso falla, deja todos los módulos detenidos y la
    actualización queda **crítica**: una persona corrige la causa y corre
    [`qd restore`](#qd-restore-respaldo).
 8. Escribe un **informe** corto: versiones, pasos, duraciones y errores,
@@ -627,6 +715,16 @@ deja de lado).
 
 Su registro, en la máquina (`journalctl -u qd-node`), dice `qd-node
 replaced itself: the new binary runs`.
+
+En una máquina, `qd-node version` imprime el `qd-node` que corre (con
+`+BUILD` después de la versión cuando el binario se compiló con una
+etiqueta de compilación); es la misma respuesta que un binario nuevo debe
+dar, en 30 segundos, antes de ponerlo en su lugar:
+
+```console
+$ qd-node version
+qd-node 0.1.0
+```
 
 #### Si el nuevo no arranca
 
@@ -731,8 +829,8 @@ persona lo borra con [`qd postgres drop-old`](#qd-postgres-drop-old).
 
 ### Versiones retiradas, sin soporte y urgentes
 
-Quien publica puede **retirar** una versión (`qsdk withdraw`, abajo) o
-fijar su **último día de soporte** (`qsdk support`). El agente lee ambas
+Quien publica puede **retirar** una versión ([`qsdk withdraw`](../qsdk/#qsdk-withdraw----reason-texto---purge-versión)) o
+fijar su **último día de soporte** ([`qsdk support`](../qsdk/#qsdk-support----until-aaaa-mm-ddnone-versión)). El agente lee ambas
 cosas en el índice firmado en cada revisión (cada hora, o al momento con
 `qd update` o `qd check`):
 
@@ -803,60 +901,9 @@ pone el agente en `/var/lib/quality-data/agent/`, el guardián en
 ## `qsdk`, la herramienta de quien publica
 
 `qsdk` es una línea de comandos aparte, para quien publica versiones y
-maneja los enrolamientos: firma la solicitud de enrolamiento de una
-instalación, revoca una instalación, publica una versión de la plataforma,
-y retira una o fija el fin de su soporte. **Nunca corre en el servidor de
-una instalación.** Las credenciales de AWS vienen del entorno (el rol de
-publicación).
-
-### `qsdk withdraw`
-
-```sh
-qsdk withdraw --channel stable --bucket BUCKET --region REGION --kms-key KEY \
-  [--index-key index-key.pem] --reason "pierde filas al recargar" [--purge] 1.4.1
-```
-
-Saca del canal una versión publicada. Su entrada queda en el índice
-firmado, marcada **retirada** con el motivo y **pausada**, así que los
-agentes de cualquier edad la saltan; el índice siguiente se firma con la
-llave de KMS y se verifica con la llave del índice antes de escribirlo.
-Desde entonces:
-
-- a ninguna instalación se le ofrece, y `qsdk publish` rechaza su número:
-  publica el arreglo con una versión nueva;
-- a las instalaciones que la corren se les avisa en su siguiente revisión,
-  con el motivo y la versión a la que ir (ver [Versiones retiradas, sin
-  soporte y urgentes](#versiones-retiradas-sin-soporte-y-urgentes)).
-
-Con `--purge`, después se borran sus paquetes que ninguna versión todavía
-ofrecida nombra (un paquete compartido con otra versión se conserva y se
-lista). El bucket guarda los paquetes borrados como versiones antiguas 30
-días. Una instalación que corre una versión purgada no puede añadir un
-módulo en esa versión: primero actualiza. Corrido de nuevo sobre una
-versión retirada, `withdraw --purge` solo purga.
-
-```console
-index     index/stable.json sequence 14, 1.4.1 withdrawn and paused, signed and verified
-package   packages/core/1.4.1.tar.gz (deleted)
-package   packages/docs/0.8.3.tar.gz (kept: a version still offered names it)
-```
-
-### `qsdk support`
-
-```sh
-qsdk support --channel stable --bucket BUCKET --region REGION --kms-key KEY \
-  [--index-key index-key.pem] --until 2027-06-30 1.4.0
-```
-
-Fija el **último día de soporte** de la versión (UTC), o lo quita con
-`--until none`. Desde el día siguiente, a las instalaciones que la corren
-se les avisa que no tiene soporte y que actualicen. El archivo de una
-versión también puede traerlo al publicarla
-(`supported_until = "2027-06-30"`).
-
-Retirar y terminar el soporte solo cambian el índice firmado: un agente
-más viejo lo sigue leyendo, salta una versión retirada (está pausada) e
-ignora lo que no conoce.
+maneja los enrolamientos. **Nunca corre en el servidor de una
+instalación.** Cada comando, `qsdk withdraw` y `qsdk support` entre ellos,
+está en [La herramienta de quien publica (qsdk)](../qsdk/).
 
 ## Dónde quedan sus datos
 

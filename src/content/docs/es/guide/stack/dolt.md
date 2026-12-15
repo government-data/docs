@@ -11,7 +11,7 @@ sidebar:
 
 Dolt es una base de datos SQL con control de versiones incorporado:
 ramas, commits, merges y diferencias, como en Git, pero sobre tablas.
-Quality Data guarda en ella su **catálogo de reglas**: cada regla y el
+Calidad guarda en ella su **catálogo de reglas**: cada regla y el
 mapeo de cada dataset.
 
 Lo que las personas ven en la aplicación es el versionado de Dolt:
@@ -32,12 +32,12 @@ cambio](../../rule-history/).
 
 ## Cómo se comunica con el resto
 
-Solo el servidor de Quality Data habla con Dolt, por el protocolo de Dolt
+Solo el servidor de Calidad habla con Dolt, por el protocolo de Dolt
 compatible con MySQL, en una red que los dos no comparten con nadie más. La
 conexión usa TLS con un certificado de cliente de la instalación (ver [TLS
 mutuo](../mtls/)) y una contraseña. Dolt no publica ningún puerto.
 
-Las demás partes de la plataforma nunca leen el catálogo: Quality Data
+Las demás partes de la plataforma nunca leen el catálogo: Calidad
 compila las reglas en SQL y entrega eso.
 
 ## Dónde quedan sus datos

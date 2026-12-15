@@ -5,12 +5,12 @@ import { concept } from "../types";
 export const product = [
   concept(
     "source",
-    "A database the organisation already runs. Quality Data reads it and never writes to it.",
+    "A database the organisation already runs. Quality reads it and never writes to it.",
     ["sources"],
   ),
   concept(
     "dataset",
-    "One table of a source as Quality Data reads it: a name, its fields and the rules that check them.",
+    "One table of a source as Quality reads it: a name, its fields and the rules that check them.",
     ["datasets"],
   ),
   concept(
@@ -78,7 +78,7 @@ export const product = [
     "The dataset's data as it was on one date, copied into the lake so it can be measured again without touching the source. Every figure of a report refers to that moment.",
     ["cuts"],
   ),
-  concept("lake", "Quality Data's own store, where it keeps the cuts it copies from the sources."),
+  concept("lake", "Quality's own store, where it keeps the cuts it copies from the sources."),
   concept("schedule", "What starts a dataset's cuts on its own: daily, weekly, monthly…", [
     "schedules",
   ]),
@@ -109,7 +109,7 @@ export const product = [
   ),
   concept(
     "rules catalog",
-    "Where Quality Data keeps every dataset's mapping and rules, with their history and the approved version, main.",
+    "Where Quality keeps every dataset's mapping and rules, with their history and the approved version, main.",
   ),
   concept(
     "policy",
@@ -127,7 +127,7 @@ export const product = [
   ),
   concept(
     "service account",
-    "A token for a script or another system to use Quality Data in its owner's name; it can do at most what its owner can.",
+    "A token for a script or another system to use Quality in its owner's name; it can do at most what its owner can.",
     ["service accounts"],
   ),
 ];

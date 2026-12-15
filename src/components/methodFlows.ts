@@ -35,7 +35,7 @@ const FLOWS: Record<MethodFlow, Record<Lang, Path>> = {
         ["Control", "The next cut shows whether it held", "#control", 1],
       ],
       caption:
-        "The quality cycle as Quality Data follows it: requirements are defined as rules, measured on a cut, analysed on the dashboard, improved where the data lives, and controlled by the next cut. Each step links to its section.",
+        "The quality cycle as Quality follows it: requirements are defined as rules, measured on a cut, analysed on the dashboard, improved where the data lives, and controlled by the next cut. Each step links to its section.",
       loop: "Control feeds the next definition: rules are tuned, and the cycle starts again.",
     },
     es: {
@@ -48,7 +48,7 @@ const FLOWS: Record<MethodFlow, Record<Lang, Path>> = {
         ["Controlar", "El siguiente corte muestra si se sostuvo", "#controlar", 1],
       ],
       caption:
-        "El ciclo de calidad tal como lo sigue Quality Data: los requisitos se definen como reglas, se miden sobre un corte, se analizan en el dashboard, se mejoran donde viven los datos y se controlan con el siguiente corte. Cada paso enlaza a su sección.",
+        "El ciclo de calidad tal como lo sigue Calidad: los requisitos se definen como reglas, se miden sobre un corte, se analizan en el dashboard, se mejoran donde viven los datos y se controlan con el siguiente corte. Cada paso enlaza a su sección.",
       loop: "El control alimenta la siguiente definición: se ajustan las reglas y el ciclo vuelve a empezar.",
     },
   },

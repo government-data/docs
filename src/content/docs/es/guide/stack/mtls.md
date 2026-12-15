@@ -22,6 +22,9 @@ otro: esto es **TLS mutuo** (mTLS).
 - **Los certificados de máquina duran poco**: cada uno dura alrededor de un
   día. Un pequeño agente de nodo en cada servidor renueva su certificado
   varias veces al día, y los servicios toman el nuevo sin reiniciarse.
+  Cuando se usa un certificado renovado, el anterior sigue pasando **diez
+  minutos**, para que los demás servicios del servidor tomen el nuevo a su
+  ritmo; después se rechaza, y nunca puede renovar.
 - Un certificado nombra el servidor y su **rol** (el servidor del núcleo,
   un worker, un nodo del lago, la réplica…). Un servicio solo acepta los
   roles que deben llegar a él.
@@ -29,7 +32,7 @@ otro: esto es **TLS mutuo** (mTLS).
 ## Cómo se une un servidor
 
 1. Un administrador pide un comando para el rol del nuevo servidor, en
-   **Configuración**, **Ejecución**, **Añadir una máquina** (ver [Correo,
+   **Configuración**, **Máquinas**, **Añadir una máquina** (ver [Correo,
    inicio de sesión y
    actualizaciones](../../administer-the-installation/#para-añadir-una-máquina)).
    El comando lleva un token de unión que sirve **una vez, dentro de una

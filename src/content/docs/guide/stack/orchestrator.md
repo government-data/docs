@@ -5,8 +5,9 @@ sidebar:
   label: Orchestrator and job runners
 ---
 
-**Module:** `orchestrator`. It needs the capability "SQL query", which
-[Trino](../trino/) provides.
+**Module:** `orchestrator`, which needs only the core and provides the
+capability "orchestration". Its job runners are in the module
+`engine-trino`, with [Trino](../trino/).
 
 ## Who does what
 
@@ -29,6 +30,13 @@ The orchestrator also runs and manages [Trino](../trino/)'s
 Trino may restart. Trino's workers, which do the heavy query work, run on
 machines of their own.
 
+That is why [Trino](../trino/), the query engine, is administered from the
+orchestrator: its module carries the coordinator's configuration (each
+query's memory and the resource groups that keep jobs apart from
+dashboards) and its web shows the tasks of engine Trino, each run with its
+**Log**, which names the query in Trino and, when it failed, what Trino
+said.
+
 ## Its web
 
 The orchestrator has a web of its own, at `/orchestrator/`, opened from
@@ -44,6 +52,10 @@ screens:
 - **Import:** loads the flows already on a cluster: it shows what a job
   runner found, can ask it for a new scan, and imports the flows picked,
   once what the engine flagged is confirmed.
+
+![The orchestrator's task list: the chains task, engine Trino, with its successful and failed runs](../../../../assets/guide/orchestrator/orch-list-en.webp)
+
+![The chains task's detail: engine, folder, state, time limit, the chart of its last 50 runs and the last run](../../../../assets/guide/orchestrator/orch-flow-en.webp)
 
 What each person may do there comes from their permissions
 ([Permissions](../../permissions/#the-applications-and-the-apps-menu)).
@@ -86,3 +98,22 @@ operator holds the jobs that need it and lets the running ones finish.
 
 The operator keeps the jobs' state, leases and attempts. The job runners
 keep nothing.
+
+## Install this module
+
+A new installation has it already. To add it again:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add orchestrator
+$ sudo systemctl start quality-data-agent
+```
+
+- **Requires:** the core only.
+- **Runs on:** the master only. Its job runners come with
+  [Trino](../trino/), in the module `engine-trino`.
+- **Required by:** `engine-trino` and `quality` (capability
+  `orchestration`). Removing it is refused while they are installed, and
+  while an engine module is registered with it.
+
+Order, refusals and removal: [Modules](../../modules/).

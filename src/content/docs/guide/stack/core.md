@@ -30,7 +30,7 @@ module shares:
 Modules share no code with the core. They meet it at run time only, through
 its APIs: a module calls them with its own machine client, over the
 internal entry point, with a certificate of the installation. Data quality
-itself is the [Quality Data module](../quality/).
+itself is the [Quality module](../quality/).
 
 ## How it is built
 

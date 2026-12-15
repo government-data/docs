@@ -1,12 +1,12 @@
 ---
-title: Quality Data
-description: What Quality Data, the data quality application of Government Data, is, why it exists, who uses it, its parts, and where each reader goes next.
+title: Quality
+description: What Quality, the data quality application of Government Data, is, why it exists, who uses it, its parts, and where each reader goes next.
 sidebar:
   label: Introduction
   order: 1
 ---
 
-**Quality Data measures the quality of an organisation's data.** It reads
+**Quality measures the quality of an organisation's data.** It reads
 the tables of the databases the organisation already runs, checks every
 record against rules written by the people who know the data, and turns the
 results into indicators people can follow and into queues of data to fix.
@@ -17,9 +17,9 @@ Data](../platform/) platform.
 ## Why it exists
 
 Most organisations know their data has errors, but not how many, where, or
-whether it is getting better. Quality Data changes that:
+whether it is getting better. Quality changes that:
 
-| Without it                                                               | With Quality Data                                                                                                |
+| Without it                                                               | With Quality                                                                                                |
 | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | Checks are scattered across capture screens, reports and spreadsheets    | Every check is a rule in one catalog, a few lines of text that whoever knows the data can write, read and review |
 | A check alerts on some records, and nobody sees the whole picture        | Every rule runs on every record of a table, and the results add up to indicators                                 |
@@ -33,7 +33,7 @@ whether it is getting better. Quality Data changes that:
 Each person gets what they need through the policies an administrator gives
 them. The product ships with ready-made policies for the usual roles:
 
-| Role                                         | What they do in Quality Data                                                                                                              | Policy                                                                      |
+| Role                                         | What they do in Quality                                                                                                              | Policy                                                                      |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Data steward: writes rules, reads indicators | Connects sources, maps tables into datasets, writes, tests and approves rules, runs and schedules cuts, sets the queues' SLAs             | `quality:Steward`                                                           |
 | Analyst: works a remediation queue           | Reads which groups have the most open findings and their priority, and gets the failing records fixed in the source system                | `quality:Analyst`                                                           |
@@ -49,7 +49,7 @@ recorded in the audit trail with its reason.
 - **Explorer**, in the side bar: the sources and their tables, the datasets
   made from them with their **Cuts**, **Schedules** and **Dashboard**, and
   the **Lake**, where the product keeps its copies of the data.
-- **Sources**: the databases Quality Data reads, with their credentials
+- **Sources**: the databases Quality reads, with their credentials
   stored sealed.
 - **Rules** and the rule editor: write a rule, see it said in words (**As
   read**), **Test** it on real data, and take it to the approved version
@@ -64,7 +64,7 @@ recorded in the audit trail with its reason.
   directory or an external provider, mail and updates.
 
 Indicators that only make sense in one regulated sector are an optional
-part of the product; this part of the guide describes Quality Data as it
+part of the product; this part of the guide describes Quality as it
 applies to any organisation, and an [optional module](../sector-colombia-finance/) at its
 end covers regulated financial entities in Colombia.
 

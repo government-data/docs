@@ -14,8 +14,13 @@ Apache Superset is an open-source application for dashboards and data
 exploration. In Government Data it draws the **quality indicators**: each
 dataset's dashboard, its charts and their evolution from cut to cut.
 
+![Analytics' home: the dashboards Calidad de los datos, Calidad por asesor, Ingresos de clientes and CIIU persona natural, and their charts](../../../../assets/guide/analytics/bi-home-en.webp)
+
+The dashboards themselves, their names and charts, are in Spanish only;
+Analytics' menus and pages follow your language.
+
 - The dataset's dashboard appears **inside the application's own page**,
-  embedded, so people do not leave Quality Data to read it.
+  embedded, so people do not leave Quality to read it.
 - People with `bi-superset:Author` can also open Superset itself, from
   the apps menu as **Analytics**, to explore gold's tables read-only and
   build charts and dashboards of their own.
@@ -57,3 +62,25 @@ queries and its action log. **No indicator is stored there**: the numbers
 stay in gold. Query results are cached in Valkey for a few minutes.
 Removing the module keeps its database; only a purge deletes it, after a
 backup.
+
+## Install this module
+
+A new installation has it already. To add it again:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add bi-superset
+$ sudo systemctl start quality-data-agent
+```
+
+- **Requires:** the core; `sql-query`, from `engine-trino` (Trino, and
+  through it the lake and the orchestrator); and `quality-results`, from
+  `quality`: its dashboards read the tables Quality writes, and who may
+  open it is decided by Quality's actions besides its own. Without
+  Quality it is refused (`not added: bi-superset requires quality-results
+  1 (NoProvider)`). The organisation's dashboards come with its
+  configuration release.
+- **Runs on:** the master only (Superset and Valkey).
+- **Required by:** no module.
+
+Order, refusals and removal: [Modules](../../modules/).

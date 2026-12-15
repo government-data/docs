@@ -1,8 +1,8 @@
 ---
-title: Quality Data
+title: Calidad
 description: El módulo de calidad de datos, escrito en Rust con una aplicación web en SolidJS, dueño de los objetos de calidad, que compila cada trabajo de calidad y guarda el catálogo de reglas.
 sidebar:
-  label: Quality Data
+  label: Calidad
 ---
 
 **Módulo:** `quality`. Requiere el [núcleo](../core/), un motor de
@@ -10,11 +10,15 @@ consultas SQL ([Trino](../trino/)) y el [orquestador](../orchestrator/).
 
 ## Qué hace
 
-Quality Data es dueño de los objetos de negocio de la calidad de datos:
+Calidad es dueña de los objetos de negocio de la calidad de datos:
 fuentes, datasets y sus mapeos, las reglas y su historial, las
 programaciones, los cortes, las colas de remediación y las campañas a
 asesores. Aparece en el menú de aplicaciones para quien puede ver sus
 reglas, en `/quality/`.
+
+![El diálogo Campañas: la campaña «Campaña inicial» en borrador, sus fechas y su meta](../../../../../assets/guide/quality/q-campaigns-es.webp)
+
+![El diálogo Campañas, pestaña Asesores: las personas y su código de asesor, con Vincular, y el formulario de delegaciones (código, delegado, hasta, motivo)](../../../../../assets/guide/quality/q-advisors-es.webp)
 
 **Escribe cada sentencia SQL** que ejecuta un trabajo de calidad. Cuando
 toca un corte, compila las reglas de la línea principal del catálogo en
@@ -55,3 +59,27 @@ sentencias a Trino.
 
 Los tres se respaldan, y se verifica la copia, antes de cada
 actualización.
+
+## Instalar este módulo
+
+Una instalación nueva ya lo tiene. Para agregarlo de nuevo:
+
+```console
+$ sudo systemctl stop quality-data-agent
+$ sudo qd module add quality
+$ sudo systemctl start quality-data-agent
+```
+
+- **Requiere:** el núcleo, `sql-query` (de `engine-trino`, Trino) y
+  `orchestration` (de `orchestrator`); a través de `engine-trino`, el lago
+  y una máquina del lago aprobada. Las campañas necesitan además el correo
+  configurado en **Configuración**, **Correo** (Calidad envía a través del
+  núcleo: ni configuración en su manifiesto ni secreto SMTP propio).
+- **Corre en:** solo el master (su servidor y Dolt).
+- **Provee:** `quality-results`: las tablas que escribe en el lago y sus
+  acciones (`quality:ViewResults` y las de los asesores).
+- **Lo requiere:** Análisis (`bi-superset`), por `quality-results`: se
+  instala después de Calidad, `qd module add bi-superset` se rechaza sin
+  ella y Calidad no se puede quitar mientras Análisis esté instalado.
+
+Orden, rechazos y cómo quitarlo: [Módulos](../../modules/).

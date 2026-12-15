@@ -24,6 +24,8 @@ como una lista de valores o una revisión escrita una sola vez, está en las
 ([Compartir reglas entre campos](../share-rules/)). Solo se evalúan las
 reglas que están en `main`, la versión aprobada.
 
+![La página Reglas de clientes_naturales: filtros por patrón, dimensión y severidad, y cada regla con su id, campo, patrón, dimensión, severidad y cuándo falla, dicho en palabras](../../../../assets/guide/quality/q-rules-es.webp)
+
 En el **Explorador**, en **Lago**, abre el dataset (**◆ customers**): cada
 campo muestra sus reglas por id, y el que no tiene ninguna aparece **sin
 reglas**. El **▤** junto al dataset abre su página de **Reglas**: todas las

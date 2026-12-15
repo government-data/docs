@@ -35,7 +35,7 @@ Mapear convierte una tabla de una fuente en un **dataset**. Su mapeo dice:
 
 ## Roles de los campos
 
-Un rol le dice a Quality Data para qué sirve un campo. Mapear los propone a
+Un rol le dice a Calidad para qué sirve un campo. Mapear los propone a
 partir del nombre de la columna y de su muestra: un rol propuesto en la
 columna equivocada, o que faltó, cambia qué gráficas aparecen.
 
@@ -76,7 +76,7 @@ muestra, recolectando los datos, evaluando las reglas. Al terminar, un aviso
 dice _customers está listo: 12.000 registros evaluados._ y se queda hasta
 que lo cierres.
 
-Los avisos solo llegan mientras tengas Quality Data abierto en el
+Los avisos solo llegan mientras tengas Calidad abierta en el
 navegador. Si lo cierras no se pierde nada: el dataset aparece en **Lago**
 en cuanto se publica, y su primer corte en sus **Cortes**.
 
@@ -112,6 +112,8 @@ en cuanto se publica, y su primer corte en sus **Cortes**.
 - **Los demás roles:** por las gráficas del **Dashboard**; cada una aparece
   solo cuando está su rol
   ([Cómo leer el dashboard](../charts/#antes-de-leer-una-gráfica)).
+
+![Las propiedades de la tabla dbo.ClientesNaturales: origen, ETL (programación, ventana, carga completa en cada corte) y lago, y cada columna con su tipo, su campo y sus reglas](../../../../assets/guide/quality/q-table-es.webp)
 
 Ninguna pantalla muestra todavía el mapeo como tal: sus roles, prioridades
 y llave se ven solo por lo que activan.

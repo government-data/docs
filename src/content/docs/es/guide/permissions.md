@@ -13,11 +13,11 @@ cada trabajo, está en [Administrar usuarios y accesos](../manage-access/).
 
 Las políticas listas, con la marca **incluida** en el producto. Las del
 núcleo: **Administrador** `administrator` (todo) y **Auditor** `auditor`
-(la auditoría). Las de Quality Data, que trae su módulo: **Responsable**
+(la auditoría). Las de Calidad, que trae su módulo: **Responsable**
 `quality:Steward`, **Analista** `quality:Analyst`, **Lector**
 `quality:Viewer`, **Auditor** `quality:Auditor` (se da junto con el
 `auditor` del núcleo para el control interno) y **Admin** `quality:Admin`
-(todos los permisos de Quality Data), y para las campañas de asesores
+(todos los permisos de Calidad), y para las campañas de asesores
 `quality:Advisor`, `quality:OfficeSupervisor` y `quality:Supervisor`.
 
 ## Calidad de datos
@@ -57,13 +57,13 @@ salvo **Administrar secretos**, que se puede limitar a un secreto con
 
 | Permiso                              | Qué deja hacer                                                                                                                                                                                          | Auditor | Admin |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-----: | :---: |
-| **Configurar (correo, LDAP, OAuth)** | Configurar el correo saliente, el inicio de sesión con el directorio de la empresa y con un proveedor externo ([Correo, inicio de sesión y actualizaciones](../administer-the-installation/)) |         |   ✓   |
+| **Configurar (correo, LDAP, OAuth)** | Configurar el correo saliente, el inicio de sesión con el directorio de la empresa y con un proveedor externo ([directorio](../sign-in-with-ldap/), [proveedor externo](../sign-in-with-oidc/)) |         |   ✓   |
 | **Administrar usuarios**             | Registrar, editar y eliminar cuentas, y reenviar enlaces de activación                                                                                                                                  |         |   ✓   |
 | **Administrar grupos y políticas**   | Crear grupos y políticas, y asignar políticas a personas y grupos                                                                                                                                       |         |   ✓   |
 | **Administrar secretos**             | Registrar las conexiones y claves que se guardan cifradas en **Configuración**, **Secretos**                                                                                                            |         |   ✓   |
 | **Ver auditoría**                    | Leer el rastro de auditoría ([Datos personales y el rastro de auditoría](../personal-data-and-audit/#para-saber-quién-vio-qué))                                                      |    ✓    |   ✓   |
 | **Administrar actualizaciones**      | Instalar actualizaciones y elegir cuándo se instalan                                                                                                                                                    |         |   ✓   |
-| **Administrar máquinas**             | Aprobar, vaciar y retirar las máquinas que hacen el trabajo pesado, en **Configuración**, **Ejecución**                                                                                                 |         |   ✓   |
+| **Administrar máquinas**             | Aprobar, vaciar y retirar las máquinas que hacen el trabajo pesado, en **Configuración**, **Máquinas**                                                                                                  |         |   ✓   |
 
 Algunas cosas no necesitan permiso: cualquiera que haya iniciado sesión
 puede cambiar su propio perfil y sus cuentas vinculadas, y crear cuentas de
@@ -81,10 +81,10 @@ hace entrar a la gente a través del núcleo.
 
 | Entrada del menú                | Abre                                               | Se muestra a quien tiene |
 | ------------------------------- | -------------------------------------------------- | ------------------------ |
-| **Calidad**                     | La web de Quality Data, en `/quality/`             | `quality:ViewRules`      |
+| **Calidad**                     | La web de Calidad, en `/quality/`             | `quality:ViewRules`      |
 | **Orquestador**                 | La web del orquestador, en `/orchestrator/`        | `orchestrator:ViewFlows` |
 | **Análisis**                    | Apache Superset, en `/bi/`                         | Cualquiera de `quality:ViewResults`, `quality:ViewOwnAdvisor`, `quality:ViewOfficeAdvisors`, `bi-superset:Author`, `bi-superset:Administer` |
-| **Consola del lago**            | La consola del lago (RustFS), en `/rustfs/console/` | `lake-rustfs:UseConsole` |
+| **Lago**                        | La consola del lago (RustFS), en `/rustfs/console/` | `lake-rustfs:UseConsole` |
 | **Monitorización**              | Grafana, en `/grafana/`: los registros y métricas de cada máquina, y las alertas | `observability:View` |
 | **Guía de usuario**             | Esta guía, en `/docs/es/`                          | Cualquiera con sesión    |
 

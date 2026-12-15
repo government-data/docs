@@ -35,6 +35,15 @@ $ sudo qd --version
 quality-data-agent 0.25.2
 ```
 
+Run by any other user, a command stops before doing anything and says so,
+with exit status 2 (only `qd version`, `qd code show` and `qd --help` run
+for anyone):
+
+```console
+$ qd status
+error: qd runs as root (it reads the installation's keys and certificates and drives Docker): run it as root: sudo qd status
+```
+
 `qd version` prints the same line. The agent replaces itself with the one
 each platform version carries (see [The agent and `qd-node` update
 themselves](#the-agent-and-qd-node-update-themselves)), so its version
@@ -69,6 +78,12 @@ When the last update did not end **Updated**, `why:` says what failed: the
 module and service, and then the last lines of each container that failed
 (see [When an update fails](#when-an-update-fails)).
 
+With the lake under DRBD, `lake:` says how the update under way keeps the
+lake (`the copy on lake-2 is kept apart (update-1.5.0-…)`, `dumped (…)`),
+and after an update that ended **Updated**, how it kept it (see [The
+lake's data before each
+update](../../lake/backups-and-the-lake/#the-lakes-data-before-each-update)).
+
 `agent:` is the agent's own version, and when it replaced itself, from
 which one. Below it, `a release's agent is on trial` while a new agent's
 first start is not over, and `the release's agent X did not take over: …`
@@ -99,8 +114,22 @@ its last check, at most an hour ago); `docker`, `reboot` and `security
 updates` say `WARN`, for the server's IT (its operating system updates are
 IT's), when Docker is outside the supported versions, the server needs a
 reboot or has security updates waiting (see [Security
-updates](../../security-updates/)). Changes nothing; exit status 1 when a
-check fails (a `WARN` does not).
+updates](../../security-updates/)). With the lake under DRBD, `lake disk`
+says `WARN` when the lake is 80 % full (`QD_DOCTOR_LAKE_FULL_PERCENT` sets
+another threshold), `lake rollback point` how the next update keeps the
+lake (a copy up to date kept apart, or a dump; `WARN` while a copy is kept
+apart), and `lake backup room`, when the lake would be dumped, `WARN` when
+a lake machine has less room for the lake's role backup than it needs
+(see [The lake machines' disks](../../install/#the-lake-machines-disks)). For the lake's pools
+([Lake pools](../../lake/pools/)): `lake move` says `WARN` once the lake
+holds more than the size the move into pools is advised at, and where a
+move stands while one runs; `lake pool leaving` says `WARN` while a pool
+leaves the lake (the lake's writes pause until its tables are registered
+again); `lake pools` gives each pool's space once the lake moved, `WARN`
+from the same 80 %. For the backups: `lake backups` and `off-host backups`
+say how fresh the newest copy at each target is, `recovery kit` whether a
+kit was written and still reaches the copies. Changes nothing; exit
+status 1 when a check fails (a `WARN` does not).
 
 ```console
 $ sudo qd doctor
@@ -209,6 +238,10 @@ database is dropped and made again from its dump, so nothing the newer
 version created in it is left, then the modules' volumes and keys; then
 it starts every module and checks them. Before dropping anything it reads
 every dump back whole; a backup that does not read back changes nothing.
+When a lake copy was kept apart for the update, the lake goes back from
+that copy after the databases are restored and before any other module
+starts, with the core alone running (see [A copy kept apart instead of the
+dump](../../lake/backups-and-the-lake/#a-copy-kept-apart-instead-of-the-dump)).
 `BACKUP` restores another backup instead, by its name under
 `/var/lib/quality-data/backups/`. It refuses unless the update is
 critical, and while the service runs. Exit status 1 unless it ended
@@ -258,15 +291,15 @@ removed core_pgdata (PostgreSQL 16)
 What a backup holds, how to keep every backup off the server and how to
 restore on a new server are in [Backups and recovery](../../backups/).
 
-#### `qd backup [now]`, `status`, `list`, `verify NAME|latest`
+#### `qd backup [now]`, `status`, `list`, `verify NAME|latest`, `check`
 
 A backup now, as the one before an update, then its copies: to the
 installation's lake (made by itself once a lake machine is approved) and
 to the entity's own target if one is set; while the service runs, the
 service takes it at its next round. `status` shows the targets, the key's
 id, the recovery kit and which backups are copied where; `list` the copies
-at a target; `verify` reads one back and checks it. `--from lake|remote`
-chooses the target.
+at a target; `verify` reads one back and checks it; `check` lists a target and writes,
+reads and deletes a probe there. `--from lake|remote` chooses the target.
 
 #### `qd backup kit --out FILE`, `qd backup kit import FILE`
 
@@ -327,23 +360,29 @@ schedule    asesores-semanal: made once on main (unless already made)
 schedule    clientes-naturales-semanal: made once on main (unless already made)
 ```
 
-#### `qd config status`
+#### `qd config status [--json]`
 
-The repository and the last configuration release applied, and where it
-is.
+The repository and the last configuration release applied: where it is,
+its tag and commit, who applied it, `main`'s commit and how many of the
+dashboards' objects were imported into which module. `--json` prints the
+whole record as JSON (every imported object's UUID included).
 
 ```console
 $ sudo qd config status
 repository  example-org/government-data-config-example
 release     0.1.0 done
 main        b9699rgbd6f2luamvbrlce2ji8j58f9c
-dashboards  {"outcome":"imported","module":"bi-superset","uuids":["13d243d5-…", …]}
+dashboards  26 objects (dashboards, charts and datasets) imported into bi-superset
+source      v0.1.0 (commit 73ee62085558), archive sha256 795459eb90cb
+applied by  ana
+received    1 release(s): 0.1.0
 ```
 
 ### Modules
 
 These are refused while the agent's service runs: stop it first and
-start it again after, as in the first example.
+start it again after, as in the first example. What each module requires,
+the machines it needs and the order to add them: [Modules](../../modules/).
 
 #### `qd module add NAME`
 
@@ -366,7 +405,8 @@ $ sudo systemctl start quality-data-agent
 #### `qd module remove NAME`
 
 Removes a module, keeping its data. Refused while another module requires
-something only it provides.
+something only it provides, and while an approved machine holds one of
+its roles (Trino's workers, for `query-trino`): retire that machine first.
 
 ```console
 $ sudo qd module remove bi-superset
@@ -399,18 +439,51 @@ purge deletes bi-superset and its data after a backup; type bi-superset to go on
 purge bi-superset: done
 ```
 
+A module added again after its purge starts empty. Superset's dashboards
+of the entity's configuration release are among what went: `qd module
+add` imports them again from the release kept on the master (applying
+the same release again would not: a release is done once) and says how
+many objects it imported, or why it could not (run `qd module add` again).
+
 ### Certificates
 
-#### `qd renew [--force]`
+#### `qd renew [--timeout MINUTES]`
 
-Renews the internal certificate when fewer than 30 days are left, or now
-with `--force`. Refused while the service runs.
+Renews every certificate of the installation now: the agent's own (the
+running service renews it at its next round, within a minute), the
+master's machine certificate and every joined machine's (the core asks
+each machine's node agent, which renews at its next ask, within a
+minute). It prints a line per machine and waits until each renewed
+certificate is in use, for at most `--timeout` minutes (15 by default, 20
+at most). A machine renewed less than 10 minutes ago is kept as it is:
+its previous certificate still passes for those minutes, and a second
+renewal would refuse it to the services still presenting it. A machine
+that is offline, or whose node agent is older than the core, is not asked.
+Exit status 1 when a certificate was not renewed. Refused while an update
+is under way.
 
 ```console
 $ sudo qd renew
-not due: certificate 5f3b24ffd509c8ab3b06db20f9627692 until 2027-12-05 18:24:36 UTC (`qd renew --force` renews now)
+agent           asked of the running service (its next round, within a minute)
+qd-master       asked: its node renews at its next ask
+lake-1          asked: its node renews at its next ask
+trino-worker    kept: renewed a moment ago, its certificate before passes until 2026-12-12T02:14:05Z
+agent           renewed: certificate 6586be66d1fbdfc95e0029b3e9ba2146 → 62c6e16850004907bf04fbca995978aa
+qd-master       renewed: certificate 1f0c… → 7a2d…
+lake-1          renewed: certificate 4be9… → 0c51…
+```
 
-$ sudo qd renew --force
+#### `qd renew --agent-only [--force]`
+
+The agent's internal certificate only, as `qd renew` did before: when
+fewer than 30 days are left, or now with `--force`. Refused while the
+service runs or an update is under way.
+
+```console
+$ sudo qd renew --agent-only
+not due: certificate 5f3b24ffd509c8ab3b06db20f9627692 until 2027-12-05 18:24:36 UTC (`qd renew --agent-only --force` renews now)
+
+$ sudo qd renew --agent-only --force
 renewed: certificate 0a91c4e7b2d3f6085e1c9a7b4d2e6f13 until 2028-12-05 15:02:11 UTC
 ```
 
@@ -515,7 +588,11 @@ messages go to the service's log: `journalctl -u quality-data-agent`.
    within the limit set under **Settings**, **Updates**.
 4. It **backs up** every critical piece of data, databases, volumes and
    keys, and **checks the backup**. If a critical piece cannot be backed
-   up, there is no update.
+   up, there is no update. The lake's data is not copied when another lake
+   machine holds an up-to-date DRBD copy: that copy is **kept apart** for
+   the whole update as its rollback point and catches up when it ends;
+   otherwise it is dumped on the lake machine (see [The lake's data before
+   each update](../../lake/backups-and-the-lake/#the-lakes-data-before-each-update)).
 5. It applies the new version **in steps**. Before each step it writes
    down where it is, so after a power cut it resumes, and every step can
    run twice. Only the modules that **changed** are recreated: those whose
@@ -549,7 +626,8 @@ messages go to the service's log: `journalctl -u quality-data-agent`.
    one by itself, recreating only the modules it had brought up with the
    new version, and waits for the joined machines to follow back (they
    do within a minute; what does not is told in the outcome). If the
-   previous one does not come up either, it **restores the backup**: every
+   previous one does not come up either, it **restores the backup**: the
+   lake first, from the copy kept apart (when there is one), then every
    database exactly as it was backed up. If even that fails, every module
    is left stopped and the update is **critical**: a person fixes the
    cause and runs [`qd restore`](#qd-restore-backup).
@@ -609,6 +687,16 @@ update waits for it (it is **updating**, not left aside).
 
 Its log, on the machine (`journalctl -u qd-node`), says `qd-node
 replaced itself: the new binary runs`.
+
+On a machine, `qd-node version` prints the `qd-node` it runs (with
+`+BUILD` after the version when the binary was built with a build tag);
+it is the same answer a new binary must give, within 30 seconds, before
+it is put in place:
+
+```console
+$ qd-node version
+qd-node 0.1.0
+```
 
 #### If the new one does not start
 
@@ -708,8 +796,8 @@ volume is kept until a person removes it with
 
 ### Withdrawn, unsupported and urgent versions
 
-The publisher may **withdraw** a version (`qsdk withdraw`, below) or set
-its **last supported day** (`qsdk support`). The agent reads both in the
+The publisher may **withdraw** a version ([`qsdk withdraw`](../qsdk/#qsdk-withdraw----reason-text---purge-version)) or set
+its **last supported day** ([`qsdk support`](../qsdk/#qsdk-support----until-yyyy-mm-ddnone-version)). The agent reads both in the
 signed index at every check (every hour, or at once with `qd update` or
 `qd check`):
 
@@ -776,57 +864,9 @@ guard in `/usr/local/lib/quality-data/` and the new unit.
 ## `qsdk`, the publisher's tool
 
 `qsdk` is a separate command line, for whoever publishes versions and
-manages enrolments: it signs an installation's enrolment request, revokes
-an installation, publishes a platform version, and withdraws one or sets
-its end of support. It **never runs on an installation's server**. AWS
-credentials come from the environment (the publish role).
-
-### `qsdk withdraw`
-
-```sh
-qsdk withdraw --channel stable --bucket BUCKET --region REGION --kms-key KEY \
-  [--index-key index-key.pem] --reason "loses rows on a reload" [--purge] 1.4.1
-```
-
-Takes a published version out of the channel. Its entry stays in the
-signed index, marked **withdrawn** with the reason and **paused**, so
-agents of every age skip it; the next index is signed with the KMS key
-and checked against the index key before it is written. From then on:
-
-- no installation is offered it, and `qsdk publish` refuses its number:
-  publish a fix under a new version;
-- installations running it are told at their next check, with the reason
-  and the version to go to (see [Withdrawn, unsupported and urgent
-  versions](#withdrawn-unsupported-and-urgent-versions)).
-
-With `--purge`, its packages that no version still offered names are
-deleted afterwards (a package shared with another version is kept and
-listed). The bucket keeps deleted packages as old versions for 30 days.
-An installation running a purged version cannot add a module at that
-version: it updates first. Run again on a withdrawn version, `withdraw
---purge` only purges.
-
-```console
-index     index/stable.json sequence 14, 1.4.1 withdrawn and paused, signed and verified
-package   packages/core/1.4.1.tar.gz (deleted)
-package   packages/docs/0.8.3.tar.gz (kept: a version still offered names it)
-```
-
-### `qsdk support`
-
-```sh
-qsdk support --channel stable --bucket BUCKET --region REGION --kms-key KEY \
-  [--index-key index-key.pem] --until 2027-06-30 1.4.0
-```
-
-Sets the version's **last supported day** (UTC), or clears it with
-`--until none`. From the next day, installations running it are told it
-is unsupported and to update. A version file may also carry it when it is
-published (`supported_until = "2027-06-30"`).
-
-Withdrawing and ending support change only the signed index: an older
-agent keeps reading it, skips a withdrawn version (it is paused) and
-ignores what it does not know.
+manages enrolments. It **never runs on an installation's server**. Every
+command, `qsdk withdraw` and `qsdk support` among them, is in [The
+publisher's tool (qsdk)](../qsdk/).
 
 ## Where its data lives
 

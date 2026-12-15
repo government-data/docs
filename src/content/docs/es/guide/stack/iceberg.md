@@ -20,7 +20,9 @@ propósito una instantánea anterior.
 
 El **catálogo REST de Iceberg** es el servicio que lista las tablas y
 apunta a sus metadatos actuales. En Government Data lo sirve el propio
-[RustFS](../rustfs/), por HTTPS detrás de la puerta del lago.
+[RustFS](../rustfs/), por HTTPS detrás de la puerta del lago, y se guarda
+dentro del bucket del almacén en una carpeta oculta
+([Buckets y stores](../../lake/buckets-and-stores/)).
 
 ## Las tres capas
 
@@ -64,5 +66,8 @@ través de Trino, con el acceso que les da su token.
 En el lago, sobre RustFS: los archivos de datos, los metadatos y el
 catálogo. Los trabajos de mantenimiento compactan archivos pequeños y
 quitan las cargas reemplazadas; las instantáneas viejas se conservan, así
-que un corte pasado siempre se puede leer como era. La réplica del lago
-guarda una copia de todo.
+que un corte pasado siempre se puede leer como era. Cuando el lago tiene
+una réplica sobre DRBD, esta guarda una copia síncrona de todo el disco,
+catálogo incluido ([Las copias del lago](../../lake/copies/)); sin ella, el
+lago se protege con su volcado antes de cada actualización
+([Respaldos y el lago](../../lake/backups-and-the-lake/)).

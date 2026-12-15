@@ -33,8 +33,8 @@ export const CABINETS = [
     bays: [
       [
         { id: "traefik", name: "Traefik · edge" },
-        { id: "web", name: "Quality Data · web" },
-        { id: "api", name: "Quality Data · API" },
+        { id: "web", name: "Platform · web" },
+        { id: "api", name: "Platform · API" },
         { id: "iam", name: "Sign-in · OIDC" },
         { id: "ca", name: "CA · certificates" },
         {

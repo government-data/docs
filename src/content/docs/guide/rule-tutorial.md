@@ -101,7 +101,7 @@ not say what you meant.
 ```
 
 `format` takes your own `pattern`, a regular expression that must match
-the **whole** value (here, ten digits), or a `named` format Quality Data
+the **whole** value (here, ten digits), or a `named` format Quality
 maintains, such as `email`.
 
 Notice what happens with an empty mobile: `MOB-01` fails, and `MOB-02`
@@ -294,7 +294,7 @@ evaluated with.
 ## Next
 
 - [Rule language](../rule-language/): every key, expressions and their
-  functions, and what Quality Data decides for every rule.
+  functions, and what Quality decides for every rule.
 - [Rule patterns](../rule-patterns/): the fourteen patterns, one by one.
 - [Lint findings](../rule-files/): every message of the editor's checker.
 - The Tasks pages, from [Write, change and test a rule](../write-a-rule/)

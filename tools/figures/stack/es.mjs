@@ -22,7 +22,6 @@ export const SAME = [
   "Iceberg",
   "Valkey",
   "Compose",
-  "Quality Data",
   "Government Data",
   "AWS",
   "IAM Roles Anywhere",

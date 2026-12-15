@@ -131,11 +131,12 @@ sudo systemctl start quality-data-agent
   publisher hands the new origin by other means, or to take an announced
   move now. `agent.toml` is written with `[origin]`; the secrets given are
   copied to `/etc/quality-data/origin/` (0600) and the ones before kept
-  with the previous origin. Refused while the service runs.
+  with the previous origin. Refused while the service runs or an update is
+  under way (its rollback pulls from the origin it began on).
 - `revert`: back to the origin before the last switch (the one left is
   kept, so `revert` again goes forward). The service does not take again by
   itself an announced move you went back from (`set --announced` does).
-  Refused while the service runs.
+  Refused while the service runs or an update is under way.
 
 ```console
 $ sudo qd origin show

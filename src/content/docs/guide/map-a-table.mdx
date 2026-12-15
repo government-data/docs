@@ -35,7 +35,7 @@ Mapping turns one table of a source into a **dataset**. Its mapping says:
 
 ## Field roles
 
-A role tells Quality Data what a field is for. Mapping proposes them from
+A role tells Quality what a field is for. Mapping proposes them from
 the column's name and its sample: a role proposed for the wrong column, or
 missed, changes which charts appear.
 
@@ -75,7 +75,7 @@ collecting its data, evaluating the rules. When it is done, a notice says
 _customers is ready: 12,000 records evaluated._ It stays until you close
 it.
 
-The notices come only while Quality Data is open in your browser. If you
+The notices come only while Quality is open in your browser. If you
 close it, nothing is lost: the dataset appears under **Lake** once it is
 published, and its first cut under its **Cuts**.
 
@@ -110,6 +110,8 @@ published, and its first cut under its **Cuts**.
 - **The other roles:** by the charts on the **Dashboard**; each chart
   appears only when its role is there ([Reading the
   dashboard](../charts/#before-you-read-a-chart)).
+
+![The properties of table dbo.ClientesNaturales: origin, ETL (schedule, window, whole load on each cut) and lake, and each column with its type, field and rules](../../../assets/guide/quality/q-table-en.webp)
 
 No screen shows the mapping itself yet: its roles, priorities and key are
 seen only through what they switch on.

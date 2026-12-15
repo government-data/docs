@@ -72,6 +72,218 @@ function movedCharts(base) {
   );
 }
 
+// The guide's topics: one top-level sidebar group per product, each a tab
+// (src/components/TopicTabs.astro); a page shows its topic's sidebar alone
+// (src/components/TopicSidebar.astro). The print book reads them all, in
+// this order. Grouping only: every page keeps its URL. A new product is one
+// more group in TOPICS.
+//
+// A tab is named as the platform's apps menu names its product, in each
+// language, the same name the apps menu and the pages use: Platform,
+// Installation & updates, Quality, Lake, Monitoring, Analytics,
+// Orchestrator (Trino's pages are a group inside it).
+
+// The platform (the core): what every installation has, whatever runs on it.
+const PLATFORM = {
+  label: "Platform",
+  translations: { es: "Plataforma" },
+  items: [
+    "guide/platform",
+    {
+      label: "Administration",
+      translations: { es: "Administración" },
+      items: [
+        "guide/manage-access",
+        "guide/permissions",
+        "guide/personal-data-and-audit",
+        "guide/administer-the-installation",
+        "guide/sign-in-with-ldap",
+        "guide/sign-in-with-oidc",
+      ],
+    },
+    {
+      label: "Architecture",
+      translations: { es: "Arquitectura" },
+      items: [
+        "guide/stack/overview",
+        // The architecture played out, step by step.
+        "guide/stack/simulation",
+        "guide/stack/core",
+        "guide/stack/docker-compose",
+        "guide/stack/postgresql",
+      ],
+    },
+    {
+      label: "Edge and identity",
+      translations: { es: "Entrada e identidad" },
+      items: ["guide/stack/traefik", "guide/stack/identity", "guide/stack/mtls"],
+    },
+  ],
+};
+
+// Putting the platform on a server, its agent's commands and its updates:
+// for whoever supports an installation.
+const INSTALLATION = {
+  label: "Installation & updates",
+  translations: { es: "Instalación y actualizaciones" },
+  items: [
+    "guide/install",
+    // Every module, what it requires and the commands to add or remove one.
+    "guide/modules",
+    "guide/stack/agent",
+    "guide/backups",
+    "guide/security-updates",
+    "guide/release-origin",
+    // The publisher's command line, beside the release guides.
+    "guide/stack/qsdk",
+    "guide/stack/aws",
+  ],
+};
+
+// Quality, the data quality application: its own guide.
+const QUALITY = {
+  label: "Quality",
+  translations: { es: "Calidad" },
+  items: [
+    "guide/overview",
+    "guide/concepts",
+    {
+      label: "Method",
+      translations: { es: "Método" },
+      items: [
+        "guide/methodology",
+        "guide/quality-dimensions",
+        // Each dashboard chart's example, beside its formula.
+        "guide/formulas",
+        "guide/indicators",
+        "guide/assumptions",
+      ],
+    },
+    {
+      label: "Getting started",
+      translations: { es: "Primeros pasos" },
+      items: [
+        "guide/start-admin",
+        "guide/start-steward",
+        "guide/start-analyst",
+        "guide/start-reader",
+        "guide/rule-tutorial",
+      ],
+    },
+    {
+      label: "Tasks",
+      translations: { es: "Tareas" },
+      items: [
+        {
+          label: "Data",
+          translations: { es: "Datos" },
+          items: ["guide/connect-a-source", "guide/map-a-table", "guide/run-cuts"],
+        },
+        {
+          label: "Rules",
+          translations: { es: "Reglas" },
+          items: [
+            "guide/write-a-rule",
+            "guide/share-rules",
+            "guide/rules-to-main",
+            "guide/rule-history",
+            "guide/export-import-rules",
+          ],
+        },
+        {
+          label: "Results",
+          translations: { es: "Resultados" },
+          items: ["guide/read-the-dashboard", "guide/work-a-queue"],
+        },
+      ],
+    },
+    {
+      label: "Reference",
+      translations: { es: "Referencia" },
+      items: [
+        "guide/rule-language",
+        "guide/rule-patterns",
+        "guide/rule-files",
+        "guide/charts",
+      ],
+    },
+    {
+      label: "Technology",
+      translations: { es: "Tecnología" },
+      items: ["guide/stack/quality", "guide/stack/dolt"],
+    },
+    {
+      // A sector's own material, apart from the rest of the guide, which
+      // applies to any organisation.
+      label: "Optional module",
+      translations: { es: "Módulo opcional" },
+      items: ["guide/sector-colombia-finance"],
+    },
+  ],
+};
+
+// The lake: its layouts, buckets, access, copies, capacity and failures,
+// for whoever runs or reviews an installation's storage, then the two
+// technologies under it. guide/lake-copies is a pointer page into this
+// group and stays out of the sidebar.
+const LAKE = {
+  label: "Lake",
+  translations: { es: "Lago" },
+  items: [
+    "guide/lake",
+    "guide/lake/layouts",
+    "guide/lake/buckets-and-stores",
+    "guide/lake/access",
+    "guide/lake/console-and-permissions",
+    "guide/lake/copies",
+    "guide/lake/capacity",
+    "guide/lake/pools",
+    "guide/lake/backups-and-the-lake",
+    "guide/lake/failure-scenarios",
+    "guide/lake/reference",
+    "guide/lake/older-lakes",
+    "guide/stack/rustfs",
+    "guide/stack/iceberg",
+  ],
+};
+
+// Logs, metrics and alerts (Grafana and its stores).
+const OBSERVABILITY = {
+  label: "Monitoring",
+  translations: { es: "Monitorización" },
+  items: [
+    "guide/logs-and-alerts",
+    "guide/stack/grafana",
+    "guide/stack/loki",
+    "guide/stack/mimir",
+    "guide/stack/alloy",
+  ],
+};
+
+// The dashboards (Superset) and their cache.
+const BI = {
+  label: "Analytics",
+  translations: { es: "Análisis" },
+  items: ["guide/stack/superset", "guide/stack/valkey"],
+};
+
+// The orchestrator, then the SQL engine its flows run on (Trino has no app
+// of its own in the apps menu: it is under the orchestrator's tab).
+const ORCHESTRATOR = {
+  label: "Orchestrator",
+  translations: { es: "Orquestador" },
+  items: [
+    "guide/stack/orchestrator",
+    {
+      label: "Trino",
+      translations: { es: "Trino" },
+      items: ["guide/stack/trino"],
+    },
+  ],
+};
+
+const TOPICS = [PLATFORM, INSTALLATION, QUALITY, LAKE, OBSERVABILITY, BI, ORCHESTRATOR];
+
 export default defineConfig({
   base: isPublic ? "/" : "/docs",
   site: isPublic ? publicUrlOf(process.env.DOCS_PUBLIC_URL) : undefined,
@@ -161,6 +373,10 @@ export default defineConfig({
               LanguageSelect: "./src/components/Nothing.astro",
             }),
         MarkdownContent: "./src/components/MarkdownContent.astro",
+        // The strip of topics (tabs) under the header, and the sidebar of
+        // the page's topic alone (src/print/topics.ts).
+        Header: "./src/components/Header.astro",
+        Sidebar: "./src/components/TopicSidebar.astro",
         // The guide's version under every page, from module.yaml.
         Footer: "./src/components/Footer.astro",
       },
@@ -173,177 +389,26 @@ export default defineConfig({
       head: isPublic
         ? [{ tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: PUBLIC_CSP } }]
         : [],
-      // The guide in the sections its readers look for: listed here, not
-      // by folders, so every page keeps its URL. A page left out of this
-      // list does not show in the sidebar. The public site drops the pages
-      // it leaves out.
-      sidebar: sidebarWithout([
-        "guide/platform",
-        {
-          // Putting the platform on a server, its agent's commands, and reading
-          // its logs and alerts: for whoever supports an installation.
-          label: "Installation",
-          translations: { es: "Instalación" },
-          items: [
-            "guide/install",
-            "guide/stack/agent",
-            "guide/backups",
-            "guide/lake-copies",
-            "guide/logs-and-alerts",
-            "guide/security-updates",
-            "guide/release-origin",
-          ],
-        },
-        {
-          // Quality Data, the data quality application: its own guide.
-          label: "Quality Data",
-          items: [
-            "guide/overview",
-            "guide/concepts",
-            {
-              label: "Method",
-              translations: { es: "Método" },
-              items: [
-                "guide/methodology",
-                "guide/quality-dimensions",
-                // Each dashboard chart's example, beside its formula.
-                "guide/formulas",
-                "guide/indicators",
-                "guide/assumptions",
-              ],
-            },
-            {
-              label: "Getting started",
-              translations: { es: "Primeros pasos" },
-              items: [
-                "guide/start-admin",
-                "guide/start-steward",
-                "guide/start-analyst",
-                "guide/start-reader",
-                "guide/rule-tutorial",
-              ],
-            },
-            {
-              label: "Tasks",
-              translations: { es: "Tareas" },
-              items: [
-                {
-                  label: "Data",
-                  translations: { es: "Datos" },
-                  items: ["guide/connect-a-source", "guide/map-a-table", "guide/run-cuts"],
-                },
-                {
-                  label: "Rules",
-                  translations: { es: "Reglas" },
-                  items: [
-                    "guide/write-a-rule",
-                    "guide/share-rules",
-                    "guide/rules-to-main",
-                    "guide/rule-history",
-                    "guide/export-import-rules",
-                  ],
-                },
-                {
-                  label: "Results",
-                  translations: { es: "Resultados" },
-                  items: ["guide/read-the-dashboard", "guide/work-a-queue"],
-                },
-                {
-                  label: "Administration",
-                  translations: { es: "Administración" },
-                  items: [
-                    "guide/manage-access",
-                    "guide/personal-data-and-audit",
-                    "guide/administer-the-installation",
-                  ],
-                },
-              ],
-            },
-            {
-              label: "Reference",
-              translations: { es: "Referencia" },
-              items: [
-                "guide/rule-language",
-                "guide/rule-patterns",
-                "guide/rule-files",
-                "guide/charts",
-                "guide/permissions",
-              ],
-            },
-            {
-              // A sector's own material, apart from the rest of the guide, which
-              // applies to any organisation.
-              label: "Optional module",
-              translations: { es: "Módulo opcional" },
-              items: ["guide/sector-colombia-finance"],
-            },
-          ],
-        },
-        {
-          // What an installation runs, one technology per page, for its
-          // administrators and technical reviewers.
-          label: "Technology stack",
-          translations: { es: "Stack tecnológico" },
-          items: [
-            "guide/stack/overview",
-            // The architecture played out, step by step.
-            "guide/stack/simulation",
-            {
-              label: "Platform",
-              translations: { es: "Plataforma" },
-              items: ["guide/stack/core", "guide/stack/quality", "guide/stack/docker-compose"],
-            },
-            {
-              label: "Edge and identity",
-              translations: { es: "Entrada e identidad" },
-              items: ["guide/stack/traefik", "guide/stack/identity", "guide/stack/mtls"],
-            },
-            {
-              label: "Data",
-              translations: { es: "Datos" },
-              items: [
-                "guide/stack/postgresql",
-                "guide/stack/dolt",
-                "guide/stack/rustfs",
-                "guide/stack/iceberg",
-              ],
-            },
-            {
-              label: "Processing",
-              translations: { es: "Procesamiento" },
-              items: ["guide/stack/trino", "guide/stack/orchestrator"],
-            },
-            {
-              label: "Indicators",
-              translations: { es: "Indicadores" },
-              items: ["guide/stack/superset", "guide/stack/valkey"],
-            },
-            {
-              label: "Operations",
-              translations: { es: "Operación" },
-              items: [
-                "guide/stack/grafana",
-                "guide/stack/loki",
-                "guide/stack/mimir",
-                "guide/stack/alloy",
-              ],
-            },
-            {
-              label: "Updates",
-              translations: { es: "Actualizaciones" },
-              items: ["guide/stack/aws"],
-            },
-          ],
-        },
-        // The whole documentation on one page, to print or save as a PDF
-        // (print.mdx, src/components/PrintBook.astro): the pages above in this
-        // order.
-        {
-          label: "Download PDF",
-          translations: { es: "Descargar PDF" },
-          link: "/print/",
-        },
-      ], excluded),
+      // The guide in topics (tabs), one top-level group per product (TOPICS
+      // above): listed here, not by folders, so every page keeps its URL. A
+      // page left out of this list does not show in the sidebar. The public
+      // site drops the pages it leaves out.
+      sidebar: sidebarWithout(
+        [
+          ...TOPICS,
+          // The whole documentation on one page, to print or save as a PDF
+          // (print.mdx, src/components/PrintBook.astro): every topic's pages
+          // in this order. Shown under every topic's sidebar.
+          {
+            label: "Download PDF",
+            translations: { es: "Descargar PDF" },
+            link: "/print/",
+          },
+        ],
+        excluded,
+      ),
+      // Each page's prev/next links stay inside its topic (src/routeData.ts).
+      routeMiddleware: "./src/routeData.ts",
       lastUpdated: false,
       pagination: true,
     }),

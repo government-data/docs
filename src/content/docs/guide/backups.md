@@ -18,18 +18,19 @@ its own every day when no update made one. A backup is a folder under
 `/var/lib/quality-data/backups/`, named by its time
 (`20261210T160631637Z`); the newest 10 are kept there. It holds:
 
-- every database of the installation's PostgreSQL (the core's, Quality
-  Data's, the orchestrator's, Superset's), each dumped and read back whole,
+- every database of the installation's PostgreSQL (the core's, Quality's,
+  the Orchestrator's, Analytics'), each dumped and read back whole,
   and the roles with their passwords (`globals.sql`);
 - the volumes each module marks as critical: the core's Settings key,
-  Quality Data's catalog (Dolt), Grafana's database, the query engine's
+  Quality's catalog (Dolt), Monitoring's (Grafana's) database, the query engine's
   catalogs;
 - the files each module marks as keys, the modules' signing keys among
   them;
 - the installation's own files: every module's `.env` and the secrets the
   agent wrote for it, the installation's CA (the joined machines trust it)
   and the web certificate it signed, the configuration repository's
-  settings (`qd config init`).
+  settings (`qd config init`) and the configuration releases the agent
+  applied, with its record of them (`qd config status`).
 
 Left out on purpose, each module's manifest says why:
 
@@ -39,11 +40,66 @@ Left out on purpose, each module's manifest says why:
 | Superset's cache and sessions (Valkey) | Rebuilt from Trino; people sign in again. |
 | Loki's, Mimir's and Alloy's local data | Write-ahead logs: logs and metrics are in the lake. A lost master loses what was not shipped yet, about two hours at most. |
 | PostgreSQL's data folder | Its databases are in the dumps. |
-| The lake (RustFS) | It is on its own machine; see [With one lake machine](#with-one-lake-machine). |
+| The lake (RustFS) | It is on its own machine and dumped there before each update; see [Backups and the lake](../lake/backups-and-the-lake/). |
 | Trino's workers' and the query engine's spill | Working files. |
 
 The lake machines and Trino's workers keep their own pieces: they are not
 in the master's backup.
+
+### The joined machines' own dumps
+
+A module whose critical volume lives on a joined machine (the lake's
+data, `lake-rustfs`, on every lake machine; not when a DRBD replica is up
+to date, whose copy is kept apart for the update instead ([Backups and the
+lake](../lake/backups-and-the-lake/#a-copy-kept-apart-instead-of-the-dump)),
+nor on an [older lake](../lake/older-lakes/) whose bucket-replicated
+replica is in sync) is dumped **on that machine**,
+never copied to the master. When the master takes a backup, the agent asks
+the core, under the backup's name, and each approved machine of the role
+does it with its `qd-node`, asking the core every minute what it has to
+dump:
+
+1. it checks that the volumes' size plus a tenth is free where the dumps
+   go, or it stops nothing;
+2. it stops the module's running services on that machine, copies each
+   volume to `/var/lib/qd-node/backups/<module>/<backup>/<volume>.tar`,
+   reads each one back to its end and starts the services again;
+3. it reports to the core; the master's backup lists each machine's dump
+   by machine and SHA-256 (`modules.json`).
+
+Only the newest checked dump of each module stays on the machine; a dump
+that failed leaves the last checked one as it was. A dump cut halfway (the
+machine restarted) is dropped and its services started again at
+`qd-node`'s next round, which does it again while the core still asks. These dumps are not in the master's backup nor in the
+copies in the lake: they stay on their machine.
+
+So the disk where the dumps go (the system disk unless `QD_BACKUP_DIR`
+names another) holds the dump kept from the last backup and room for the
+next one beside it: on a lake machine, the lake's whole data, the locked
+backups included. Without a replica, size it at least 10 GB plus 2.2 times
+the lake's data disk ([The lake machines' disks](../install/#the-lake-machines-disks)).
+The agent reads each lake machine's room from the core before an update:
+when the machine holding the lake has not enough, the update fails before
+anything stops (`not updated: no room for a role backup: lake-1, which
+holds the lake, has … bytes free where its role backup goes and the
+lake's role backup needs …`) and is tried again at the next start.
+
+To put one back, a person runs, on that machine, as root, the module and
+the backup's name (the folder under `/var/lib/qd-node/backups/<module>/`):
+
+```console
+$ sudo env QD_AGENT_DIR=/var/lib/qd-node qd-node restore lake-rustfs 20261210T160631637Z
+lake-rustfs: 1 volume(s) restored from 20261210T160631637Z
+```
+
+It checks every archive's SHA-256 against the dump's list first, so a
+damaged dump changes nothing; then it stops the module's running
+services, empties each volume, copies its archive in and starts the
+services again. `QD_AGENT_DIR` is the service's own (in
+`/etc/qd-node/qd-node.env`), given here because the command does not read
+that file; when that file also sets `QD_BACKUP_DIR`, the dumps are there
+and it is given too. Exit status 1, with `qd-node: …` saying why, when
+the dump is not there or not the one checked.
 
 ## Where the copies go: the installation's lake
 
@@ -68,6 +124,10 @@ you to set:
   list of **revoked certificates** the core hands every lake machine
   (re-read within a minute of a change). Without that list the path
   refuses everyone, so a lost master's certificate never slips through.
+  The list names serials and also machines the core signed again (a
+  restored master's machine and agent): every certificate of such a
+  machine that starts before its new one is refused, also one the
+  restored core never saw.
 
 The bucket is under **S3 Object Lock, COMPLIANCE mode, 30 days**: every
 version of a copy is kept at least 30 days after it was written, and
@@ -81,12 +141,20 @@ have passed. The lake module sets the lock again at every start
 `qd doctor` shows it on the lake backups line (`object lock COMPLIANCE
 30 days`) and warns when the bucket has none.
 
+Nothing frees that space sooner: the lake's data disk must hold the lake
+plus 30 days of copies (one a day and one per update, each about the
+size of a backup), with a quarter more to stay under `qd doctor`'s 80 %
+warning ([The lake machines' disks](../install/#the-lake-machines-disks)).
+
 Nobody else reads that bucket: not the people who may open the lake's
 console, not Trino, not the other modules. The lake user that writes it is
 not the one that reads the data lake (`qd-lake`), and cannot read it.
 
 It keeps the newest 14 copies and none older than 30 days, never removing
-the newest.
+the newest. A target copies only what its retention keeps: a new target
+gets the newest backups up to its count, never one it would delete at
+once; `qd backup status` says `removed by retention` for a backup whose
+copy went.
 
 ```console
 $ sudo qd backup status
@@ -101,6 +169,17 @@ backup:   20261210T160631637Z  lake 16:08:01
 newest back into a scratch folder, checking every part and every file's
 SHA-256, and removes it. `qd backup` takes one now.
 
+A copy sealed before `qd backup key import --replace` does not open with
+the new key; `verify` then tries the keys kept beside it
+(`backup.key.<id>`) and says, by id, which one opened it: a restore of
+that copy needs that key imported again.
+
+```console
+$ sudo qd backup verify 20261212T013553381Z
+20261212T013553381Z: 220 files, 522011551 bytes, every part opened and every SHA-256 matched (platform 1.4.12, installation qd-…)
+opened with the backup key b6a7d488f59fd6c7 kept beside this server's (/etc/quality-data/offsite/backup.key.b6a7d488f59fd6c7), not with this server's 2d11e6537c3244c0: a restore of this copy needs that key (qd backup key import --replace)
+```
+
 ### With one lake machine
 
 An installation starts with one lake machine. Its copies are off the
@@ -109,11 +188,15 @@ machine loses the lake and the copies on it, but not the master's own
 backups. If the master and the lake machine are both lost, there is no
 copy to restore from: add a target outside the installation (next
 section) where that risk matters. A lake replica
-([The lake's copies](../lake-copies/)) keeps a synchronous copy of the
+([The lake's copies](../lake/copies/)) keeps a synchronous copy of the
 lake machine's whole disk, this bucket included: with one, a lost lake
-machine loses no copy, and the agent follows the lake by its stable name
-`qd-lake`. A kit written before the lake moved to another machine names
-the old address: `qd doctor` asks for a new one.
+machine loses no copy, and the agent's copies follow the lake by its
+stable name `qd-lake` to whichever machine holds it. A kit written before
+the lake moved to another machine names the old address (unless the lake
+has an address of its own): `qd doctor` asks for a new one. If the master
+and the machine holding the lake are lost together, the replica keeps the
+copies: [The lake's copies](../lake/copies/#to-promote-a-replica-by-hand)
+says how to make it the lake, then restore from it.
 
 ### A target outside the installation (optional)
 
@@ -171,6 +254,8 @@ address or bucket key makes the kept one outdated.
 | `WARN lake backups: … no object lock on the bucket` | The backups bucket can be emptied by a lake administrator. | Restart the lake module (it sets the lock); see its logs. |
 | `FAIL backup key: …` | The key is missing: no copy can be made. | Restore `backup.key` from the kit (`qd backup kit import`). |
 | `WARN backups: the newest … is … h old` | No backup here lately. | `qd backup`. |
+| `WARN lake disk: 85 % full on lake-1 …` | The lake (with 30 days of locked copies) is at or over 80 % of its data disk (`QD_DOCTOR_LAKE_FULL_PERCENT` sets another threshold). | Grow every lake machine's data disk ([Capacity](../lake/capacity/#grow-the-disk)). |
+| `WARN lake backup room: lake-2 has … bytes free where its role backups go …` | That lake machine could not take the lake's dump before an update if it held the lake. | Grow its system disk (or the disk `QD_BACKUP_DIR` names), or free room there. |
 
 The age that warns is 36 hours.
 
@@ -206,17 +291,37 @@ When the master is lost and the lake machine is not:
    A kit of another installation, machine or domain, or a copy sealed
    with another key, is refused before anything is installed.
 
-   The new server gets a new agent certificate, and the kit's (the lost
-   master's) is **revoked**: the core records its serial, refuses it
-   from then on and hands it to the lake machines, whose gate refuses it
-   on the backups path within two minutes. The backups' lake user keeps
-   its name with a new secret. Whoever holds the old kit can therefore
-   no longer reach the copies.
+   The new server gets a new agent certificate and a new machine
+   certificate, and **every certificate of the lost master is
+   revoked**: the kit's, and also any the lost master got after the
+   copy you restored was taken (a renewal between the copy and the
+   loss), which the restored core never saw. The core records, for the
+   master's machine and its agent, that every certificate signed before
+   the new ones is revoked, refuses them from then on and hands that to
+   every machine: within two minutes the lake's gate refuses them on the
+   backups path, and the observability gates (Loki's and Mimir's pushes
+   and reads, Alloy's OTLP receiver) and the services' metrics ports
+   refuse them too. The new server's certificates, and their later
+   renewals, pass. The backups' lake user keeps its name with a new
+   secret. Whoever holds the old kit, or a certificate taken from the
+   lost server, can therefore no longer reach the copies nor push to or
+   read the installation's logs and metrics.
 
 4. Check with `qd doctor`. The joined machines (the lake, Trino's
    workers) keep working without joining again: they trust the same CA,
    and the core knows them. People sign in as before; the browsers that
    trusted the installation's CA keep trusting it.
+
+   A joined machine renews its certificate every 8 hours, so the copy
+   usually records an older one than the machine holds. The core takes
+   the machine's renewed certificate back automatically the first time
+   the machine presents it (within a minute: its node agent asks the
+   core every minute): signed by the installation's CA, for that
+   machine's name and role, newer than the one the copy recorded, not
+   expired and not revoked. Each such change is in the audit log as
+   `certificate_adopted` (the old and the new serial). Nothing is done
+   by hand; an older certificate than the recorded one, a retired
+   machine's, or one of the lost master's (revoked above) stays refused.
 5. Write a new recovery kit (`qd backup kit --out FILE`) and destroy the
    old one: its certificate is revoked and its lake secret replaced, so
    it no longer reaches the copies. `qd doctor` warns until you do.
@@ -261,7 +366,9 @@ from it, and the browsers' (people reach the domain).
 
 ### If the lake machine is lost too
 
-There is nothing on the lake to restore from. With a target of the
+With a lake replica, restore from the replica as
+[The lake's copies](../lake/copies/#to-promote-a-replica-by-hand)
+says. Without one there is nothing on the lake to restore from. With a target of the
 entity (above), restore from it: install the same version, domain and
 machine name, then `qd backup remote set` (the same bucket),
 `qd backup key import --replace` (the key from the kit) and

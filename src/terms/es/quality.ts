@@ -129,7 +129,7 @@ export const quality = [
   ),
   concept(
     "indicador SFC",
-    "Indicador de calidad de datos del supervisor financiero de Colombia, para las entidades que vigila: la proporción de sus celdas que cumplen el umbral del 90 %. Quality Data lo calcula con los mismos resultados de reglas que el ICD cuando un dataset participa en él.",
+    "Indicador de calidad de datos del supervisor financiero de Colombia, para las entidades que vigila: la proporción de sus celdas que cumplen el umbral del 90 %. Calidad lo calcula con los mismos resultados de reglas que el ICD cuando un dataset participa en él.",
   ),
   concept(
     "estrato",

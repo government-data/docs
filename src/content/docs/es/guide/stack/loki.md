@@ -43,8 +43,9 @@ personales no es un log técnico: es el log de auditoría, en
 ## Dónde quedan sus datos
 
 En el lago ([RustFS](../rustfs/)), en un bucket propio, durante **90
-días**; el compactador de Loki borra lo más antiguo. Como todo lo del lago,
-la réplica guarda una copia. En su propio volumen Loki guarda solo su log
+días**; el compactador de Loki borra lo más antiguo. Cuando el lago tiene una
+réplica sobre DRBD, esta guarda una copia, como de todo lo del lago
+([Buckets y stores](../../lake/buckets-and-stores/)). En su propio volumen Loki guarda solo su log
 de escritura anticipada y archivos de trabajo. Cada máquina guarda solo un
 búfer hasta que Loki tiene las líneas: el driver `local` de Docker, a lo
 sumo 2 archivos de 10 MB por contenedor, y el diario del sistema, a lo

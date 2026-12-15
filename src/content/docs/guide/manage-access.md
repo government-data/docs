@@ -31,12 +31,14 @@ administrator](../start-admin/); this page is the fuller account.
 They come with the product, are marked **built-in**, and cannot be changed
 or deleted.
 
+![Users and access, Policies tab: the included policies (administrator, auditor, those of Analytics, the lake and monitoring) with their rules and how many hold each](../../../assets/guide/platform/policies-en.webp)
+
 | Policy            | For                             | Allows                                                                                                                         | Does not allow                                                   |
 | ----------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
 | `quality:Steward` | Whoever owns the rules and cuts | Every data quality action: sources, mapping, writing and approving rules, running and scheduling cuts, queue SLAs, the console | Seeing personal data: values from sources show masked            |
 | `quality:Analyst` | Whoever works the queues        | Seeing everything, personal data included, and running cuts                                                                    | Changing sources, rules, schedules or SLAs                       |
 | `quality:Viewer`  | Managers, dashboards            | Reading dashboards, cuts and rules                                                                                             | Sources and their records, personal data, changing anything      |
-| `quality:Auditor` | Internal control                | Seeing everything in Quality Data without personal data | Changing anything |
+| `quality:Auditor` | Internal control                | Seeing everything in Quality without personal data | Changing anything |
 | `auditor`         | Internal control                | The audit trail | Changing anything |
 | `administrator`   | Whoever runs the installation   | Everything, Settings included                                                                                                  | Changing or deleting an Administrator account, without that role |
 
@@ -110,7 +112,7 @@ There is no way to switch an account off and on again. Either:
 4. If your organisation signs in through its directory, list under
    **Directory groups** the directory groups whose members join it at
    sign-in, one per line ([directory
-   sign-in](../administer-the-installation/#to-let-people-sign-in-with-the-company-directory)).
+   sign-in](../sign-in-with-ldap/#to-let-in-people-who-are-not-administrators)).
 5. Choose **Save**.
 
 **You should see** _Group … saved._ Deleting a group takes from its people

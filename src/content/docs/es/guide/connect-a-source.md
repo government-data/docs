@@ -1,6 +1,6 @@
 ---
 title: "Tareas: conectar una fuente"
-description: Qué bases de datos lee Quality Data, qué pedirle al administrador de la base y cómo agregar, comprobar, editar y quitar una fuente.
+description: Qué bases de datos lee Calidad, qué pedirle al administrador de la base y cómo agregar, comprobar, editar y quitar una fuente.
 sidebar:
   label: Conectar una fuente
   order: 2.1
@@ -15,7 +15,7 @@ esta página lo cuenta completo.
 ## Qué bases de datos se pueden conectar
 
 Hoy una fuente puede ser una base **PostgreSQL**, **MySQL** o **SQL
-Server**. Quality Data lee tablas; las hojas de cálculo y los archivos
+Server**. Calidad lee tablas; las hojas de cálculo y los archivos
 todavía no pueden ser fuente.
 
 La lista **Motor** del formulario también muestra `oracle` y `openedge`.
@@ -27,10 +27,10 @@ Aún no están listos: hoy no se puede leer una fuente de ninguno de los dos.
   siempre (5432 en PostgreSQL, 3306 en MySQL, 1433 en SQL Server).
 - El nombre de la **base de datos**.
 - Un **usuario y una contraseña** que puedan leer las tablas que quieres
-  medir. Pide un usuario de solo lectura: Quality Data nunca escribe, pero
+  medir. Pide un usuario de solo lectura: Calidad nunca escribe, pero
   un usuario que no puede escribir lo garantiza.
-- Que la base acepte conexiones desde los servidores donde corre Quality
-  Data, incluidos sus workers, que son los que se conectan.
+- Que la base acepte conexiones desde los servidores donde corre Calidad,
+  incluidos sus workers, que son los que se conectan.
 - En SQL Server, los ajustes de conexión adicionales que pida el servidor,
   como la forma de cifrar la conexión; van en **Opciones**.
 
@@ -38,7 +38,7 @@ Cada corte lee completa la tabla que mide, así que una tabla grande pesa
 más: acuerda con el administrador una hora tranquila para los cortes
 programados.
 
-## Qué hace Quality Data con una fuente
+## Qué hace Calidad con una fuente
 
 **Lee**, y solo cuando se le pide:
 
@@ -51,13 +51,15 @@ programados.
 - una página de registros cuando alguien abre los **Registros** de una
   tabla.
 
+![El explorador de Calidad: el servidor de la fuente sqlserver con sus bases DMTransaccional y DMBdAgencias, el esquema dbo y sus tablas mapeadas](../../../../assets/guide/quality/q-explorer-es.webp)
+
 **Nunca** escribe, cambia ni borra nada en la fuente. Quitar una fuente o un
-dataset en Quality Data deja la base como estaba.
+dataset en Calidad deja la base como estaba.
 
 ## Cómo se guardan las credenciales
 
 El usuario y la contraseña se guardan sellados (cifrados) en la base de
-datos propia de Quality Data. Nadie los vuelve a ver, ni siquiera un
+datos propia de Calidad. Nadie los vuelve a ver, ni siquiera un
 administrador: al editar la fuente aparecen vacíos. Nunca salen en registros
 técnicos ni en avisos. Un worker los recibe solo para el trabajo que los
 necesita.
@@ -82,7 +84,7 @@ de auditoría, nunca su valor.
 5. Elige **Guardar**.
 
 **Deberías ver** la fuente en el Explorador, bajo **Fuentes**. Ábrela:
-Quality Data se conecta de una vez y lista sus tablas. La fuente muestra su
+Calidad se conecta de una vez y lista sus tablas. La fuente muestra su
 base de datos, luego sus esquemas y tablas, y una línea que dice cuántas
 tablas leyó y cuándo.
 
@@ -122,7 +124,7 @@ completos](../personal-data-and-audit/#para-mostrar-los-valores-completos)).
    conservarlos, o escribe los nuevos.
 3. Elige **Guardar**.
 
-Quality Data vuelve a listar las tablas con los datos nuevos. Los
+Calidad vuelve a listar las tablas con los datos nuevos. Los
 siguientes cortes de cada dataset que lee la fuente los usan.
 
 ## Para quitar una fuente
@@ -147,7 +149,7 @@ conserva la fuente.
 | **Aún no se han leído sus tablas.**                                                   | Nadie ha listado la fuente. Elige **Volver a listar**.                                                                                                                                                        |
 | **Solo se muestran las primeras: busque la que necesita.**                            | La fuente tiene más tablas de las que muestra el Explorador. Escribe parte del nombre en el filtro.                                                                                                           |
 | **El nombre no es válido.**, **El puerto no es válido.**, **Falta …**                 | El formulario rechazó un campo. Corrígelo y guarda otra vez.                                                                                                                                                  |
-| Una fuente SQL Server quedó guardada, pero un mensaje dice que no se creó su catálogo | Quality Data no pudo preparar la conexión. Elige **Guardar** otra vez para reintentarlo.                                                                                                                      |
+| Una fuente SQL Server quedó guardada, pero un mensaje dice que no se creó su catálogo | Calidad no pudo preparar la conexión. Elige **Guardar** otra vez para reintentarlo.                                                                                                                      |
 | **No se puede eliminar: la leen estos datasets: …**                                   | Quita los datasets que nombra, o conserva la fuente.                                                                                                                                                          |
 | Al eliminar, un mensaje dice que no se borró el catálogo de la fuente                 | No se eliminó nada. Inténtalo otra vez.                                                                                                                                                                       |
 | **No se pudo cargar. Intenta de nuevo.**, y el Explorador queda vacío                 | La instalación todavía no puede medir datos. Avísale a tu administrador.                                                                                                                                      |

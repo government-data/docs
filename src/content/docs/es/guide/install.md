@@ -152,11 +152,72 @@ de la instalación, arranca la plataforma y la deja arrancando con el
 servidor. Correrlo otra vez hace solo lo que falta y conserva los datos y
 las contraseñas.
 
-El comando, como root, en la carpeta con el instalador, el agente y la
-clave del índice que vienen con la instalación:
+### Lo que te entrega quien publica
+
+- **El código de la instalación** (`--code`), que quien publica genera
+  al crear la instalación (`qsdk new-installation`). No es un secreto.
+- **El certificado de inscripción**, después de la primera ejecución: le
+  envías a quien publica la solicitud de certificado que imprime el
+  instalador y recibes `certificate.pem`.
+
+### Descargar y comprobar el instalador
+
+El instalador se publica como una versión firmada:
+[instalador de Quality Data 1.4.0](https://github.com/government-data/sdk/releases/tag/v1.4.0).
+Trae `quality-data-installer-1.4.0.tar.gz` (el instalador, sus unidades
+de systemd, el agente para x86_64 y la clave del índice), `SHA256SUMS`,
+su firma `SHA256SUMS.asc` y la clave pública que la firma,
+`release-signing-key.asc`. El tarball es la única forma de instalar. Los
+archivos sueltos `quality-data-agent-x86_64` e `index-key.pem` que lo
+acompañan (y, en 1.4.0, un `install.sh` suelto) son copias de los del
+tarball solo para comprobar sus sumas, no una forma de instalar.
+
+`SHA256SUMS` se firma con la clave de firma de versiones, una clave
+OpenPGP llamada **Government Data release signing**, cuya huella es:
+
+```text
+1F0A 443D 7616 4E29 30C7  2642 3B90 295C CA40 E3FF
+```
+
+La clave también está en este sitio:
+[release-signing-key.asc](../../../release-signing-key.asc). Tomes la
+copia que tomes, comprueba que su huella es esta antes de importarla.
+
+En el servidor:
 
 ```sh
-sudo ./install.sh --code CODIGO \
+base=https://github.com/government-data/sdk/releases/download/v1.4.0
+curl -fLO "$base/quality-data-installer-1.4.0.tar.gz"
+curl -fLO "$base/SHA256SUMS"
+curl -fLO "$base/SHA256SUMS.asc"
+curl -fLO "$base/release-signing-key.asc"
+gpg --show-keys --with-fingerprint release-signing-key.asc   # compara la huella
+gpg --import release-signing-key.asc
+gpg --verify SHA256SUMS.asc SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+tar xzf quality-data-installer-1.4.0.tar.gz
+cd quality-data-installer-1.4.0
+```
+
+- `gpg --show-keys` debe mostrar la huella de arriba. `gpg --verify` debe
+  decir **Good signature from "Government Data release signing"** (firma
+  correcta) con esa huella (es normal un aviso de que la clave no está
+  certificada con una firma de confianza); `sha256sum` debe imprimir
+  `quality-data-installer-1.4.0.tar.gz: OK`. Si alguno falla, no corras
+  nada de la descarga.
+- Usa el tarball: `install.sh` lee `docker-apt.sh` y las unidades de
+  systemd que tiene al lado, así que un `install.sh` suelto no instala
+  por sí solo.
+- El `index-key.pem` del tarball es la clave con la que se comprueba el
+  índice de versiones; el instalador la rechaza si no es la que nombra el
+  código de la instalación.
+
+### El comando
+
+Como root, en la carpeta que creó el tarball:
+
+```sh
+sudo packaging/install.sh --code CODIGO \
   --index-key index-key.pem \
   --machine-name qd-master.example.org \
   --agent ./quality-data-agent \
@@ -165,15 +226,25 @@ sudo ./install.sh --code CODIGO \
   --install-docker
 ```
 
-- `--code` es el código de la instalación: se genera automáticamente al
-  crearla y queda asociado a ella, no hay que pedirlo. Lleva el
-  identificador de la instalación y la dirección que escribe la gente
-  (`--domain`). No es un secreto.
-- `--admin-email` crea el primer administrador con ese correo e imprime,
-  solo en esa terminal, su enlace de un solo uso para elegir la
-  contraseña. Lo imprime una sola vez: si vuelves a correr el comando no
+- `--code` es el código de la instalación, de quien publica: queda
+  asociado a la instalación y lleva su identificador, el origen de las
+  versiones y la dirección que escribe la gente (`--domain`). No es un
+  secreto.
+- `--index-key` y `--agent` son los archivos del propio tarball; `--agent`
+  hace falta con `--code` (el agente lee el código) y debe ser ejecutable
+  (el tarball conserva su modo; una copia que lo perdió se rechaza con
+  `chmod +x` como arreglo).
+- `--admin-email` crea el primer administrador con ese correo e imprime
+  su enlace de un solo uso para elegir la contraseña en la salida del
+  instalador, solo en esa terminal, al final de la corrida que completa la
+  instalación. Lo imprime una sola vez: si vuelves a correr el comando no
   imprime otro (el que ya entregaste sigue sirviendo); agrega
-  `--admin-link`, o corre `qd admin-link CORREO`, para obtener uno nuevo; `--timezone` fija la zona horaria de la plataforma (un
+  `--admin-link` para obtener uno nuevo. Para una corrida desatendida (sin
+  guardar la salida), un enlace perdido, o para entrar mientras el
+  instalador espera el lago (abajo), corre `sudo qd admin-link CORREO` en
+  el servidor: imprime un enlace para ese administrador mientras aún no
+  haya elegido la contraseña; si ya la eligió y la perdió, sin correo
+  saliente, agrega `--force`; `--timezone` fija la zona horaria de la plataforma (un
   nombre IANA, como `America/Bogota` o `UTC`); `--install-docker` instala
   Docker en Ubuntu 24.04 o 22.04 o Debian 12 si el servidor no lo tiene.
   Las tres son opcionales.
@@ -187,8 +258,48 @@ sudo ./install.sh --code CODIGO \
   seguridad](../security-updates/)). `--security-updates`, de comandos
   anteriores, se ignora.
 - La primera vez se detiene con código de salida 10 e imprime la
-  solicitud de certificado del servidor. La firmas en tu
-  máquina (`qsdk sign-enrolment`) y corres el mismo comando otra vez agregando `--certificate certificate.pem`.
+  solicitud de certificado del servidor. Envíala a quien publica, que la
+  firma (`qsdk sign-enrolment`) y te devuelve `certificate.pem`; corre el
+  mismo comando otra vez agregando `--certificate certificate.pem`.
+- La segunda corrida (con `--certificate`) instala el núcleo y luego
+  **espera hasta 10 minutos a que una máquina del lago se una y sea
+  aprobada**: los módulos que guardan sus datos en el lago no pueden
+  arrancar sin ella. Lo dice ("waiting for a lake machine to be
+  approved") y sigue sola en cuanto hay una. Haz la unión mientras espera,
+  desde otra terminal y un navegador: ver [Mientras el instalador espera
+  el lago](#mientras-el-instalador-espera-el-lago). Si en esos 10 minutos
+  no se aprobó ninguna máquina del lago, se detiene (código de salida 1);
+  correr el mismo comando otra vez continúa donde se detuvo.
+- Una versión llega a las instalaciones por etapas: primero las piloto
+  de quien publica, luego un porcentaje creciente de instalaciones. Sin
+  `--version`, el instalador toma la versión más nueva que ya llega a
+  esta instalación, así que puede que aún no se le ofrezca la más nueva
+  (y se detiene con "the index has no version for this installation" si
+  ninguna llega). `--version 1.4.0` (que pasa a `qd install --version`)
+  instala esa versión aunque su
+  despliegue aún no llegue a esta instalación o quien publica la haya
+  pausado; una versión retirada se rechaza. Las actualizaciones
+  posteriores siguen las etapas (ver [Cómo va una actualización](../stack/agent/#cómo-va-una-actualización)).
+
+### Mientras el instalador espera el lago
+
+El núcleo ya responde en la dirección que escribe la gente mientras la
+segunda corrida espera, así que la máquina del lago se une entonces:
+
+1. En otra terminal del servidor, `sudo qd admin-link CORREO` (el correo
+   de `--admin-email`) imprime el enlace del administrador: el instalador
+   imprime el suyo solo cuando completa la instalación, después de la
+   espera.
+2. En un navegador, abre el enlace, elige la contraseña y ve a
+   **Configuración**, **Máquinas** para copiar el comando de unión del rol
+   del lago.
+3. Córrelo como root en la máquina del lago (ver [Unir una
+   máquina](#unir-una-máquina)) y aprueba la máquina en
+   **Configuración**, **Máquinas**.
+
+El instalador que espera sigue solo. El worker de Trino y una réplica del
+lago se pueden unir igual, ahora o después; el instalador solo espera la
+máquina del lago.
 
 ### Desde un origen que no es el de AWS
 
@@ -198,7 +309,7 @@ servicio compatible con S3, un servidor HTTPS o CDN, otro registro; consulta
 `--code`:
 
 ```sh
-sudo ./install.sh --installation ID --domain datos.example.org \
+sudo packaging/install.sh --installation ID --domain datos.example.org \
   --origin-url https://releases.example.org/quality-data --origin-auth mtls \
   --registry registry.example.org:5000/quality-data \
   --registry-auth basic --registry-username puller --registry-password-file registry-password \
@@ -245,7 +356,7 @@ cambio se aplica enseguida.
 
 ## Todas las opciones del instalador
 
-`sudo ./install.sh --help` imprime las notas del propio instalador. Cada
+`sudo packaging/install.sh --help` imprime las notas del propio instalador. Cada
 opción lleva un valor salvo `--install-docker` y `--admin-link`; una
 opción desconocida se rechaza antes de cambiar nada.
 
@@ -261,9 +372,9 @@ opción desconocida se rechaza antes de cambiar nada.
 | `--origin-url`, `--origin-auth`, `--origin-endpoint`, `--origin-ca-file`, `--access-key-file` | Cualquier otro origen: consulta [Desde un origen que no es el de AWS](#desde-un-origen-que-no-es-el-de-aws). Los tres ARN van solo con `--origin-auth roles-anywhere`. |
 | `--registry`, `--registry-auth`, `--registry-username`, `--registry-password-file` | El registro de ese origen; `--registry` es obligatorio salvo que el origen se lea con Roles Anywhere (entonces, el ECR de la cuenta). |
 | `--signing-helper ARCHIVO` | El `aws_signing_helper` de Roles Anywhere desde este archivo en vez de descargarlo; de cualquier forma debe coincidir con su SHA-256 fijado, y uno ya instalado se conserva. Solo para un origen leído con Roles Anywhere. |
-| `--index-key ARCHIVO` | La llave pública con la que se verifica el índice de versiones (la que viene con la instalación). |
+| `--index-key ARCHIVO` | La llave pública con la que se verifica el índice de versiones (el `index-key.pem` del tarball del instalador). |
 | `--certificate ARCHIVO` | El certificado de enrolamiento firmado por quien publica (`qsdk sign-enrolment`), en la segunda corrida. |
-| `--agent ARCHIVO` | El agente a instalar, o con el que reemplazar el instalado (el servicio se reinicia con él). Necesario la primera vez. |
+| `--agent ARCHIVO` | El agente a instalar, o con el que reemplazar el instalado (el servicio se reinicia con él). Necesario la primera vez. Con `--code` debe ser ejecutable (`chmod +x ARCHIVO`). |
 | `--version VERSIÓN` | La versión del índice que se instala; con `--restore-from`, debe ser la de la copia. |
 | `--helper-image REPO@sha256:DIGEST` | La imagen pequeña que corre el agente para vaciar un volumen antes de restaurar y para escribir los nombres de las demás máquinas en los contenedores que corren, cuando el registro de la instalación no la tiene en su lugar por defecto. Sin ella, se conserva la que ya está en `agent.toml`. |
 
@@ -284,7 +395,7 @@ opción desconocida se rechaza antes de cambiar nada.
 
 | Opción | Qué hace |
 | ------ | -------- |
-| `--admin-email CORREO` | Crea el primer administrador e imprime su enlace de un solo uso, una vez. |
+| `--admin-email CORREO` | Crea el primer administrador e imprime su enlace de un solo uso en la salida del instalador, una vez, cuando la instalación termina. Si no, o después: `sudo qd admin-link CORREO [--force]`. |
 | `--admin-link` | Con `--admin-email`, imprime un enlace nuevo aunque ya se haya impreso uno. Sin valor. |
 | `--timezone ZONA` | La zona horaria de la plataforma (un nombre IANA). |
 | `--restore-from KIT`, `--restore-name NOMBRE` | Hace de este servidor la instalación de un kit de recuperación, desde su copia más nueva en el lago o la copia NOMBRE (consulta [Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-master-nuevo)). `--restore-name` va solo con `--restore-from`. |
@@ -329,7 +440,16 @@ sh qd-join.sh --url 'https://datos.example.org' --internal-url 'https://qd-maste
 
 Instala `qd-node`, el agente de la máquina, como el servicio `qd-node`; la
 máquina queda esperando que una persona la apruebe en **Configuración**,
-**Máquinas**. Corrido otra vez, escribe los mismos archivos y conserva el
+**Máquinas**.
+
+En una instalación nueva, la máquina del lago se une mientras la segunda
+corrida del instalador la espera (hasta 10 minutos, ver [Mientras el
+instalador espera el lago](#mientras-el-instalador-espera-el-lago)):
+obtén el enlace del administrador con `sudo qd admin-link CORREO` en el
+servidor principal, toma el comando de **Configuración**, **Máquinas**,
+córrelo en la máquina del lago y apruébala allí. Una vez aprobada, el
+instalador sigue solo; si ya se había detenido, córrelo otra vez y
+continúa. Corrido otra vez, escribe los mismos archivos y conserva el
 certificado de la máquina. Como el instalador, no cambia nada de las
 actualizaciones del sistema operativo de la máquina
 (`QD_JOIN_SECURITY_UPDATES`, de comandos anteriores, se ignora con un

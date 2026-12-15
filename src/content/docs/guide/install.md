@@ -252,6 +252,7 @@ sudo bash install-government-data.sh --yes --verification-code 123456
 | `--platform-version V` | Install platform version `V` even if its rollout does not reach this installation yet or the publisher paused it (a withdrawn one is refused). Without it the installer takes the newest version that already reaches this installation, and stops with "the index has no version for this installation" when none does: the publisher tells you which version to give. |
 | `--installer-version V` | Another installer release than the script's own. |
 | `--enrol-url URL` | Another enrolment service than the installer's. |
+| `--token-file FILE` | A one-time enrolment token the publisher made (`qsdk new-installation`, or `qsdk token renew` for a new server) instead of registering: the entity, contact and 6-digit code are not asked. |
 | `--code-file FILE`, `--code CODE`, `--certificate FILE` | An installation code the publisher made instead of registering (below). |
 | `--yes` | Ask nothing. |
 | `-- OPTIONS…` | Everything after `--` goes to `install.sh` as is: `-- --address 10.0.0.5`, `-- --tls-mode acme --acme-email it@your-entity.org`, `-- --restore-from kit.toml`. See [Every option of the installer](#every-option-of-the-installer). |
@@ -444,6 +445,8 @@ option is refused before anything changes.
 | `--registry`, `--registry-auth`, `--registry-username`, `--registry-password-file` | The registry of such an origin; `--registry` is required unless the origin is read with Roles Anywhere (then the account's ECR). |
 | `--signing-helper FILE` | Roles Anywhere's `aws_signing_helper` from this file instead of downloading it; either way it must match its pinned SHA-256, and one already installed is kept. Only for an origin read with Roles Anywhere. |
 | `--index-key FILE` | The public key the version index is checked with (the installer tarball's `index-key.pem`). |
+| `--token-file FILE`, `--token TOKEN` | The one-time enrolment token (`install-government-data.sh` hands it in a 0600 file): the agent checks its check character, trades it at the enrolment service for the installation's code and then for its certificate, with the key made on the server. No exit 10. Not with `--code`. The code is kept in `/etc/government-data/enrolment/code`, so a run again needs neither. |
+| `--enrol-url URL` | The enrolment service, by default the one the installer release names (`GD_ENROL_URL` overrides it). |
 | `--certificate FILE` | The enrolment certificate signed by the publisher (`qsdk sign-enrolment`), on the second run. |
 | `--agent FILE` | The agent to install, or to replace the installed one with (the running service is restarted into it). Needed the first time. With `--code` it must be executable (`chmod +x FILE`). |
 | `--version VERSION` | The version of the index to install; with `--restore-from`, it must be the copy's. |

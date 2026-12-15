@@ -14,9 +14,11 @@ a server by an older install.
 
 ## What it does
 
-- **Installations**: makes a new installation's code, signs an
-  installation's enrolment request with the installations' CA, and
-  revokes an installation's certificate.
+- **Installations**: makes the enrolment CA in KMS, looks after the
+  installations the enrolment service registered (who they are, what
+  they download, from where, their quota), makes an installation by hand
+  when an entity cannot register itself, signs a request by hand for an
+  offline install, and revokes an installation.
 - **Versions**: publishes a platform version to a channel's signed index,
   after checking its images and scanning them; pushes images to a generic
   registry; withdraws a version or sets its last supported day.
@@ -50,69 +52,130 @@ certificate without `--out`, images pinned by digest.
 
 ### Installations
 
-#### `qsdk new-installation --domain DOMAIN [--channel stable|patch] [--outputs FILE]`
+An entity registers its installation itself from the installer (see
+[Install](../../install/)): the publisher's **enrolment service** sends a
+6-digit code to the contact e-mail, gives the installer a one-time token,
+and signs the server's certificate with the **enrolment CA**, whose key is
+a KMS key that never leaves KMS. These commands are the publisher's around
+it. They read the release side's Terraform outputs for what is not given
+(`--outputs FILE`, by default `~/.config/qsdk/aws.json`, saved with
+`terraform -chdir=infra/aws output -json`); AWS credentials come from the
+environment.
 
-Makes a new installation's **code**: a generated identifier (`qd-` and a
-ULID), the address people type (`--domain`), the channel (`stable` by
-default) and the release side, read from FILE: the saved output of
-`terraform -chdir=infra/aws output -json` (by default
-`~/.config/qsdk/aws.json`), from which it takes the bucket, the Roles
-Anywhere trust anchor and profile, the installation role and the index's
-public key. The code goes to standard output, alone; the server's
-installer takes it with `--code` (see [Install](../../install/)). It is
-not a secret. Calls no AWS.
+#### `qsdk ca init [--kms KEY] [--name NAME] [--days N] --out FILE`
+
+Once, between the two applies of the enrolment service's Terraform: the
+enrolment CA's certificate, self-signed by the KMS key (the outputs'
+`enrolment_ca_kms_key` by default) for N days (3650 by default), named
+`CN=NAME` (`government-data enrolment CA` by default: it must differ from
+the offline CA's). Terraform takes it as `enrolment_ca_pem`.
 
 ```console
-$ qsdk new-installation --domain datos.example.org > code.txt
-installation qd-01m93q39sv1nbhh1y9ae5gvc05
-On the server, as root: packaging/install.sh --code <the code> --agent government-data-agent \
-  --index-key index-key.pem --machine-name NAME [install.sh's other options]
+$ qsdk ca init --out enrolment-ca.pem
+certificate enrolment-ca.pem (CN=government-data enrolment CA, 3650 days, until 2036-12-13T10:02:11Z)
+Give it to Terraform as enrolment_ca_pem (file("enrolment-ca.pem")) and apply again.
 ```
 
-#### `qsdk sign-enrolment --ca-cert FILE --ca-key FILE [--days N] [--out FILE] REQUEST`
+#### `qsdk installations list [--entity TEXT] [--status pending|issued|revoked] [--json yes]`
 
-By the holder of the installations' CA, offline: signs an installation's
-certificate request (the one the installer printed when it stopped with
-exit status 10) for N days, 365 by default and never past the CA's own
-validity. A request without `OU=installation` and one `CN` is refused.
-The certificate goes to `--out` FILE (replacing it) or to standard
-output. Keep the serial it prints: `revoke` takes it.
+Every installation: its id, status, entity, domain and current
+certificate (serial and day). `--entity` keeps those whose entity holds
+TEXT.
+
+#### `qsdk installations show ID [--json yes]`
+
+One installation: who it is for (entity, contact, note), its token's uses
+(when, what, from which address), its certificates, the addresses it may
+download from, its monthly quota and any block, this and last month's
+downloads (bytes and objects read from the release bucket, image
+manifests and layers, what was pulled, from where) and its newest update
+reports.
+
+#### `qsdk installations ips ID add|remove CIDR`
+
+Where it may download from. The service learns its server's address from
+the enrolment's own requests (at most four); an entity whose servers leave
+through other addresses gives them to the publisher. The download gate is
+written at once.
+
+#### `qsdk installations quota ID [--bucket-gb N] [--layers N]`
+
+Its monthly download quota: 20 GiB from the release bucket and 3000 image
+layers by default. Over it, its downloads are refused until the month ends
+(UTC), and the alerts topic says so.
+
+#### `qsdk installations block ID --reason TEXT` · `qsdk installations unblock ID`
+
+Stop its downloads until unblocked; unblocking also lifts this month's
+quota block.
+
+#### `qsdk installations registration-block (--email A | --email-domain D | --ip IP) [--reason TEXT]` · `registration-unblock …` · `blocks`
+
+Who may not register from the installer, and the list of them.
+
+#### `qsdk installations gate`
+
+Write the download gate now (the installation role's inline policy
+`installations-gate`; the service rewrites it every hour and on every
+change). It holds the certificates the enrolment CA signed.
+
+#### `qsdk token renew ID [--token-days N] [--token-file OUT]`
+
+A new one-time token for the installation (the old one stops working),
+valid N days (7 by default, at most 30): a reinstall on a new server
+enrols its new key with it. The token goes to standard output, or to OUT
+(0600). The old certificate stays valid until revoked.
+
+#### `qsdk new-installation --domain DOMAIN --entity NAME [--contact EMAIL] [--note TEXT] [--channel stable|patch] [--token-days N] [--token-file OUT] [--offline yes]`
+
+The fallback when an entity cannot register itself: its record and a
+one-time token, with the command to run on its server
+(`install-government-data.sh --token-file token.txt`). With `--offline
+yes`, or without the enrolment service's outputs, only the installation
+**code** (standard output, not a secret), for an installer that registers
+nothing; its server then stops with exit status 10 and its request is
+signed with `sign-enrolment`.
 
 ```console
-$ qsdk sign-enrolment --ca-cert ~/qd-ca/ca.pem --ca-key ~/qd-ca/ca.key \
-    --out certificate.pem request.csr
-certificate  certificate.pem
-installation qd-01m93q39sv1nbhh1y9ae5gvc05
-serial       6DD667107363537F897324B9D1F2A719 (keep it: `revoke` takes it)
+$ qsdk new-installation --domain datos.example.org --entity "Entidad Ejemplo" \
+    --contact ti@example.org --token-file token.txt > /dev/null
+installation qd-01m93q39sv1nbhh1y9ae5gvc05 (Entidad Ejemplo), token valid until 2026-12-22 15:04 UTC
+token file   token.txt (0600: send it, then delete it)
+On the entity's server, as root, with the token in token.txt:
+  curl -fsSLO https://github.com/government-data/sdk/releases/latest/download/install-government-data.sh && sudo bash install-government-data.sh --token-file token.txt
 ```
 
-Hand the certificate back; the installer is run again with
-`--certificate certificate.pem`.
+#### `qsdk sign-enrolment (--kms KEY | --ca-cert FILE --ca-key FILE) [--days N] [--out FILE] REQUEST`
 
-#### `qsdk revoke --ca-cert FILE --ca-key FILE --trust-anchor-arn ARN (--serial HEX | --certificate FILE) [--crl FILE] [--name NAME]`
+Signs an installation's certificate request by hand (the one an offline
+installer printed when it stopped with exit status 10) for N days, 365 by
+default and never past the CA's own validity, with the enrolment CA's KMS
+key or an offline CA's key file. A request without `OU=installation` and
+one `CN` is refused. The certificate goes to `--out` FILE or to standard
+output; it is recorded on the installation when the records are
+reachable. Keep the serial it prints.
 
-By the CA's holder: adds an installation's certificate, by its serial or
-by the certificate itself (which must be this CA's), to the revocation
-list kept in `--crl` FILE (by default `~/qd-ca/installations.crl`, beside
-the CA's key and backed up with it; made when absent), signs the list
-with the CA and imports it into IAM Roles Anywhere as the trust anchor's
-CRL NAME (`installations` by default), or updates it. The region is the
-trust anchor ARN's. AWS credentials come from the environment
-(`AWS_ACCESS_KEY_ID`…).
+#### `qsdk revoke (--installation ID | --serial HEX | --certificate FILE) [--reason TEXT] [--kms KEY | --ca-cert FILE --ca-key FILE] [--crl FILE|s3://BUCKET/KEY] [--trust-anchor-arn ARN] [--name NAME]`
+
+Adds certificates (with `--installation`, every one of it) to the CA's
+revocation list (the outputs' `enrolment_crl_location`, else
+`~/qd-ca/installations.crl`), signs it with the CA and imports it into IAM
+Roles Anywhere as the trust anchor's CRL NAME (`installations` by
+default). With `--installation`, the record is marked revoked, its token
+voided and the download gate written first, so its downloads stop at
+once.
 
 ```console
-$ qsdk revoke --ca-cert ~/qd-ca/ca.pem --ca-key ~/qd-ca/ca.key \
-    --trust-anchor-arn arn:aws:rolesanywhere:us-east-1:123456789012:trust-anchor/… \
-    --serial 6DD667107363537F897324B9D1F2A719
-serial    6DD667107363537F897324B9D1F2A719 (added)
-crl       /home/publisher/qd-ca/installations.crl (number 3, 2 revoked)
+$ qsdk revoke --installation qd-01m93q39sv1nbhh1y9ae5gvc05 --reason "server retired"
+installation qd-01m93q39sv1nbhh1y9ae5gvc05 revoked; the download gate lets 12 in
+serial    6DD667107363537F897324B9D1F2A719
+crl       s3://government-data-releases-…/crl/enrolment-ca.crl (number 3, 2 revoked)
 imported  CRL installations (…), enabled
-The installation gets no new credentials from now on; those it holds last up to an hour.
+The installation gets no new credentials from now on; those it holds last up to an hour (the gate refuses its downloads at once).
 ```
 
-A serial already listed is said so (`already listed`) and the list is
-uploaded again. A new master put back from a lost one's recovery kit
-prints the lost master's serial for this command (see [Backups and
+A new master put back from a lost one's recovery kit prints the lost
+master's serial for this command (see [Backups and
 recovery](../../backups/#put-the-installation-back-on-a-new-master)).
 
 ### Versions
@@ -451,7 +514,7 @@ themselves](../agent/#the-agent-and-qd-node-update-themselves)).
 
 | Variable | Read by | What it does |
 | -------- | ------- | ------------ |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, … | `publish`, `withdraw`, `support`, `origin`, `revoke` | AWS's credentials: KMS, the bucket, ECR, Roles Anywhere. |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, … | `publish`, `withdraw`, `support`, `origin`, `ca`, `installations`, `token`, `new-installation`, `sign-enrolment`, `revoke` | AWS's credentials: KMS, the bucket, ECR, Roles Anywhere, the enrolment records, IAM (the download gate). |
 | `QSDK_STORE_ACCESS_KEY_ID`, `QSDK_STORE_SECRET_ACCESS_KEY` | the index's commands with `--endpoint` | An S3-compatible store's own key, apart from AWS's. |
 | `QSDK_REGISTRY_USER`, `QSDK_REGISTRY_PASSWORD` | `publish --registry`, `push-images` | A generic registry's login; none, anonymous. |
 | `QSDK_TRIVY_IMAGE` | `publish`, `scan` | Another Trivy image, named by digest (`REPO@sha256:…`); a tag is refused. |

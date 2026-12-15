@@ -140,11 +140,55 @@ installation's passwords, starts the platform and makes it start with the
 server. Running it again does only what is missing and keeps the data and
 the passwords.
 
-The command, run as root in the folder holding the installer, the agent
-and the index key that come with the installation:
+### What the publisher gives you
+
+- **The installation code** (`--code`), made when the publisher creates
+  the installation (`qsdk new-installation`). It is not a secret.
+- **The enrolment certificate**, after the first run: you send the
+  publisher the certificate request the installer prints and get back
+  `certificate.pem`.
+- **The publisher's signing key** (OpenPGP), to check the installer's
+  download. For Quality Data 1.4.0 its fingerprint is
+  `64DC 0E55 C7E4 C1EE A9F5 8890 6F6E 15E7 5744 2F7F`: compare it with
+  the one the publisher tells you through another channel.
+
+### Download and check the installer
+
+The installer is published as a signed release:
+[Quality Data 1.4.0 installer](https://github.com/government-data/sdk/releases/tag/v1.4.0).
+It carries `quality-data-installer-1.4.0.tar.gz` (the installer, its
+systemd units, the agent for x86_64 and the index key), the same files
+on their own, `SHA256SUMS` and its signature `SHA256SUMS.asc`. On the
+server:
 
 ```sh
-sudo ./install.sh --code CODE \
+base=https://github.com/government-data/sdk/releases/download/v1.4.0
+curl -fLO "$base/quality-data-installer-1.4.0.tar.gz"
+curl -fLO "$base/SHA256SUMS"
+curl -fLO "$base/SHA256SUMS.asc"
+gpg --import publisher-key.asc   # the publisher's key, once
+gpg --verify SHA256SUMS.asc SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+tar xzf quality-data-installer-1.4.0.tar.gz
+cd quality-data-installer-1.4.0
+```
+
+- `gpg --verify` must say **Good signature** with the fingerprint above;
+  `sha256sum` must print `quality-data-installer-1.4.0.tar.gz: OK`. If
+  either fails, do not run anything from the download.
+- Use the tarball: `install.sh` reads `docker-apt.sh` and the systemd
+  units beside it, so the `install.sh` attached on its own does not
+  install by itself.
+- The tarball's `index-key.pem` is the key the version index is checked
+  with; the installer refuses it if it is not the one the installation
+  code names.
+
+### The command
+
+Run as root in the folder the tarball made:
+
+```sh
+sudo packaging/install.sh --code CODE \
   --index-key index-key.pem \
   --machine-name qd-master.example.org \
   --agent ./quality-data-agent \
@@ -153,10 +197,11 @@ sudo ./install.sh --code CODE \
   --install-docker
 ```
 
-- `--code` is the installation's code: it is generated automatically
-  when the installation is created and stays tied to it, so there is
-  nothing to ask for. It carries the installation's identifier and the address people type (`--domain`). It
-  is not a secret.
+- `--code` is the installation's code, from the publisher: it stays tied
+  to the installation and carries its identifier, the release origin and
+  the address people type (`--domain`). It is not a secret.
+- `--index-key` and `--agent` are the tarball's own files; `--agent` is
+  needed with `--code` (the agent reads the code).
 - `--admin-email` creates the first administrator with that address and
   prints, in that terminal only, its one-time link to choose the password.
   It prints it once: running the command again prints no new link (the one
@@ -175,9 +220,9 @@ sudo ./install.sh --code CODE \
   supported versions (see [Security updates](../security-updates/)).
   `--security-updates`, from older commands, is ignored.
 - The first run stops with exit code 10 and prints the server's
-  certificate request. You sign it on your
-  machine (`qsdk sign-enrolment`) and run the same command again
-  with `--certificate certificate.pem` added.
+  certificate request. Send it to the publisher, who signs it
+  (`qsdk sign-enrolment`) and sends back `certificate.pem`; run the same
+  command again with `--certificate certificate.pem` added.
 
 ### From an origin that is not AWS's
 
@@ -186,7 +231,7 @@ S3-compatible service, an HTTPS server or CDN, another registry; see
 [Release origin](../release-origin/)), name it instead of `--code`:
 
 ```sh
-sudo ./install.sh --installation ID --domain data.example.org \
+sudo packaging/install.sh --installation ID --domain data.example.org \
   --origin-url https://releases.example.org/quality-data --origin-auth mtls \
   --registry registry.example.org:5000/quality-data \
   --registry-auth basic --registry-username puller --registry-password-file registry-password \
@@ -230,7 +275,7 @@ at once.
 
 ## Every option of the installer
 
-`sudo ./install.sh --help` prints the installer's own notes. Every option
+`sudo packaging/install.sh --help` prints the installer's own notes. Every option
 takes a value except `--install-docker` and `--admin-link`; an unknown
 option is refused before anything changes.
 
@@ -246,7 +291,7 @@ option is refused before anything changes.
 | `--origin-url`, `--origin-auth`, `--origin-endpoint`, `--origin-ca-file`, `--access-key-file` | Any other origin: see [From an origin that is not AWS's](#from-an-origin-that-is-not-awss). The three ARNs go with `--origin-auth roles-anywhere` only. |
 | `--registry`, `--registry-auth`, `--registry-username`, `--registry-password-file` | The registry of such an origin; `--registry` is required unless the origin is read with Roles Anywhere (then the account's ECR). |
 | `--signing-helper FILE` | Roles Anywhere's `aws_signing_helper` from this file instead of downloading it; either way it must match its pinned SHA-256, and one already installed is kept. Only for an origin read with Roles Anywhere. |
-| `--index-key FILE` | The public key the version index is checked with (the one that comes with the installation). |
+| `--index-key FILE` | The public key the version index is checked with (the installer tarball's `index-key.pem`). |
 | `--certificate FILE` | The enrolment certificate signed by the publisher (`qsdk sign-enrolment`), on the second run. |
 | `--agent FILE` | The agent to install, or to replace the installed one with (the running service is restarted into it). Needed the first time. |
 | `--version VERSION` | The version of the index to install; with `--restore-from`, it must be the copy's. |

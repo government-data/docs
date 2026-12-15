@@ -152,11 +152,56 @@ de la instalación, arranca la plataforma y la deja arrancando con el
 servidor. Correrlo otra vez hace solo lo que falta y conserva los datos y
 las contraseñas.
 
-El comando, como root, en la carpeta con el instalador, el agente y la
-clave del índice que vienen con la instalación:
+### Lo que te entrega quien publica
+
+- **El código de la instalación** (`--code`), que quien publica genera
+  al crear la instalación (`qsdk new-installation`). No es un secreto.
+- **El certificado de inscripción**, después de la primera ejecución: le
+  envías a quien publica la solicitud de certificado que imprime el
+  instalador y recibes `certificate.pem`.
+- **La clave de firma de quien publica** (OpenPGP), para comprobar la
+  descarga del instalador. Para Quality Data 1.4.0 su huella es
+  `64DC 0E55 C7E4 C1EE A9F5 8890 6F6E 15E7 5744 2F7F`: compárala con la
+  que quien publica te da por otro canal.
+
+### Descargar y comprobar el instalador
+
+El instalador se publica como una versión firmada:
+[instalador de Quality Data 1.4.0](https://github.com/government-data/sdk/releases/tag/v1.4.0).
+Trae `quality-data-installer-1.4.0.tar.gz` (el instalador, sus unidades
+de systemd, el agente para x86_64 y la clave del índice), los mismos
+archivos sueltos, `SHA256SUMS` y su firma `SHA256SUMS.asc`. En el
+servidor:
 
 ```sh
-sudo ./install.sh --code CODIGO \
+base=https://github.com/government-data/sdk/releases/download/v1.4.0
+curl -fLO "$base/quality-data-installer-1.4.0.tar.gz"
+curl -fLO "$base/SHA256SUMS"
+curl -fLO "$base/SHA256SUMS.asc"
+gpg --import publisher-key.asc   # la clave de quien publica, una vez
+gpg --verify SHA256SUMS.asc SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+tar xzf quality-data-installer-1.4.0.tar.gz
+cd quality-data-installer-1.4.0
+```
+
+- `gpg --verify` debe decir **Good signature** (firma correcta) con la
+  huella de arriba; `sha256sum` debe imprimir
+  `quality-data-installer-1.4.0.tar.gz: OK`. Si alguno falla, no corras
+  nada de la descarga.
+- Usa el tarball: `install.sh` lee `docker-apt.sh` y las unidades de
+  systemd que tiene al lado, así que el `install.sh` suelto de la versión
+  no instala por sí solo.
+- El `index-key.pem` del tarball es la clave con la que se comprueba el
+  índice de versiones; el instalador la rechaza si no es la que nombra el
+  código de la instalación.
+
+### El comando
+
+Como root, en la carpeta que creó el tarball:
+
+```sh
+sudo packaging/install.sh --code CODIGO \
   --index-key index-key.pem \
   --machine-name qd-master.example.org \
   --agent ./quality-data-agent \
@@ -165,10 +210,12 @@ sudo ./install.sh --code CODIGO \
   --install-docker
 ```
 
-- `--code` es el código de la instalación: se genera automáticamente al
-  crearla y queda asociado a ella, no hay que pedirlo. Lleva el
-  identificador de la instalación y la dirección que escribe la gente
-  (`--domain`). No es un secreto.
+- `--code` es el código de la instalación, de quien publica: queda
+  asociado a la instalación y lleva su identificador, el origen de las
+  versiones y la dirección que escribe la gente (`--domain`). No es un
+  secreto.
+- `--index-key` y `--agent` son los archivos del propio tarball; `--agent`
+  hace falta con `--code` (el agente lee el código).
 - `--admin-email` crea el primer administrador con ese correo e imprime,
   solo en esa terminal, su enlace de un solo uso para elegir la
   contraseña. Lo imprime una sola vez: si vuelves a correr el comando no
@@ -187,8 +234,9 @@ sudo ./install.sh --code CODIGO \
   seguridad](../security-updates/)). `--security-updates`, de comandos
   anteriores, se ignora.
 - La primera vez se detiene con código de salida 10 e imprime la
-  solicitud de certificado del servidor. La firmas en tu
-  máquina (`qsdk sign-enrolment`) y corres el mismo comando otra vez agregando `--certificate certificate.pem`.
+  solicitud de certificado del servidor. Envíala a quien publica, que la
+  firma (`qsdk sign-enrolment`) y te devuelve `certificate.pem`; corre el
+  mismo comando otra vez agregando `--certificate certificate.pem`.
 
 ### Desde un origen que no es el de AWS
 
@@ -198,7 +246,7 @@ servicio compatible con S3, un servidor HTTPS o CDN, otro registro; consulta
 `--code`:
 
 ```sh
-sudo ./install.sh --installation ID --domain datos.example.org \
+sudo packaging/install.sh --installation ID --domain datos.example.org \
   --origin-url https://releases.example.org/quality-data --origin-auth mtls \
   --registry registry.example.org:5000/quality-data \
   --registry-auth basic --registry-username puller --registry-password-file registry-password \
@@ -245,7 +293,7 @@ cambio se aplica enseguida.
 
 ## Todas las opciones del instalador
 
-`sudo ./install.sh --help` imprime las notas del propio instalador. Cada
+`sudo packaging/install.sh --help` imprime las notas del propio instalador. Cada
 opción lleva un valor salvo `--install-docker` y `--admin-link`; una
 opción desconocida se rechaza antes de cambiar nada.
 
@@ -261,7 +309,7 @@ opción desconocida se rechaza antes de cambiar nada.
 | `--origin-url`, `--origin-auth`, `--origin-endpoint`, `--origin-ca-file`, `--access-key-file` | Cualquier otro origen: consulta [Desde un origen que no es el de AWS](#desde-un-origen-que-no-es-el-de-aws). Los tres ARN van solo con `--origin-auth roles-anywhere`. |
 | `--registry`, `--registry-auth`, `--registry-username`, `--registry-password-file` | El registro de ese origen; `--registry` es obligatorio salvo que el origen se lea con Roles Anywhere (entonces, el ECR de la cuenta). |
 | `--signing-helper ARCHIVO` | El `aws_signing_helper` de Roles Anywhere desde este archivo en vez de descargarlo; de cualquier forma debe coincidir con su SHA-256 fijado, y uno ya instalado se conserva. Solo para un origen leído con Roles Anywhere. |
-| `--index-key ARCHIVO` | La llave pública con la que se verifica el índice de versiones (la que viene con la instalación). |
+| `--index-key ARCHIVO` | La llave pública con la que se verifica el índice de versiones (el `index-key.pem` del tarball del instalador). |
 | `--certificate ARCHIVO` | El certificado de enrolamiento firmado por quien publica (`qsdk sign-enrolment`), en la segunda corrida. |
 | `--agent ARCHIVO` | El agente a instalar, o con el que reemplazar el instalado (el servicio se reinicia con él). Necesario la primera vez. |
 | `--version VERSIÓN` | La versión del índice que se instala; con `--restore-from`, debe ser la de la copia. |

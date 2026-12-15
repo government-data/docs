@@ -273,7 +273,8 @@ When the master is lost and the lake machine is not:
    `--version`: the copy's own is installed):
 
    ```console
-   $ sudo ./install.sh --code qdc1-… --machine-name qd-master \
+   $ sudo packaging/install.sh --code qdc1-… --machine-name qd-master \
+       --index-key index-key.pem --agent ./quality-data-agent \
        --restore-from /root/qd-kit.toml
    ```
 

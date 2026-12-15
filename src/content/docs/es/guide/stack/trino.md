@@ -98,10 +98,10 @@ Una instalación nueva tiene los dos. Para agregarlos de nuevo, primero
 `engine-trino`:
 
 ```console
-$ sudo systemctl stop quality-data-agent
+$ sudo systemctl stop government-data-agent
 $ sudo qd module add engine-trino
 $ sudo qd module add query-trino
-$ sudo systemctl start quality-data-agent
+$ sudo systemctl start government-data-agent
 ```
 
 - **`engine-trino`**, el coordinador, en el master, con los ejecutores de

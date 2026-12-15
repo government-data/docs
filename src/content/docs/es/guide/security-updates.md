@@ -113,7 +113,7 @@ comandos en cada máquina (`docker version`, `ls
 
 ## Cuando TI actualiza Docker o reinicia un servidor
 
-- **Reinicio**: el agente (`quality-data-agent.service`, servidor
+- **Reinicio**: el agente (`government-data-agent.service`, servidor
   principal) y el agente de nodo (`qd-node.service`, máquinas unidas) son
   servicios de systemd habilitados al arranque, que inician después de
   Docker. Los contenedores de la plataforma tienen `restart:

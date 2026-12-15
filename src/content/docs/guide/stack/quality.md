@@ -60,9 +60,9 @@ All three are backed up, and the backup checked, before every update.
 A new installation has it already. To add it again:
 
 ```console
-$ sudo systemctl stop quality-data-agent
+$ sudo systemctl stop government-data-agent
 $ sudo qd module add quality
-$ sudo systemctl start quality-data-agent
+$ sudo systemctl start government-data-agent
 ```
 
 - **Requires:** the core, `sql-query` (from `engine-trino`, Trino) and

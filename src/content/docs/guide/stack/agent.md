@@ -26,13 +26,13 @@ platform and its modules, and nothing else may change them:
 ## Its commands
 
 On the core's server, as root, `qd` (the short name of
-`quality-data-agent`) is the agent's command line. `qd --help` lists every
+`government-data-agent`) is the agent's command line. `qd --help` lists every
 command. The examples show what each one prints; names, addresses and
 identifiers are made up, and `…` stands for what is cut out.
 
 ```console
 $ sudo qd --version
-quality-data-agent 0.25.2
+government-data-agent 0.25.2
 ```
 
 Run by any other user, a command stops before doing anything and says so,
@@ -141,7 +141,7 @@ PASS  core: answers 1.4.0, the installed version
 PASS  modules: every module healthy
 PASS  docker: Docker Engine 29.10.0, Compose 5.8.0
 PASS  reboot: none pending
-WARN  security updates: 3 OS security update(s) waiting, for IT to apply (managed by your IT's process, not by Quality Data)
+WARN  security updates: 3 OS security update(s) waiting, for IT to apply (managed by your IT's process, not by Government Data)
 PASS  support: 1.4.0 is supported until 2027-06-30
 ```
 
@@ -155,7 +155,7 @@ why.
 
 ```console
 $ sudo qd check
-settings        /etc/quality-data/agent.toml
+settings        /etc/government-data/agent.toml
 index           index/stable.json, sequence 12, 3 versions, signature verified with the pinned key
 offer           none newer than 1.4.0
 registry        123456789012.dkr.ecr.us-east-1.amazonaws.com (temporary credential received)
@@ -165,7 +165,7 @@ check           PASS
 
 #### `qd config`
 
-Reads and checks the agent's own settings (`/etc/quality-data/agent.toml`).
+Reads and checks the agent's own settings (`/etc/government-data/agent.toml`).
 
 ```console
 $ sudo qd config
@@ -173,7 +173,7 @@ installation: qd-01m93q39sv1nbhh1y9ae5gvc05
 channel:      Stable
 region:       us-east-1
 bucket:       example-releases
-state file:   /var/lib/quality-data/updater/state.json
+state file:   /var/lib/government-data/updater/state.json
 ```
 
 #### `qd origin show|check|set|revert`
@@ -231,7 +231,7 @@ stops every module, the update is `critical` and nothing more happens by
 itself. `qd status` then says why and names this command.
 
 Once the cause is fixed (`qd status`'s `why:` and
-`journalctl -u quality-data-agent` tell it), stop the service, run
+`journalctl -u government-data-agent` tell it), stop the service, run
 `qd restore`, and start the service again. It puts the previous version's
 modules back and restores the backup recorded with the update: each
 database is dropped and made again from its dump, so nothing the newer
@@ -243,7 +243,7 @@ that copy after the databases are restored and before any other module
 starts, with the core alone running (see [A copy kept apart instead of the
 dump](../../lake/backups-and-the-lake/#a-copy-kept-apart-instead-of-the-dump)).
 `BACKUP` restores another backup instead, by its name under
-`/var/lib/quality-data/backups/`. It refuses unless the update is
+`/var/lib/government-data/backups/`. It refuses unless the update is
 critical, and while the service runs. Exit status 1 unless it ended
 restored; it can be run again.
 
@@ -253,15 +253,15 @@ version:  1.4.0
 phase:    critical (to 1.5.0)
 last:     Critical 1.5.0 (from 1.4.0) at 2026-12-09T03:30:12+00:00
 why:      the new version did not answer: …; restoring the backup did not work either (…)
-backup:   /var/lib/quality-data/backups/20261209T032257456Z
-action:   every module is stopped and a person is needed. Once the cause (see `last` and the agent's journal) is fixed: systemctl stop quality-data-agent && qd restore && systemctl start quality-data-agent
-          (qd restore BACKUP restores another backup of /var/lib/quality-data/backups)
+backup:   /var/lib/government-data/backups/20261209T032257456Z
+action:   every module is stopped and a person is needed. Once the cause (see `last` and the agent's journal) is fixed: systemctl stop government-data-agent && qd restore && systemctl start government-data-agent
+          (qd restore BACKUP restores another backup of /var/lib/government-data/backups)
 …
-$ sudo systemctl stop quality-data-agent
+$ sudo systemctl stop government-data-agent
 $ sudo qd restore
-restored: a person retried the restore after it went critical. The backup taken before updating (/var/lib/quality-data/backups/20261209T032257456Z) was restored and 1.4.0 is back.
-start the service again: systemctl start quality-data-agent
-$ sudo systemctl start quality-data-agent
+restored: a person retried the restore after it went critical. The backup taken before updating (/var/lib/government-data/backups/20261209T032257456Z) was restored and 1.4.0 is back.
+start the service again: systemctl start government-data-agent
+$ sudo systemctl start government-data-agent
 ```
 
 #### `qd postgres [drop-old]`
@@ -392,14 +392,14 @@ module gets: secret files, database, sign-in clients; names only, never a
 value.
 
 ```console
-$ sudo systemctl stop quality-data-agent
+$ sudo systemctl stop government-data-agent
 $ sudo qd module add bi-superset
 gets secret files: secret-key, valkey-password
 gets PostgreSQL role bi_superset with databases: bi_superset
 gets an OIDC client people sign in through
 gets an OIDC machine client with the audiences: trino
 add bi-superset: done
-$ sudo systemctl start quality-data-agent
+$ sudo systemctl start government-data-agent
 ```
 
 #### `qd module remove NAME`
@@ -428,7 +428,7 @@ rotate bi-superset: done
 #### `qd module purge NAME [--confirm NAME]`
 
 Deletes a module **and its data**: removed first if installed, then backed
-up under `/var/lib/quality-data/backups/purge/` (kept until a person
+up under `/var/lib/government-data/backups/purge/` (kept until a person
 deletes it), then its clients, permissions, databases, volumes and folder.
 Asks for the module's name unless `--confirm` gives it. A purge cut
 halfway resumes.
@@ -512,10 +512,10 @@ certificate request, printed to be signed. Run again, it keeps the key.
 
 ```console
 $ sudo qd enrol --installation qd-01m93q39sv1nbhh1y9ae5gvc05
-key       /etc/quality-data/enrolment/private-key.pem (new, 0600; it never leaves this server)
-request   /etc/quality-data/enrolment/request.csr
+key       /etc/government-data/enrolment/private-key.pem (new, 0600; it never leaves this server)
+request   /etc/government-data/enrolment/request.csr
 Send the request below to the operator for `qsdk sign-enrolment`;
-put the certificate they return at /etc/quality-data/enrolment/certificate.pem.
+put the certificate they return at /etc/government-data/enrolment/certificate.pem.
 -----BEGIN CERTIFICATE REQUEST-----
 …
 -----END CERTIFICATE REQUEST-----
@@ -553,7 +553,7 @@ installed 1.4.0
 
 The agent as a service: rounds of the update engine until stopped, every
 60 seconds unless `--every` says otherwise (`--once`: one round). Its
-messages go to the service's log: `journalctl -u quality-data-agent`.
+messages go to the service's log: `journalctl -u government-data-agent`.
 
 ## How it wires the modules
 
@@ -648,9 +648,9 @@ packages. When the update is due to start, before it drains or backs up
 anything, the agent:
 
 1. runs the new binary's `version`, which must answer within 30 seconds;
-2. keeps itself as `quality-data-agent.prev`, writes down that the new
+2. keeps itself as `government-data-agent.prev`, writes down that the new
    one is on trial, and puts the new one in its place
-   (`/var/lib/quality-data/agent/quality-data-agent`);
+   (`/var/lib/government-data/agent/government-data-agent`);
 3. stops, and systemd starts the new one at once.
 
 The new agent resumes the update where the state left it: it reads the
@@ -660,9 +660,9 @@ state (`Type=notify`); then the trial is over. The service's log says
 both sides:
 
 ```console
-$ journalctl -u quality-data-agent
-… the release's agent answers agent=0.25.2 said=quality-data-agent 0.25.2
-… the agent starts version=0.25.2 sha256=3f1c0a9e2b7d exe=/var/lib/quality-data/agent/quality-data-agent
+$ journalctl -u government-data-agent
+… the release's agent answers agent=0.25.2 said=government-data-agent 0.25.2
+… the agent starts version=0.25.2 sha256=3f1c0a9e2b7d exe=/var/lib/government-data/agent/government-data-agent
 … this binary is on trial: it is kept once its start went well
 … the agent replaced itself: the new binary runs from=0.25.1 to=0.25.2
 ```
@@ -701,7 +701,7 @@ qd-node 0.1.0
 #### If the new one does not start
 
 The agent's unit runs a small guard
-(`/usr/local/lib/quality-data/quality-data-agent-guard`) before each start
+(`/usr/local/lib/government-data/government-data-agent-guard`) before each start
 and after each stop. It counts the new binary's starts; a new agent that
 did not say it was ready after **two starts** (it crashed, or did not
 finish starting within 5 minutes) is replaced by the previous one at the
@@ -850,8 +850,8 @@ it adds its fall back to its unit by itself.
 
 An agent older than the one that replaces itself is replaced the same
 way once: run the installer of the version installed (`install.sh
---agent`), which puts the agent in `/var/lib/quality-data/agent/`, the
-guard in `/usr/local/lib/quality-data/` and the new unit.
+--agent`), which puts the agent in `/var/lib/government-data/agent/`, the
+guard in `/usr/local/lib/government-data/` and the new unit.
 
 ## How it talks to the rest
 
@@ -870,12 +870,12 @@ publisher's tool (qsdk)](../qsdk/).
 
 ## Where its data lives
 
-In its own directory on the server (`/var/lib/quality-data`): the
+In its own directory on the server (`/var/lib/government-data`): the
 installation's key and certificate, the state of the update in progress,
 the packages, the agents downloaded from versions
 (`updater/agents/`) and the backups taken before each update. The agent's
-own binary and its records live in `agent/`: `quality-data-agent` (the
-command `qd` and `/usr/local/bin/quality-data-agent` point to it),
-`quality-data-agent.prev` (the one before the last replacement),
+own binary and its records live in `agent/`: `government-data-agent` (the
+command `qd` and `/usr/local/bin/government-data-agent` point to it),
+`government-data-agent.prev` (the one before the last replacement),
 `pending` (a trial in progress), `replaced` (the last replacement) and
 `rolled-back` (the last agent that did not take over, and why).

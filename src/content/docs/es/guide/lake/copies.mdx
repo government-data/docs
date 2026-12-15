@@ -69,7 +69,7 @@ el quórum convierte cada escritura en un error de E/S de inmediato
 La parte del master la corre su agente de actualización: antes de cada
 ronda el agente pregunta al núcleo cuál es la parte del master, descarga la
 herramienta y el kit DRBD que sirve el núcleo (revisando su SHA-256), y deja
-los argumentos en `/var/lib/quality-data/lake-drbd`; las unidades de root
+los argumentos en `/var/lib/government-data/lake-drbd`; las unidades de root
 `qd-lake-tiebreaker.path` y `.timer` (cada 10 minutos) corren la
 herramienta, que instala DRBD en el master y levanta el desempate. La
 dirección por la que las máquinas del lago llegan al master es

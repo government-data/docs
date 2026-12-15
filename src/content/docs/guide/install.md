@@ -151,15 +151,15 @@ the passwords.
 ### Download and check the installer
 
 The installer is published as a signed release:
-[Quality Data 1.4.1 installer](https://github.com/government-data/sdk/releases/tag/v1.4.1).
+[Government Data 1.4.1 installer](https://github.com/government-data/sdk/releases/tag/v1.4.1).
 The installer's number is its own: installer 1.4.1 installs platform
 version 1.4.0, the newest the version index offers (it differs from the
 1.4.0 installer only in printing the first administrator's link before
-the lake wait). It carries `quality-data-installer-1.4.1.tar.gz` (the
+the lake wait). It carries `government-data-installer-1.4.1.tar.gz` (the
 installer, its systemd units, the agent for x86_64 and the index key),
 `SHA256SUMS`, its signature `SHA256SUMS.asc` and the public key that
 signs it, `release-signing-key.asc`. The tarball is the only way to
-install. The loose `quality-data-agent-x86_64` and `index-key.pem`
+install. The loose `government-data-agent-x86_64` and `index-key.pem`
 beside it (and, in the 1.4.0 installer, a loose `install.sh`) are copies
 of the tarball's files for checking their sums only, not a way to
 install.
@@ -179,7 +179,7 @@ On the server:
 
 ```sh
 base=https://github.com/government-data/sdk/releases/download/v1.4.1
-curl -fLO "$base/quality-data-installer-1.4.1.tar.gz"
+curl -fLO "$base/government-data-installer-1.4.1.tar.gz"
 curl -fLO "$base/SHA256SUMS"
 curl -fLO "$base/SHA256SUMS.asc"
 curl -fLO "$base/release-signing-key.asc"
@@ -187,15 +187,15 @@ gpg --show-keys --with-fingerprint release-signing-key.asc   # compare the finge
 gpg --import release-signing-key.asc
 gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
-tar xzf quality-data-installer-1.4.1.tar.gz
-cd quality-data-installer-1.4.1
+tar xzf government-data-installer-1.4.1.tar.gz
+cd government-data-installer-1.4.1
 ```
 
 - `gpg --show-keys` must show the fingerprint above. `gpg --verify` must
   say **Good signature from "Government Data release signing"** with that
   fingerprint (a warning that the key is not certified with a trusted
   signature is expected);
-  `sha256sum` must print `quality-data-installer-1.4.1.tar.gz: OK`. If
+  `sha256sum` must print `government-data-installer-1.4.1.tar.gz: OK`. If
   either fails, do not run anything from the download.
 - Use the tarball: `install.sh` reads `docker-apt.sh` and the systemd
   units beside it, so a loose `install.sh` does not install by itself.
@@ -211,7 +211,7 @@ Run as root in the folder the tarball made:
 sudo packaging/install.sh --code CODE \
   --index-key index-key.pem \
   --machine-name qd-master.example.org \
-  --agent ./quality-data-agent \
+  --agent ./government-data-agent \
   --admin-email admin@example.org \
   --timezone America/Bogota \
   --install-docker
@@ -309,12 +309,12 @@ S3-compatible service, an HTTPS server or CDN, another registry; see
 
 ```sh
 sudo packaging/install.sh --installation ID --domain data.example.org \
-  --origin-url https://releases.example.org/quality-data --origin-auth mtls \
-  --registry registry.example.org:5000/quality-data \
+  --origin-url https://releases.example.org/government-data --origin-auth mtls \
+  --registry registry.example.org:5000/government-data \
   --registry-auth basic --registry-username puller --registry-password-file registry-password \
   [--origin-ca-file ca.pem] \
   --index-key index-key.pem --machine-name qd-master.example.org \
-  --agent ./quality-data-agent
+  --agent ./government-data-agent
 ```
 
 - `--origin-url` is `s3://BUCKET[/PREFIX]` (with `--origin-auth
@@ -328,7 +328,7 @@ sudo packaging/install.sh --installation ID --domain data.example.org \
 - `--origin-ca-file` names a private CA the store and the registry are
   checked with.
 - The secrets go from their files only to root-only files under
-  `/etc/quality-data/origin/`, never in `agent.toml`; the files given can
+  `/etc/government-data/origin/`, never in `agent.toml`; the files given can
   be deleted afterwards. The agent reads the `agent.toml` this makes
   before it is kept.
 

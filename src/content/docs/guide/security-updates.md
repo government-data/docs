@@ -110,7 +110,7 @@ same commands on each machine (`docker version`, `ls
 
 ## When IT updates Docker or reboots a server
 
-- **Reboot**: the agent (`quality-data-agent.service`, main server) and the
+- **Reboot**: the agent (`government-data-agent.service`, main server) and the
   node agent (`qd-node.service`, joined machines) are systemd services
   enabled at boot, started after Docker. The platform's containers have
   `restart: unless-stopped`, so Docker starts them again when it comes

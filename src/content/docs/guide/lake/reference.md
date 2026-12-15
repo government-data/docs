@@ -142,8 +142,8 @@ On the master:
 
 | Path | What |
 |---|---|
-| `/var/lib/quality-data/lake-drbd/` | What the agent leaves for the tiebreaker: the tool, the kit, the arguments, the last status |
-| `/etc/quality-data/offsite/lake.toml` | The backups' target in the lake (0600) |
+| `/var/lib/government-data/lake-drbd/` | What the agent leaves for the tiebreaker: the tool, the kit, the arguments, the last status |
+| `/etc/government-data/offsite/lake.toml` | The backups' target in the lake (0600) |
 
 ## Systemd units
 

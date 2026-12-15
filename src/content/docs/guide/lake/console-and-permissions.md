@@ -16,7 +16,7 @@ inside the core's frame. The core's Traefik reaches it through the gate of
 the lake machine, presenting the master's certificate
 ([Access to the lake](../access/)). People sign in to it with the core: the
 menu entry starts that sign-in, and RustFS's own login page offers
-**Login with Quality Data** (RustFS's own label).
+**Login with Government Data** (RustFS's own label).
 
 ## The permissions
 

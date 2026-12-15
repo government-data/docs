@@ -1,7 +1,7 @@
 # docs
 
 The Government Data user guide, as the `docs` module: the platform, its
-technology stack, and Quality Data, its data quality application. A static
+technology stack, and Government Data, its data quality application. A static
 site built with
 [Astro Starlight](https://starlight.astro.build/) and served by every
 installation at `/docs/`, behind the installation's sign-in. The same pages
@@ -102,7 +102,7 @@ organisation is a change of that variable.
 
 - Release (`.github/workflows/release.yml`): a `v*` tag that is `v` +
   `module.yaml`'s `version` builds the image and pushes it to ECR as
-  `quality-data/docs/web:<version>`, through the module's AWS role
+  `government-data/docs/web:<version>`, through the module's AWS role
   (repository variables `AWS_PUBLISH_ROLE` and `AWS_REGION`), and prints
   its digest. A version already in ECR is not built again; its digest is
   printed.
@@ -112,8 +112,8 @@ organisation is a change of that variable.
   secret: the deploy uses GitHub's OIDC token for Pages.
 
 ```sh
-docker build -t quality-data-docs .
-docker run --rm -p 8080:8080 quality-data-docs   # http://localhost:8080/docs/
+docker build -t government-data-docs .
+docker run --rm -p 8080:8080 government-data-docs   # http://localhost:8080/docs/
 ```
 
 ## License

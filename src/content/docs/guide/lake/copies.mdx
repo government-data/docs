@@ -67,7 +67,7 @@ io-error`): it never writes data the others will not have.
 The master's part runs from its update agent: before each round the agent
 asks the core what the master's part is, fetches the DRBD tool and kit the
 core serves (checking their SHA-256), and leaves the arguments in
-`/var/lib/quality-data/lake-drbd`; the root units
+`/var/lib/government-data/lake-drbd`; the root units
 `qd-lake-tiebreaker.path` and `.timer` (every 10 minutes) run the tool,
 which installs DRBD on the master and brings the tiebreaker up. The address
 the lake machines reach the master at is the core's `QD_CORE_ADDRESS`, else

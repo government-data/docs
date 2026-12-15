@@ -15,7 +15,7 @@ master if the old one is lost.
 
 The [agent](../stack/agent/) takes a backup before every update and one of
 its own every day when no update made one. A backup is a folder under
-`/var/lib/quality-data/backups/`, named by its time
+`/var/lib/government-data/backups/`, named by its time
 (`20261210T160631637Z`); the newest 10 are kept there. It holds:
 
 - every database of the installation's PostgreSQL (the core's, Quality's,
@@ -111,11 +111,11 @@ you to set:
   `qd-store-core-backups` (versioned; an overwritten or deleted copy's old
   version goes a day later), and a lake user that may use that bucket and
   no other;
-- the agent writes that target in `/etc/quality-data/offsite/lake.toml`
+- the agent writes that target in `/etc/government-data/offsite/lake.toml`
   (`0600`) and copies every whole backup within a minute of taking it, the
   one before each update included;
 - every copy is encrypted (AES-256-GCM) on the master with the backup key,
-  `/etc/quality-data/offsite/backup.key`, before it leaves: the lake holds
+  `/etc/government-data/offsite/backup.key`, before it leaves: the lake holds
   numbered parts with no file name and no clear byte;
 - the copies travel over the lake's gate with the agent's machine
   certificate. That bucket's requests are the only ones the gate does not
@@ -158,7 +158,7 @@ copy went.
 
 ```console
 $ sudo qd backup status
-target:   lake s3://qd-store-core-backups/quality-data at https://lake-1 (keep 14 copies, 30 days; a backup every 24 h)
+target:   lake s3://qd-store-core-backups/government-data at https://lake-1 (keep 14 copies, 30 days; a backup every 24 h)
 key:      5f73d37d3e8225e2
 kit:      never written (qd backup kit --out FILE; keep it off this server)
 backup:   20261210T154903078Z  lake 15:49:59
@@ -177,7 +177,7 @@ that copy needs that key imported again.
 ```console
 $ sudo qd backup verify 20261212T013553381Z
 20261212T013553381Z: 220 files, 522011551 bytes, every part opened and every SHA-256 matched (platform 1.4.12, installation qd-…)
-opened with the backup key b6a7d488f59fd6c7 kept beside this server's (/etc/quality-data/offsite/backup.key.b6a7d488f59fd6c7), not with this server's 2d11e6537c3244c0: a restore of this copy needs that key (qd backup key import --replace)
+opened with the backup key b6a7d488f59fd6c7 kept beside this server's (/etc/government-data/offsite/backup.key.b6a7d488f59fd6c7), not with this server's 2d11e6537c3244c0: a restore of this copy needs that key (qd backup key import --replace)
 ```
 
 ### With one lake machine
@@ -212,7 +212,7 @@ secret access key:
 ```
 
 Without `--endpoint` it is AWS S3 (`--region`). `--prefix` is the folder
-in the bucket (default `quality-data`); `--keep`, `--keep-days`,
+in the bucket (default `government-data`); `--keep`, `--keep-days`,
 `--every-hours` change the retention and how often. `qd backup remote
 check` probes it.
 
@@ -227,7 +227,7 @@ so an altered kit is refused):
 ```console
 $ sudo qd backup kit --out /root/qd-kit.toml
 recovery kit written to /root/qd-kit.toml (0600)
-it holds the backup key 5f73d37d3e8225e2, the lake's target s3://qd-store-core-backups/quality-data at https://lake-1 and the agent's certificate (until 2027-12-10): move it off this server now and keep it as a password
+it holds the backup key 5f73d37d3e8225e2, the lake's target s3://qd-store-core-backups/government-data at https://lake-1 and the agent's certificate (until 2027-12-10): move it off this server now and keep it as a password
 ```
 
 Copy that file off the server, keep it as you keep the installation's
@@ -246,7 +246,7 @@ address or bucket key makes the kept one outdated.
 |---|---|---|
 | `PASS lake backups: 14 whole copies …` | The newest copy is recent. | Nothing. |
 | `WARN off-host backups: none: … until a lake machine is approved` | No lake yet and no target of the entity: backups are on this server only. | Join a lake machine. |
-| `WARN lake backups: the newest copy … is 50 h old` | Copies stopped (the line ends with the last failure). | `qd backup status`, `journalctl -u quality-data-agent`. |
+| `WARN lake backups: the newest copy … is 50 h old` | Copies stopped (the line ends with the last failure). | `qd backup status`, `journalctl -u government-data-agent`. |
 | `WARN lake backups: … does not answer` | The lake's gate or bucket cannot be reached. | The lake machine, its address, the network. |
 | `WARN recovery kit: never written` | Nobody holds what a new master needs. | `qd backup kit --out FILE`, keep it. |
 | `WARN recovery kit: … no longer reaches the copies` / `… ends …` | The kit kept no longer reaches the copies, or its certificate ends soon. | Write a new one, destroy the old. |
@@ -274,7 +274,7 @@ When the master is lost and the lake machine is not:
 
    ```console
    $ sudo packaging/install.sh --code qdc1-… --machine-name qd-master \
-       --index-key index-key.pem --agent ./quality-data-agent \
+       --index-key index-key.pem --agent ./government-data-agent \
        --restore-from /root/qd-kit.toml
    ```
 

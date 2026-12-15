@@ -140,27 +140,160 @@ installation's passwords, starts the platform and makes it start with the
 server. Running it again does only what is missing and keeps the data and
 the passwords.
 
-### What the publisher gives you
+### The command
 
-- **The installation code** (`--code`), made when the publisher creates
-  the installation (`qsdk new-installation`). It is not a secret.
-- **The enrolment certificate**, after the first run: you send the
-  publisher the certificate request the installer prints and get back
-  `certificate.pem`.
+On the server, one line:
 
-### Download and check the installer
+```sh
+curl -fsSLO https://github.com/government-data/sdk/releases/latest/download/install-government-data.sh && sudo bash install-government-data.sh
+```
 
-The installer is published as a signed release:
-[Government Data 1.4.1 installer](https://github.com/government-data/sdk/releases/tag/v1.4.1).
-The installer's number is its own: installer 1.4.1 installs platform
-version 1.4.0, the newest the version index offers (it differs from the
-1.4.0 installer only in printing the first administrator's link before
-the lake wait). It carries `government-data-installer-1.4.1.tar.gz` (the
+The script downloads the installer release, checks it, then asks, one
+question at a time (a wrong answer is explained and asked again; the
+value in brackets is taken with Enter):
+
+1. **The entity's name**, the organisation installing it.
+2. **Contact e-mail**: the publisher's enrolment service sends a 6-digit
+   code there, and it is the installation's contact.
+3. **The platform's domain**, the address people will type
+   (`data.your-entity.org`).
+4. **The first administrator's e-mail** [the contact e-mail].
+5. **This server's machine name** [its `hostname -f`]: a name of its own,
+   not the domain.
+6. **The platform's time zone** [the server's], an IANA name such as
+   `America/Bogota`.
+7. **Docker**, only when the server has none: on Ubuntu 24.04 or 22.04 or
+   Debian 12 it offers to install it from Docker's own packages; on another
+   system it stops and asks you to install Docker Engine 29.4.1 and
+   Compose 5.1.3 or later first. A Docker already there is never changed.
+
+It then shows a summary and asks **Continue?**. After that:
+
+- It registers the installation and says where the code went
+  (`a 6-digit code was sent to t***@your-entity.org`). Type the **6-digit
+  code** from that e-mail; it is valid 10 minutes and 5 tries. A wrong
+  code says how many tries are left and asks again; `r` sends a new one.
+  If the service refuses, it says why: the publisher blocks that address
+  or this server's IP address (ask the publisher), too many registrations
+  today (try tomorrow), the mail could not be sent or the service is busy
+  (try again later), the service does not answer (check the server's
+  access to it).
+- It runs the installer, which gets the server's certificate from the
+  service by itself: nothing goes back and forth with the publisher.
+- **The administrator's link** is printed in that terminal only, once,
+  as soon as the core runs, with what to do next; at the end the run only
+  says it was printed above. Running the command again once installed
+  prints no new link (the one handed out stays valid). For an unattended
+  run or a lost link, run `sudo qd admin-link ADDRESS` on the server: it
+  prints a link while the password is not chosen yet; once it was chosen
+  and then lost, with no outgoing mail, add `--force`.
+- **The lake machine.** The installer then installs the core and **waits
+  up to 10 minutes for a lake machine to join and be approved**: the
+  modules that keep their data in the lake cannot start without one. It
+  says so ("waiting for a lake machine to be approved") and goes on by
+  itself once one is. Do the join while it waits, from a browser and the
+  lake machine: see [While the installer waits for the lake](#while-the-installer-waits-for-the-lake).
+  If no lake machine was approved in those 10 minutes it stops (exit
+  status 1) and says to join and approve the lake machine, then run the
+  same command again.
+
+**Running it again** (`sudo bash install-government-data.sh`) asks
+nothing: the answers are kept, root only, in
+`/opt/government-data-installer`, with the checked installer it reuses.
+It resumes where it stopped. The enrolment token the service gives is
+internal: it is never shown, is kept in a root-only file only until the
+server holds its certificate, and is never stored with the answers.
+
+The installer does not touch the server's operating system updates: they
+are the company's IT's, with its own process; `qd doctor` reports a
+pending reboot, waiting security updates and a Docker outside the
+supported versions (see [Security updates](../security-updates/)).
+
+#### When the terminal pastes `^[[200~`
+
+Some terminals wrap pasted text in markers (bracketed paste) that a shell
+without support for them takes as text: the command then starts with
+`^[[200~` and fails. Turn the markers off in that terminal, then paste
+again:
+
+```sh
+printf '\e[?2004l'
+```
+
+or let bash handle them: `export TERM=xterm-256color; bind 'set enable-bracketed-paste on'`.
+Typing the short command by hand works too. The script removes such
+markers from the answers it reads.
+
+#### Without questions, for automation
+
+With `--yes`, or with no terminal, the script asks nothing and takes
+everything from its options; a run that has no 6-digit code yet registers,
+stops with exit status 11 and says to run again with
+`--verification-code`:
+
+```sh
+sudo bash install-government-data.sh --yes --entity "Your Entity" --email it@your-entity.org --domain data.your-entity.org
+```
+
+```sh
+sudo bash install-government-data.sh --yes --verification-code 123456
+```
+
+| Option | What |
+| ------ | ---- |
+| `--entity NAME` | The entity's name (2 to 120 characters, no quotes). |
+| `--email ADDRESS` | The contact e-mail the 6-digit code goes to. |
+| `--domain NAME` | The platform's domain. |
+| `--verification-code N` | The 6-digit code that e-mail carried. |
+| `--admin-email ADDRESS` | The first administrator (default: `--email`). |
+| `--machine-name NAME` | This server's machine name (default: `hostname -f`). |
+| `--timezone ZONE` | The platform's time zone (default: the server's). |
+| `--install-docker yes\|no` | Install Docker when missing (default `yes`, on the systems above). |
+| `--platform-version V` | Install platform version `V` even if its rollout does not reach this installation yet or the publisher paused it (a withdrawn one is refused). Without it the installer takes the newest version that already reaches this installation, and stops with "the index has no version for this installation" when none does: the publisher tells you which version to give. |
+| `--installer-version V` | Another installer release than the script's own. |
+| `--enrol-url URL` | Another enrolment service than the installer's. |
+| `--code-file FILE`, `--code CODE`, `--certificate FILE` | An installation code the publisher made instead of registering (below). |
+| `--yes` | Ask nothing. |
+| `-- OPTIONS…` | Everything after `--` goes to `install.sh` as is: `-- --address 10.0.0.5`, `-- --tls-mode acme --acme-email it@your-entity.org`, `-- --restore-from kit.toml`. See [Every option of the installer](#every-option-of-the-installer). |
+
+Exit status: 0 installed; 1 a step failed or the lake wait ran out (run
+it again); 2 a refusal (it says why); 10 waiting for a signed certificate
+(code path); 11 waiting for the e-mailed code; 12 a restore waiting for
+its commands. `--restore-from KIT` (after `--`) installs a new master
+straight into the newest copy of a lost one: see
+[Backups and recovery](../backups/#put-the-installation-back-on-a-new-master).
+
+#### With an installation code from the publisher
+
+When the publisher made the installation (`qsdk new-installation`) and
+sent its **installation code** (a long line starting with `qdc1-`), or
+the installer release has no enrolment service yet, the script asks for
+that code instead of the entity, the contact and the domain: paste it, or
+give the path of a file holding it (`code.txt`). The code is not a
+secret. Then the first run stops with exit code 10 and prints the
+server's certificate request (also in
+`/etc/government-data/enrolment/request.csr`): send it to the publisher,
+who signs it (`qsdk sign-enrolment`) and sends back `certificate.pem`.
+Put that file at `/opt/government-data-installer/certificate.pem` (or
+give `--certificate FILE`) and run `sudo bash install-government-data.sh`
+again. Without a terminal: `--code-file code.txt --admin-email ADDRESS`.
+
+### Check the script, or install without it
+
+The script is itself in its release's signed `SHA256SUMS`
+(`install-government-data.sh`), so it can be
+checked as the tarball is below before running it.
+
+To do the script's work by hand: the installer is published as a signed
+release, for example
+[the 1.4.2 installer](https://github.com/government-data/sdk/releases/tag/v1.4.2).
+The installer's number is its own, not the platform version it installs.
+It carries `government-data-installer-1.4.2.tar.gz` (the
 installer, its systemd units, the agent for x86_64 and the index key),
 `SHA256SUMS`, its signature `SHA256SUMS.asc` and the public key that
 signs it, `release-signing-key.asc`. The tarball is the only way to
 install. The loose `government-data-agent-x86_64` and `index-key.pem`
-beside it (and, in the 1.4.0 installer, a loose `install.sh`) are copies
+beside it are copies
 of the tarball's files for checking their sums only, not a way to
 install.
 
@@ -178,24 +311,24 @@ you take, check that its fingerprint is this one before you import it.
 On the server:
 
 ```sh
-base=https://github.com/government-data/sdk/releases/download/v1.4.1
-curl -fLO "$base/government-data-installer-1.4.1.tar.gz"
+base=https://github.com/government-data/sdk/releases/download/v1.4.2
+curl -fLO "$base/government-data-installer-1.4.2.tar.gz"
 curl -fLO "$base/SHA256SUMS"
 curl -fLO "$base/SHA256SUMS.asc"
 curl -fLO "$base/release-signing-key.asc"
-gpg --show-keys --with-fingerprint release-signing-key.asc   # compare the fingerprint
+gpg --show-keys --with-fingerprint release-signing-key.asc
 gpg --import release-signing-key.asc
 gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
-tar xzf government-data-installer-1.4.1.tar.gz
-cd government-data-installer-1.4.1
+tar xzf government-data-installer-1.4.2.tar.gz
+cd government-data-installer-1.4.2
 ```
 
 - `gpg --show-keys` must show the fingerprint above. `gpg --verify` must
   say **Good signature from "Government Data release signing"** with that
   fingerprint (a warning that the key is not certified with a trusted
   signature is expected);
-  `sha256sum` must print `government-data-installer-1.4.1.tar.gz: OK`. If
+  `sha256sum` must print `government-data-installer-1.4.2.tar.gz: OK`. If
   either fails, do not run anything from the download.
 - Use the tarball: `install.sh` reads `docker-apt.sh` and the systemd
   units beside it, so a loose `install.sh` does not install by itself.
@@ -203,74 +336,22 @@ cd government-data-installer-1.4.1
   with; the installer refuses it if it is not the one the installation
   code names.
 
-### The command
-
-Run as root in the folder the tarball made:
+Then, as root in the folder the tarball made, in one line:
 
 ```sh
-sudo packaging/install.sh --code CODE \
-  --index-key index-key.pem \
-  --machine-name qd-master.example.org \
-  --agent ./government-data-agent \
-  --admin-email admin@example.org \
-  --timezone America/Bogota \
-  --install-docker
+sudo packaging/install.sh --code "$(cat code.txt)" --index-key index-key.pem --agent ./government-data-agent --machine-name qd-master.your-entity.org --admin-email admin@your-entity.org --timezone America/Bogota --install-docker
 ```
 
-- `--code` is the installation's code, from the publisher: it stays tied
-  to the installation and carries its identifier, the release origin and
-  the address people type (`--domain`). It is not a secret.
 - `--index-key` and `--agent` are the tarball's own files; `--agent` is
   needed with `--code` (the agent reads the code) and must be executable
   (the tarball keeps its mode; a copy that lost it is refused with
   `chmod +x` as the fix).
-- `--admin-email` creates the first administrator with that address and
-  prints its one-time link to choose the password in the installer's
-  output, in that terminal only, as soon as the core runs: before the
-  installer waits for the lake (below), with what to do next. A run
-  prints it once; at its end it only says the link was printed above.
-  Running the command again once installed prints no new link (the one
-  handed out stays valid); add `--admin-link` to get a new one. For an
-  unattended run (the output not kept) or a lost link, run
-  `sudo qd admin-link ADDRESS` on the server: it prints a link for that
-  administrator while the password is not chosen yet; once it was chosen
-  and then lost, with no outgoing mail, add `--force`;
-  `--timezone` sets the platform's time zone (an IANA name, such
-  as `America/Bogota` or `UTC`); `--install-docker` installs Docker on
-  Ubuntu 24.04 or 22.04 or Debian 12 when the server has none. All three
-  are optional.
-- `--restore-from KIT` installs a new master straight into the newest
-  copy of a lost one, from its recovery kit: see
-  [Backups and recovery](../backups/#put-the-installation-back-on-a-new-master).
-- The installer does not touch the server's operating system updates:
-  they are the company's IT's, with its own process; `qd doctor` reports
-  a pending reboot, waiting security updates and a Docker outside the
-  supported versions (see [Security updates](../security-updates/)).
-  `--security-updates`, from older commands, is ignored.
-- The first run stops with exit code 10 and prints the server's
-  certificate request. Send it to the publisher, who signs it
-  (`qsdk sign-enrolment`) and sends back `certificate.pem`; run the same
-  command again with `--certificate certificate.pem` added.
-- The second run (with `--certificate`) installs the core, then **waits
-  up to 10 minutes for a lake machine to join and be approved**: the
-  modules that keep their data in the lake cannot start without one. It
-  says so ("waiting for a lake machine to be approved") and goes on by
-  itself once one is. Just before the wait it prints the administrator's
-  link: do the join while it waits, from a browser and the lake machine:
-  see [While the installer waits for the lake](#while-the-installer-waits-for-the-lake).
-  If no lake machine was approved in those 10 minutes it stops (exit
-  status 1); running the same command again resumes where it stopped,
-  with a new link if the password was not chosen yet.
-- A version reaches installations in stages: the publisher's pilots
-  first, then a growing percentage of installations. Without
-  `--version`, the installer takes the newest version that already
-  reaches this installation, so it may not be offered the newest one yet
-  (and stops with "the index has no version for this installation" when
-  none reaches it). `--version 1.4.0` (passed on to `qd install
-  --version`) installs that version even if its
-  rollout does not reach this installation yet or the publisher paused
-  it; a withdrawn version is refused. Later updates follow the stages
-  (see [How an update goes](../stack/agent/#how-an-update-goes)).
+- The stops are the code path's: exit 10 for the certificate (run the
+  same command again with `--certificate certificate.pem` added), exit 1
+  when the lake wait ran out (run it again). `--version V` is the script's
+  `--platform-version`; `--admin-link` asks for a new administrator's
+  link once installed; `--security-updates`, from older commands, is
+  ignored.
 
 ### While the installer waits for the lake
 
@@ -308,13 +389,7 @@ S3-compatible service, an HTTPS server or CDN, another registry; see
 [Release origin](../release-origin/)), name it instead of `--code`:
 
 ```sh
-sudo packaging/install.sh --installation ID --domain data.example.org \
-  --origin-url https://releases.example.org/government-data --origin-auth mtls \
-  --registry registry.example.org:5000/government-data \
-  --registry-auth basic --registry-username puller --registry-password-file registry-password \
-  [--origin-ca-file ca.pem] \
-  --index-key index-key.pem --machine-name qd-master.example.org \
-  --agent ./government-data-agent
+sudo packaging/install.sh --installation ID --domain data.example.org --origin-url https://releases.example.org/government-data --origin-auth mtls --registry registry.example.org:5000/government-data --registry-auth basic --registry-username puller --registry-password-file registry-password --index-key index-key.pem --machine-name qd-master.example.org --agent ./government-data-agent
 ```
 
 - `--origin-url` is `s3://BUCKET[/PREFIX]` (with `--origin-auth

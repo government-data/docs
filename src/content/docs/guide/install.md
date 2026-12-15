@@ -222,11 +222,12 @@ sudo packaging/install.sh --code CODE \
   `chmod +x` as the fix).
 - `--admin-email` creates the first administrator with that address and
   prints its one-time link to choose the password in the installer's
-  output, in that terminal only, at the end of the run that completes the
-  install. It prints it once: running the command again prints no new
-  link (the one handed out stays valid); add `--admin-link` to get a new
-  one. For an unattended run (the output not kept), a lost link, or to
-  sign in while the installer waits for the lake (below), run
+  output, in that terminal only, as soon as the core runs: before the
+  installer waits for the lake (below), with what to do next. A run
+  prints it once; at its end it only says the link was printed above.
+  Running the command again once installed prints no new link (the one
+  handed out stays valid); add `--admin-link` to get a new one. For an
+  unattended run (the output not kept) or a lost link, run
   `sudo qd admin-link ADDRESS` on the server: it prints a link for that
   administrator while the password is not chosen yet; once it was chosen
   and then lost, with no outgoing mail, add `--force`;
@@ -250,10 +251,12 @@ sudo packaging/install.sh --code CODE \
   up to 10 minutes for a lake machine to join and be approved**: the
   modules that keep their data in the lake cannot start without one. It
   says so ("waiting for a lake machine to be approved") and goes on by
-  itself once one is. Do the join while it waits, from another terminal
-  and a browser: see [While the installer waits for the lake](#while-the-installer-waits-for-the-lake).
+  itself once one is. Just before the wait it prints the administrator's
+  link: do the join while it waits, from a browser and the lake machine:
+  see [While the installer waits for the lake](#while-the-installer-waits-for-the-lake).
   If no lake machine was approved in those 10 minutes it stops (exit
-  status 1); running the same command again resumes where it stopped.
+  status 1); running the same command again resumes where it stopped,
+  with a new link if the password was not chosen yet.
 - A version reaches installations in stages: the publisher's pilots
   first, then a growing percentage of installations. Without
   `--version`, the installer takes the newest version that already
@@ -268,22 +271,31 @@ sudo packaging/install.sh --code CODE \
 ### While the installer waits for the lake
 
 The core already answers at the address people type while the second run
-waits, so the lake machine is joined then:
+waits, so the lake machine is joined then. Right before it waits, the
+installer prints the administrator's link and what to do next:
 
-1. In another terminal on the server, `sudo qd admin-link ADDRESS` (the
-   `--admin-email` address) prints the administrator's link: the
-   installer prints its own only once the install completes, after the
-   wait.
-2. In a browser, open the link, choose the password, then go to
-   **Settings**, **Machines** and copy the join command for the lake
-   role.
+```text
+install: the administrator's link to choose the password (core's server admin-access):
+administrator created, pending: choose the password at
+https://data.example.org/activate#…
+install: next: open that link and choose the password; sign in, open Settings → Machines, add a lake machine, run the join command it shows on that machine and approve the machine there. This install waits for it (up to 10 minutes) and goes on by itself; …
+```
+
+1. In a browser, open the link and choose the password. Without
+   `--admin-email`, or if the link was lost, `sudo qd admin-link ADDRESS`
+   in another terminal on the server prints one (add `--force` once the
+   password was chosen).
+2. Sign in, go to **Settings**, **Machines** and copy the join command
+   for the lake role.
 3. Run it as root on the lake machine (see [Joining a
    machine](#joining-a-machine)), then approve the machine in
    **Settings**, **Machines**.
 
-The waiting installer then goes on by itself. The Trino worker and a lake
-replica can join the same way, now or later; the installer waits for the
-lake machine only.
+The waiting installer then goes on by itself and, at its end, says the
+link was printed above. The Trino worker and a lake replica can join the
+same way, now or later; the installer waits for the lake machine only. If
+the wait ran out, run the same command again: it resumes and prints a
+fresh link while the password is not chosen yet.
 
 ### From an origin that is not AWS's
 
@@ -375,7 +387,7 @@ option is refused before anything changes.
 
 | Option | What it does |
 | ------ | ------------ |
-| `--admin-email ADDRESS` | Make the first administrator and print its one-time link in the installer's output, once, when the install completes. Otherwise, or later: `sudo qd admin-link ADDRESS [--force]`. |
+| `--admin-email ADDRESS` | Make the first administrator and print its one-time link in the installer's output, once a run, as soon as the core runs (before the wait for the lake). Otherwise, or later: `sudo qd admin-link ADDRESS [--force]`. |
 | `--admin-link` | With `--admin-email`, print a new link even if one was printed before. No value. |
 | `--timezone ZONE` | The platform's time zone (an IANA name). |
 | `--restore-from KIT`, `--restore-name NAME` | Make this server the installation of a recovery kit, from its newest copy in the lake or the copy NAME (see [Backups and recovery](../backups/#put-the-installation-back-on-a-new-master)). `--restore-name` goes with `--restore-from` only. |
@@ -423,8 +435,9 @@ machine then waits for a person to approve it in **Settings**, **Machines**.
 
 On a new installation, the lake machine joins while the installer's second
 run waits for it (up to 10 minutes, see [While the installer waits for the
-lake](#while-the-installer-waits-for-the-lake)): get the administrator's
-link with `sudo qd admin-link ADDRESS` on the main server, take the
+lake](#while-the-installer-waits-for-the-lake)): open the administrator's
+link the installer printed before the wait (or `sudo qd admin-link
+ADDRESS` on the main server), take the
 command from **Settings**, **Machines**, run it on the lake machine and
 approve the machine there. Once approved, the installer goes on by
 itself; if it had already stopped, run it again and it resumes.

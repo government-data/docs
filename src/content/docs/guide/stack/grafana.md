@@ -120,9 +120,9 @@ logs and metrics it shows are Loki's and Mimir's, in the lake.
 A new installation has it already. To add it again:
 
 ```console
-$ sudo systemctl stop quality-data-agent
+$ sudo systemctl stop government-data-agent
 $ sudo qd module add observability
-$ sudo systemctl start quality-data-agent
+$ sudo systemctl start government-data-agent
 ```
 
 - **Requires:** the core and `lake`, with two stores of its own (logs and

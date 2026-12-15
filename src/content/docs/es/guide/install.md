@@ -152,28 +152,168 @@ de la instalación, arranca la plataforma y la deja arrancando con el
 servidor. Correrlo otra vez hace solo lo que falta y conserva los datos y
 las contraseñas.
 
-### Lo que te entrega quien publica
+### El comando
 
-- **El código de la instalación** (`--code`), que quien publica genera
-  al crear la instalación (`qsdk new-installation`). No es un secreto.
-- **El certificado de inscripción**, después de la primera ejecución: le
-  envías a quien publica la solicitud de certificado que imprime el
-  instalador y recibes `certificate.pem`.
+En el servidor, una línea:
 
-### Descargar y comprobar el instalador
+```sh
+curl -fsSLO https://github.com/government-data/sdk/releases/latest/download/install-government-data.sh && sudo bash install-government-data.sh
+```
 
-El instalador se publica como una versión firmada:
-[instalador de Quality Data 1.4.1](https://github.com/government-data/sdk/releases/tag/v1.4.1).
-El número del instalador es propio: el instalador 1.4.1 instala la
-versión 1.4.0 de la plataforma, la más reciente que ofrece el índice de
-versiones (solo se diferencia del instalador 1.4.0 en que imprime el
-enlace del primer administrador antes de esperar al lago). Trae
-`quality-data-installer-1.4.1.tar.gz` (el instalador, sus unidades de
+El script descarga la versión del instalador, la comprueba y luego
+pregunta, una cosa a la vez (una respuesta incorrecta se explica y se
+vuelve a preguntar; el valor entre corchetes se toma con Enter):
+
+1. **El nombre de la entidad**, la organización que instala.
+2. **Correo de contacto**: el servicio de inscripción de quien publica
+   envía allí un código de 6 dígitos, y es el contacto de la instalación.
+3. **El dominio de la plataforma**, la dirección que escribirá la gente
+   (`datos.tu-entidad.org`).
+4. **El correo del primer administrador** [el de contacto].
+5. **El nombre de máquina de este servidor** [su `hostname -f`]: un
+   nombre propio, no el dominio.
+6. **La zona horaria de la plataforma** [la del servidor], un nombre IANA
+   como `America/Bogota`.
+7. **Docker**, solo si el servidor no lo tiene: en Ubuntu 24.04 o 22.04 o
+   Debian 12 ofrece instalarlo desde los paquetes de Docker; en otro
+   sistema se detiene y pide instalar antes Docker Engine 29.4.1 y Compose
+   5.1.3 o posteriores. Un Docker que ya esté no se cambia nunca.
+
+Luego muestra un resumen y pregunta **Continue?** (¿continuar?). Después:
+
+- Registra la instalación y dice adónde fue el código
+  (`a 6-digit code was sent to t***@tu-entidad.org`). Escribe el **código
+  de 6 dígitos** de ese correo; vale 10 minutos y 5 intentos. Un código
+  incorrecto dice cuántos intentos quedan y vuelve a preguntar; `r` envía
+  uno nuevo. Si el servicio lo rechaza, dice por qué: quien publica
+  bloquea ese correo o la IP de este servidor (consulta a quien publica),
+  demasiados registros hoy (intenta mañana), no se pudo enviar el correo o
+  el servicio está ocupado (intenta más tarde), el servicio no responde
+  (revisa el acceso del servidor a él).
+- Corre el instalador, que obtiene por sí solo el certificado del
+  servidor del servicio: nada va y viene con quien publica.
+- **El enlace del administrador** se imprime solo en esa terminal, una
+  vez, en cuanto el núcleo corre, con lo que sigue; al final la corrida
+  solo dice que se imprimió arriba. Si vuelves a correr el comando ya
+  instalado no imprime otro (el que ya entregaste sigue sirviendo). Para
+  una corrida desatendida o un enlace perdido, corre
+  `sudo qd admin-link CORREO` en el servidor: imprime un enlace mientras
+  aún no se haya elegido la contraseña; si ya se eligió y se perdió, sin
+  correo saliente, agrega `--force`.
+- **La máquina del lago.** El instalador instala luego el núcleo y
+  **espera hasta 10 minutos a que una máquina del lago se una y sea
+  aprobada**: los módulos que guardan sus datos en el lago no pueden
+  arrancar sin ella. Lo dice ("waiting for a lake machine to be
+  approved") y sigue solo en cuanto hay una. Haz la unión mientras espera,
+  desde un navegador y la máquina del lago: ver [Mientras el instalador
+  espera el lago](#mientras-el-instalador-espera-el-lago). Si en esos 10
+  minutos no se aprobó ninguna máquina del lago, se detiene (código de
+  salida 1) y dice que unas y apruebes la máquina del lago y corras el
+  mismo comando otra vez.
+
+**Correrlo otra vez** (`sudo bash install-government-data.sh`) no
+pregunta nada: las respuestas se guardan, solo para root, en
+`/opt/government-data-installer`, con el instalador comprobado que
+reutiliza. Continúa donde se detuvo. El token de inscripción que da el
+servicio es interno: nunca se muestra, se guarda en un archivo solo para
+root solo hasta que el servidor tiene su certificado y nunca se guarda con
+las respuestas.
+
+El instalador no toca las actualizaciones del sistema operativo del
+servidor: son de TI de la empresa, con su propio proceso; `qd doctor`
+reporta un reinicio pendiente, actualizaciones de seguridad en espera y un
+Docker fuera de las versiones soportadas (ver [Actualizaciones de
+seguridad](../security-updates/)).
+
+#### Cuando la terminal pega `^[[200~`
+
+Algunas terminales envuelven el texto pegado en marcas (bracketed paste)
+que un shell sin soporte para ellas toma como texto: el comando empieza
+entonces con `^[[200~` y falla. Apaga las marcas en esa terminal y pega
+otra vez:
+
+```sh
+printf '\e[?2004l'
+```
+
+o deja que bash las maneje: `export TERM=xterm-256color; bind 'set enable-bracketed-paste on'`.
+También sirve escribir a mano el comando corto. El script quita esas
+marcas de las respuestas que lee.
+
+#### Sin preguntas, para automatizar
+
+Con `--yes`, o sin terminal, el script no pregunta nada y toma todo de sus
+opciones; una corrida que aún no tiene el código de 6 dígitos registra, se
+detiene con código de salida 11 y dice que corras otra vez con
+`--verification-code`:
+
+```sh
+sudo bash install-government-data.sh --yes --entity "Tu Entidad" --email ti@tu-entidad.org --domain datos.tu-entidad.org
+```
+
+```sh
+sudo bash install-government-data.sh --yes --verification-code 123456
+```
+
+| Opción | Qué |
+| ------ | --- |
+| `--entity NOMBRE` | El nombre de la entidad (2 a 120 caracteres, sin comillas). |
+| `--email CORREO` | El correo de contacto al que va el código de 6 dígitos. |
+| `--domain NOMBRE` | El dominio de la plataforma. |
+| `--verification-code N` | El código de 6 dígitos que trajo ese correo. |
+| `--admin-email CORREO` | El primer administrador (por defecto `--email`). |
+| `--machine-name NOMBRE` | El nombre de máquina de este servidor (por defecto `hostname -f`). |
+| `--timezone ZONA` | La zona horaria de la plataforma (por defecto la del servidor). |
+| `--install-docker yes\|no` | Instalar Docker si falta (por defecto `yes`, en los sistemas de arriba). |
+| `--platform-version V` | Instala la versión `V` de la plataforma aunque su despliegue aún no llegue a esta instalación o quien publica la haya pausado (una retirada se rechaza). Sin ella el instalador toma la versión más nueva que ya llega a esta instalación, y se detiene con "the index has no version for this installation" si ninguna llega: quien publica te dice qué versión dar. |
+| `--installer-version V` | Otra versión del instalador distinta de la del script. |
+| `--enrol-url URL` | Otro servicio de inscripción distinto del del instalador. |
+| `--code-file ARCHIVO`, `--code CÓDIGO`, `--certificate ARCHIVO` | Un código de instalación hecho por quien publica en vez de registrar (abajo). |
+| `--yes` | No preguntar nada. |
+| `-- OPCIONES…` | Todo lo que va después de `--` pasa tal cual a `install.sh`: `-- --address 10.0.0.5`, `-- --tls-mode acme --acme-email ti@tu-entidad.org`, `-- --restore-from kit.toml`. Ver [Todas las opciones del instalador](#todas-las-opciones-del-instalador). |
+
+Códigos de salida: 0 instalado; 1 falló un paso o se acabó la espera del
+lago (córrelo otra vez); 2 un rechazo (dice por qué); 10 esperando un
+certificado firmado (camino del código); 11 esperando el código del
+correo; 12 una restauración esperando sus comandos. `--restore-from KIT`
+(después de `--`) instala un master nuevo directamente sobre la copia más
+nueva de uno perdido: ver
+[Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-master-nuevo).
+
+#### Con un código de instalación de quien publica
+
+Cuando quien publica creó la instalación (`qsdk new-installation`) y te
+envió su **código de instalación** (una línea larga que empieza por
+`qdc1-`), o la versión del instalador aún no tiene servicio de
+inscripción, el script pide ese código en vez de la entidad, el contacto
+y el dominio: pégalo, o da la ruta de un archivo que lo tenga
+(`code.txt`). El código no es un secreto. Entonces la primera corrida se
+detiene con código de salida 10 e imprime la solicitud de certificado del
+servidor (también en `/etc/government-data/enrolment/request.csr`):
+envíala a quien publica, que la firma (`qsdk sign-enrolment`) y te
+devuelve `certificate.pem`. Pon ese archivo en
+`/opt/government-data-installer/certificate.pem` (o da
+`--certificate ARCHIVO`) y corre otra vez
+`sudo bash install-government-data.sh`. Sin terminal:
+`--code-file code.txt --admin-email CORREO`.
+
+### Comprobar el script, o instalar sin él
+
+El propio script está en el `SHA256SUMS` firmado de su versión
+(`install-government-data.sh`), así que se
+puede comprobar como el tarball de abajo antes de correrlo.
+
+Para hacer a mano lo que hace el script: el instalador se publica como
+una versión firmada, por ejemplo
+[el instalador 1.4.2](https://github.com/government-data/sdk/releases/tag/v1.4.2).
+El número del instalador es propio, no la versión de la plataforma que
+instala. Trae
+`government-data-installer-1.4.2.tar.gz` (el instalador, sus unidades de
 systemd, el agente para x86_64 y la clave del índice), `SHA256SUMS`, su
 firma `SHA256SUMS.asc` y la clave pública que la firma,
 `release-signing-key.asc`. El tarball es la única forma de instalar. Los
-archivos sueltos `quality-data-agent-x86_64` e `index-key.pem` que lo
-acompañan (y, en el instalador 1.4.0, un `install.sh` suelto) son copias
+archivos sueltos `government-data-agent-x86_64` e `index-key.pem` que lo
+acompañan son copias
 de los del tarball solo para comprobar sus sumas, no una forma de
 instalar.
 
@@ -191,24 +331,24 @@ copia que tomes, comprueba que su huella es esta antes de importarla.
 En el servidor:
 
 ```sh
-base=https://github.com/government-data/sdk/releases/download/v1.4.1
-curl -fLO "$base/quality-data-installer-1.4.1.tar.gz"
+base=https://github.com/government-data/sdk/releases/download/v1.4.2
+curl -fLO "$base/government-data-installer-1.4.2.tar.gz"
 curl -fLO "$base/SHA256SUMS"
 curl -fLO "$base/SHA256SUMS.asc"
 curl -fLO "$base/release-signing-key.asc"
-gpg --show-keys --with-fingerprint release-signing-key.asc   # compara la huella
+gpg --show-keys --with-fingerprint release-signing-key.asc
 gpg --import release-signing-key.asc
 gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
-tar xzf quality-data-installer-1.4.1.tar.gz
-cd quality-data-installer-1.4.1
+tar xzf government-data-installer-1.4.2.tar.gz
+cd government-data-installer-1.4.2
 ```
 
 - `gpg --show-keys` debe mostrar la huella de arriba. `gpg --verify` debe
   decir **Good signature from "Government Data release signing"** (firma
   correcta) con esa huella (es normal un aviso de que la clave no está
   certificada con una firma de confianza); `sha256sum` debe imprimir
-  `quality-data-installer-1.4.1.tar.gz: OK`. Si alguno falla, no corras
+  `government-data-installer-1.4.2.tar.gz: OK`. Si alguno falla, no corras
   nada de la descarga.
 - Usa el tarball: `install.sh` lee `docker-apt.sh` y las unidades de
   systemd que tiene al lado, así que un `install.sh` suelto no instala
@@ -217,76 +357,22 @@ cd quality-data-installer-1.4.1
   índice de versiones; el instalador la rechaza si no es la que nombra el
   código de la instalación.
 
-### El comando
-
-Como root, en la carpeta que creó el tarball:
+Luego, como root en la carpeta que creó el tarball, en una línea:
 
 ```sh
-sudo packaging/install.sh --code CODIGO \
-  --index-key index-key.pem \
-  --machine-name qd-master.example.org \
-  --agent ./quality-data-agent \
-  --admin-email admin@example.org \
-  --timezone America/Bogota \
-  --install-docker
+sudo packaging/install.sh --code "$(cat code.txt)" --index-key index-key.pem --agent ./government-data-agent --machine-name qd-master.tu-entidad.org --admin-email admin@tu-entidad.org --timezone America/Bogota --install-docker
 ```
 
-- `--code` es el código de la instalación, de quien publica: queda
-  asociado a la instalación y lleva su identificador, el origen de las
-  versiones y la dirección que escribe la gente (`--domain`). No es un
-  secreto.
-- `--index-key` y `--agent` son los archivos del propio tarball; `--agent`
-  hace falta con `--code` (el agente lee el código) y debe ser ejecutable
-  (el tarball conserva su modo; una copia que lo perdió se rechaza con
-  `chmod +x` como arreglo).
-- `--admin-email` crea el primer administrador con ese correo e imprime
-  su enlace de un solo uso para elegir la contraseña en la salida del
-  instalador, solo en esa terminal, en cuanto el núcleo corre: antes de
-  que el instalador espere el lago (abajo), con lo que sigue. Una corrida
-  lo imprime una sola vez; al final solo dice que se imprimió arriba. Si
-  vuelves a correr el comando ya instalado no imprime otro (el que ya
-  entregaste sigue sirviendo); agrega `--admin-link` para obtener uno
-  nuevo. Para una corrida desatendida (sin guardar la salida) o un enlace
-  perdido, corre `sudo qd admin-link CORREO` en el servidor: imprime un enlace para ese administrador mientras aún no
-  haya elegido la contraseña; si ya la eligió y la perdió, sin correo
-  saliente, agrega `--force`; `--timezone` fija la zona horaria de la plataforma (un
-  nombre IANA, como `America/Bogota` o `UTC`); `--install-docker` instala
-  Docker en Ubuntu 24.04 o 22.04 o Debian 12 si el servidor no lo tiene.
-  Las tres son opcionales.
-- `--restore-from KIT` instala un master nuevo directamente sobre la
-  copia más nueva de uno perdido, con su kit de recuperación: ver
-  [Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-master-nuevo).
-- El instalador no toca las actualizaciones del sistema operativo del
-  servidor: son de TI de la empresa, con su propio proceso; `qd doctor`
-  reporta un reinicio pendiente, actualizaciones de seguridad en espera y
-  un Docker fuera de las versiones soportadas (ver [Actualizaciones de
-  seguridad](../security-updates/)). `--security-updates`, de comandos
-  anteriores, se ignora.
-- La primera vez se detiene con código de salida 10 e imprime la
-  solicitud de certificado del servidor. Envíala a quien publica, que la
-  firma (`qsdk sign-enrolment`) y te devuelve `certificate.pem`; corre el
-  mismo comando otra vez agregando `--certificate certificate.pem`.
-- La segunda corrida (con `--certificate`) instala el núcleo y luego
-  **espera hasta 10 minutos a que una máquina del lago se una y sea
-  aprobada**: los módulos que guardan sus datos en el lago no pueden
-  arrancar sin ella. Lo dice ("waiting for a lake machine to be
-  approved") y sigue sola en cuanto hay una. Justo antes de esperar
-  imprime el enlace del administrador: haz la unión mientras espera, desde
-  un navegador y la máquina del lago: ver [Mientras el instalador espera
-  el lago](#mientras-el-instalador-espera-el-lago). Si en esos 10 minutos
-  no se aprobó ninguna máquina del lago, se detiene (código de salida 1);
-  correr el mismo comando otra vez continúa donde se detuvo, con un enlace
-  nuevo si aún no se eligió la contraseña.
-- Una versión llega a las instalaciones por etapas: primero las piloto
-  de quien publica, luego un porcentaje creciente de instalaciones. Sin
-  `--version`, el instalador toma la versión más nueva que ya llega a
-  esta instalación, así que puede que aún no se le ofrezca la más nueva
-  (y se detiene con "the index has no version for this installation" si
-  ninguna llega). `--version 1.4.0` (que pasa a `qd install --version`)
-  instala esa versión aunque su
-  despliegue aún no llegue a esta instalación o quien publica la haya
-  pausado; una versión retirada se rechaza. Las actualizaciones
-  posteriores siguen las etapas (ver [Cómo va una actualización](../stack/agent/#cómo-va-una-actualización)).
+- `--index-key` y `--agent` son los archivos del propio tarball;
+  `--agent` hace falta con `--code` (el agente lee el código) y debe ser
+  ejecutable (el tarball conserva su modo; una copia que lo perdió se
+  rechaza con `chmod +x` como arreglo).
+- Las paradas son las del camino del código: código 10 para el certificado (corre
+  el mismo comando otra vez agregando `--certificate certificate.pem`),
+  código 1 cuando se acabó la espera del lago (córrelo otra vez).
+  `--version V` es el `--platform-version` del script; `--admin-link`
+  pide un enlace nuevo del administrador ya instalado;
+  `--security-updates`, de comandos anteriores, se ignora.
 
 ### Mientras el instalador espera el lago
 
@@ -326,13 +412,7 @@ servicio compatible con S3, un servidor HTTPS o CDN, otro registro; consulta
 `--code`:
 
 ```sh
-sudo packaging/install.sh --installation ID --domain datos.example.org \
-  --origin-url https://releases.example.org/quality-data --origin-auth mtls \
-  --registry registry.example.org:5000/quality-data \
-  --registry-auth basic --registry-username puller --registry-password-file registry-password \
-  [--origin-ca-file ca.pem] \
-  --index-key index-key.pem --machine-name qd-master.example.org \
-  --agent ./quality-data-agent
+sudo packaging/install.sh --installation ID --domain datos.example.org --origin-url https://releases.example.org/government-data --origin-auth mtls --registry registry.example.org:5000/government-data --registry-auth basic --registry-username puller --registry-password-file registry-password --index-key index-key.pem --machine-name qd-master.example.org --agent ./government-data-agent
 ```
 
 - `--origin-url` es `s3://BUCKET[/PREFIJO]` (con `--origin-auth
@@ -346,7 +426,7 @@ sudo packaging/install.sh --installation ID --domain datos.example.org \
 - `--origin-ca-file` nombra una CA privada con la que se verifican el
   almacén y el registro.
 - Los secretos pasan de sus archivos solo a archivos que lee root bajo
-  `/etc/quality-data/origin/`, nunca a `agent.toml`; los archivos dados se
+  `/etc/government-data/origin/`, nunca a `agent.toml`; los archivos dados se
   pueden borrar después. El agente lee el `agent.toml` que esto arma antes
   de dejarlo.
 

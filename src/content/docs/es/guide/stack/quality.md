@@ -65,9 +65,9 @@ actualización.
 Una instalación nueva ya lo tiene. Para agregarlo de nuevo:
 
 ```console
-$ sudo systemctl stop quality-data-agent
+$ sudo systemctl stop government-data-agent
 $ sudo qd module add quality
-$ sudo systemctl start quality-data-agent
+$ sudo systemctl start government-data-agent
 ```
 
 - **Requiere:** el núcleo, `sql-query` (de `engine-trino`, Trino) y

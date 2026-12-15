@@ -41,20 +41,20 @@ each package's SHA-256 as the signed index names it, and pulls images only
 by digest. A store or registry that changes a byte is refused, as a wrong
 key is.
 
-They are in `/etc/quality-data/agent.toml` (`[origin]`) and
-`/etc/quality-data/index-key.pem`; the secrets, when there are any, only in
-`/etc/quality-data/origin/` (`access-key`, `registry-password`, mode
+They are in `/etc/government-data/agent.toml` (`[origin]`) and
+`/etc/government-data/index-key.pem`; the secrets, when there are any, only in
+`/etc/government-data/origin/` (`access-key`, `registry-password`, mode
 0600), never in `agent.toml`, a log, the core or a report. A private CA the
 store and registry are checked with goes in `ca_file`:
 
 ```toml
 [origin]
-url = "https://releases.example.org/quality-data"
+url = "https://releases.example.org/government-data"
 auth = "mtls"
-registry = "registry.example.org:5000/quality-data"
+registry = "registry.example.org:5000/government-data"
 registry_auth = "basic"
 registry_username = "puller"
-ca_file = "/etc/quality-data/origin/ca.pem"
+ca_file = "/etc/government-data/origin/ca.pem"
 ```
 
 An installation made before this form has `[aws]` (bucket, region and the
@@ -83,7 +83,7 @@ it does not change when the origin moves.
    (an HTTPS origin is read-only: no report).
 4. Only if every step passed it **switches**: `agent.toml`, the pinned key
    and the index's sequence record are first copied to
-   `/etc/quality-data/origin/previous/`, then replaced, `agent.toml` last.
+   `/etc/government-data/origin/previous/`, then replaced, `agent.toml` last.
    A switch cut halfway (a power cut) is undone at the next start. It pulls
    the helper image from the new registry, sends its state to the core and
    restarts itself on the new origin.
@@ -110,10 +110,10 @@ sudo qd origin check [--url s3://BUCKET[/PREFIX]|https://HOST[:PORT][/PATH]] \
   [--registry-username USER] [--registry-password-file FILE] \
   [--region R] [--endpoint URL|none] [--access-key-file FILE] [--ca-file FILE|none] \
   [--trust-anchor-arn ARN --profile-arn ARN --role-arn ARN] [--index-key FILE] | --announced
-sudo systemctl stop quality-data-agent
+sudo systemctl stop government-data-agent
 sudo qd origin set   (the same options) | --announced
 sudo qd origin revert
-sudo systemctl start quality-data-agent
+sudo systemctl start government-data-agent
 ```
 
 - `show`: the origin in use, the last move, the one announced, the one
@@ -130,7 +130,7 @@ sudo systemctl start quality-data-agent
 - `set`: the probe, then the switch, for an administrator: when the
   publisher hands the new origin by other means, or to take an announced
   move now. `agent.toml` is written with `[origin]`; the secrets given are
-  copied to `/etc/quality-data/origin/` (0600) and the ones before kept
+  copied to `/etc/government-data/origin/` (0600) and the ones before kept
   with the previous origin. Refused while the service runs or an update is
   under way (its rollback pulls from the origin it began on).
 - `revert`: back to the origin before the last switch (the one left is
@@ -140,8 +140,8 @@ sudo systemctl start quality-data-agent
 
 ```console
 $ sudo qd origin show
-origin    https://releases.example.org/quality-data, auth mtls, registry registry.example.org:5000/quality-data (basic), index key 3f1c0a9b2d4e5f60
-moved     announced at 2026-12-10T10:02:11Z, from s3://quality-data-releases-123456789012 (in us-east-1), auth roles-anywhere, registry 123456789012.dkr.ecr.us-east-1.amazonaws.com (ecr), index key 9a8b7c6d5e4f3a2b
+origin    https://releases.example.org/government-data, auth mtls, registry registry.example.org:5000/government-data (basic), index key 3f1c0a9b2d4e5f60
+moved     announced at 2026-12-10T10:02:11Z, from s3://government-data-releases-123456789012 (in us-east-1), auth roles-anywhere, registry 123456789012.dkr.ecr.us-east-1.amazonaws.com (ecr), index key 9a8b7c6d5e4f3a2b
 previous  kept (`qd origin revert` goes back to it)
 ```
 
@@ -182,10 +182,10 @@ another registry), name it as `agent.toml` does:
 
 ```sh
 qsdk origin move --channel stable --bucket OLD --region OLD_REGION --kms-key OLD_KEY \
-  --to-url https://releases.example.org/quality-data --to-auth mtls \
-  --to-registry registry.example.org:5000/quality-data --to-registry-auth basic \
+  --to-url https://releases.example.org/government-data --to-auth mtls \
+  --to-registry registry.example.org:5000/government-data --to-registry-auth basic \
   --to-registry-username puller [--to-index-key new-index-key.pem] \
-  [--probe-from dir:/srv/releases/quality-data] [--note "…"]
+  [--probe-from dir:/srv/releases/government-data] [--note "…"]
 ```
 
 A move of AWS's own form (an `s3://` bucket without a prefix, Roles

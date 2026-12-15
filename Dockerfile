@@ -1,8 +1,8 @@
 # The docs module's image: the guide built with Astro, served by an
 # unprivileged nginx under /docs/ on port 8080.
 #
-#   docker build -t quality-data-docs .
-#   docker run --rm -p 8080:8080 quality-data-docs   # http://localhost:8080/docs/
+#   docker build -t government-data-docs .
+#   docker run --rm -p 8080:8080 government-data-docs   # http://localhost:8080/docs/
 #
 # Both bases are pinned by digest; the tag beside each is for people.
 

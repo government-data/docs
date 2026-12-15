@@ -11,7 +11,7 @@ sidebar:
 
 Grafana Loki is an open-source store for logs. In Government Data it keeps
 the **technical logs** of every container on every machine of the
-installation, and of the host services (the agent, `quality-data-agent`,
+installation, and of the host services (the agent, `government-data-agent`,
 and `qd-node` on each joined machine), which [Alloy](../alloy/) collects
 and [Grafana](../grafana/) shows. It also keeps the history of the alerts'
 states, which Grafana's **Alerting** reads.

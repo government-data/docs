@@ -94,10 +94,10 @@ runs.
 A new installation has both. To add them again, `engine-trino` first:
 
 ```console
-$ sudo systemctl stop quality-data-agent
+$ sudo systemctl stop government-data-agent
 $ sudo qd module add engine-trino
 $ sudo qd module add query-trino
-$ sudo systemctl start quality-data-agent
+$ sudo systemctl start government-data-agent
 ```
 
 - **`engine-trino`**, the coordinator, on the master, with the

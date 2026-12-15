@@ -65,7 +65,7 @@ not a secret. Calls no AWS.
 ```console
 $ qsdk new-installation --domain datos.example.org > code.txt
 installation qd-01m93q39sv1nbhh1y9ae5gvc05
-On the server, as root: packaging/install.sh --code <the code> --agent quality-data-agent \
+On the server, as root: packaging/install.sh --code <the code> --agent government-data-agent \
   --index-key index-key.pem --machine-name NAME [install.sh's other options]
 ```
 
@@ -208,9 +208,9 @@ push as usual; this command is for the other registries (see [Release
 origin](../../release-origin/#for-the-publisher-an-origin-that-is-not-awss)).
 
 ```console
-$ qsdk push-images --registry registry.example.org:5000/quality-data qd/core-api:1.4.1
+$ qsdk push-images --registry registry.example.org:5000/government-data qd/core-api:1.4.1
 pushed    qd/core-api:1.4.1
-registry.example.org:5000/quality-data/core-api@sha256:…
+registry.example.org:5000/government-data/core-api@sha256:…
 ```
 
 #### `qsdk scan [--scan-threshold SEVERITY] [--scan-allowlist FILE] [--scan-report FILE] IMAGE…`
@@ -434,12 +434,12 @@ package = "core-1.4.1.tar.gz"      # relative to this file
 requires = ["lake"]
 
 [modules.core.images]
-api = "123456789012.dkr.ecr.us-east-1.amazonaws.com/quality-data/core/api@sha256:…"
+api = "123456789012.dkr.ecr.us-east-1.amazonaws.com/government-data/core/api@sha256:…"
 
 [agent]                            # optional: the update agent it ships
 version = "0.26.0"
 [agent.binaries]
-x86_64 = "quality-data-agent-x86_64"   # relative to this file
+x86_64 = "government-data-agent-x86_64"   # relative to this file
 ```
 
 Each agent binary is stored under `agents/<arch>/<sha256>`, so the same

@@ -381,17 +381,23 @@ received    1 release(s): 0.1.0
 
 ### Seed
 
-A configuration repository may have a `seed/` folder: the source tables
-its mappings read, made up by a generator with a fixed seed (no row comes
-from a person or from the entity's data) and sown into a SQL Server in
-**steps**, as migrations. Each step adds something (the base tables, a
-second day of data, a new column); sowing again applies only the steps
-that are missing, and the platform keeps which steps are sown into each
-source. The repository's `seed/README.md` describes its steps.
+A configuration repository may have a `seed/` folder: the structure its
+mappings read (databases, tables, and columns with the entity's SQL
+Server types), created in a SQL Server in **steps**, as migrations. The
+seed writes no rows: it creates the tables the configuration expects to
+map, empty, and registers the repository's source with that server. Each
+step adds or changes structure (the base tables, a new column); sowing
+again applies only the steps that are missing, and the platform keeps
+which steps are sown into each source. The repository's `seed/README.md`
+describes its steps, and its checks fail when the steps' tables and
+columns are not exactly what its mappings read.
 
 Sow into a SQL Server kept for it (a demonstration or a test
-installation), never the entity's production server: the command creates
-databases, tables, a schema `qd_seed` and a login there.
+installation) or an empty one the entity prepares: the command creates
+databases, tables, a schema `qd_seed` and a login there, and refuses a
+table that exists already. The rows come from the entity's own loads;
+on a dev or demonstration server, the sdk's dev tool
+`tools/dev/seed-data` fills the tables with made-up rows.
 
 What it needs, on a machine that reaches that SQL Server and the
 platform: `git` and [uv](https://docs.astral.sh/uv/); a SQL Server login
@@ -423,11 +429,12 @@ platform's and `ADMIN` with your account's e-mail.
    login `qd_reader` if missing (it may only read `dbo`), saves the
    repository's source (Confiar's: `sqlserver`) with that server, its
    database, `qd_reader` and its password, and applies the missing steps,
-   each in one transaction, printing the rows each one wrote. A source that
+   each in one transaction, printing what each one created. A source that
    read another server is changed only after you answer yes.
 
-3. Run each dataset's cut ([To run a cut now](../../run-cuts/#to-run-a-cut-now)),
-   or wait for the release's schedules.
+3. Once the tables hold rows, run each dataset's cut ([To run a cut now](../../run-cuts/#to-run-a-cut-now)),
+   or wait for the release's schedules. A cut of an empty table reads no
+   records.
 
 With a later release, download it (step 1) and run step 2 again: only its
 new steps are applied. These options change what the command does:
@@ -438,6 +445,7 @@ new steps are applied. These options change what the command does:
 | `--with-sqlserver` | starts SQL Server 2022 in Docker on this machine first (container `gd-seed-sqlserver`, port `--port`), with the SQL password as `sa`'s; give `--source-host` |
 | `--until NNNN` | sows up to step `NNNN` |
 | `--dry-run` | says which steps it would apply or undo, and changes nothing |
+| `--check` | checks the steps against the repository's mappings and prints their hashes; no server, no platform |
 | `--credentials-file FILE` | reads the passwords from a file only you can read (`chmod 600`), lines `sql_password=`, `reader_password=`, `platform_password=`, for scripts |
 | `--ca-file FILE` | the installation's CA, when this machine does not trust it |
 | `--yes` | answers yes to changing a source that read another server |
@@ -449,18 +457,16 @@ To undo steps, newest first, keeping step `NNNN` and those before it
 uv run seed/sow.py --server SQLHOST --platform https://DOMAIN --email ADMIN --undo --to NNNN
 ```
 
-A table a step created is dropped, the rows it inserted are deleted (by
-their reserved ids), a column it added is dropped, and the rows it changed
-or deleted are put back from the copy it kept in `qd_seed` before changing
-them. Each undo is recorded too.
+A table a step created is dropped (with any rows loaded into it since), a
+column it added is dropped, a column it changed goes back to its type and
+one it dropped is added again, empty. Each undo is recorded too.
 
 A step changed in the repository after it was sown is refused;
 `--rebuild` undoes the steps from the newest down to it and sows them
 again.
 
 The history is in the platform: in the Explorer, the source's menu,
-**Seed** lists each step (applied or undone), its release, the rows it
-wrote, and when; **Every event** lists each time a step was applied or
+**Seed** lists each step (applied or undone), its release and when; **Every event** lists each time a step was applied or
 undone and by which account. Anyone who sees the source sees it; only the
 command changes it.
 

@@ -617,8 +617,9 @@ modules. Every command of the agent is in [The agent
 (qd)](../stack/agent/#its-commands).
 
 When the configuration repository you apply has a `seed/` folder,
-[Seed](../stack/agent/#seed) sows its tables into a SQL Server kept for
-it and saves the installation's source with that server.
+[Seed](../stack/agent/#seed) creates the tables its mappings read (empty)
+in a SQL Server kept for it and saves the installation's source with that
+server.
 
 ## What you hand over
 

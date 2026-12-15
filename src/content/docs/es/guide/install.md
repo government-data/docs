@@ -49,6 +49,12 @@ la réplica en su lugar. Ver
 Cada máquina del lago (el servidor del lago y cada réplica) necesita dos
 discos dimensionados juntos:
 
+:::caution[Unir borra el disco de datos]
+Unir una máquina del lago formatea su disco de datos: todo lo que tenga se
+pierde. Dale un disco en blanco; ver [Antes de unir: el disco de datos se
+borra](../lake/layouts/#antes-de-unir-el-disco-de-datos-se-borra).
+:::
+
 - **El disco de datos** guarda el lago y las copias de seguridad del
   núcleo. Cada corte agrega al lago, y cada copia (una al día y una antes
   de cada actualización) se copia al almacén de copias del lago, donde
@@ -118,9 +124,13 @@ Las máquinas del lago corren el kit DRBD del lago hecho para Ubuntu 24.04
   estar libres.
 - **La dirección que escribe la gente**, como `datos.example.org`, en tu
   DNS apuntando al servidor principal.
-- **El nombre de máquina del servidor principal**, que las demás máquinas
-  puedan resolver (DNS o `/etc/hosts`): una máquina que se une se detiene
-  si no lo resuelve.
+- **El nombre de máquina del servidor principal**, como `core` o
+  `qd-master.example.org`. No hace falta una entrada en el DNS: si no
+  resuelve, el instalador le da la dirección del servidor en el
+  `/etc/hosts` del propio servidor, y el comando de unión que muestra
+  Configuración lleva esa dirección (`--master-address`), así que la
+  máquina que se une también la escribe en su `/etc/hosts`. Si tienes una
+  entrada en el DNS, se usa tal cual.
 - **Salida HTTPS desde el servidor principal** al origen de las
   versiones: por defecto los puntos de acceso públicos de AWS para S3, ECR
   e IAM Roles Anywhere; o el almacén y el registro que nombre quien publica
@@ -171,7 +181,9 @@ vuelve a preguntar; el valor entre corchetes se toma con Enter):
    (`datos.tu-entidad.org`).
 4. **El correo del primer administrador** [el de contacto].
 5. **El nombre de máquina de este servidor** [su `hostname -f`]: un
-   nombre propio, no el dominio.
+   nombre propio, no el dominio, con el que lo alcanzan las demás
+   máquinas. No necesita entrada en el DNS (ver [Red y
+   nombres](#red-y-nombres)).
 6. **La zona horaria de la plataforma** [la del servidor], un nombre IANA
    como `America/Bogota`.
 7. **Docker**, solo si el servidor no lo tiene: en Ubuntu 24.04 o 22.04 o
@@ -192,24 +204,37 @@ Luego muestra un resumen y pregunta **Continue?** (¿continuar?). Después:
   (revisa el acceso del servidor a él).
 - Corre el instalador, que obtiene por sí solo el certificado del
   servidor del servicio: nada va y viene con quien publica.
+- **El avance**: líneas cortas como `install: images 3/24` e
+  `install: lake-rustfs: provisioned and started`; el registro detallado
+  del agente va a `/var/lib/government-data/updater/install.log`.
 - **El enlace del administrador** se imprime solo en esa terminal, una
-  vez, en cuanto el núcleo corre, con lo que sigue; al final la corrida
+  vez, en cuanto el núcleo corre, con lo que sigue, en orden (solo
+  mientras no haya una máquina del lago aprobada); al final la corrida
   solo dice que se imprimió arriba. Si vuelves a correr el comando ya
   instalado no imprime otro (el que ya entregaste sigue sirviendo). Para
   una corrida desatendida o un enlace perdido, corre
   `sudo qd admin-link CORREO` en el servidor: imprime un enlace mientras
   aún no se haya elegido la contraseña; si ya se eligió y se perdió, sin
   correo saliente, agrega `--force`.
+- **La CA de la instalación**: salvo que hayas dado tu propio
+  certificado, el certificado de la web lo firma la CA propia de la
+  instalación. El instalador imprime dónde está esa CA, su SHA-256 y cómo
+  descargarla; confía en ella en cada computador que abra la plataforma:
+  ver [Confiar en la CA de la instalación](#confiar-en-la-ca-de-la-instalación).
 - **La máquina del lago.** El instalador instala luego el núcleo y
-  **espera hasta 10 minutos a que una máquina del lago se una y sea
+  **espera hasta 60 minutos a que una máquina del lago se una y sea
   aprobada**: los módulos que guardan sus datos en el lago no pueden
   arrancar sin ella. Lo dice ("waiting for a lake machine to be
-  approved") y sigue solo en cuanto hay una. Haz la unión mientras espera,
-  desde un navegador y la máquina del lago: ver [Mientras el instalador
-  espera el lago](#mientras-el-instalador-espera-el-lago). Si en esos 10
-  minutos no se aprobó ninguna máquina del lago, se detiene (código de
-  salida 1) y dice que unas y apruebes la máquina del lago y corras el
-  mismo comando otra vez.
+  approved"), agrega una línea cada dos minutos y sigue solo en cuanto hay
+  una. Haz la unión mientras espera, desde un navegador y la máquina del
+  lago: ver [Mientras el instalador espera el
+  lago](#mientras-el-instalador-espera-el-lago). Esperar es un paso, no
+  una falla: si en esos 60 minutos no se aprobó ninguna máquina del lago,
+  **hace una pausa** (código de salida 13, `paused: waiting for a lake
+  machine (nothing failed)`), repite los pasos y dice que corras el mismo
+  comando cuando la máquina esté aprobada; Ctrl-C mientras espera también
+  es seguro (código 130). En ambos casos, correr el mismo comando otra vez
+  continúa donde quedó.
 
 **Correrlo otra vez** (`sudo bash install-government-data.sh`) no
 pregunta nada: las respuestas se guardan, solo para root, en
@@ -273,10 +298,12 @@ sudo bash install-government-data.sh --yes --verification-code 123456
 | `--yes` | No preguntar nada. |
 | `-- OPCIONES…` | Todo lo que va después de `--` pasa tal cual a `install.sh`: `-- --address 10.0.0.5`, `-- --tls-mode acme --acme-email ti@tu-entidad.org`, `-- --restore-from kit.toml`. Ver [Todas las opciones del instalador](#todas-las-opciones-del-instalador). |
 
-Códigos de salida: 0 instalado; 1 falló un paso o se acabó la espera del
-lago (córrelo otra vez); 2 un rechazo (dice por qué); 10 esperando un
-certificado firmado (camino del código); 11 esperando el código del
-correo; 12 una restauración esperando sus comandos. `--restore-from KIT`
+Códigos de salida: 0 instalado; 1 falló un paso (córrelo otra vez); 2 un
+rechazo (dice por qué); 10 esperando un certificado firmado (camino del
+código); 11 esperando el código del correo; 12 una restauración esperando
+sus comandos; 13 en pausa, esperando que una máquina del lago se una y sea
+aprobada (córrelo otra vez entonces); 130 interrumpido (córrelo otra
+vez). `--restore-from KIT`
 (después de `--`) instala un master nuevo directamente sobre la copia más
 nueva de uno perdido: ver
 [Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-master-nuevo).
@@ -370,7 +397,8 @@ sudo packaging/install.sh --code "$(cat code.txt)" --index-key index-key.pem --a
   rechaza con `chmod +x` como arreglo).
 - Las paradas son las del camino del código: código 10 para el certificado (corre
   el mismo comando otra vez agregando `--certificate certificate.pem`),
-  código 1 cuando se acabó la espera del lago (córrelo otra vez).
+  código 13 cuando ninguna máquina del lago se aprobó en 60 minutos
+  (córrelo otra vez cuando haya una).
   `--version V` es el `--platform-version` del script; `--admin-link`
   pide un enlace nuevo del administrador ya instalado;
   `--security-updates`, de comandos anteriores, se ignora.
@@ -379,14 +407,25 @@ sudo packaging/install.sh --code "$(cat code.txt)" --index-key index-key.pem --a
 
 El núcleo ya responde en la dirección que escribe la gente mientras la
 segunda corrida espera, así que la máquina del lago se une entonces. Justo
-antes de esperar, el instalador imprime el enlace del administrador y lo
-que sigue (en inglés):
+antes de esperar, el instalador imprime el enlace del administrador y,
+mientras no haya una máquina del lago aprobada, lo que sigue, en orden (en
+inglés):
 
 ```text
-install: the administrator's link to choose the password (core's server admin-access):
-administrator created, pending: choose the password at
-https://datos.example.org/activate#…
-install: next: open that link and choose the password; sign in, open Settings → Machines, add a lake machine, run the join command it shows on that machine and approve the machine there. This install waits for it (up to 10 minutes) and goes on by itself; …
+install: the first administrator, admin@example.org:
+    administrator created, pending: choose the password at
+    https://datos.example.org/activate#…
+install: https://datos.example.org uses a certificate this installation's own CA signs: trust that CA on each computer that opens it
+install:   the CA: /opt/government-data/core/ca/ca.crt on this server, SHA-256 3F:A1:…
+install:   …
+install: next, in this order:
+install:   1. open the link above and choose the password
+install:   2. sign in at https://datos.example.org and open Settings → Machines
+install:   3. add a machine with the role lake: it shows a join command
+install:   4. run that join command as root on the lake machine
+install:   5. back in Settings → Machines, approve that machine
+install: the install waits for it (up to 60 minutes) and then goes on by itself
+install: waiting for a lake machine to be approved (up to 60 minutes; Ctrl-C is safe: run the install again to go on)
 ```
 
 1. En un navegador, abre el enlace y elige la contraseña. Sin
@@ -402,8 +441,38 @@ install: next: open that link and choose the password; sign in, open Settings �
 El instalador que espera sigue solo y, al final, dice que el enlace se
 imprimió arriba. El worker de Trino y una réplica del lago se pueden unir
 igual, ahora o después; el instalador solo espera la máquina del lago. Si
-la espera se agotó, corre el mismo comando otra vez: continúa e imprime un
-enlace nuevo mientras aún no se haya elegido la contraseña.
+hizo una pausa (ninguna máquina del lago aprobada en 60 minutos) o lo
+detuviste, corre el mismo comando otra vez: continúa e imprime un enlace
+nuevo mientras aún no se haya elegido la contraseña.
+
+### Confiar en la CA de la instalación
+
+Salvo que la instalación tenga el certificado de tu organización
+(`--tls-cert`) o el de Let's Encrypt (`--tls-mode acme`), el certificado
+de la web lo firma la CA propia de la instalación, hecha al instalar y
+nueva en cada reinstalación. Los navegadores advierten hasta que el
+computador confía en esa CA. El instalador imprime dónde está en el
+servidor principal (`/opt/government-data/core/ca/ca.crt`) y su SHA-256.
+En cada computador que abra la plataforma, descárgala y comprueba que el
+SHA-256 que imprime sea el del instalador:
+
+```sh
+curl -fsSk -o government-data-ca.crt https://datos.example.org/api/install/ca.crt && openssl x509 -in government-data-ca.crt -noout -fingerprint -sha256
+```
+
+Luego confía en ella, con uno de:
+
+| Sistema | Comando |
+| ------- | ------- |
+| Ubuntu o Debian | `sudo cp government-data-ca.crt /usr/local/share/ca-certificates/ && sudo update-ca-certificates` |
+| Chrome o Chromium en Linux (su propio almacén) | `certutil -d sql:$HOME/.pki/nssdb -A -t C,, -n government-data -i government-data-ca.crt` |
+| Firefox | Ajustes → Privacidad y seguridad → Certificados → Ver certificados → Autoridades → Importar, y "Confiar en esta CA para identificar sitios web" |
+| macOS | `sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain government-data-ca.crt` |
+| Windows (como administrador) | `certutil -addstore -f Root government-data-ca.crt` |
+
+Reinicia el navegador después. `certutil` en Linux viene con las
+herramientas de NSS (`libnss3-tools`). Tras una reinstalación la CA es
+otra: quita la vieja y confía en la nueva.
 
 ### Desde un origen que no es el de AWS
 
@@ -442,7 +511,9 @@ En el instalador van dos nombres y una dirección, y los comprueba:
 - **El nombre de máquina del propio servidor** (`--machine-name`), el
   nombre con el que lo alcanzan las demás máquinas de la instalación. No
   puede ser la dirección que escribe la gente: el instalador rechaza que
-  sean iguales.
+  sean iguales. Si este nombre (o la dirección que escribe la gente) no
+  resuelve en el servidor, el instalador agrega una línea a `/etc/hosts`
+  con la dirección del servidor, marcada `# government-data install`.
 - **La dirección del servidor** en la red por la que lo alcanzan las
   máquinas unidas (`--address`). Si se omite, el instalador conserva la que
   tenía o toma la dirección de la ruta por defecto del servidor, y dice
@@ -511,7 +582,9 @@ Código de salida: **0** instalado; **1** falló un paso (córralo otra vez
 para seguir); **2** un error de uso o un rechazo, antes de cambiar nada;
 **10** esperando el certificado de enrolamiento firmado; **12** una
 restauración en una dirección nueva imprimió un comando por máquina unida
-(córralos, y luego el instalador otra vez).
+(córralos, y luego el instalador otra vez); **13** en pausa, ninguna
+máquina del lago aprobada en 60 minutos (córralo otra vez cuando haya
+una); **130** interrumpido (córralo otra vez para seguir).
 
 ## Unir una máquina
 
@@ -524,13 +597,14 @@ pool del lago); agrega los demás cuando hagan falta:
 ```sh
 sh qd-join.sh --url 'https://datos.example.org' --internal-url 'https://qd-master.example.org/api' \
   --role lake --ca-sha256 '…' --token 'qdj_…' [--name NOMBRE] \
-  [--pin 'sha256//…'] [--disks auto|none|DISPOSITIVO[,DISPOSITIVO…]]
+  [--master-address IP] [--pin 'sha256//…'] [--disks auto|none|DISPOSITIVO[,DISPOSITIVO…]]
 ```
 
 | Opción | Qué hace |
 | ------ | -------- |
 | `--url URL` | La dirección que escribe la gente, `https://…`: dónde se une. Obligatoria. |
-| `--internal-url URL` | La API del master por su nombre de máquina, `https://<master>/api`; ese nombre debe resolver en esta máquina. Obligatoria. |
+| `--internal-url URL` | La API del master por su nombre de máquina, `https://<master>/api`; ese nombre debe resolver en esta máquina, o darse `--master-address`. Obligatoria. |
+| `--master-address IP` | La dirección del master (la lleva el comando que muestra Configuración): los nombres del master que no resuelven en esta máquina (su nombre de máquina, `lakegate.` y `trino.` de él, la dirección que escribe la gente) se escriben en `/etc/hosts` con esa dirección, en una línea marcada `# qd-node repoint`, así que no hace falta una entrada en el DNS. |
 | `--role ROL` | El rol de la máquina, uno que declare un módulo instalado (`app` y `updater` son los del master). Obligatoria. |
 | `--ca-sha256 HEX` | La huella de la CA de la instalación: otra CA lo detiene antes de enviar el token. Obligatoria. |
 | `--token TOKEN` | El token de unión de un solo uso; nunca se imprime. Obligatoria. |
@@ -543,7 +617,7 @@ máquina queda esperando que una persona la apruebe en **Configuración**,
 **Máquinas**.
 
 En una instalación nueva, la máquina del lago se une mientras la segunda
-corrida del instalador la espera (hasta 10 minutos, ver [Mientras el
+corrida del instalador la espera (hasta 60 minutos, ver [Mientras el
 instalador espera el lago](#mientras-el-instalador-espera-el-lago)):
 abre el enlace del administrador que el instalador imprimió antes de la
 espera (o `sudo qd admin-link CORREO` en el servidor principal), toma el

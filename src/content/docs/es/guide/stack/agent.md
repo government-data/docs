@@ -142,6 +142,7 @@ PASS  domain: datos.example.org resolves
 PASS  machine name: servidor-1 resolves
 PASS  web certificate: the installation's CA: browsers need that CA trusted (ca.crt), the machines and modules trust it already
 PASS  internal certificate: in place (qd renew renews it when due)
+PASS  enrolment certificate: 364 days left; renewed by the agent at two thirds of its life
 PASS  core: answers 1.4.0, the installed version
 PASS  modules: every module healthy
 PASS  docker: Docker Engine 29.10.0, Compose 5.8.0
@@ -503,6 +504,26 @@ not due: certificate 5f3b24ffd509c8ab3b06db20f9627692 until 2027-12-05 18:24:36 
 
 $ sudo qd renew --agent-only --force
 renewed: certificate 0a91c4e7b2d3f6085e1c9a7b4d2e6f13 until 2028-12-05 15:02:11 UTC
+```
+
+#### `qd renew --enrolment`
+
+El certificado de inscripción (con el que el servidor descarga las
+versiones) se renueva solo: a los dos tercios de su vida el servicio crea
+una llave nueva y le pide al servicio de inscripción un certificado de la
+misma instalación, probando quién es con el certificado actual y una firma
+de su llave. El par nuevo reemplaza al actual solo cuando el certificado
+nuevo se comprueba; hasta entonces el actual sigue sirviendo, y un fallo se
+reintenta una hora después. Este comando lo renueva ya (o se lo pide al
+servicio en marcha, en su siguiente ronda). Una instalación inscrita sin
+conexión (una solicitud firmada a mano) no se renueva aquí: `qd doctor`
+avisa 30 días antes del vencimiento y quien publica firma una solicitud
+nueva. Quien publica ve cada renovación en `qsdk installations show`; como
+mucho tres en 30 días.
+
+```console
+$ sudo qd renew --enrolment
+enrolment  asked: the running service renews it at its next round (its log says when)
 ```
 
 #### `qd credentials sync`

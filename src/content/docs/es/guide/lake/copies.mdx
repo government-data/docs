@@ -169,6 +169,14 @@ el lago escribe): cerca de una hora por terabyte en el mejor caso.
 
 ## Para añadir una réplica
 
+:::caution[El disco de datos se formatea]
+Unir la réplica (su disco entero se sobrescribe con la copia del lago) formatea el disco de datos de la máquina: todo lo que tenga se
+pierde. Solo se toma un disco entero en blanco, nunca el del sistema.
+Revisa antes con `lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` y, con
+más de un disco en blanco, nómbralo con `--disks DISPOSITIVO`
+([Antes de unir](../layouts/#antes-de-unir-el-disco-de-datos-se-borra)).
+:::
+
 1. Prepara un servidor con **un disco de datos en blanco**, al menos tan
    grande como el de la máquina del lago, cerca de ella (arriba), con TCP
    7789 abierto entre él, la máquina del lago y el master, y con acceso a su

@@ -63,6 +63,57 @@ Los diseños DRBD y los pools **se excluyen**: un pool se forma solo cuando
 el lago dejó sus máquinas DRBD, y una máquina que pertenece a un pool nunca
 pasa a ser un nodo DRBD. Los pools del diseño antiguo ya no se forman.
 
+## Antes de unir: el disco de datos se borra
+
+:::caution[El disco de datos se formatea: todo lo que tenga se pierde]
+Unir una máquina con el rol **lake** o **lake-replica**, o como máquina de
+un pool, **formatea su disco de datos**. En el diseño DRBD (el de por
+defecto) el agente de la máquina escribe en el disco los metadatos de DRBD
+cuando la máquina se aprueba, la primera máquina del lago crea en él un
+sistema de archivos XFS y el disco entero de una réplica se sobrescribe con
+la copia del lago. En una máquina de un pool (y en el diseño antiguo,
+`QD_JOIN_LAKE_DRIVES=xfs`) el propio script de unión formatea el disco XFS,
+durante la unión. Lo que tuviera el disco se pierde: dale al lago un disco
+sin nada que quieras conservar.
+:::
+
+**Qué disco se toma.** Solo un disco entero **en blanco**
+([abajo](#cómo-elige-la-unión)). El disco del sistema nunca se toma: tiene
+particiones y sistemas de archivos montados. Un disco con sistema de
+archivos, tabla de particiones, firma de RAID, LVM o DRBD, montado o usado
+como swap nunca se formatea: nombrado con `--disks`, el script se detiene;
+encontrado por `auto`, se deja quieto. En blanco quiere decir _sin firma_,
+no _sin datos_: un disco al que se le borró la tabla de particiones, o con
+datos crudos sin firma, cuenta como en blanco y se borra.
+
+**Revisa los discos antes**, en la máquina, como root:
+
+```sh
+lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT
+```
+
+El disco de datos es la fila de `TYPE` `disk` sin nada en `FSTYPE`,
+`PTTYPE` ni `MOUNTPOINT` y sin filas debajo (por ejemplo `sdb` o
+`nvme1n1`), del tamaño que le diste. Luego:
+
+- **Exactamente un disco así:** corre el comando de unión tal como lo da
+  **Configuración**, **Máquinas**; `--disks auto` toma ese disco.
+- **Varios:** una máquina del lago guarda un disco de datos. Agrega
+  `--disks` y la ruta del disco al final de la misma línea del comando, por
+  ejemplo `--disks /dev/sdb`; los otros se dejan quietos. También sirve un
+  nombre estable de `ls -l /dev/disk/by-id/`. En el diseño DRBD varios
+  discos en blanco sin `--disks` se rechazan; una máquina de un pool
+  (`QD_JOIN_LAKE_DRIVES=xfs`) no se rechaza y formatea **todos** los discos
+  en blanco, así que nombra allí también el tuyo.
+- **Ninguno:** en el diseño DRBD la unión se rechaza. Una máquina de un
+  pool (`QD_JOIN_LAKE_DRIVES=xfs`) **no** se rechaza: dice "no blank data
+  disk" y guarda los datos del lago en el disco del sistema, que nunca
+  crece. Agrega el disco antes de unir.
+- **El disco que querías aún muestra un sistema de archivos o particiones**
+  (un disco reutilizado): no se toma. Cuando estés seguro de que nada en él
+  hace falta, límpialo con `wipefs -a /dev/sdX` (esto lo borra) y revisa de
+  nuevo.
+
 ## Cómo elige la unión
 
 Una máquina se une con el comando que da **Configuración**, **Máquinas**,

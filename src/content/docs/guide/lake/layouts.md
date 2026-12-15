@@ -62,6 +62,54 @@ The DRBD layouts and pools **exclude each other**: a pool forms only once
 the lake moved off its DRBD machines, and a machine that belongs to a pool
 never becomes a DRBD node. The older layout's pools no longer form.
 
+## Before you join: the data disk is erased
+
+:::caution[The data disk is formatted: everything on it is lost]
+Joining a machine with the role **lake** or **lake-replica**, or as a
+pool's machine, **formats its data disk**. On the DRBD layout (the
+default) the machine's agent writes DRBD's metadata on the disk once the
+machine is approved, the lake's first machine makes an XFS file system on
+it, and a replica's whole disk is overwritten by the copy of the lake. A
+pool's machine (and the older layout, `QD_JOIN_LAKE_DRIVES=xfs`) has the
+disk formatted XFS by the join script itself, during the join. Whatever
+the disk held is gone: give the lake a disk with nothing you want on it.
+:::
+
+**Which disk is taken.** Only a **blank** whole disk ([below](#how-joining-chooses)).
+The system disk is never taken: it has partitions and mounted file
+systems. A disk with a file system, a partition table, a RAID, LVM or DRBD
+signature, mounted or used as swap is never formatted: named with
+`--disks`, the script stops; found by `auto`, it is left alone. Blank
+means _no signature_, not _no data_: a disk whose partition table was
+wiped, or raw data with no signature, counts as blank and is erased.
+
+**Check the disks first**, on the machine, as root:
+
+```sh
+lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT
+```
+
+The data disk is the row of `TYPE` `disk` with nothing in `FSTYPE`,
+`PTTYPE` and `MOUNTPOINT` and no rows under it (for example `sdb` or
+`nvme1n1`), of the size you gave it. Then:
+
+- **Exactly one such disk:** run the join command as **Settings**,
+  **Machines** gives it; `--disks auto` takes that disk.
+- **Several:** a lake machine keeps one data disk. Add `--disks` and the
+  disk's path at the end of the same command line, for example
+  `--disks /dev/sdb`; the others are left alone. A stable name from
+  `ls -l /dev/disk/by-id/` serves as well. On the DRBD layout several
+  blank disks without `--disks` are refused; a pool's machine
+  (`QD_JOIN_LAKE_DRIVES=xfs`) is not refused and formats **every** blank
+  disk, so name the one there too.
+- **None:** on the DRBD layout the join is refused. A pool's machine
+  (`QD_JOIN_LAKE_DRIVES=xfs`) is **not** refused: it says "no blank data
+  disk" and keeps the lake's data on the system disk, which never grows.
+  Add the disk before joining.
+- **The disk you meant still shows a file system or partitions** (a reused
+  disk): it is not taken. Once you are sure nothing on it is needed, clear
+  it with `wipefs -a /dev/sdX` (this erases it) and check again.
+
 ## How joining chooses
 
 A machine joins with the command **Settings**, **Machines**, **Add a

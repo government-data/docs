@@ -92,7 +92,9 @@ contiene TEXTO.
 #### `qsdk installations show ID [--json yes]`
 
 Una instalación: para quién es (entidad, contacto, nota), los usos de su
-token (cuándo, qué, desde qué dirección), sus certificados, las direcciones
+token (cuándo, qué, desde qué dirección), sus certificados (cada
+renovación del agente con el serial que reemplazó, los revocados con
+cuándo), las direcciones
 desde las que puede descargar, su cuota mensual y si está bloqueada, las
 descargas de este mes y del anterior (bytes y objetos leídos del bucket de
 versiones, manifiestos y capas de imágenes, qué se descargó, desde dónde) y

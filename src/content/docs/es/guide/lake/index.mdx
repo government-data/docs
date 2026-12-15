@@ -86,6 +86,14 @@ crece añadiendo pools ([Pools del lago](./pools/)). Un diseño antiguo de
 varios discos por máquina se sigue atendiendo. Los diseños, y
 cómo una máquina termina en uno, están en [Diseños](./layouts/).
 
+:::caution[El disco de datos se formatea]
+Unir una máquina del lago formatea el disco de datos de la máquina: todo lo que tenga se
+pierde. Solo se toma un disco entero en blanco, nunca el del sistema.
+Revisa antes con `lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` y, con
+más de un disco en blanco, nómbralo con `--disks DISPOSITIVO`
+([Antes de unir](./layouts/#antes-de-unir-el-disco-de-datos-se-borra)).
+:::
+
 ## Instalar este módulo
 
 El lago es el módulo `lake-rustfs`. Una instalación nueva ya lo tiene.

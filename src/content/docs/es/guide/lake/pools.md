@@ -33,6 +33,14 @@ máquina mientras su disco pueda crecer.
 
 ## Antes del traslado
 
+:::caution[El disco de datos se formatea]
+Unir una máquina de un pool formatea el disco de datos de la máquina: todo lo que tenga se
+pierde. Solo se toma un disco entero en blanco, nunca el del sistema.
+Revisa antes con `lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` y, con
+más de un disco en blanco, nómbralo con `--disks DISPOSITIVO`
+([Antes de unir](../layouts/#antes-de-unir-el-disco-de-datos-se-borra)).
+:::
+
 - **Cuatro servidores nuevos**, cada uno con un disco de sistema y **un**
   disco de datos en blanco al menos tan grande como lo que el lago tiene hoy
   (con EC:2 cada uno guarda la mitad de los datos, pero el lago seguirá
@@ -121,6 +129,14 @@ Se audita como `lake:move:started` y `lake:move:aborted` sobre
   que cualquier máquina del lago ([Acceso](../access/)).
 
 ## Para añadir un pool
+
+:::caution[El disco de datos se formatea]
+Unir una máquina de un pool formatea el disco de datos de la máquina: todo lo que tenga se
+pierde. Solo se toma un disco entero en blanco, nunca el del sistema.
+Revisa antes con `lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` y, con
+más de un disco en blanco, nómbralo con `--disks DISPOSITIVO`
+([Antes de unir](../layouts/#antes-de-unir-el-disco-de-datos-se-borra)).
+:::
 
 Cuando los pools se llenan (la línea `lake pools` del doctor, la alerta
 `lake_disk_filling`), añade un pool:

@@ -10,6 +10,14 @@ espacio al lago en su diseño y qué te pide la alerta de llenado.
 
 ## Dimensionar los discos
 
+:::caution[El disco de datos se formatea]
+Unir una máquina del lago formatea el disco de datos de la máquina: todo lo que tenga se
+pierde. Solo se toma un disco entero en blanco, nunca el del sistema.
+Revisa antes con `lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` y, con
+más de un disco en blanco, nómbralo con `--disks DISPOSITIVO`
+([Antes de unir](../layouts/#antes-de-unir-el-disco-de-datos-se-borra)).
+:::
+
 Cada máquina del lago (el servidor del lago y cada réplica) tiene dos
 discos dimensionados juntos ([Los discos de las máquinas del lago](../../install/#los-discos-de-las-máquinas-del-lago)):
 

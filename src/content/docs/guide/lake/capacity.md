@@ -10,6 +10,14 @@ the lake more space in its layout and what the filling alert asks of you.
 
 ## Size the disks
 
+:::caution[The data disk is formatted]
+Joining a lake machine formats the machine's data disk: everything on it is lost.
+Only a blank whole disk is taken, never the system disk. Check first with
+`lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` and, with more than one
+blank disk, name it with `--disks DEVICE`
+([Before you join](../layouts/#before-you-join-the-data-disk-is-erased)).
+:::
+
 Each lake machine (the lake server and every replica) has two disks sized
 together ([The lake machines' disks](../../install/#the-lake-machines-disks)):
 

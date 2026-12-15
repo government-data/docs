@@ -153,9 +153,12 @@ the passwords.
 The installer is published as a signed release:
 [Quality Data 1.4.0 installer](https://github.com/government-data/sdk/releases/tag/v1.4.0).
 It carries `quality-data-installer-1.4.0.tar.gz` (the installer, its
-systemd units, the agent for x86_64 and the index key), the same files
-on their own, `SHA256SUMS`, its signature `SHA256SUMS.asc` and the
-public key that signs it, `release-signing-key.asc`.
+systemd units, the agent for x86_64 and the index key), `SHA256SUMS`, its
+signature `SHA256SUMS.asc` and the public key that signs it,
+`release-signing-key.asc`. The tarball is the only way to install. The
+loose `quality-data-agent-x86_64` and `index-key.pem` beside it (and, in
+1.4.0, a loose `install.sh`) are copies of the tarball's files for
+checking their sums only, not a way to install.
 
 `SHA256SUMS` is signed with the release signing key, an OpenPGP key
 named **Government Data release signing**, whose fingerprint is:
@@ -191,8 +194,7 @@ cd quality-data-installer-1.4.0
   `sha256sum` must print `quality-data-installer-1.4.0.tar.gz: OK`. If
   either fails, do not run anything from the download.
 - Use the tarball: `install.sh` reads `docker-apt.sh` and the systemd
-  units beside it, so the `install.sh` attached on its own does not
-  install by itself.
+  units beside it, so a loose `install.sh` does not install by itself.
 - The tarball's `index-key.pem` is the key the version index is checked
   with; the installer refuses it if it is not the one the installation
   code names.
@@ -215,12 +217,19 @@ sudo packaging/install.sh --code CODE \
   to the installation and carries its identifier, the release origin and
   the address people type (`--domain`). It is not a secret.
 - `--index-key` and `--agent` are the tarball's own files; `--agent` is
-  needed with `--code` (the agent reads the code).
+  needed with `--code` (the agent reads the code) and must be executable
+  (the tarball keeps its mode; a copy that lost it is refused with
+  `chmod +x` as the fix).
 - `--admin-email` creates the first administrator with that address and
-  prints, in that terminal only, its one-time link to choose the password.
-  It prints it once: running the command again prints no new link (the one
-  handed out stays valid); add `--admin-link`, or run
-  `qd admin-link ADDRESS`, to get a new one;
+  prints its one-time link to choose the password in the installer's
+  output, in that terminal only, at the end of the run that completes the
+  install. It prints it once: running the command again prints no new
+  link (the one handed out stays valid); add `--admin-link` to get a new
+  one. For an unattended run (the output not kept), a lost link, or to
+  sign in while the installer waits for the lake (below), run
+  `sudo qd admin-link ADDRESS` on the server: it prints a link for that
+  administrator while the password is not chosen yet; once it was chosen
+  and then lost, with no outgoing mail, add `--force`;
   `--timezone` sets the platform's time zone (an IANA name, such
   as `America/Bogota` or `UTC`); `--install-docker` installs Docker on
   Ubuntu 24.04 or 22.04 or Debian 12 when the server has none. All three
@@ -237,6 +246,14 @@ sudo packaging/install.sh --code CODE \
   certificate request. Send it to the publisher, who signs it
   (`qsdk sign-enrolment`) and sends back `certificate.pem`; run the same
   command again with `--certificate certificate.pem` added.
+- The second run (with `--certificate`) installs the core, then **waits
+  up to 10 minutes for a lake machine to join and be approved**: the
+  modules that keep their data in the lake cannot start without one. It
+  says so ("waiting for a lake machine to be approved") and goes on by
+  itself once one is. Do the join while it waits, from another terminal
+  and a browser: see [While the installer waits for the lake](#while-the-installer-waits-for-the-lake).
+  If no lake machine was approved in those 10 minutes it stops (exit
+  status 1); running the same command again resumes where it stopped.
 - A version reaches installations in stages: the publisher's pilots
   first, then a growing percentage of installations. Without
   `--version`, the installer takes the newest version that already
@@ -247,6 +264,26 @@ sudo packaging/install.sh --code CODE \
   rollout does not reach this installation yet or the publisher paused
   it; a withdrawn version is refused. Later updates follow the stages
   (see [How an update goes](../stack/agent/#how-an-update-goes)).
+
+### While the installer waits for the lake
+
+The core already answers at the address people type while the second run
+waits, so the lake machine is joined then:
+
+1. In another terminal on the server, `sudo qd admin-link ADDRESS` (the
+   `--admin-email` address) prints the administrator's link: the
+   installer prints its own only once the install completes, after the
+   wait.
+2. In a browser, open the link, choose the password, then go to
+   **Settings**, **Machines** and copy the join command for the lake
+   role.
+3. Run it as root on the lake machine (see [Joining a
+   machine](#joining-a-machine)), then approve the machine in
+   **Settings**, **Machines**.
+
+The waiting installer then goes on by itself. The Trino worker and a lake
+replica can join the same way, now or later; the installer waits for the
+lake machine only.
 
 ### From an origin that is not AWS's
 
@@ -317,7 +354,7 @@ option is refused before anything changes.
 | `--signing-helper FILE` | Roles Anywhere's `aws_signing_helper` from this file instead of downloading it; either way it must match its pinned SHA-256, and one already installed is kept. Only for an origin read with Roles Anywhere. |
 | `--index-key FILE` | The public key the version index is checked with (the installer tarball's `index-key.pem`). |
 | `--certificate FILE` | The enrolment certificate signed by the publisher (`qsdk sign-enrolment`), on the second run. |
-| `--agent FILE` | The agent to install, or to replace the installed one with (the running service is restarted into it). Needed the first time. |
+| `--agent FILE` | The agent to install, or to replace the installed one with (the running service is restarted into it). Needed the first time. With `--code` it must be executable (`chmod +x FILE`). |
 | `--version VERSION` | The version of the index to install; with `--restore-from`, it must be the copy's. |
 | `--helper-image REPO@sha256:DIGEST` | The small image the agent runs to empty a volume before a restore and to write the other machines' names into running containers, when the installation's registry does not hold it at its default place. Without it, the one already in `agent.toml` is kept. |
 
@@ -338,7 +375,7 @@ option is refused before anything changes.
 
 | Option | What it does |
 | ------ | ------------ |
-| `--admin-email ADDRESS` | Make the first administrator and print its one-time link, once. |
+| `--admin-email ADDRESS` | Make the first administrator and print its one-time link in the installer's output, once, when the install completes. Otherwise, or later: `sudo qd admin-link ADDRESS [--force]`. |
 | `--admin-link` | With `--admin-email`, print a new link even if one was printed before. No value. |
 | `--timezone ZONE` | The platform's time zone (an IANA name). |
 | `--restore-from KIT`, `--restore-name NAME` | Make this server the installation of a recovery kit, from its newest copy in the lake or the copy NAME (see [Backups and recovery](../backups/#put-the-installation-back-on-a-new-master)). `--restore-name` goes with `--restore-from` only. |
@@ -383,6 +420,14 @@ sh qd-join.sh --url 'https://datos.example.org' --internal-url 'https://qd-maste
 
 It installs `qd-node`, the machine's agent, as the `qd-node` service; the
 machine then waits for a person to approve it in **Settings**, **Machines**.
+
+On a new installation, the lake machine joins while the installer's second
+run waits for it (up to 10 minutes, see [While the installer waits for the
+lake](#while-the-installer-waits-for-the-lake)): get the administrator's
+link with `sudo qd admin-link ADDRESS` on the main server, take the
+command from **Settings**, **Machines**, run it on the lake machine and
+approve the machine there. Once approved, the installer goes on by
+itself; if it had already stopped, run it again and it resumes.
 Run again, it writes the same files and keeps the machine's certificate.
 Like the installer, it changes nothing in the machine's operating system
 updates (`QD_JOIN_SECURITY_UPDATES`, from older commands, is ignored with

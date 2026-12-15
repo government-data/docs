@@ -1,9 +1,9 @@
 {
-  "name": "quality-data-docs",
+  "name": "government-data-docs",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Quality Data user guide: the docs module",
+  "description": "Government Data user guide: the docs module",
   "packageManager": "pnpm@9.15.4",
   "scripts": {
     "dev": "astro dev",

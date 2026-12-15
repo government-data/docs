@@ -143,8 +143,8 @@ En el master:
 
 | Ruta | Qué |
 |---|---|
-| `/var/lib/quality-data/lake-drbd/` | Lo que deja el agente para el desempate: la herramienta, el kit, los argumentos, el último estado |
-| `/etc/quality-data/offsite/lake.toml` | El destino de los respaldos en el lago (0600) |
+| `/var/lib/government-data/lake-drbd/` | Lo que deja el agente para el desempate: la herramienta, el kit, los argumentos, el último estado |
+| `/etc/government-data/offsite/lake.toml` | El destino de los respaldos en el lago (0600) |
 
 ## Unidades de systemd
 

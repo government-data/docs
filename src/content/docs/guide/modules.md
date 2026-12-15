@@ -120,21 +120,21 @@ same.
 ## Add a module
 
 ```console
-$ sudo systemctl stop quality-data-agent
+$ sudo systemctl stop government-data-agent
 $ sudo qd module add bi-superset
 gets secret files: secret-key, valkey-password
 gets PostgreSQL role bi_superset with databases: bi_superset
 gets an OIDC client people sign in through
 gets an OIDC machine client with the audiences: trino
 add bi-superset: done
-$ sudo systemctl start quality-data-agent
+$ sudo systemctl start government-data-agent
 ```
 
 - **Stop the agent's service first** and start it after: the command
   needs the agent's lock. With the service running it changes nothing and
   says `error: another agent runs on this installation
-  (/var/lib/quality-data/updater/agent.lock is locked): stop the service
-  first (systemctl stop quality-data-agent)`. It is also refused while an
+  (/var/lib/government-data/updater/agent.lock is locked): stop the service
+  first (systemctl stop government-data-agent)`. It is also refused while an
   update is under way.
 - **There is no version option.** A module is added at the version the
   installed platform version carries, downloaded from the release origin
@@ -236,7 +236,7 @@ purge bi-superset: done
 
 Deletes the module **and its data**: it is removed first if installed
 (refused as `remove` is), backed up under
-`/var/lib/quality-data/backups/purge/` (kept until a person deletes it),
+`/var/lib/government-data/backups/purge/` (kept until a person deletes it),
 then its clients, permissions, databases, role, volumes and folder go. It
 asks for the module's name; `--confirm NAME` gives it in a script
 (`sudo qd module purge bi-superset --confirm bi-superset`), and another

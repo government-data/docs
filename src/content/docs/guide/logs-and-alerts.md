@@ -24,7 +24,7 @@ Grafana reads. You never need to open a server to read a log.
   its output is collected on its own machine and sent to Loki on the main
   server. A new module's logs come with it, and go when it is removed.
 - **Host services.** The agent that installs and updates the platform
-  (`quality-data-agent`) and the service that keeps each joined machine
+  (`government-data-agent`) and the service that keeps each joined machine
   enrolled (`qd-node`) are not containers; their logs are read from the
   machine's system journal and land in Loki as well.
 - **How long.** Loki keeps 90 days: that is the logs' history. What a
@@ -167,7 +167,7 @@ Traefik logs only requests that failed (status 400 to 599) or were retried.
 ### The agent and the machines' service
 
 ```text
-{compose_project="host", container="quality-data-agent"}
+{compose_project="host", container="government-data-agent"}
 ```
 
 ```text
@@ -193,15 +193,15 @@ every line of the agent; the phase changes, the steps of applying and the
 outcome name the version:
 
 ```text
-{compose_project="host", container="quality-data-agent"}
-{compose_project="host", container="quality-data-agent"} | json | version="<version>"
+{compose_project="host", container="government-data-agent"}
+{compose_project="host", container="government-data-agent"} | json | version="<version>"
 ```
 
 Only the slow steps, or only what went wrong:
 
 ```text
-{compose_project="host", container="quality-data-agent"} | json | duration_ms > 10000
-{compose_project="host", container="quality-data-agent", level=~"warn|error"}
+{compose_project="host", container="government-data-agent"} | json | duration_ms > 10000
+{compose_project="host", container="government-data-agent", level=~"warn|error"}
 ```
 
 When a module does not start or is not healthy, the agent reads the last
@@ -227,7 +227,7 @@ the new binary says so, and the previous one says why when it had to be
 put back:
 
 ```text
-{compose_project="host", container=~"quality-data-agent|qd-node"} |~ "replaced itself|did not take over|on trial"
+{compose_project="host", container=~"government-data-agent|qd-node"} |~ "replaced itself|did not take over|on trial"
 ```
 
 ### An audit event by its request

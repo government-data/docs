@@ -124,21 +124,21 @@ hace lo mismo.
 ## Agregar un módulo
 
 ```console
-$ sudo systemctl stop quality-data-agent
+$ sudo systemctl stop government-data-agent
 $ sudo qd module add bi-superset
 gets secret files: secret-key, valkey-password
 gets PostgreSQL role bi_superset with databases: bi_superset
 gets an OIDC client people sign in through
 gets an OIDC machine client with the audiences: trino
 add bi-superset: done
-$ sudo systemctl start quality-data-agent
+$ sudo systemctl start government-data-agent
 ```
 
 - **Detén antes el servicio del agente** y arráncalo después: el comando
   necesita el candado del agente. Con el servicio corriendo no cambia nada
   y dice `error: another agent runs on this installation
-  (/var/lib/quality-data/updater/agent.lock is locked): stop the service
-  first (systemctl stop quality-data-agent)`. También se rechaza mientras
+  (/var/lib/government-data/updater/agent.lock is locked): stop the service
+  first (systemctl stop government-data-agent)`. También se rechaza mientras
   hay una actualización en curso.
 - **No hay opción de versión.** Un módulo se agrega en la versión que trae
   la versión de la plataforma instalada, descargado del origen de
@@ -241,7 +241,7 @@ purge bi-superset: done
 
 Borra el módulo **y sus datos**: primero lo quita si está instalado (con
 los mismos rechazos que `remove`), lo respalda en
-`/var/lib/quality-data/backups/purge/` (se conserva hasta que una persona
+`/var/lib/government-data/backups/purge/` (se conserva hasta que una persona
 lo borre) y luego borra sus clientes, permisos, bases de datos, rol,
 volúmenes y carpeta. Pide el nombre del módulo; `--confirm NOMBRE` lo da en
 un script (`sudo qd module purge bi-superset --confirm bi-superset`), y

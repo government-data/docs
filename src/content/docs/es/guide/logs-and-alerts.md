@@ -27,7 +27,7 @@ Grafana lee. Nunca necesitas entrar a un servidor para leer un log.
   principal. Los logs de un módulo nuevo llegan con él y se van cuando se
   quita.
 - **Servicios del sistema.** El agente que instala y actualiza la
-  plataforma (`quality-data-agent`) y el servicio que mantiene inscrita a
+  plataforma (`government-data-agent`) y el servicio que mantiene inscrita a
   cada máquina unida (`qd-node`) no son contenedores: sus logs se leen del
   diario del sistema (journal) de la máquina y también llegan a Loki.
 - **Cuánto tiempo.** Loki guarda 90 días: esa es la historia de los logs.
@@ -175,7 +175,7 @@ se reintentaron.
 ### El agente y el servicio de las máquinas
 
 ```text
-{compose_project="host", container="quality-data-agent"}
+{compose_project="host", container="government-data-agent"}
 ```
 
 ```text
@@ -202,15 +202,15 @@ hasta su resultado) y lee todas las líneas del agente; los cambios de fase,
 los pasos de la instalación y el resultado nombran la versión:
 
 ```text
-{compose_project="host", container="quality-data-agent"}
-{compose_project="host", container="quality-data-agent"} | json | version="<versión>"
+{compose_project="host", container="government-data-agent"}
+{compose_project="host", container="government-data-agent"} | json | version="<versión>"
 ```
 
 Solo los pasos lentos, o solo lo que salió mal:
 
 ```text
-{compose_project="host", container="quality-data-agent"} | json | duration_ms > 10000
-{compose_project="host", container="quality-data-agent", level=~"warn|error"}
+{compose_project="host", container="government-data-agent"} | json | duration_ms > 10000
+{compose_project="host", container="government-data-agent", level=~"warn|error"}
 ```
 
 Cuando un módulo no arranca o no queda sano, el agente lee las últimas 50
@@ -237,7 +237,7 @@ binario nuevo lo dice, y el anterior dice por qué cuando hubo que volver a
 ponerlo:
 
 ```text
-{compose_project="host", container=~"quality-data-agent|qd-node"} |~ "replaced itself|did not take over|on trial"
+{compose_project="host", container=~"government-data-agent|qd-node"} |~ "replaced itself|did not take over|on trial"
 ```
 
 ### Un evento de auditoría por su petición

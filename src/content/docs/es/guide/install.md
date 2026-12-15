@@ -236,13 +236,13 @@ sudo packaging/install.sh --code CODIGO \
   `chmod +x` como arreglo).
 - `--admin-email` crea el primer administrador con ese correo e imprime
   su enlace de un solo uso para elegir la contraseña en la salida del
-  instalador, solo en esa terminal, al final de la corrida que completa la
-  instalación. Lo imprime una sola vez: si vuelves a correr el comando no
-  imprime otro (el que ya entregaste sigue sirviendo); agrega
-  `--admin-link` para obtener uno nuevo. Para una corrida desatendida (sin
-  guardar la salida), un enlace perdido, o para entrar mientras el
-  instalador espera el lago (abajo), corre `sudo qd admin-link CORREO` en
-  el servidor: imprime un enlace para ese administrador mientras aún no
+  instalador, solo en esa terminal, en cuanto el núcleo corre: antes de
+  que el instalador espere el lago (abajo), con lo que sigue. Una corrida
+  lo imprime una sola vez; al final solo dice que se imprimió arriba. Si
+  vuelves a correr el comando ya instalado no imprime otro (el que ya
+  entregaste sigue sirviendo); agrega `--admin-link` para obtener uno
+  nuevo. Para una corrida desatendida (sin guardar la salida) o un enlace
+  perdido, corre `sudo qd admin-link CORREO` en el servidor: imprime un enlace para ese administrador mientras aún no
   haya elegido la contraseña; si ya la eligió y la perdió, sin correo
   saliente, agrega `--force`; `--timezone` fija la zona horaria de la plataforma (un
   nombre IANA, como `America/Bogota` o `UTC`); `--install-docker` instala
@@ -265,11 +265,13 @@ sudo packaging/install.sh --code CODIGO \
   **espera hasta 10 minutos a que una máquina del lago se una y sea
   aprobada**: los módulos que guardan sus datos en el lago no pueden
   arrancar sin ella. Lo dice ("waiting for a lake machine to be
-  approved") y sigue sola en cuanto hay una. Haz la unión mientras espera,
-  desde otra terminal y un navegador: ver [Mientras el instalador espera
+  approved") y sigue sola en cuanto hay una. Justo antes de esperar
+  imprime el enlace del administrador: haz la unión mientras espera, desde
+  un navegador y la máquina del lago: ver [Mientras el instalador espera
   el lago](#mientras-el-instalador-espera-el-lago). Si en esos 10 minutos
   no se aprobó ninguna máquina del lago, se detiene (código de salida 1);
-  correr el mismo comando otra vez continúa donde se detuvo.
+  correr el mismo comando otra vez continúa donde se detuvo, con un enlace
+  nuevo si aún no se eligió la contraseña.
 - Una versión llega a las instalaciones por etapas: primero las piloto
   de quien publica, luego un porcentaje creciente de instalaciones. Sin
   `--version`, el instalador toma la versión más nueva que ya llega a
@@ -284,22 +286,32 @@ sudo packaging/install.sh --code CODIGO \
 ### Mientras el instalador espera el lago
 
 El núcleo ya responde en la dirección que escribe la gente mientras la
-segunda corrida espera, así que la máquina del lago se une entonces:
+segunda corrida espera, así que la máquina del lago se une entonces. Justo
+antes de esperar, el instalador imprime el enlace del administrador y lo
+que sigue (en inglés):
 
-1. En otra terminal del servidor, `sudo qd admin-link CORREO` (el correo
-   de `--admin-email`) imprime el enlace del administrador: el instalador
-   imprime el suyo solo cuando completa la instalación, después de la
-   espera.
-2. En un navegador, abre el enlace, elige la contraseña y ve a
-   **Configuración**, **Máquinas** para copiar el comando de unión del rol
-   del lago.
+```text
+install: the administrator's link to choose the password (core's server admin-access):
+administrator created, pending: choose the password at
+https://datos.example.org/activate#…
+install: next: open that link and choose the password; sign in, open Settings → Machines, add a lake machine, run the join command it shows on that machine and approve the machine there. This install waits for it (up to 10 minutes) and goes on by itself; …
+```
+
+1. En un navegador, abre el enlace y elige la contraseña. Sin
+   `--admin-email`, o si el enlace se perdió, `sudo qd admin-link CORREO`
+   en otra terminal del servidor imprime uno (agrega `--force` si la
+   contraseña ya se eligió).
+2. Entra y ve a **Configuración**, **Máquinas** para copiar el comando de
+   unión del rol del lago.
 3. Córrelo como root en la máquina del lago (ver [Unir una
    máquina](#unir-una-máquina)) y aprueba la máquina en
    **Configuración**, **Máquinas**.
 
-El instalador que espera sigue solo. El worker de Trino y una réplica del
-lago se pueden unir igual, ahora o después; el instalador solo espera la
-máquina del lago.
+El instalador que espera sigue solo y, al final, dice que el enlace se
+imprimió arriba. El worker de Trino y una réplica del lago se pueden unir
+igual, ahora o después; el instalador solo espera la máquina del lago. Si
+la espera se agotó, corre el mismo comando otra vez: continúa e imprime un
+enlace nuevo mientras aún no se haya elegido la contraseña.
 
 ### Desde un origen que no es el de AWS
 
@@ -395,7 +407,7 @@ opción desconocida se rechaza antes de cambiar nada.
 
 | Opción | Qué hace |
 | ------ | -------- |
-| `--admin-email CORREO` | Crea el primer administrador e imprime su enlace de un solo uso en la salida del instalador, una vez, cuando la instalación termina. Si no, o después: `sudo qd admin-link CORREO [--force]`. |
+| `--admin-email CORREO` | Crea el primer administrador e imprime su enlace de un solo uso en la salida del instalador, una vez por corrida, en cuanto el núcleo corre (antes de esperar el lago). Si no, o después: `sudo qd admin-link CORREO [--force]`. |
 | `--admin-link` | Con `--admin-email`, imprime un enlace nuevo aunque ya se haya impreso uno. Sin valor. |
 | `--timezone ZONA` | La zona horaria de la plataforma (un nombre IANA). |
 | `--restore-from KIT`, `--restore-name NOMBRE` | Hace de este servidor la instalación de un kit de recuperación, desde su copia más nueva en el lago o la copia NOMBRE (consulta [Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-master-nuevo)). `--restore-name` va solo con `--restore-from`. |
@@ -445,9 +457,10 @@ máquina queda esperando que una persona la apruebe en **Configuración**,
 En una instalación nueva, la máquina del lago se une mientras la segunda
 corrida del instalador la espera (hasta 10 minutos, ver [Mientras el
 instalador espera el lago](#mientras-el-instalador-espera-el-lago)):
-obtén el enlace del administrador con `sudo qd admin-link CORREO` en el
-servidor principal, toma el comando de **Configuración**, **Máquinas**,
-córrelo en la máquina del lago y apruébala allí. Una vez aprobada, el
+abre el enlace del administrador que el instalador imprimió antes de la
+espera (o `sudo qd admin-link CORREO` en el servidor principal), toma el
+comando de **Configuración**, **Máquinas**, córrelo en la máquina del lago
+y apruébala allí. Una vez aprobada, el
 instalador sigue solo; si ya se había detenido, córrelo otra vez y
 continúa. Corrido otra vez, escribe los mismos archivos y conserva el
 certificado de la máquina. Como el instalador, no cambia nada de las

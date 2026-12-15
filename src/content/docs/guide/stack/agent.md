@@ -388,8 +388,10 @@ seed writes no rows: it creates the tables the configuration expects to
 map, empty, and registers the repository's source with that server. Each
 step adds or changes structure (the base tables, a new column); sowing
 again applies only the steps that are missing, and the platform keeps
-which steps are sown into each source. The repository's `seed/README.md`
-describes its steps, and its checks fail when the steps' tables and
+which steps are sown into each source. The command is the sdk's config
+kit (`gd-config seed`, run by the repository's `scripts/gd-config`; see
+[A new entity's configuration](../../new-entity-configuration/)). The
+repository's `seed/README.md` describes its steps, and its checks fail when the steps' tables and
 columns are not exactly what its mappings read.
 
 Sow into a SQL Server kept for it (a demonstration or a test
@@ -420,7 +422,7 @@ platform's and `ADMIN` with your account's e-mail.
 2. Sow it:
 
    ```sh
-   uv run seed/sow.py --server SQLHOST --platform https://DOMAIN --email ADMIN --reader qd_reader
+   scripts/gd-config seed --server SQLHOST --platform https://DOMAIN --email ADMIN --reader qd_reader
    ```
 
    It asks, without showing them, the password of the SQL login that sows,
@@ -454,7 +456,7 @@ To undo steps, newest first, keeping step `NNNN` and those before it
 (`--to 0`: all of them):
 
 ```sh
-uv run seed/sow.py --server SQLHOST --platform https://DOMAIN --email ADMIN --undo --to NNNN
+scripts/gd-config seed --server SQLHOST --platform https://DOMAIN --email ADMIN --undo --to NNNN
 ```
 
 A table a step created is dropped (with any rows loaded into it since), a

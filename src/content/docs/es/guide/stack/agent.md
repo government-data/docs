@@ -403,7 +403,10 @@ tablas que la configuración espera mapear y registra la fuente del
 repositorio con ese servidor. Cada paso agrega o cambia estructura (las
 tablas base, una columna nueva); sembrar otra vez aplica solo los pasos
 que faltan, y la plataforma guarda qué pasos están sembrados en cada
-fuente. El `seed/README.md` del repositorio describe sus pasos, y sus
+fuente. El comando es el del kit de configuración del sdk (`gd-config
+seed`, que corre el `scripts/gd-config` del repositorio; ver [La
+configuración de una entidad nueva](../../new-entity-configuration/)). El
+`seed/README.md` del repositorio describe sus pasos, y sus
 comprobaciones fallan cuando las tablas y columnas de los pasos no son
 exactamente las que leen sus mapeos.
 
@@ -436,7 +439,7 @@ plataforma y `ADMIN` por el correo de tu cuenta.
 2. Siémbralo:
 
    ```sh
-   uv run seed/sow.py --server SQLHOST --platform https://DOMAIN --email ADMIN --reader qd_reader
+   scripts/gd-config seed --server SQLHOST --platform https://DOMAIN --email ADMIN --reader qd_reader
    ```
 
    Pregunta, sin mostrarlas, la contraseña del login de SQL que siembra, la
@@ -471,7 +474,7 @@ Para deshacer pasos, del más reciente hacia atrás, conservando el paso
 `NNNN` y los anteriores (`--to 0`: todos):
 
 ```sh
-uv run seed/sow.py --server SQLHOST --platform https://DOMAIN --email ADMIN --undo --to NNNN
+scripts/gd-config seed --server SQLHOST --platform https://DOMAIN --email ADMIN --undo --to NNNN
 ```
 
 Una tabla que creó un paso se borra (con las filas que se le hayan cargado

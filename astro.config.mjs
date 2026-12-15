@@ -130,6 +130,8 @@ const INSTALLATION = {
     "guide/install",
     // Every module, what it requires and the commands to add or remove one.
     "guide/modules",
+    // An entity's configuration repository: the template and the sdk's kit.
+    "guide/new-entity-configuration",
     "guide/stack/agent",
     "guide/backups",
     "guide/security-updates",

@@ -82,5 +82,50 @@ GitHub Release. On the installation, as its operator
 sudo qd config init ORG/government-data-config-ENTITY && sudo qd config apply configuration-X.Y.Z.tar.gz --sums SHA256SUMS --dry-run
 ```
 
-To create the tables the mappings read in a SQL Server kept for it, see
-[Seed](../stack/agent/#seed).
+The release carries the seed's steps (`seed/README.md` and
+`seed/steps/*.yaml`, packed by `qsdk config pack` from sdk v1.4.4). On the
+installation, the operator sows them with one command on the master,
+`sudo qd config seed --server SQLHOST`: see [Seed](../stack/agent/#seed).
+That is the way for an installation; what follows is for the
+configuration's authors only.
+
+## The seed
+
+While writing steps, an author sows them into a SQL Server kept for it
+(a demonstration or test installation) with the kit, from the clone or
+from a release file, with a platform account that may manage the
+source (`quality:ManageSources`). It needs `git` and
+[uv](https://docs.astral.sh/uv/), a SQL Server login that may create
+databases and logins (`sa` by default), SQL Server's port (`--port`,
+else the declared source's, else 1433; saved in the source) open to the
+installation's machines, and the platform at 1.4.1 or later. Replace
+`SQLHOST` with SQL Server's address, `DOMAIN` with the platform's and
+`ADMIN` with your account's e-mail.
+
+From the clone, at the root, with the release's tag checked out:
+
+```sh
+scripts/gd-config seed --server SQLHOST --platform https://DOMAIN --email ADMIN --reader qd_reader
+```
+
+From a release's files (`configuration-X.Y.Z.tar.gz` and `SHA256SUMS`,
+in the current folder), with no clone: the archive is checked against its
+line in `SHA256SUMS` and each file against the release's manifest, then
+unpacked into a private folder removed at the end:
+
+```sh
+uvx --from "git+https://github.com/government-data/sdk@v1.4.4#subdirectory=tools/config-kit" gd-config seed --release configuration-X.Y.Z.tar.gz --sums SHA256SUMS --server SQLHOST --platform https://DOMAIN --email ADMIN --reader qd_reader
+```
+
+It asks, without showing them, the SQL login's password, the password
+`qd_reader` gets if it is made, and your platform password, and does what
+`qd config seed` does ([Seed](../stack/agent/#seed)). Undo with
+`--undo --to NNNN` instead of `--reader qd_reader`. Besides that page's
+options:
+
+| Option | What it does |
+| --- | --- |
+| `--check` | checks the steps against the mappings and prints their hashes; no server, no platform (with `--release`: the release's) |
+| `--with-sqlserver` | starts SQL Server 2022 in Docker on this machine first (container `gd-seed-sqlserver`, port `--port`), with the SQL password as `sa`'s; give `--source-host` |
+| `--credentials-file FILE` | as on that page, plus `platform_password=` |
+| `--ca-file FILE` | the installation's CA, when this machine does not trust it |

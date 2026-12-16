@@ -314,9 +314,9 @@ checked as the tarball is below before running it.
 
 To do the script's work by hand: the installer is published as a signed
 release, for example
-[the 1.4.3 installer](https://github.com/government-data/sdk/releases/tag/v1.4.3).
+[the 1.4.4 installer](https://github.com/government-data/sdk/releases/tag/v1.4.4).
 The installer's number is its own, not the platform version it installs.
-It carries `government-data-installer-1.4.3.tar.gz` (the
+It carries `government-data-installer-1.4.4.tar.gz` (the
 installer, its systemd units, the agent for x86_64 and the index key),
 `SHA256SUMS`, its signature `SHA256SUMS.asc` and the public key that
 signs it, `release-signing-key.asc`. The tarball is the only way to
@@ -341,7 +341,7 @@ On the server:
 First download the release and show the key's fingerprint, in one line:
 
 ```sh
-base=https://github.com/government-data/sdk/releases/download/v1.4.3 && curl -fLO "$base/government-data-installer-1.4.3.tar.gz" && curl -fLO "$base/SHA256SUMS" && curl -fLO "$base/SHA256SUMS.asc" && curl -fLO "$base/release-signing-key.asc" && curl -fLO "$base/install-government-data.sh" && gpg --show-keys --with-fingerprint release-signing-key.asc
+base=https://github.com/government-data/sdk/releases/download/v1.4.4 && curl -fLO "$base/government-data-installer-1.4.4.tar.gz" && curl -fLO "$base/SHA256SUMS" && curl -fLO "$base/SHA256SUMS.asc" && curl -fLO "$base/release-signing-key.asc" && curl -fLO "$base/install-government-data.sh" && gpg --show-keys --with-fingerprint release-signing-key.asc
 ```
 
 If it is the fingerprint above, import the key, check the signature and the
@@ -349,14 +349,14 @@ sums, and unpack the installer, in one line (each step runs only if the one
 before it passed):
 
 ```sh
-gpg --import release-signing-key.asc && gpg --verify SHA256SUMS.asc SHA256SUMS && sha256sum --check --ignore-missing SHA256SUMS && tar xzf government-data-installer-1.4.3.tar.gz && cd government-data-installer-1.4.3
+gpg --import release-signing-key.asc && gpg --verify SHA256SUMS.asc SHA256SUMS && sha256sum --check --ignore-missing SHA256SUMS && tar xzf government-data-installer-1.4.4.tar.gz && cd government-data-installer-1.4.4
 ```
 
 - `gpg --show-keys` must show the fingerprint above. `gpg --verify` must
   say **Good signature from "Government Data release signing"** with that
   fingerprint (a warning that the key is not certified with a trusted
   signature is expected);
-  `sha256sum` must print `government-data-installer-1.4.3.tar.gz: OK` and
+  `sha256sum` must print `government-data-installer-1.4.4.tar.gz: OK` and
   `install-government-data.sh: OK`. If either fails, do not run anything
   from the download. With both checked you can run the script itself,
   `sudo bash ../install-government-data.sh` from the installer's folder, or
@@ -621,10 +621,10 @@ right whatever fails; `sudo qd status` shows the installed version and its
 modules. Every command of the agent is in [The agent
 (qd)](../stack/agent/#its-commands).
 
-When the configuration repository you apply has a `seed/` folder,
-[Seed](../stack/agent/#seed) creates the tables its mappings read (empty)
-in a SQL Server kept for it and saves the installation's source with that
-server.
+When the configuration release you apply carries a seed,
+`sudo qd config seed --server SQLHOST` on the master creates the tables
+its mappings read (empty) in a SQL Server kept for it and saves the
+installation's source with that server: [Seed](../stack/agent/#seed).
 
 ## What you hand over
 

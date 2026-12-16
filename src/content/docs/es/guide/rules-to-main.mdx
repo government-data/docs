@@ -1,6 +1,6 @@
 ---
 title: "Tareas: llevar un cambio a main"
-description: Los dos caminos por los que un cambio llega a main, desplegarlo o guardarlo como borrador para revisión, quién puede hacer qué, y cómo revisar, aprobar y descartar un borrador.
+description: Los dos caminos por los que un cambio llega a main, desplegarlo o guardarlo como borrador para revisión, quién puede hacer qué, cómo revisar, aprobar y descartar un borrador, y cómo aprobar una versión de la configuración.
 sidebar:
   label: Llevar un cambio a main
   order: 2.6
@@ -123,6 +123,141 @@ aprobado cuenta desde el siguiente corte.
 | **El mapeo no se lee o las reglas tienen errores.**                                       | Corrige el archivo en el borrador (**Editar**), guarda y aprueba de nuevo.                                                                                                                                         |
 | **No tienes permiso para esto.**                                                          | Tu política no te deja aprobar, o descartar.                                                                                                                                                                       |
 | **Ese borrador ya no existe.**                                                            | Alguien lo aprobó o lo descartó mientras tanto.                                                                                                                                                                    |
+
+## Para aprobar una versión de la configuración
+
+Una versión de la configuración de la organización (sus mapeos, reglas,
+campañas y programaciones), que su operador aplica en el maestro con `qd
+config apply` ([La configuración de la
+organización](../stack/agent/#la-configuración-de-la-organización)),
+llega al catálogo como un solo borrador de toda la versión,
+`config/release-VERSION`, salvo si el catálogo estaba vacío (entonces va
+directo a `main`). Hasta que un responsable de datos la aprueba, nada de
+ella está en `main`, sus campañas y programaciones no se crean y sus
+tableros no se importan. En el maestro, `sudo qd config status` lo dice:
+
+```console
+release     0.1.2 applied, waiting for a steward
+waiting     a draft of the whole release waits for a steward's approval in the catalog (or `sudo qd config approve 0.1.2` here); the agent goes on once it is approved
+pending     0.1.2 (4 dataset(s), 0 conflict(s))
+approve     sudo qd config approve 0.1.2
+```
+
+Ese borrador no está en **Borradores abiertos** y la aplicación de calidad
+no tiene una página para él: se aprueba entero, en el maestro con `sudo
+qd config approve`, o desde tu equipo por la API de calidad con tu cuenta.
+
+### En el maestro: `sudo qd config approve`
+
+La primera forma, para quien opera el maestro (plataforma 1.4.3 o
+posterior): no hace falta una cuenta de la plataforma. El agente le pide
+el paso al catálogo con su propio certificado, y el catálogo hace las
+mismas comprobaciones que para una persona. Es también la forma fácil de
+probar varias versiones de la configuración una tras otra. `sudo qd
+config status` lista cada versión que espera (`pending`), cuántos
+datasets y conflictos tiene, y el comando de cada paso siguiente.
+
+Un conflicto es un archivo que la versión cambia y que también cambió en
+`main` desde la versión anterior. Elige primero cada uno: `--keep
+release` toma el archivo de la versión, `--keep local` deja el de `main`:
+
+```console
+$ sudo qd config resolve 0.1.3 asesores/CorreoAsesor.yaml --keep release
+resolved    0.1.3 asesores/CorreoAsesor.yaml: kept the release's file; 0 conflict(s) open
+next        sudo qd config approve 0.1.3
+```
+
+Luego apruébala: `qd` muestra sus datasets y conflictos y pregunta
+(`--yes` no pregunta, para scripts):
+
+```console
+$ sudo qd config approve 0.1.3
+release     0.1.3 pending approval
+datasets    4 (asesores, clientes_juridicas, clientes_naturales, detallado_operaciones)
+conflicts   0
+approve it onto main? [y/N] y
+approved    0.1.3 main nkucanef2ou5k25mathm7mkj3b5p2ikl
+next        the agent imports its dashboards at its next round (`qd config status`)
+```
+
+**Deberías ver** `approved` y el commit de `main`: la versión está en
+`main` y cuenta desde el siguiente corte. En uno o dos minutos el agente
+importa sus tableros y `sudo qd config status` dice `done`. Una versión
+que espera se descarta con `sudo qd config discard VERSION` (también
+pregunta; una versión descartada no se vuelve a tomar, una versión nueva
+sí).
+
+| Lo que ves (después de `error:`)                                  | Qué significa y qué hacer                                                                                                      |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `release 0.1.3 has 1 open conflict(s): …`                         | Elige cada archivo con la línea `sudo qd config resolve …` que da, y luego apruébala.                                          |
+| `release 0.1.3 is applied: …`, `… no longer waits for approval …` | No está esperando: ya se aprobó, se descartó o la reemplazó una versión más nueva. No hay nada que hacer.                       |
+| `release 0.1.3 is not in the catalog …`                           | Ninguna versión tiene ese número: `sudo qd config status` lista las que esperan.                                               |
+| `main changed while release 0.1.3 was approved: …`                | No cambió nada: vuelve a correrlo.                                                                                             |
+| `… does not compile against main now: …`                          | La versión ya no compila contra `main` como está ahora (la línea dice por qué): sus autores hacen una versión nueva.           |
+| `the catalog does not answer now …`                               | Inténtalo más tarde.                                                                                                           |
+| `the catalog's module predates …`                                 | La plataforma es anterior a 1.4.3: actualízala, o apruébala desde tu equipo (abajo).                                           |
+
+Cada paso sale con 0 cuando se hizo y con 1 si no. La aprobación, cada
+elección y un descarte quedan en la auditoría a nombre de la máquina del
+agente (`updater`), con el usuario que corrió `sudo`; la versión dice que
+la decidió `updater/updater (USUARIO)`.
+
+### Desde tu equipo, con tu cuenta
+
+Para quien no tiene acceso al maestro. Pide una persona con **Aprobar
+reglas y mapeos** y **Administrar datasets** sobre cada dataset de la
+versión (`quality:Steward` y `quality:Admin` dan las dos); ver la lista
+pide **Ver reglas**. La aprobación queda en la auditoría a nombre de tu
+cuenta (`configuration/VERSION`).
+
+Cada línea de abajo corre sola en bash (Linux, o el maestro; en macOS
+escribe antes `bash`) con `curl` y `python3`: pide tu correo y tu
+contraseña de la plataforma (ni se muestran ni se guardan), inicia
+sesión, hace su única llamada y cierra la sesión. Pon la dirección de la
+plataforma en lugar de `DOMINIO` (por ejemplo `datos.example.org`). Si su
+certificado viene de la CA propia de la instalación ([Confiar en la CA de
+la instalación](../install/#confiar-en-la-ca-de-la-instalación)) y el
+equipo todavía no confía en ella, empieza la línea con
+`CURL_CA_BUNDLE=government-data-ca.crt `. Una cuenta que solo entra por
+un proveedor de identidad (OIDC) no tiene contraseña que la plataforma
+revise: aprueba entonces un responsable con contraseña de la plataforma
+o del directorio (LDAP).
+
+Qué espera, con los conflictos abiertos de cada versión (`dataset/archivo`):
+
+```sh
+D=https://DOMINIO; read -rp 'Correo: ' E; read -rsp 'Contraseña: ' P; echo; J=$(mktemp); E="$E" P="$P" python3 -c 'import json,os; print(json.dumps({"email": os.environ["E"], "password": os.environ["P"]}))' | curl -fsS -o /dev/null -w 'sesión %{http_code}\n' -c "$J" -H 'content-type: application/json' --data @- "$D/api/auth/login" && { curl -sS -b "$J" "$D/quality/api/quality/configuration" | python3 -c 'import json,sys; [print(r["version"], r["state"], *[c["dataset"] + "/" + c["file"] for c in r.get("conflicts") or []]) for r in json.load(sys.stdin)["releases"]]'; curl -sS -o /dev/null -b "$J" -X POST -H "x-csrf-token: $(awk '$6=="csrf"{print $7}' "$J")" "$D/api/auth/logout"; }; unset P; rm -f "$J"
+```
+
+**Deberías ver** `sesión 200` y una línea por versión, la más reciente
+primero: `0.1.2 pending_approval` espera; `applied` está en `main`;
+`refused`, `discarded` y `superseded` no lo están ni lo estarán.
+
+Para aprobarla, con la versión en lugar de `VERSION` (`0.1.2`):
+
+```sh
+D=https://DOMINIO V=VERSION; read -rp 'Correo: ' E; read -rsp 'Contraseña: ' P; echo; J=$(mktemp); E="$E" P="$P" python3 -c 'import json,os; print(json.dumps({"email": os.environ["E"], "password": os.environ["P"]}))' | curl -fsS -o /dev/null -w 'sesión %{http_code}\n' -c "$J" -H 'content-type: application/json' --data @- "$D/api/auth/login" && { C=$(awk '$6=="csrf"{print $7}' "$J"); curl -sS -b "$J" -X POST -H "x-csrf-token: $C" -w ' %{http_code}\n' "$D/quality/api/quality/configuration/$V/approve"; curl -sS -o /dev/null -b "$J" -X POST -H "x-csrf-token: $C" "$D/api/auth/logout"; }; unset P; rm -f "$J"
+```
+
+**Deberías ver** `sesión 200` y `{"commit":"…"} 200`: la versión está en
+`main` en ese commit y cuenta desde el siguiente corte. En pocos minutos
+el agente importa sus tableros y `sudo qd config status` dice `done`.
+
+| Lo que ves                         | Qué significa y qué hacer                                                                                                                                                                                                                                                                                                                       |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sesión 401`                       | Correo o contraseña equivocados. Varios fallos seguidos bloquean la cuenta un rato.                                                                                                                                                                                                                                                             |
+| `sesión 429`                       | Demasiados intentos: espera unos minutos.                                                                                                                                                                                                                                                                                                       |
+| `{"error":"forbidden"} 403`      | Tu política no tiene **Aprobar reglas y mapeos** o **Administrar datasets** sobre alguno de los datasets de la versión.                                                                                                                                                                                                                          |
+| `{"error":"not_found"} 404`      | Ninguna versión tiene ese número: lístalas.                                                                                                                                                                                                                                                                                                     |
+| `{"error":"not_pending"} 409`    | No está esperando: ya se aprobó, se descartó o la reemplazó una versión más nueva. No hay nada que hacer.                                                                                                                                                                                                                                       |
+| `{"error":"conflicts_open"} 409` | Archivos que la versión cambia también cambiaron en `main` desde entonces. Para cada `dataset/archivo` de la lista, elige cuál queda con la misma línea, cambiando su llamada de aprobación por `curl -sS -b "$J" -X PUT -H "x-csrf-token: $C" -H 'content-type: application/json' --data '{"choice":"release"}' "$D/quality/api/quality/configuration/$V/conflicts/DATASET/ARCHIVO"` (`"local"` deja el de `main`), y luego apruébala. |
+| `{"error":"stale"} 409`          | `main` cambió mientras se aprobaba: lista otra vez y aprueba otra vez.                                                                                                                                                                                                                                                                          |
+| `{"error":"uncompiled",…} 422`   | La versión ya no compila contra `main` como está ahora (`detail` dice por qué): sus autores hacen una versión nueva.                                                                                                                                                                                                                             |
+| `{"error":"catalog_unavailable"} 503` | El catálogo no responde: inténtalo más tarde; si sigue, avisa al operador de la instalación.                                                                                                                                                                                                                                               |
+
+Una versión que espera se descarta, sin llegar a `main`, con la misma
+línea y `-X DELETE "$D/quality/api/quality/configuration/$V"` como su
+llamada (**Administrar datasets**).
 
 ## A dónde ir después
 

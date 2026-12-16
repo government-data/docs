@@ -342,8 +342,9 @@ Applies a configuration release downloaded from that repository
 (`--sha256 HEX` in place of `--sums`): checks its checksum, its repository
 and its files, shows the changes and asks to confirm (`--yes` in
 scripts). The catalog gets it as a draft a steward approves (straight to
-main on an empty catalog), and its dashboards are imported once it is
-approved. `--dry-run` only checks and shows the changes. Refused while an
+main on an empty catalog; [To approve a configuration
+release](../../rules-to-main/#to-approve-a-configuration-release)), and
+its dashboards are imported once it is approved. `--dry-run` only checks and shows the changes. Refused while an
 update is in progress.
 
 ```console
@@ -366,7 +367,10 @@ schedule    clientes-naturales-semanal: made once on main (unless already made)
 The repository and the last configuration release applied: where it is,
 its tag and commit, who applied it, `main`'s commit and how many of the
 dashboards' objects were imported into which module. `--json` prints the
-whole record as JSON (every imported object's UUID included).
+whole record as JSON (every imported object's UUID included). A release
+whose draft waits says `applied, waiting for a steward` until it is
+approved; the catalog's releases waiting (`pending`) are listed with
+their conflicts and the next command for each (`pending` in `--json`).
 
 ```console
 $ sudo qd config status
@@ -378,6 +382,33 @@ source      v0.1.0 (commit 73ee62085558), archive sha256 795459eb90cb
 applied by  ana
 received    1 release(s): 0.1.0
 ```
+
+#### `qd config approve VERSION [--yes]`
+
+Approves a waiting release's draft onto `main` (platform 1.4.3 or later),
+as a steward does through quality's API, with the agent's certificate: no
+platform account needed. Shows the release's datasets and conflicts and
+asks (`--yes` in scripts); refused while a conflict is open, and when the
+catalog refuses it (not waiting, `main` changed meanwhile, the draft no
+longer compiles). Audited under the agent's machine with the user who ran
+`sudo`. Exits 0 when approved, 1 otherwise. [To approve a configuration
+release](../../rules-to-main/#on-the-master-sudo-qd-config-approve).
+
+```console
+$ sudo qd config approve 0.1.3 --yes
+approved    0.1.3 main nkucanef2ou5k25mathm7mkj3b5p2ikl
+next        the agent imports its dashboards at its next round (`qd config status`)
+```
+
+#### `qd config resolve VERSION DATASET/FILE --keep release|local`
+
+Chooses one conflict of a waiting release (`DATASET/FILE` as `qd config
+status` lists it): the release's file or this installation's (`main`'s).
+
+#### `qd config discard VERSION [--yes]`
+
+Discards a waiting release's draft (asks unless `--yes`). A discarded
+version is not taken again; a new version is.
 
 ### Seed
 
@@ -450,6 +481,7 @@ applied.
 | `--dry-run` | says which steps it would apply or undo, and changes nothing |
 | `--credentials-file FILE` | reads the passwords from a file only root can read (`chmod 600`), lines `sql_password=` and `reader_password=`, for scripts |
 | `--yes` | answers yes to changing a source that read another server |
+| `--rebuild` | sows again what the platform records as sown but the server lacks, or a step changed since it was sown (below) |
 
 To undo steps, newest first, keeping step `NNNN` and those before it
 (`--to 0`: all of them):
@@ -460,11 +492,25 @@ sudo qd config seed --server SQLHOST --undo --to NNNN
 
 A table a step created is dropped (with any rows loaded into it since), a
 column it added is dropped, a column it changed goes back to its type and
-one it dropped is added again, empty. Each undo is recorded too.
+one it dropped is added again, empty. Each undo is recorded too. The
+databases, the schema `qd_seed` with its journal and the login
+`qd_reader` stay: sowing again uses them.
 
 A step changed in a later release after it was sown is refused;
 `--rebuild` undoes the steps from the newest down to it and sows them
 again.
+
+The platform's record and the server's journal (`qd_seed`) must agree. If
+the source's server was emptied or replaced by hand, the platform still
+says its steps are sown and the command stops ("the platform says NNNN
+is sown into this source, but this server's journal has no such step"),
+changing nothing. Once sure it is the source's server, `--rebuild`
+records those steps undone and sows them again (try it first with
+`--dry-run`):
+
+```sh
+sudo qd config seed --server SQLHOST --rebuild
+```
 
 The history is in the platform: in the Explorer, the source's menu,
 **Seed** lists each step (applied or undone), its release and when;

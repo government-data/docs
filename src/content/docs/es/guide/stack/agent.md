@@ -356,8 +356,9 @@ Aplica una versión de configuración descargada de ese repositorio
 (`--sha256 HEX` en lugar de `--sums`): comprueba su suma, su repositorio y
 sus archivos, muestra los cambios y pide confirmar (`--yes` en scripts).
 El catálogo la recibe como un borrador que aprueba un responsable de datos
-(directo a main si el catálogo está vacío), y sus tableros se importan una
-vez aprobada. `--dry-run` solo revisa y muestra los cambios. Se rechaza
+(directo a main si el catálogo está vacío; [Para aprobar una versión de la
+configuración](../../rules-to-main/#para-aprobar-una-versión-de-la-configuración)),
+y sus tableros se importan una vez aprobada. `--dry-run` solo revisa y muestra los cambios. Se rechaza
 mientras hay una actualización en curso.
 
 ```console
@@ -380,7 +381,11 @@ schedule    clientes-naturales-semanal: made once on main (unless already made)
 El repositorio y la última versión de configuración aplicada: en qué va,
 su etiqueta y commit, quién la aplicó, el commit de `main` y cuántos
 objetos de los tableros se importaron en qué módulo. `--json` imprime el
-registro entero como JSON (con el UUID de cada objeto importado).
+registro entero como JSON (con el UUID de cada objeto importado). Una
+versión cuyo borrador espera dice `applied, waiting for a steward` hasta
+que se aprueba; las versiones del catálogo que esperan (`pending`) se
+listan con sus conflictos y el comando siguiente de cada una (`pending` en
+`--json`).
 
 ```console
 $ sudo qd config status
@@ -392,6 +397,37 @@ source      v0.1.0 (commit 73ee62085558), archive sha256 795459eb90cb
 applied by  ana
 received    1 release(s): 0.1.0
 ```
+
+#### `qd config approve VERSION [--yes]`
+
+Aprueba el borrador de una versión que espera y la lleva a `main`
+(plataforma 1.4.3 o posterior), como lo hace un responsable de datos por
+la API de calidad, con el certificado del agente: no hace falta una
+cuenta de la plataforma. Muestra los datasets y conflictos de la versión
+y pregunta (`--yes` en scripts); se niega mientras haya un conflicto
+abierto y cuando el catálogo la rechaza (ya no espera, `main` cambió
+entretanto, el borrador ya no compila). Queda en la auditoría a nombre de
+la máquina del agente, con el usuario que corrió `sudo`. Sale con 0 si la
+aprobó y con 1 si no. [Para aprobar una versión de la
+configuración](../../rules-to-main/#en-el-maestro-sudo-qd-config-approve).
+
+```console
+$ sudo qd config approve 0.1.3 --yes
+approved    0.1.3 main nkucanef2ou5k25mathm7mkj3b5p2ikl
+next        the agent imports its dashboards at its next round (`qd config status`)
+```
+
+#### `qd config resolve VERSION DATASET/FILE --keep release|local`
+
+Elige un conflicto de una versión que espera (`DATASET/ARCHIVO` como lo
+lista `qd config status`): el archivo de la versión o el de esta
+instalación (el de `main`).
+
+#### `qd config discard VERSION [--yes]`
+
+Descarta el borrador de una versión que espera (pregunta salvo con
+`--yes`). Una versión descartada no se vuelve a tomar; una versión nueva
+sí.
 
 ### Semilla
 
@@ -468,6 +504,7 @@ comando: solo se aplican sus pasos nuevos.
 | `--dry-run` | dice qué pasos aplicaría o desharía, y no cambia nada |
 | `--credentials-file ARCHIVO` | lee las contraseñas de un archivo que solo root puede leer (`chmod 600`), líneas `sql_password=` y `reader_password=`, para scripts |
 | `--yes` | responde que sí a cambiar una fuente que leía otro servidor |
+| `--rebuild` | siembra otra vez lo que la plataforma registra como sembrado pero el servidor no tiene, o un paso cambiado después de sembrado (abajo) |
 
 Para deshacer pasos, del más reciente hacia atrás, conservando el paso
 `NNNN` y los anteriores (`--to 0`: todos):
@@ -479,11 +516,24 @@ sudo qd config seed --server SQLHOST --undo --to NNNN
 Una tabla que creó un paso se borra (con las filas que se le hayan cargado
 después), una columna que agregó se quita, una columna que cambió vuelve a
 su tipo y una que quitó se agrega otra vez, vacía. Cada deshacer también
-queda registrado.
+queda registrado. Las bases de datos, el esquema `qd_seed` con su diario y
+el login `qd_reader` se quedan: sembrar otra vez los usa.
 
 Un paso cambiado en una versión posterior después de sembrado se
 rechaza; `--rebuild` deshace los pasos del más reciente hasta él y los
 siembra otra vez.
+
+El registro de la plataforma y el diario del servidor (`qd_seed`) deben
+coincidir. Si el servidor de la fuente se vació o se cambió a mano, la
+plataforma todavía dice que sus pasos están sembrados y el comando se
+detiene ("the platform says NNNN is sown into this source, but this
+server's journal has no such step") sin cambiar nada. Una vez seguro de
+que es el servidor de la fuente, `--rebuild` registra esos pasos como
+deshechos y los siembra otra vez (pruébalo antes con `--dry-run`):
+
+```sh
+sudo qd config seed --server SQLHOST --rebuild
+```
 
 El historial está en la plataforma: en el Explorador, el menú de la
 fuente, **Semilla**, lista cada paso (aplicado o deshecho), su versión y

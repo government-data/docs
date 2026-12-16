@@ -356,8 +356,9 @@ Aplica una versión de configuración descargada de ese repositorio
 (`--sha256 HEX` en lugar de `--sums`): comprueba su suma, su repositorio y
 sus archivos, muestra los cambios y pide confirmar (`--yes` en scripts).
 El catálogo la recibe como un borrador que aprueba un responsable de datos
-(directo a main si el catálogo está vacío), y sus tableros se importan una
-vez aprobada. `--dry-run` solo revisa y muestra los cambios. Se rechaza
+(directo a main si el catálogo está vacío; [Para aprobar una versión de la
+configuración](../../rules-to-main/#para-aprobar-una-versión-de-la-configuración)),
+y sus tableros se importan una vez aprobada. `--dry-run` solo revisa y muestra los cambios. Se rechaza
 mientras hay una actualización en curso.
 
 ```console
@@ -380,7 +381,9 @@ schedule    clientes-naturales-semanal: made once on main (unless already made)
 El repositorio y la última versión de configuración aplicada: en qué va,
 su etiqueta y commit, quién la aplicó, el commit de `main` y cuántos
 objetos de los tableros se importaron en qué módulo. `--json` imprime el
-registro entero como JSON (con el UUID de cada objeto importado).
+registro entero como JSON (con el UUID de cada objeto importado). Una
+versión cuyo borrador espera dice `applied, waiting for a steward` hasta
+que un responsable de datos la aprueba.
 
 ```console
 $ sudo qd config status

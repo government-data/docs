@@ -82,6 +82,11 @@ GitHub Release. On the installation, as its operator
 sudo qd config init ORG/government-data-config-ENTITY && sudo qd config apply configuration-X.Y.Z.tar.gz --sums SHA256SUMS --dry-run
 ```
 
+Without `--dry-run` it lands as a draft that a steward approves
+([To approve a configuration
+release](../rules-to-main/#to-approve-a-configuration-release)); on an
+empty catalog it goes straight to `main`.
+
 The release carries the seed's steps (`seed/README.md` and
 `seed/steps/*.yaml`, packed by `qsdk config pack` from sdk v1.4.4). On the
 installation, the operator sows them with one command on the master,

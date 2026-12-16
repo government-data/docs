@@ -342,8 +342,9 @@ Applies a configuration release downloaded from that repository
 (`--sha256 HEX` in place of `--sums`): checks its checksum, its repository
 and its files, shows the changes and asks to confirm (`--yes` in
 scripts). The catalog gets it as a draft a steward approves (straight to
-main on an empty catalog), and its dashboards are imported once it is
-approved. `--dry-run` only checks and shows the changes. Refused while an
+main on an empty catalog; [To approve a configuration
+release](../../rules-to-main/#to-approve-a-configuration-release)), and
+its dashboards are imported once it is approved. `--dry-run` only checks and shows the changes. Refused while an
 update is in progress.
 
 ```console
@@ -366,7 +367,9 @@ schedule    clientes-naturales-semanal: made once on main (unless already made)
 The repository and the last configuration release applied: where it is,
 its tag and commit, who applied it, `main`'s commit and how many of the
 dashboards' objects were imported into which module. `--json` prints the
-whole record as JSON (every imported object's UUID included).
+whole record as JSON (every imported object's UUID included). A release
+whose draft waits says `applied, waiting for a steward` until a steward
+approves it.
 
 ```console
 $ sudo qd config status

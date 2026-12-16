@@ -82,6 +82,11 @@ configuración de la organización](../stack/agent/#la-configuración-de-la-orga
 sudo qd config init ORG/government-data-config-ENTIDAD && sudo qd config apply configuration-X.Y.Z.tar.gz --sums SHA256SUMS --dry-run
 ```
 
+Sin `--dry-run` llega como un borrador que aprueba un responsable de
+datos ([Para aprobar una versión de la
+configuración](../rules-to-main/#para-aprobar-una-versión-de-la-configuración));
+con el catálogo vacío va directo a `main`.
+
 La versión trae los pasos de la semilla (`seed/README.md` y
 `seed/steps/*.yaml`, que `qsdk config pack` empaca desde el sdk v1.4.4).
 En la instalación, el operador los siembra con un comando en el maestro,

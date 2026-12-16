@@ -422,8 +422,10 @@ Lo que necesita, en una máquina que llegue a ese SQL Server y a la
 plataforma: `git` y [uv](https://docs.astral.sh/uv/); un login de SQL
 Server que pueda crear bases de datos y logins (`sa` por defecto); una
 cuenta de la plataforma que pueda administrar la fuente del repositorio
-(`quality:ManageSources`); y el puerto 1433 de SQL Server abierto a las
-máquinas de la instalación (el maestro y los workers de Trino).
+(`quality:ManageSources`); el puerto 1433 de SQL Server abierto a las
+máquinas de la instalación (el maestro y los workers de Trino); y la
+plataforma en 1.4.1 o posterior, cuyo módulo de calidad guarda la
+historia de la semilla.
 
 Cada comando es una línea, desde la raíz del repositorio. Cambia
 `ORG/REPO` por el repositorio de configuración, `vX.Y.Z` por la versión

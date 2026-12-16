@@ -381,97 +381,101 @@ received    1 release(s): 0.1.0
 
 ### Seed
 
-A configuration repository may have a `seed/` folder: the structure its
-mappings read (databases, tables, and columns with the entity's SQL
-Server types), created in a SQL Server in **steps**, as migrations. The
-seed writes no rows: it creates the tables the configuration expects to
-map, empty, and registers the repository's source with that server. Each
-step adds or changes structure (the base tables, a new column); sowing
-again applies only the steps that are missing, and the platform keeps
-which steps are sown into each source. The command is the sdk's config
-kit (`gd-config seed`, run by the repository's `scripts/gd-config`; see
-[A new entity's configuration](../../new-entity-configuration/)). The
-repository's `seed/README.md` describes its steps, and its checks fail when the steps' tables and
-columns are not exactly what its mappings read.
+A configuration release may carry a seed (the repository's `seed/`
+folder): the structure its mappings read (databases, tables, and columns
+with the entity's SQL Server types), created in a SQL Server in **steps**,
+as migrations. The seed writes no rows: it creates the tables the
+configuration expects to map, empty, and registers the release's source
+with that server. Each step adds or changes structure (the base tables, a
+new column); sowing again applies only the steps that are missing, and the
+platform keeps which steps are sown into each source.
+
+On the master, one command sows the seed of the configuration release
+applied (`qd config apply`); the agent already knows the platform, its
+certificate and the release, so it needs only the SQL Server's address
+(`SQLHOST`):
+
+```sh
+sudo qd config seed --server SQLHOST
+```
+
+A SQL Server on another port than 1433 (`PORT`):
+
+```sh
+sudo qd config seed --server SQLHOST --port PORT
+```
+
+It asks, without showing them, the password of the SQL login that sows
+(`sa` unless `--sql-user`) and the password `qd_reader` gets if it is
+made. It checks the kept release against its checksum, creates the
+databases the steps name, makes the read-only login `qd_reader` if
+missing (it may only read `dbo`), saves the release's source (Confiar's:
+`sqlserver`) with that server, its database, `qd_reader` and its
+password, and applies the missing steps, each in one transaction,
+printing what each one created. A source that read another server is
+changed only after you answer yes.
+
+What it needs: the platform at 1.4.2 or later (its agent runs the seed
+and its quality module answers it); a release applied that carries a
+seed (`sudo qd config status`); a SQL Server login that may create
+databases and logins; SQL Server's port (`--port`, else the declared
+source's, else 1433) open to the master and the Trino workers: the
+command sows through it and saves it in the source, so it must be the
+port the installation's machines reach SQL Server at. The agent runs the sdk's config kit in a container (its
+image, pinned in the agent, is pulled from the release's registry the
+first time), with no account of yours: the platform's calls are the
+agent's, recorded in the audit as the agent's, and it may only read and
+save the declared sources and their seed history.
 
 Sow into a SQL Server kept for it (a demonstration or a test
 installation) or an empty one the entity prepares: the command creates
 databases, tables, a schema `qd_seed` and a login there, and refuses a
-table that exists already. The rows come from the entity's own loads;
-on a dev or demonstration server, the sdk's dev tool
-`tools/dev/seed-data` fills the tables with made-up rows.
+table that exists already. The rows come from the entity's own loads; on
+a dev or demonstration server, the sdk's dev tool `tools/dev/seed-data`
+fills the tables with made-up rows.
 
-What it needs, on a machine that reaches that SQL Server and the
-platform: `git` and [uv](https://docs.astral.sh/uv/); a SQL Server login
-that may create databases and logins (`sa` by default); a platform
-account that may manage the repository's source (`quality:ManageSources`);
-port 1433 of SQL Server open to the installation's machines (the
-master and the Trino workers); and the platform at 1.4.1 or later, whose
-quality module keeps the seed's history.
-
-Every command is one line, run from the repository's root. Replace
-`ORG/REPO` with the configuration repository, `vX.Y.Z` with the release
-applied, `SQLHOST` with SQL Server's address, `DOMAIN` with the
-platform's and `ADMIN` with your account's e-mail.
-
-1. Download the repository at the release applied:
-
-   ```sh
-   git clone --depth 1 --branch vX.Y.Z https://github.com/ORG/REPO.git && cd REPO
-   ```
-
-2. Sow it:
-
-   ```sh
-   scripts/gd-config seed --server SQLHOST --platform https://DOMAIN --email ADMIN --reader qd_reader
-   ```
-
-   It asks, without showing them, the password of the SQL login that sows,
-   the password `qd_reader` gets if it is made, and your platform
-   password. It creates the databases the steps name, makes the read-only
-   login `qd_reader` if missing (it may only read `dbo`), saves the
-   repository's source (Confiar's: `sqlserver`) with that server, its
-   database, `qd_reader` and its password, and applies the missing steps,
-   each in one transaction, printing what each one created. A source that
-   read another server is changed only after you answer yes.
-
-3. Once the tables hold rows, run each dataset's cut ([To run a cut now](../../run-cuts/#to-run-a-cut-now)),
-   or wait for the release's schedules. A cut of an empty table reads no
-   records.
-
-With a later release, download it (step 1) and run step 2 again: only its
-new steps are applied. These options change what the command does:
+Once the tables hold rows, run each dataset's cut ([To run a cut
+now](../../run-cuts/#to-run-a-cut-now)), or wait for the release's
+schedules. A cut of an empty table reads no records. With a later
+release, apply it and run the command again: only its new steps are
+applied.
 
 | Option | What it does |
 | --- | --- |
-| `--source-host HOST` | the address the installation's machines reach SQL Server at, when it is not `--server` (the command refuses to save `127.0.0.1`) |
-| `--with-sqlserver` | starts SQL Server 2022 in Docker on this machine first (container `gd-seed-sqlserver`, port `--port`), with the SQL password as `sa`'s; give `--source-host` |
+| `--port N` | SQL Server's port, used to sow and saved in the source (the declared source's, else 1433) |
+| `--sql-user LOGIN` | the login that sows (`sa`) |
+| `--reader LOGIN` | the read-only login the source reads with (`qd_reader`) |
+| `--source-host HOST` | the address the installation's machines reach SQL Server at, when it is not `--server` (`127.0.0.1` is refused) |
 | `--until NNNN` | sows up to step `NNNN` |
 | `--dry-run` | says which steps it would apply or undo, and changes nothing |
-| `--check` | checks the steps against the repository's mappings and prints their hashes; no server, no platform |
-| `--credentials-file FILE` | reads the passwords from a file only you can read (`chmod 600`), lines `sql_password=`, `reader_password=`, `platform_password=`, for scripts |
-| `--ca-file FILE` | the installation's CA, when this machine does not trust it |
+| `--credentials-file FILE` | reads the passwords from a file only root can read (`chmod 600`), lines `sql_password=` and `reader_password=`, for scripts |
 | `--yes` | answers yes to changing a source that read another server |
 
 To undo steps, newest first, keeping step `NNNN` and those before it
 (`--to 0`: all of them):
 
 ```sh
-scripts/gd-config seed --server SQLHOST --platform https://DOMAIN --email ADMIN --undo --to NNNN
+sudo qd config seed --server SQLHOST --undo --to NNNN
 ```
 
 A table a step created is dropped (with any rows loaded into it since), a
 column it added is dropped, a column it changed goes back to its type and
 one it dropped is added again, empty. Each undo is recorded too.
 
-A step changed in the repository after it was sown is refused;
+A step changed in a later release after it was sown is refused;
 `--rebuild` undoes the steps from the newest down to it and sows them
 again.
 
 The history is in the platform: in the Explorer, the source's menu,
-**Seed** lists each step (applied or undone), its release and when; **Every event** lists each time a step was applied or
-undone and by which account. Anyone who sees the source sees it; only the
-command changes it.
+**Seed** lists each step (applied or undone), its release and when;
+**Every event** lists each time a step was applied or undone and by whom
+(the agent, or an author's account). Anyone who sees the source sees it;
+only the command changes it.
+
+The configuration's authors, testing steps before a release, run the same
+seed from their clone or from a release file with the config kit:
+[A new entity's configuration](../../new-entity-configuration/#the-seed).
+An installation does not need it.
 
 ### Modules
 

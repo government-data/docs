@@ -426,7 +426,9 @@ configuration release, which an installation then applies with [`qd
 config apply`](../agent/#qd-config-apply-archive---sums-sha256sums---dry-run---yes).
 From `--repo` (`.` by default), a clean checkout whose `HEAD` is tagged
 `v` and the content of `version.txt`, it takes the files git tracks under
-`catalog/` and `superset/export/` (packed as `dashboards/`), checks them
+`catalog/`, `superset/export/` (packed as `dashboards/`) and the seed
+(`seed/README.md`, `seed/steps/*.yaml`; [Seed](../agent/#seed); the
+agent's apply leaves it aside), checks them
 (the allowed files, their sizes, no secrets), describes them in
 `configuration.yaml` and writes `configuration-<version>.tar.gz` and
 `SHA256SUMS` to `--out` (`out/` inside the repository by default). The

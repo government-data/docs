@@ -447,8 +447,10 @@ aplica con [`qd config
 apply`](../agent/#qd-config-apply-archivo---sums-sha256sums---dry-run---yes).
 Desde `--repo` (`.` por omisión), un checkout limpio cuyo `HEAD` tiene la
 etiqueta `v` y el contenido de `version.txt`, toma los archivos que git
-sigue bajo `catalog/` y `superset/export/` (empaquetados como
-`dashboards/`), los comprueba (los archivos permitidos, sus tamaños, sin
+sigue bajo `catalog/`, `superset/export/` (empaquetados como
+`dashboards/`) y la semilla (`seed/README.md`, `seed/steps/*.yaml`;
+[Semilla](../agent/#semilla); el aplicar del agente la deja aparte), los
+comprueba (los archivos permitidos, sus tamaños, sin
 secretos), los describe en `configuration.yaml` y escribe
 `configuration-<versión>.tar.gz` y `SHA256SUMS` en `--out` (`out/` dentro
 del repositorio por omisión). La misma etiqueta da los mismos bytes.

@@ -1,6 +1,6 @@
 ---
 title: "Tasks: take a change to main"
-description: The two ways a change reaches main, deploying it or saving it as a draft for review, who may do which, and reviewing, approving and discarding a draft.
+description: The two ways a change reaches main, deploying it or saving it as a draft for review, who may do which, reviewing, approving and discarding a draft, and approving a configuration release.
 sidebar:
   label: Take a change to main
   order: 2.6
@@ -117,6 +117,79 @@ the next cut.
 | **The mapping does not read or the rules have errors.**                            | Fix the file on the draft (**Edit**), save, and approve again.                                                                                                                                      |
 | **You may not do this.**                                                           | Your policy does not let you approve, or discard.                                                                                                                                                   |
 | **That draft is no longer there.**                                                 | Someone approved or discarded it meanwhile.                                                                                                                                                         |
+
+## To approve a configuration release
+
+An organisation's configuration release (its mappings, rules, campaigns
+and schedules), applied on the master by its operator with `qd config
+apply` ([The organisation's
+configuration](../stack/agent/#the-organisations-configuration)), reaches
+the catalog as one draft of the whole release, `config/release-VERSION`,
+unless the catalog was empty (then it goes straight to `main`). Until a
+steward approves it, nothing of it is on `main`, its campaigns and
+schedules are not made and its dashboards are not imported. On the
+master, `sudo qd config status` says so:
+
+```console
+release     0.1.2 applied, waiting for a steward
+waiting     a draft of the whole release waits for a steward's approval in the catalog; the agent goes on once it is approved
+```
+
+That draft is not among **Open drafts** and the quality app has no page
+for it: it is approved whole, through quality's API, by a person with
+**Approve rules and mappings** and **Manage datasets** on every dataset
+of the release (`quality:Steward` and `quality:Admin` give both); seeing
+the list takes **View rules**. The approval is audited under your account
+(`configuration/VERSION`).
+
+Each line below runs on its own in bash (Linux, or the master; on macOS
+type `bash` first) with `curl` and `python3`: it asks for your platform
+email and password (neither shown nor kept), signs in, makes its one call
+and signs out. Put the platform's address in place of `DOMAIN` (for
+example `data.example.org`). If its certificate comes from the
+installation's own CA ([Trust the installation's
+CA](../install/#trust-the-installations-ca)) and the computer does not
+trust it yet, start the line with `CURL_CA_BUNDLE=government-data-ca.crt `.
+An account that signs in only through an identity provider (OIDC) has no
+password the platform checks: a steward with a platform or directory
+(LDAP) password approves instead.
+
+What waits, with each release's open conflicts (`dataset/file`):
+
+```sh
+D=https://DOMAIN; read -rp 'Email: ' E; read -rsp 'Password: ' P; echo; J=$(mktemp); E="$E" P="$P" python3 -c 'import json,os; print(json.dumps({"email": os.environ["E"], "password": os.environ["P"]}))' | curl -fsS -o /dev/null -w 'sign-in %{http_code}\n' -c "$J" -H 'content-type: application/json' --data @- "$D/api/auth/login" && { curl -sS -b "$J" "$D/quality/api/quality/configuration" | python3 -c 'import json,sys; [print(r["version"], r["state"], *[c["dataset"] + "/" + c["file"] for c in r.get("conflicts") or []]) for r in json.load(sys.stdin)["releases"]]'; curl -sS -o /dev/null -b "$J" -X POST -H "x-csrf-token: $(awk '$6=="csrf"{print $7}' "$J")" "$D/api/auth/logout"; }; unset P; rm -f "$J"
+```
+
+**You should see** `sign-in 200` and a line per release, newest first:
+`0.1.2 pending_approval` waits; `applied` is on `main`; `refused`,
+`discarded` and `superseded` are not and will not be.
+
+To approve it, with the version in place of `VERSION` (`0.1.2`):
+
+```sh
+D=https://DOMAIN V=VERSION; read -rp 'Email: ' E; read -rsp 'Password: ' P; echo; J=$(mktemp); E="$E" P="$P" python3 -c 'import json,os; print(json.dumps({"email": os.environ["E"], "password": os.environ["P"]}))' | curl -fsS -o /dev/null -w 'sign-in %{http_code}\n' -c "$J" -H 'content-type: application/json' --data @- "$D/api/auth/login" && { C=$(awk '$6=="csrf"{print $7}' "$J"); curl -sS -b "$J" -X POST -H "x-csrf-token: $C" -w ' %{http_code}\n' "$D/quality/api/quality/configuration/$V/approve"; curl -sS -o /dev/null -b "$J" -X POST -H "x-csrf-token: $C" "$D/api/auth/logout"; }; unset P; rm -f "$J"
+```
+
+**You should see** `sign-in 200` and `{"commit":"…"} 200`: the release is
+on `main` at that commit and counts from the next cut. Within a few
+minutes the agent imports its dashboards and `sudo qd config status` says
+`done`.
+
+| What you see                       | What it means and what to do                                                                                                                                                                                                                                                                                                        |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sign-in 401`                      | Wrong email or password. Repeated failures lock the account for a while.                                                                                                                                                                                                                                                            |
+| `sign-in 429`                      | Too many attempts: wait a few minutes.                                                                                                                                                                                                                                                                                              |
+| `{"error":"forbidden"} 403`      | Your policy lacks **Approve rules and mappings** or **Manage datasets** on one of the release's datasets.                                                                                                                                                                                                                            |
+| `{"error":"not_found"} 404`      | No release has that version: list them.                                                                                                                                                                                                                                                                                             |
+| `{"error":"not_pending"} 409`    | It is not waiting: already approved, discarded or superseded by a newer release. Nothing to do.                                                                                                                                                                                                                                     |
+| `{"error":"conflicts_open"} 409` | Files the release changes were also changed on `main` since. For each `dataset/file` the list shows, choose which stays with the same line, its approval call replaced by `curl -sS -b "$J" -X PUT -H "x-csrf-token: $C" -H 'content-type: application/json' --data '{"choice":"release"}' "$D/quality/api/quality/configuration/$V/conflicts/DATASET/FILE"` (`"local"` keeps `main`'s), then approve. |
+| `{"error":"stale"} 409`          | `main` changed while it was approved: list again and approve again.                                                                                                                                                                                                                                                                 |
+| `{"error":"uncompiled",…} 422`   | The release no longer compiles against `main` as it is now (`detail` says why): its authors make a new release.                                                                                                                                                                                                                     |
+| `{"error":"catalog_unavailable"} 503` | The catalog does not answer: try again later; if it lasts, tell the installation's operator.                                                                                                                                                                                                                                   |
+
+A waiting release is discarded, without reaching `main`, with the same
+line and `-X DELETE "$D/quality/api/quality/configuration/$V"` as its
+call (**Manage datasets**).
 
 ## Where next
 

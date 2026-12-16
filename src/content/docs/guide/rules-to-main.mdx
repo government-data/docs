@@ -132,11 +132,71 @@ master, `sudo qd config status` says so:
 
 ```console
 release     0.1.2 applied, waiting for a steward
-waiting     a draft of the whole release waits for a steward's approval in the catalog; the agent goes on once it is approved
+waiting     a draft of the whole release waits for a steward's approval in the catalog (or `sudo qd config approve 0.1.2` here); the agent goes on once it is approved
+pending     0.1.2 (4 dataset(s), 0 conflict(s))
+approve     sudo qd config approve 0.1.2
 ```
 
 That draft is not among **Open drafts** and the quality app has no page
-for it: it is approved whole, through quality's API, by a person with
+for it: it is approved whole, on the master with `sudo qd config approve`,
+or from your computer through quality's API with your account.
+
+### On the master: `sudo qd config approve`
+
+The first way, for whoever operates the master (platform 1.4.3 or later):
+no platform account is needed. The agent asks the catalog with its own
+certificate, and the catalog makes the same checks as for a person. It
+is also the easy way to try configuration versions one after another.
+`sudo qd config status` lists every release waiting (`pending`), how many
+datasets and conflicts it has, and the command for each next step.
+
+A conflict is a file the release changes that was also changed on `main`
+since the last release. Choose each one first: `--keep release` takes the
+release's file, `--keep local` keeps `main`'s:
+
+```console
+$ sudo qd config resolve 0.1.3 asesores/CorreoAsesor.yaml --keep release
+resolved    0.1.3 asesores/CorreoAsesor.yaml: kept the release's file; 0 conflict(s) open
+next        sudo qd config approve 0.1.3
+```
+
+Then approve it: `qd` shows its datasets and conflicts and asks (`--yes`
+does not ask, for scripts):
+
+```console
+$ sudo qd config approve 0.1.3
+release     0.1.3 pending approval
+datasets    4 (asesores, clientes_juridicas, clientes_naturales, detallado_operaciones)
+conflicts   0
+approve it onto main? [y/N] y
+approved    0.1.3 main nkucanef2ou5k25mathm7mkj3b5p2ikl
+next        the agent imports its dashboards at its next round (`qd config status`)
+```
+
+**You should see** `approved` and `main`'s commit: the release is on
+`main` and counts from the next cut. Within a minute or two the agent
+imports its dashboards and `sudo qd config status` says `done`. A waiting
+release is discarded instead with `sudo qd config discard VERSION` (it
+asks too; a discarded version is not taken again, a new version is).
+
+| What you see (after `error:`)                                     | What it means and what to do                                                                                                    |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `release 0.1.3 has 1 open conflict(s): …`                         | Choose each file with the `sudo qd config resolve …` line it gives, then approve.                                               |
+| `release 0.1.3 is applied: …`, `… no longer waits for approval …` | It is not waiting: already approved, discarded or superseded by a newer release. Nothing to do.                                 |
+| `release 0.1.3 is not in the catalog …`                           | No release has that version: `sudo qd config status` lists the waiting ones.                                                    |
+| `main changed while release 0.1.3 was approved: …`                | Nothing was changed: run it again.                                                                                              |
+| `… does not compile against main now: …`                          | The release no longer compiles against `main` as it is now (the line says why): its authors make a new release.                 |
+| `the catalog does not answer now …`                               | Try again later.                                                                                                                |
+| `the catalog's module predates …`                                 | The platform is older than 1.4.3: update it, or approve from your computer (below).                                             |
+
+Every step exits 0 when done and 1 otherwise. The approval, each choice
+and a discard are audited under the agent's machine (`updater`), naming
+the user who ran `sudo`; the release says it was decided by
+`updater/updater (USER)`.
+
+### From your computer, with your account
+
+For people with no access to the master. It takes a person with
 **Approve rules and mappings** and **Manage datasets** on every dataset
 of the release (`quality:Steward` and `quality:Admin` give both); seeing
 the list takes **View rules**. The approval is audited under your account

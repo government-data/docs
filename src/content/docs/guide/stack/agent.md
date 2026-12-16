@@ -368,8 +368,9 @@ The repository and the last configuration release applied: where it is,
 its tag and commit, who applied it, `main`'s commit and how many of the
 dashboards' objects were imported into which module. `--json` prints the
 whole record as JSON (every imported object's UUID included). A release
-whose draft waits says `applied, waiting for a steward` until a steward
-approves it.
+whose draft waits says `applied, waiting for a steward` until it is
+approved; the catalog's releases waiting (`pending`) are listed with
+their conflicts and the next command for each (`pending` in `--json`).
 
 ```console
 $ sudo qd config status
@@ -381,6 +382,33 @@ source      v0.1.0 (commit 73ee62085558), archive sha256 795459eb90cb
 applied by  ana
 received    1 release(s): 0.1.0
 ```
+
+#### `qd config approve VERSION [--yes]`
+
+Approves a waiting release's draft onto `main` (platform 1.4.3 or later),
+as a steward does through quality's API, with the agent's certificate: no
+platform account needed. Shows the release's datasets and conflicts and
+asks (`--yes` in scripts); refused while a conflict is open, and when the
+catalog refuses it (not waiting, `main` changed meanwhile, the draft no
+longer compiles). Audited under the agent's machine with the user who ran
+`sudo`. Exits 0 when approved, 1 otherwise. [To approve a configuration
+release](../../rules-to-main/#on-the-master-sudo-qd-config-approve).
+
+```console
+$ sudo qd config approve 0.1.3 --yes
+approved    0.1.3 main nkucanef2ou5k25mathm7mkj3b5p2ikl
+next        the agent imports its dashboards at its next round (`qd config status`)
+```
+
+#### `qd config resolve VERSION DATASET/FILE --keep release|local`
+
+Chooses one conflict of a waiting release (`DATASET/FILE` as `qd config
+status` lists it): the release's file or this installation's (`main`'s).
+
+#### `qd config discard VERSION [--yes]`
+
+Discards a waiting release's draft (asks unless `--yes`). A discarded
+version is not taken again; a new version is.
 
 ### Seed
 

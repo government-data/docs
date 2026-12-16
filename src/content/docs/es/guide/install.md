@@ -270,7 +270,9 @@ marcas de las respuestas que lee.
 Con `--yes`, o sin terminal, el script no pregunta nada y toma todo de sus
 opciones; una corrida que aún no tiene el código de 6 dígitos registra, se
 detiene con código de salida 11 y dice que corras otra vez con
-`--verification-code`:
+`--verification-code`. Un código incorrecto también se detiene con 11 y
+dice cuántos intentos quedan; `--verification-code r` envía un código
+nuevo (el enviado antes ya no sirve) y se detiene con 11:
 
 ```sh
 sudo bash install-government-data.sh --yes --entity "Tu Entidad" --email ti@tu-entidad.org --domain datos.tu-entidad.org
@@ -285,7 +287,7 @@ sudo bash install-government-data.sh --yes --verification-code 123456
 | `--entity NOMBRE` | El nombre de la entidad (2 a 120 caracteres, sin comillas). |
 | `--email CORREO` | El correo de contacto al que va el código de 6 dígitos. |
 | `--domain NOMBRE` | El dominio de la plataforma. |
-| `--verification-code N` | El código de 6 dígitos que trajo ese correo. |
+| `--verification-code N` | El código de 6 dígitos que trajo ese correo; `r` envía uno nuevo. |
 | `--admin-email CORREO` | El primer administrador (por defecto `--email`). |
 | `--machine-name NOMBRE` | El nombre de máquina de este servidor (por defecto `hostname -f`). |
 | `--timezone ZONA` | La zona horaria de la plataforma (por defecto la del servidor). |
@@ -361,7 +363,7 @@ En el servidor:
 Primero descarga el release y muestra la huella de la clave, en una línea:
 
 ```sh
-base=https://github.com/government-data/sdk/releases/download/v1.4.3 && curl -fLO "$base/government-data-installer-1.4.3.tar.gz" && curl -fLO "$base/SHA256SUMS" && curl -fLO "$base/SHA256SUMS.asc" && curl -fLO "$base/release-signing-key.asc" && gpg --show-keys --with-fingerprint release-signing-key.asc
+base=https://github.com/government-data/sdk/releases/download/v1.4.3 && curl -fLO "$base/government-data-installer-1.4.3.tar.gz" && curl -fLO "$base/SHA256SUMS" && curl -fLO "$base/SHA256SUMS.asc" && curl -fLO "$base/release-signing-key.asc" && curl -fLO "$base/install-government-data.sh" && gpg --show-keys --with-fingerprint release-signing-key.asc
 ```
 
 Si es la huella de arriba, importa la clave, comprueba la firma y las sumas
@@ -376,8 +378,11 @@ gpg --import release-signing-key.asc && gpg --verify SHA256SUMS.asc SHA256SUMS &
   decir **Good signature from "Government Data release signing"** (firma
   correcta) con esa huella (es normal un aviso de que la clave no está
   certificada con una firma de confianza); `sha256sum` debe imprimir
-  `government-data-installer-1.4.3.tar.gz: OK`. Si alguno falla, no corras
-  nada de la descarga.
+  `government-data-installer-1.4.3.tar.gz: OK` e
+  `install-government-data.sh: OK`. Si alguno falla, no corras nada de la
+  descarga. Con los dos comprobados puedes correr el propio script,
+  `sudo bash ../install-government-data.sh` desde la carpeta del
+  instalador, o seguir a mano abajo.
 - Usa el tarball: `install.sh` lee `docker-apt.sh` y las unidades de
   systemd que tiene al lado, así que un `install.sh` suelto no instala
   por sí solo.

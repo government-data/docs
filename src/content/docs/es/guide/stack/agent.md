@@ -383,7 +383,9 @@ su etiqueta y commit, quién la aplicó, el commit de `main` y cuántos
 objetos de los tableros se importaron en qué módulo. `--json` imprime el
 registro entero como JSON (con el UUID de cada objeto importado). Una
 versión cuyo borrador espera dice `applied, waiting for a steward` hasta
-que un responsable de datos la aprueba.
+que se aprueba; las versiones del catálogo que esperan (`pending`) se
+listan con sus conflictos y el comando siguiente de cada una (`pending` en
+`--json`).
 
 ```console
 $ sudo qd config status
@@ -395,6 +397,37 @@ source      v0.1.0 (commit 73ee62085558), archive sha256 795459eb90cb
 applied by  ana
 received    1 release(s): 0.1.0
 ```
+
+#### `qd config approve VERSION [--yes]`
+
+Aprueba el borrador de una versión que espera y la lleva a `main`
+(plataforma 1.4.3 o posterior), como lo hace un responsable de datos por
+la API de calidad, con el certificado del agente: no hace falta una
+cuenta de la plataforma. Muestra los datasets y conflictos de la versión
+y pregunta (`--yes` en scripts); se niega mientras haya un conflicto
+abierto y cuando el catálogo la rechaza (ya no espera, `main` cambió
+entretanto, el borrador ya no compila). Queda en la auditoría a nombre de
+la máquina del agente, con el usuario que corrió `sudo`. Sale con 0 si la
+aprobó y con 1 si no. [Para aprobar una versión de la
+configuración](../../rules-to-main/#en-el-maestro-sudo-qd-config-approve).
+
+```console
+$ sudo qd config approve 0.1.3 --yes
+approved    0.1.3 main nkucanef2ou5k25mathm7mkj3b5p2ikl
+next        the agent imports its dashboards at its next round (`qd config status`)
+```
+
+#### `qd config resolve VERSION DATASET/FILE --keep release|local`
+
+Elige un conflicto de una versión que espera (`DATASET/ARCHIVO` como lo
+lista `qd config status`): el archivo de la versión o el de esta
+instalación (el de `main`).
+
+#### `qd config discard VERSION [--yes]`
+
+Descarta el borrador de una versión que espera (pregunta salvo con
+`--yes`). Una versión descartada no se vuelve a tomar; una versión nueva
+sí.
 
 ### Semilla
 

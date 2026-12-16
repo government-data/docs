@@ -46,6 +46,12 @@ and [Backups and the lake](../lake/backups-and-the-lake/).
 Each lake machine (the lake server and every replica) needs two disks
 sized together:
 
+:::caution[Joining erases the data disk]
+Joining a lake machine formats its data disk: everything on it is lost.
+Give it a blank disk; see [Before you join: the data disk is
+erased](../lake/layouts/#before-you-join-the-data-disk-is-erased).
+:::
+
 - **The data disk** holds the lake and the core's backups. Every cut adds
   to the lake, and every backup (one a day, and one before each update) is
   copied to the lake's backups store, where it stays **locked for 30
@@ -109,8 +115,12 @@ The lake machines run the lake's DRBD kit built for Ubuntu 24.04 (amd64).
   it.
 - **The address people type**, such as `datos.example.org`, in your DNS
   pointing to the main server.
-- **The main server's machine name**, resolvable from the other machines
-  (DNS or `/etc/hosts`): a joining machine stops if it does not resolve.
+- **The main server's machine name**, such as `core` or
+  `qd-master.example.org`. No DNS entry is needed: when it does not
+  resolve, the installer gives it the server's address in the server's
+  own `/etc/hosts`, and the join command Settings shows carries that
+  address (`--master-address`), so the joining machine writes it into its
+  `/etc/hosts` too. A DNS entry, where you have one, is used as it is.
 - **Outbound HTTPS from the main server** to the release origin: by
   default AWS's public endpoints for S3, ECR and IAM Roles Anywhere; or the
   store and registry your publisher names (below). Versions and updates
@@ -159,7 +169,8 @@ value in brackets is taken with Enter):
    (`data.your-entity.org`).
 4. **The first administrator's e-mail** [the contact e-mail].
 5. **This server's machine name** [its `hostname -f`]: a name of its own,
-   not the domain.
+   not the domain, that the other machines reach it by. It needs no DNS
+   entry (see [Network and names](#network-and-names)).
 6. **The platform's time zone** [the server's], an IANA name such as
    `America/Bogota`.
 7. **Docker**, only when the server has none: on Ubuntu 24.04 or 22.04 or
@@ -180,22 +191,35 @@ It then shows a summary and asks **Continue?**. After that:
   access to it).
 - It runs the installer, which gets the server's certificate from the
   service by itself: nothing goes back and forth with the publisher.
+- **Progress**: short lines such as `install: images 3/24` and
+  `install: lake-rustfs: provisioned and started`; the agent's detailed
+  log goes to `/var/lib/government-data/updater/install.log`.
 - **The administrator's link** is printed in that terminal only, once,
-  as soon as the core runs, with what to do next; at the end the run only
+  as soon as the core runs, with what to do next, in order (only while no
+  lake machine is approved yet); at the end the run only
   says it was printed above. Running the command again once installed
   prints no new link (the one handed out stays valid). For an unattended
   run or a lost link, run `sudo qd admin-link ADDRESS` on the server: it
   prints a link while the password is not chosen yet; once it was chosen
   and then lost, with no outgoing mail, add `--force`.
+- **The installation's CA**: unless you gave your own certificate, the
+  web's certificate is signed by the installation's own CA. The installer
+  prints where that CA is, its SHA-256 and how to download it; trust it on
+  each computer that opens the platform: see [Trust the installation's
+  CA](#trust-the-installations-ca).
 - **The lake machine.** The installer then installs the core and **waits
-  up to 10 minutes for a lake machine to join and be approved**: the
+  up to 60 minutes for a lake machine to join and be approved**: the
   modules that keep their data in the lake cannot start without one. It
-  says so ("waiting for a lake machine to be approved") and goes on by
-  itself once one is. Do the join while it waits, from a browser and the
-  lake machine: see [While the installer waits for the lake](#while-the-installer-waits-for-the-lake).
-  If no lake machine was approved in those 10 minutes it stops (exit
-  status 1) and says to join and approve the lake machine, then run the
-  same command again.
+  says so ("waiting for a lake machine to be approved"), adds a line every
+  two minutes, and goes on by itself once one is. Do the join while it
+  waits, from a browser and the lake machine: see [While the installer
+  waits for the lake](#while-the-installer-waits-for-the-lake). Waiting is
+  a step, not a failure: if no lake machine was approved in those 60
+  minutes, it **pauses** (exit status 13, `paused: waiting for a lake
+  machine (nothing failed)`), lists the steps again and says to run the
+  same command once the machine is approved; Ctrl-C while it waits is
+  safe too (exit status 130). Either way, running the same command again
+  resumes where it stopped.
 
 **Running it again** (`sudo bash install-government-data.sh`) asks
 nothing: the answers are kept, root only, in
@@ -257,10 +281,11 @@ sudo bash install-government-data.sh --yes --verification-code 123456
 | `--yes` | Ask nothing. |
 | `-- OPTIONS…` | Everything after `--` goes to `install.sh` as is: `-- --address 10.0.0.5`, `-- --tls-mode acme --acme-email it@your-entity.org`, `-- --restore-from kit.toml`. See [Every option of the installer](#every-option-of-the-installer). |
 
-Exit status: 0 installed; 1 a step failed or the lake wait ran out (run
-it again); 2 a refusal (it says why); 10 waiting for a signed certificate
-(code path); 11 waiting for the e-mailed code; 12 a restore waiting for
-its commands. `--restore-from KIT` (after `--`) installs a new master
+Exit status: 0 installed; 1 a step failed (run it again); 2 a refusal
+(it says why); 10 waiting for a signed certificate (code path); 11
+waiting for the e-mailed code; 12 a restore waiting for its commands; 13
+paused, waiting for a lake machine to be joined and approved (run it
+again then); 130 interrupted (run it again). `--restore-from KIT` (after `--`) installs a new master
 straight into the newest copy of a lost one: see
 [Backups and recovery](../backups/#put-the-installation-back-on-a-new-master).
 
@@ -287,9 +312,9 @@ checked as the tarball is below before running it.
 
 To do the script's work by hand: the installer is published as a signed
 release, for example
-[the 1.4.2 installer](https://github.com/government-data/sdk/releases/tag/v1.4.2).
+[the 1.4.3 installer](https://github.com/government-data/sdk/releases/tag/v1.4.3).
 The installer's number is its own, not the platform version it installs.
-It carries `government-data-installer-1.4.2.tar.gz` (the
+It carries `government-data-installer-1.4.3.tar.gz` (the
 installer, its systemd units, the agent for x86_64 and the index key),
 `SHA256SUMS`, its signature `SHA256SUMS.asc` and the public key that
 signs it, `release-signing-key.asc`. The tarball is the only way to
@@ -311,25 +336,25 @@ you take, check that its fingerprint is this one before you import it.
 
 On the server:
 
+First download the release and show the key's fingerprint, in one line:
+
 ```sh
-base=https://github.com/government-data/sdk/releases/download/v1.4.2
-curl -fLO "$base/government-data-installer-1.4.2.tar.gz"
-curl -fLO "$base/SHA256SUMS"
-curl -fLO "$base/SHA256SUMS.asc"
-curl -fLO "$base/release-signing-key.asc"
-gpg --show-keys --with-fingerprint release-signing-key.asc
-gpg --import release-signing-key.asc
-gpg --verify SHA256SUMS.asc SHA256SUMS
-sha256sum --check --ignore-missing SHA256SUMS
-tar xzf government-data-installer-1.4.2.tar.gz
-cd government-data-installer-1.4.2
+base=https://github.com/government-data/sdk/releases/download/v1.4.3 && curl -fLO "$base/government-data-installer-1.4.3.tar.gz" && curl -fLO "$base/SHA256SUMS" && curl -fLO "$base/SHA256SUMS.asc" && curl -fLO "$base/release-signing-key.asc" && gpg --show-keys --with-fingerprint release-signing-key.asc
+```
+
+If it is the fingerprint above, import the key, check the signature and the
+sums, and unpack the installer, in one line (each step runs only if the one
+before it passed):
+
+```sh
+gpg --import release-signing-key.asc && gpg --verify SHA256SUMS.asc SHA256SUMS && sha256sum --check --ignore-missing SHA256SUMS && tar xzf government-data-installer-1.4.3.tar.gz && cd government-data-installer-1.4.3
 ```
 
 - `gpg --show-keys` must show the fingerprint above. `gpg --verify` must
   say **Good signature from "Government Data release signing"** with that
   fingerprint (a warning that the key is not certified with a trusted
   signature is expected);
-  `sha256sum` must print `government-data-installer-1.4.2.tar.gz: OK`. If
+  `sha256sum` must print `government-data-installer-1.4.3.tar.gz: OK`. If
   either fails, do not run anything from the download.
 - Use the tarball: `install.sh` reads `docker-apt.sh` and the systemd
   units beside it, so a loose `install.sh` does not install by itself.
@@ -348,8 +373,9 @@ sudo packaging/install.sh --code "$(cat code.txt)" --index-key index-key.pem --a
   (the tarball keeps its mode; a copy that lost it is refused with
   `chmod +x` as the fix).
 - The stops are the code path's: exit 10 for the certificate (run the
-  same command again with `--certificate certificate.pem` added), exit 1
-  when the lake wait ran out (run it again). `--version V` is the script's
+  same command again with `--certificate certificate.pem` added), exit 13
+  when no lake machine was approved within 60 minutes (run it again once
+  one is). `--version V` is the script's
   `--platform-version`; `--admin-link` asks for a new administrator's
   link once installed; `--security-updates`, from older commands, is
   ignored.
@@ -358,13 +384,24 @@ sudo packaging/install.sh --code "$(cat code.txt)" --index-key index-key.pem --a
 
 The core already answers at the address people type while the second run
 waits, so the lake machine is joined then. Right before it waits, the
-installer prints the administrator's link and what to do next:
+installer prints the administrator's link and, while no lake machine is
+approved, what to do next, in order:
 
 ```text
-install: the administrator's link to choose the password (core's server admin-access):
-administrator created, pending: choose the password at
-https://data.example.org/activate#…
-install: next: open that link and choose the password; sign in, open Settings → Machines, add a lake machine, run the join command it shows on that machine and approve the machine there. This install waits for it (up to 10 minutes) and goes on by itself; …
+install: the first administrator, admin@example.org:
+    administrator created, pending: choose the password at
+    https://data.example.org/activate#…
+install: https://data.example.org uses a certificate this installation's own CA signs: trust that CA on each computer that opens it
+install:   the CA: /opt/government-data/core/ca/ca.crt on this server, SHA-256 3F:A1:…
+install:   …
+install: next, in this order:
+install:   1. open the link above and choose the password
+install:   2. sign in at https://data.example.org and open Settings → Machines
+install:   3. add a machine with the role lake: it shows a join command
+install:   4. run that join command as root on the lake machine
+install:   5. back in Settings → Machines, approve that machine
+install: the install waits for it (up to 60 minutes) and then goes on by itself
+install: waiting for a lake machine to be approved (up to 60 minutes; Ctrl-C is safe: run the install again to go on)
 ```
 
 1. In a browser, open the link and choose the password. Without
@@ -380,8 +417,38 @@ install: next: open that link and choose the password; sign in, open Settings �
 The waiting installer then goes on by itself and, at its end, says the
 link was printed above. The Trino worker and a lake replica can join the
 same way, now or later; the installer waits for the lake machine only. If
-the wait ran out, run the same command again: it resumes and prints a
-fresh link while the password is not chosen yet.
+it paused (no lake machine approved within 60 minutes) or you stopped it,
+run the same command again: it resumes and prints a fresh link while the
+password is not chosen yet.
+
+### Trust the installation's CA
+
+Unless the installation has your organisation's certificate
+(`--tls-cert`) or Let's Encrypt's (`--tls-mode acme`), the web's
+certificate is signed by the installation's own CA, made at install time
+and new on each reinstall. Browsers warn until the computer trusts that
+CA. The installer prints its place on the main server
+(`/opt/government-data/core/ca/ca.crt`) and its SHA-256. On each computer
+that opens the platform, download it and check that the SHA-256 printed
+is the installer's:
+
+```sh
+curl -fsSk -o government-data-ca.crt https://data.example.org/api/install/ca.crt && openssl x509 -in government-data-ca.crt -noout -fingerprint -sha256
+```
+
+Then trust it, with one of:
+
+| System | Command |
+| ------ | ------- |
+| Ubuntu or Debian | `sudo cp government-data-ca.crt /usr/local/share/ca-certificates/ && sudo update-ca-certificates` |
+| Chrome or Chromium on Linux (its own store) | `certutil -d sql:$HOME/.pki/nssdb -A -t C,, -n government-data -i government-data-ca.crt` |
+| Firefox | Settings → Privacy & Security → Certificates → View Certificates → Authorities → Import, then "Trust this CA to identify websites" |
+| macOS | `sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain government-data-ca.crt` |
+| Windows (as administrator) | `certutil -addstore -f Root government-data-ca.crt` |
+
+Restart the browser afterwards. `certutil` on Linux comes with the NSS
+tools (`libnss3-tools`). After a reinstall the CA is a new one: remove the
+old one and trust the new.
 
 ### From an origin that is not AWS's
 
@@ -417,7 +484,10 @@ Two names and an address go in the installer, and it checks them:
 - **The address people type** (`--domain`), such as `data.example.org`.
 - **The server's own machine name** (`--machine-name`), the name the
   installation's other machines reach it by. It must not be the address
-  people type: the installer refuses the two being equal.
+  people type: the installer refuses the two being equal. When it (or the
+  address people type) does not resolve on the server, the installer adds
+  a line to `/etc/hosts` with the server's address, marked
+  `# government-data install`.
 - **The server's address** on the network the joined machines reach it
   by (`--address`). Left out, the installer keeps the one it had or takes
   the address of the server's default route, and says which.
@@ -485,7 +555,9 @@ Exit status: **0** installed; **1** a step failed (run it again to
 resume); **2** a usage error or a refusal, before anything changes;
 **10** waiting for the signed enrolment certificate; **12** a restore on
 a new address printed one command per joined machine (run them, then the
-installer again).
+installer again); **13** paused, no lake machine approved within 60
+minutes (run it again once one is); **130** interrupted (run it again to
+resume).
 
 ## Joining a machine
 
@@ -498,13 +570,14 @@ when needed:
 ```sh
 sh qd-join.sh --url 'https://datos.example.org' --internal-url 'https://qd-master.example.org/api' \
   --role lake --ca-sha256 '…' --token 'qdj_…' [--name NAME] \
-  [--pin 'sha256//…'] [--disks auto|none|DEVICE[,DEVICE…]]
+  [--master-address IP] [--pin 'sha256//…'] [--disks auto|none|DEVICE[,DEVICE…]]
 ```
 
 | Option | What it does |
 | ------ | ------------ |
 | `--url URL` | The address people type, `https://…`: where it joins. Required. |
-| `--internal-url URL` | The master's API by its machine name, `https://<master>/api`; that name must resolve on this machine. Required. |
+| `--internal-url URL` | The master's API by its machine name, `https://<master>/api`; that name must resolve on this machine, or `--master-address` be given. Required. |
+| `--master-address IP` | The master's address (the command Settings shows carries it): the master's names that do not resolve on this machine (its machine name, `lakegate.` and `trino.` of it, the address people type) are written into `/etc/hosts` at that address, on a line marked `# qd-node repoint`, so no DNS entry is needed. |
 | `--role ROLE` | The machine's role, one an installed module declares (`app` and `updater` are the master's own). Required. |
 | `--ca-sha256 HEX` | The installation's CA fingerprint: another CA stops it before the token is sent. Required. |
 | `--token TOKEN` | The one-time join token; it is never printed. Required. |
@@ -516,7 +589,7 @@ It installs `qd-node`, the machine's agent, as the `qd-node` service; the
 machine then waits for a person to approve it in **Settings**, **Machines**.
 
 On a new installation, the lake machine joins while the installer's second
-run waits for it (up to 10 minutes, see [While the installer waits for the
+run waits for it (up to 60 minutes, see [While the installer waits for the
 lake](#while-the-installer-waits-for-the-lake)): open the administrator's
 link the installer printed before the wait (or `sudo qd admin-link
 ADDRESS` on the main server), take the
@@ -542,6 +615,11 @@ that layout is asked for.
 right whatever fails; `sudo qd status` shows the installed version and its
 modules. Every command of the agent is in [The agent
 (qd)](../stack/agent/#its-commands).
+
+When the configuration repository you apply has a `seed/` folder,
+[Seed](../stack/agent/#seed) creates the tables its mappings read (empty)
+in a SQL Server kept for it and saves the installation's source with that
+server.
 
 ## What you hand over
 

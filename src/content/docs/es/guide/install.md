@@ -333,10 +333,10 @@ puede comprobar como el tarball de abajo antes de correrlo.
 
 Para hacer a mano lo que hace el script: el instalador se publica como
 una versión firmada, por ejemplo
-[el instalador 1.4.2](https://github.com/government-data/sdk/releases/tag/v1.4.2).
+[el instalador 1.4.3](https://github.com/government-data/sdk/releases/tag/v1.4.3).
 El número del instalador es propio, no la versión de la plataforma que
 instala. Trae
-`government-data-installer-1.4.2.tar.gz` (el instalador, sus unidades de
+`government-data-installer-1.4.3.tar.gz` (el instalador, sus unidades de
 systemd, el agente para x86_64 y la clave del índice), `SHA256SUMS`, su
 firma `SHA256SUMS.asc` y la clave pública que la firma,
 `release-signing-key.asc`. El tarball es la única forma de instalar. Los
@@ -358,25 +358,25 @@ copia que tomes, comprueba que su huella es esta antes de importarla.
 
 En el servidor:
 
+Primero descarga el release y muestra la huella de la clave, en una línea:
+
 ```sh
-base=https://github.com/government-data/sdk/releases/download/v1.4.2
-curl -fLO "$base/government-data-installer-1.4.2.tar.gz"
-curl -fLO "$base/SHA256SUMS"
-curl -fLO "$base/SHA256SUMS.asc"
-curl -fLO "$base/release-signing-key.asc"
-gpg --show-keys --with-fingerprint release-signing-key.asc
-gpg --import release-signing-key.asc
-gpg --verify SHA256SUMS.asc SHA256SUMS
-sha256sum --check --ignore-missing SHA256SUMS
-tar xzf government-data-installer-1.4.2.tar.gz
-cd government-data-installer-1.4.2
+base=https://github.com/government-data/sdk/releases/download/v1.4.3 && curl -fLO "$base/government-data-installer-1.4.3.tar.gz" && curl -fLO "$base/SHA256SUMS" && curl -fLO "$base/SHA256SUMS.asc" && curl -fLO "$base/release-signing-key.asc" && gpg --show-keys --with-fingerprint release-signing-key.asc
+```
+
+Si es la huella de arriba, importa la clave, comprueba la firma y las sumas
+y desempaqueta el instalador, en una línea (cada paso corre solo si el
+anterior pasó):
+
+```sh
+gpg --import release-signing-key.asc && gpg --verify SHA256SUMS.asc SHA256SUMS && sha256sum --check --ignore-missing SHA256SUMS && tar xzf government-data-installer-1.4.3.tar.gz && cd government-data-installer-1.4.3
 ```
 
 - `gpg --show-keys` debe mostrar la huella de arriba. `gpg --verify` debe
   decir **Good signature from "Government Data release signing"** (firma
   correcta) con esa huella (es normal un aviso de que la clave no está
   certificada con una firma de confianza); `sha256sum` debe imprimir
-  `government-data-installer-1.4.2.tar.gz: OK`. Si alguno falla, no corras
+  `government-data-installer-1.4.3.tar.gz: OK`. Si alguno falla, no corras
   nada de la descarga.
 - Usa el tarball: `install.sh` lee `docker-apt.sh` y las unidades de
   systemd que tiene al lado, así que un `install.sh` suelto no instala

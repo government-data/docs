@@ -405,8 +405,9 @@ What it needs, on a machine that reaches that SQL Server and the
 platform: `git` and [uv](https://docs.astral.sh/uv/); a SQL Server login
 that may create databases and logins (`sa` by default); a platform
 account that may manage the repository's source (`quality:ManageSources`);
-and port 1433 of SQL Server open to the installation's machines (the
-master and the Trino workers).
+port 1433 of SQL Server open to the installation's machines (the
+master and the Trino workers); and the platform at 1.4.1 or later, whose
+quality module keeps the seed's history.
 
 Every command is one line, run from the repository's root. Replace
 `ORG/REPO` with the configuration repository, `vX.Y.Z` with the release

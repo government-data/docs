@@ -468,6 +468,7 @@ comando: solo se aplican sus pasos nuevos.
 | `--dry-run` | dice qué pasos aplicaría o desharía, y no cambia nada |
 | `--credentials-file ARCHIVO` | lee las contraseñas de un archivo que solo root puede leer (`chmod 600`), líneas `sql_password=` y `reader_password=`, para scripts |
 | `--yes` | responde que sí a cambiar una fuente que leía otro servidor |
+| `--rebuild` | siembra otra vez lo que la plataforma registra como sembrado pero el servidor no tiene, o un paso cambiado después de sembrado (abajo) |
 
 Para deshacer pasos, del más reciente hacia atrás, conservando el paso
 `NNNN` y los anteriores (`--to 0`: todos):
@@ -479,11 +480,24 @@ sudo qd config seed --server SQLHOST --undo --to NNNN
 Una tabla que creó un paso se borra (con las filas que se le hayan cargado
 después), una columna que agregó se quita, una columna que cambió vuelve a
 su tipo y una que quitó se agrega otra vez, vacía. Cada deshacer también
-queda registrado.
+queda registrado. Las bases de datos, el esquema `qd_seed` con su diario y
+el login `qd_reader` se quedan: sembrar otra vez los usa.
 
 Un paso cambiado en una versión posterior después de sembrado se
 rechaza; `--rebuild` deshace los pasos del más reciente hasta él y los
 siembra otra vez.
+
+El registro de la plataforma y el diario del servidor (`qd_seed`) deben
+coincidir. Si el servidor de la fuente se vació o se cambió a mano, la
+plataforma todavía dice que sus pasos están sembrados y el comando se
+detiene ("the platform says NNNN is sown into this source, but this
+server's journal has no such step") sin cambiar nada. Una vez seguro de
+que es el servidor de la fuente, `--rebuild` registra esos pasos como
+deshechos y los siembra otra vez (pruébalo antes con `--dry-run`):
+
+```sh
+sudo qd config seed --server SQLHOST --rebuild
+```
 
 El historial está en la plataforma: en el Explorador, el menú de la
 fuente, **Semilla**, lista cada paso (aplicado o deshecho), su versión y

@@ -450,6 +450,7 @@ applied.
 | `--dry-run` | says which steps it would apply or undo, and changes nothing |
 | `--credentials-file FILE` | reads the passwords from a file only root can read (`chmod 600`), lines `sql_password=` and `reader_password=`, for scripts |
 | `--yes` | answers yes to changing a source that read another server |
+| `--rebuild` | sows again what the platform records as sown but the server lacks, or a step changed since it was sown (below) |
 
 To undo steps, newest first, keeping step `NNNN` and those before it
 (`--to 0`: all of them):
@@ -460,11 +461,25 @@ sudo qd config seed --server SQLHOST --undo --to NNNN
 
 A table a step created is dropped (with any rows loaded into it since), a
 column it added is dropped, a column it changed goes back to its type and
-one it dropped is added again, empty. Each undo is recorded too.
+one it dropped is added again, empty. Each undo is recorded too. The
+databases, the schema `qd_seed` with its journal and the login
+`qd_reader` stay: sowing again uses them.
 
 A step changed in a later release after it was sown is refused;
 `--rebuild` undoes the steps from the newest down to it and sows them
 again.
+
+The platform's record and the server's journal (`qd_seed`) must agree. If
+the source's server was emptied or replaced by hand, the platform still
+says its steps are sown and the command stops ("the platform says NNNN
+is sown into this source, but this server's journal has no such step"),
+changing nothing. Once sure it is the source's server, `--rebuild`
+records those steps undone and sows them again (try it first with
+`--dry-run`):
+
+```sh
+sudo qd config seed --server SQLHOST --rebuild
+```
 
 The history is in the platform: in the Explorer, the source's menu,
 **Seed** lists each step (applied or undone), its release and when;

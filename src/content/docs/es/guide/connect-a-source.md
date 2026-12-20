@@ -6,10 +6,10 @@ sidebar:
   order: 2.1
 ---
 
-**Quién lo hace:** un responsable de datos, con la política
+**Quién lo hace:** un custodio de datos, con la política
 `quality:Steward`. Quien tiene `quality:Analyst` o `quality:Auditor` ve las fuentes y
 sus tablas, pero no puede cambiarlas. La primera vez está en
-[Primeros pasos: responsable de datos](../start-steward/#1-agregar-la-fuente);
+[Primeros pasos: custodio de datos](../start-steward/#1-agregar-la-fuente);
 esta página lo cuenta completo.
 
 ## Qué bases de datos se pueden conectar

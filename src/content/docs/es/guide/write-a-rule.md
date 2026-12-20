@@ -6,7 +6,7 @@ sidebar:
   order: 2.4
 ---
 
-**Quién lo hace:** un responsable de datos, con la política
+**Quién lo hace:** un custodio de datos, con la política
 `quality:Steward`, escribe las reglas y las lleva a `main`. Quien tenga una
 política que le deje ver las reglas (`quality:Analyst`, `quality:Viewer`,
 `quality:Auditor`) puede abrirlas, leerlas y probarlas, pero no guardarlas. La

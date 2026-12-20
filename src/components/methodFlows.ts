@@ -39,7 +39,7 @@ const FLOWS: Record<MethodFlow, Record<Lang, Path>> = {
       loop: "Control feeds the next definition: rules are tuned, and the cycle starts again.",
     },
     es: {
-      groups: ["Responsable de datos", "Automático", "Gerencia y responsables", "Analista"],
+      groups: ["Custodio de datos", "Automático", "Gerencia y custodios", "Analista"],
       steps: [
         ["Definir", "Cada requisito escrito como regla, aprobada en main", "#definir", 0],
         ["Medir", "Un corte, y cada regla sobre cada registro", "#medir", 1],

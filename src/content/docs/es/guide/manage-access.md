@@ -57,7 +57,7 @@ Cada permiso, qué deja hacer y cuál de estas políticas lo tiene está en
 | Conectar fuentes, mapear tablas, ejecutar y programar cortes      | `quality:Steward`                                                                       |
 | Aprobar reglas y mapeos, y fijar los plazos de las colas          | `quality:Steward`                                                                       |
 | Escribir reglas que aprueba otra persona                          | Una política propia: [Llevar un cambio a main](../rules-to-main/#quién-puede-hacer-qué) |
-| Hacer el trabajo de un responsable de datos y además ver valores  | `quality:Steward` y `quality:Analyst` juntas                                            |
+| Hacer el trabajo de un custodio de datos y además ver valores  | `quality:Steward` y `quality:Analyst` juntas                                            |
 | Administrar cuentas, grupos y configuración sin ser Administrador | `administrator`                                                                         |
 
 Ver valores de las fuentes se explica en [Datos personales y el rastro de

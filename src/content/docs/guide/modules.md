@@ -67,8 +67,10 @@ The same as a graph, by capability (provider, then who requires it):
 - **`sql-query`** (`engine-trino`) → `quality`, `bi-superset`.
 - **`quality-results`** (`quality`) → `bi-superset`: the tables Quality
   writes to the lake, which the dashboards read, and the Quality actions
-  (`quality:ViewResults` and the advisors' ones) that decide who may open
-  Analytics.
+  (`quality:ViewResults` and the owners' ones) that decide who may open
+  Analytics. Analytics' manifest also names, in `menu.landing`, the page
+  a person lands on after signing in when every action they hold is one
+  of the owners' (their dashboard, not the platform's home).
 - **`trino-cluster`** at 484 (`engine-trino`) → `query-trino`: the
   workers run the same Trino release as the coordinator. A release where
   the two differ is refused when it is published and before the agent

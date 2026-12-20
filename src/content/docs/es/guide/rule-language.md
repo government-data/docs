@@ -27,7 +27,7 @@ Las reglas de calidad de datos suelen vivir en código: las escriben unos
 pocos desarrolladores, y el texto que explica cada una puede alejarse de lo
 que hace. El lenguaje de reglas existe para que:
 
-- **quien conoce los datos escriba las reglas.** Un responsable de datos,
+- **quien conoce los datos escriba las reglas.** Un custodio de datos,
   no un desarrollador: la mayoría de las reglas son un patrón y dos o tres
   parámetros, sin lógica que equivocar;
 - **una regla diga qué revisa, no cómo.** `check: required` con

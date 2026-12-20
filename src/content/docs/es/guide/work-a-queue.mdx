@@ -11,7 +11,7 @@ import { taskFlow } from "../../../../components/taskFlows";
 
 **Quién lo hace:** un analista, con la política `quality:Analyst`, atiende
 una cola: la lee, mira registros que fallan con sus valores y corre un
-corte para comprobar una corrección. Un responsable de datos, con
+corte para comprobar una corrección. Un custodio de datos, con
 `quality:Steward`, fija el plazo de cada cola. La primera vez está en
 [Primeros pasos: analista](../start-analyst/); esta página es el recorrido
 completo.
@@ -27,7 +27,7 @@ dos juegos de colas, y cada hallazgo está en una cola de cada uno.
 
 Cada cola tiene un acuerdo de nivel de servicio (ANS): los días que tiene
 para corregir un hallazgo antes de que se venza, 30 salvo que un
-responsable de datos fije otro.
+custodio de datos fije otro.
 
 Un dataset tiene colas solo si su mapeo tiene un campo de agrupación y una
 llave del registro; mapear una tabla propone las dos. El dashboard muestra,
@@ -59,7 +59,7 @@ de un corte al siguiente.
 
 ## Para fijar los ANS de remediación
 
-Lo hace un responsable de datos; el formulario aparece solo para las
+Lo hace un custodio de datos; el formulario aparece solo para las
 políticas que pueden editar el pipeline del dataset, como `quality:Steward`.
 
 1. En el **Dashboard** del dataset, debajo de las gráficas, abre **ANS de
@@ -144,7 +144,7 @@ quede.
 
 | Lo que ves                                                                                            | Qué significa y qué hacer                                                                           |
 | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| No hay gráfica **Colas de remediación**                                                               | El dataset no tiene campo de agrupación. Pregúntale al responsable de datos.                        |
+| No hay gráfica **Colas de remediación**                                                               | El dataset no tiene campo de agrupación. Pregúntale al custodio de datos.                        |
 | Tu grupo no está en la gráfica                                                                        | No está entre los quince con más hallazgos abiertos en este corte.                                  |
 | No hay **ANS de remediación** debajo de las gráficas                                                  | Tu política no puede editar el pipeline del dataset, o no hay colas.                                |
 | **El mapeo del dataset no tiene ningún campo con el rol de dimensión: sus hallazgos no tienen cola.** | El dataset no tiene campo de agrupación, así que no hay nada que fijar.                             |
@@ -152,7 +152,7 @@ quede.
 | **Un grupo está dos veces en la misma dimensión.**                                                    | Dos líneas nombran el mismo grupo bajo un mismo campo de agrupación: quita una.                     |
 | **El valor de un grupo es demasiado largo.**                                                          | El nombre de un grupo es más largo de lo que puede ser un valor: revisa lo que escribiste.          |
 | **Una dimensión ya no está en el mapeo del dataset: recarga la página.**                              | El mapeo cambió desde que abriste la página. Recárgala y fija los ANS de nuevo.                     |
-| **El dataset no tiene mapeo en main.**                                                                | El dataset ya no está en `main`. Pregúntale al responsable de datos.                                |
+| **El dataset no tiene mapeo en main.**                                                                | El dataset ya no está en `main`. Pregúntale al custodio de datos.                                |
 | **Demasiados ANS para un dataset.**                                                                   | Más líneas de grupo de las que admite un dataset: deja los grupos que de verdad difieren.           |
 | **No tienes permiso para esto.**                                                                      | Tu política no puede cambiar los ANS.                                                               |
 | **El catálogo no responde: no se puede comprobar ahora.**                                             | El almacén de mapeos y reglas no responde. Intenta más tarde; si sigue, avísale a tu administrador. |

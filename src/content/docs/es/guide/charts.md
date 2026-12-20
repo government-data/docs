@@ -8,7 +8,7 @@ sidebar:
 Cada dataset tiene un dashboard: el **Dashboard** bajo el dataset en el
 **Explorador** y la pestaña **Calidad** de cada tabla que el dataset lee. Esta
 página recorre cada gráfica, en el orden en que aparecen, para quienes actúan
-sobre ellas: responsables de datos, la mesa de calidad y la gerencia. Cómo
+sobre ellas: custodios de datos, la mesa de calidad y la gerencia. Cómo
 se calcula cada cifra, con un ejemplo de cada gráfica hecho con datos
 inventados, está en [Formulaciones](../formulas/).
 

@@ -6,7 +6,7 @@ sidebar:
   order: 2.5
 ---
 
-**Quién lo hace:** un responsable de datos, con la política
+**Quién lo hace:** un custodio de datos, con la política
 `quality:Steward`. Las reglas globales son un archivo de reglas como
 cualquier otro: se escriben, se revisan y se llevan a `main` como en
 [Escribir, cambiar y probar una regla](../write-a-rule/). Qué significa

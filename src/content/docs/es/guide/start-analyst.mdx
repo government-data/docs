@@ -21,7 +21,7 @@ ver que una corrección cuenta. El ejemplo es el dataset `customers` de
 
 - Una cuenta con la política `quality:Analyst`.
 - Un dataset con al menos un corte evaluado y un campo de agrupación, que
-  prepara el responsable de datos. Sin campo de agrupación, un dataset no
+  prepara el custodio de datos. Sin campo de agrupación, un dataset no
   tiene colas.
 
 ## 1. Abrir el dashboard
@@ -31,7 +31,7 @@ En el **Explorador** de la barra lateral, abre **Lago**, luego el dataset,
 
 **Deberías ver** la página **Dashboard de customers**, con el selector
 **Corte** arriba, en el último corte evaluado. Si dice que aún no se ha
-evaluado ningún corte, pídele al responsable de datos que corra uno.
+evaluado ningún corte, pídele al custodio de datos que corra uno.
 
 ## 2. Encontrar la cola del grupo
 
@@ -44,7 +44,7 @@ grupo. Su tabla trae, por grupo:
 - **Prioridad**: la prioridad sumada de los abiertos; alta con pocos
   hallazgos quiere decir pocos pero costosos.
 - **ANS** (acuerdo de nivel de servicio): los días que tiene la cola para
-  corregir un hallazgo, 30 salvo que el responsable de datos fije otro en
+  corregir un hallazgo, 30 salvo que el custodio de datos fije otro en
   **ANS de remediación**, debajo de las gráficas.
 - **Vencidos**, **Resueltos en este corte** y **Abierto más antiguo**: abajo
   se explica lo que muestran hoy.

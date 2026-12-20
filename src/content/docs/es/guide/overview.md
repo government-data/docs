@@ -35,7 +35,7 @@ administrador. El producto trae políticas listas para los roles habituales:
 
 | Rol                                                    | Qué hace en Calidad                                                                                                                                     | Política                                                                        |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| Responsable de datos: escribe reglas y lee indicadores | Conecta fuentes, mapea tablas en datasets, escribe, prueba y aprueba reglas, ejecuta y programa mediciones y fija los plazos de las colas                    | `quality:Steward`                                                               |
+| Custodio de datos: escribe reglas y lee indicadores | Conecta fuentes, mapea tablas en datasets, escribe, prueba y aprueba reglas, ejecuta y programa mediciones y fija los plazos de las colas                    | `quality:Steward`                                                               |
 | Analista: atiende una cola de remediación              | Ve qué grupos tienen más hallazgos abiertos y su prioridad, y gestiona que los registros que fallan se corrijan en el sistema de origen                      | `quality:Analyst`                                                               |
 | Gerencia o cumplimiento                                | Lee los dashboards y los indicadores, nunca los valores de un registro                                                                                       | `quality:Viewer`, o `quality:Auditor` con `auditor`, que además lee el rastro de auditoría |
 | Administrador                                          | Instala el producto y lo mantiene: cuentas de usuario, grupos y políticas, inicio de sesión, correo y las actualizaciones, en **Configuración**              | El rol `admin` de la instalación                                                |
@@ -62,7 +62,7 @@ auditoría con su motivo.
   **Colas de remediación**.
 - **Consola SQL del lago**: consultas de solo lectura sobre las copias de
   los datos que guarda el producto, en lenguaje de consulta estructurado
-  (SQL), para los responsables de datos.
+  (SQL), para los custodios de datos.
 - **Configuración**: cuentas, grupos, políticas, inicio de sesión con el
   directorio de la empresa o un proveedor externo, correo y las
   actualizaciones.
@@ -79,8 +79,8 @@ cubre las entidades financieras vigiladas en Colombia.
   palabras que usa el resto de la guía.
 - **Administradores:** [Primeros pasos: administrador](../start-admin/)
   instala el producto y le da a un colaborador una cuenta y una política.
-- **Responsables de datos:**
-  [Primeros pasos: responsable de datos](../start-steward/) conecta una
+- **Custodios de datos:**
+  [Primeros pasos: custodio de datos](../start-steward/) conecta una
   fuente, mapea una tabla y mide una primera regla; después, el
   [tutorial](../rule-tutorial/), [Lenguaje de reglas](../rule-language/),
   [Patrones de reglas](../rule-patterns/) y

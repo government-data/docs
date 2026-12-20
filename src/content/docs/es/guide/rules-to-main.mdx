@@ -9,7 +9,7 @@ sidebar:
 import FlowDiagram from "../../../../components/FlowDiagram.astro";
 import { taskFlow } from "../../../../components/taskFlows";
 
-**Quién lo hace:** un responsable de datos, con la política
+**Quién lo hace:** un custodio de datos, con la política
 `quality:Steward`, despliega y aprueba. Un autor de reglas cuya política le
 deja editar reglas pero no aprobarlas guarda borradores. Cómo se escribe el
 cambio está en [Escribir, cambiar y probar una regla](../write-a-rule/).
@@ -36,7 +36,7 @@ cambio llega allí por uno de dos caminos:
 | **Desplegar**, **Aprobar**, **Borrar regla**, restaurar, deshacer, importar | **Aprobar reglas y mapeos** y **Administrar datasets** | `quality:Steward`          |
 | **Descartar** un borrador                                                   | **Administrar datasets**                               | `quality:Steward`          |
 
-`quality:Steward` da todo eso, así que un responsable de datos despliega.
+`quality:Steward` da todo eso, así que un custodio de datos despliega.
 En un archivo abierto desde `main`, quien puede desplegar ve **Desplegar**,
 nunca **Guardar como borrador**. Para autores cuyos cambios aprueba otra
 persona, un administrador crea una política propia (**Nueva política**, en
@@ -132,7 +132,7 @@ config apply` ([La configuración de la
 organización](../stack/agent/#la-configuración-de-la-organización)),
 llega al catálogo como un solo borrador de toda la versión,
 `config/release-VERSION`, salvo si el catálogo estaba vacío (entonces va
-directo a `main`). Hasta que un responsable de datos la aprueba, nada de
+directo a `main`). Hasta que un custodio de datos la aprueba, nada de
 ella está en `main`, sus campañas y programaciones no se crean y sus
 tableros no se importan. En el maestro, `sudo qd config status` lo dice:
 

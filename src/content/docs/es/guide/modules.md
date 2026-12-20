@@ -68,8 +68,11 @@ requiere):
 - **`sql-query`** (`engine-trino`) → `quality`, `bi-superset`.
 - **`quality-results`** (`quality`) → `bi-superset`: las tablas que Calidad
   escribe en el lago, que leen los tableros, y las acciones de Calidad
-  (`quality:ViewResults` y las de los asesores) que deciden quién puede
-  abrir Análisis.
+  (`quality:ViewResults` y las de los responsables de registros) que
+  deciden quién puede abrir Análisis. El manifiesto de Análisis nombra
+  además, en `menu.landing`, la página a la que llega una persona al
+  iniciar sesión cuando todas sus acciones son de responsable (su
+  tablero, no el inicio de la plataforma).
 - **`trino-cluster`** en 484 (`engine-trino`) → `query-trino`: los
   workers corren la misma versión de Trino que el coordinador. Una versión
   de la plataforma en que difieren se rechaza al publicarla y antes de que

@@ -355,7 +355,7 @@ repository  example-org/government-data-config-example
 Aplica una versión de configuración descargada de ese repositorio
 (`--sha256 HEX` en lugar de `--sums`): comprueba su suma, su repositorio y
 sus archivos, muestra los cambios y pide confirmar (`--yes` en scripts).
-El catálogo la recibe como un borrador que aprueba un responsable de datos
+El catálogo la recibe como un borrador que aprueba un custodio de datos
 (directo a main si el catálogo está vacío; [Para aprobar una versión de la
 configuración](../../rules-to-main/#para-aprobar-una-versión-de-la-configuración)),
 y sus tableros se importan una vez aprobada. `--dry-run` solo revisa y muestra los cambios. Se rechaza
@@ -401,7 +401,7 @@ received    1 release(s): 0.1.0
 #### `qd config approve VERSION [--yes]`
 
 Aprueba el borrador de una versión que espera y la lleva a `main`
-(plataforma 1.4.3 o posterior), como lo hace un responsable de datos por
+(plataforma 1.4.3 o posterior), como lo hace un custodio de datos por
 la API de calidad, con el certificado del agente: no hace falta una
 cuenta de la plataforma. Muestra los datasets y conflictos de la versión
 y pregunta (`--yes` en scripts); se niega mientras haya un conflicto

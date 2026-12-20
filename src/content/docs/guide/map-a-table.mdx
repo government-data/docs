@@ -1,6 +1,6 @@
 ---
 title: "Tasks: map a table into a dataset"
-description: What mapping decides, the field roles and what each switches on, what the automatic proposal does, what can be changed afterwards, and removing a dataset.
+description: What mapping decides, the field roles and what each switches on, the form that proposes the defaults, editing a mapped dataset, and removing it.
 sidebar:
   label: Map a table into a dataset
   order: 2.2
@@ -53,6 +53,15 @@ update date and outlier amount go to one field at most: the first column
 that fits. Two more roles belong to an optional sector indicator and are
 never proposed. Charts that need no role appear for every dataset.
 
+A dataset whose records have an owner (an advisor, a loan officer) is
+linked to the owners' dashboard by a parameter of the table, not by a role:
+its global rules name the owners' directory and the field holding the
+owner's code (`owners_dashboard`), and the table's properties show and
+change it. The owners' directory, one dataset per installation, gives
+`owner_email`, `owner_group` and `display_name`. None is proposed: the
+configuration writes them. See
+[Quality](../stack/quality/#owners-of-records).
+
 Mapping also marks fields whose value goes out of date, such as an e-mail,
 a phone, an address, an income or an employer, by their names: the time
 since the last update lowers their ICD.
@@ -66,34 +75,54 @@ since the last update lowers their ICD.
    names it) and type the **Dataset** name: lowercase letters, digits and
    `_`, starting with a letter, such as `customers`. The name cannot be
    changed later.
-4. Choose **Map and collect**.
+4. Choose **Profile and propose**.
 
-**You should see** the notice _Mapping customers: you will be told when it
-is ready._ and a turning circle beside the table; point at it to read the
-step it is on and since when: waiting for a worker, sampling the table,
-collecting its data, evaluating the rules. When it is done, a notice says
-_customers is ready: 12,000 records evaluated._ It stays until you close
-it.
+**You should see** the notice _Profiling customers: you will be told when
+the proposal is ready._ and a turning circle beside the table; point at it
+to read the step it is on. Once the sample is profiled, a notice says _The
+proposal for customers is ready: review it and publish it._ with the button
+**Review proposal**.
+
+5. Choose **Review proposal**. The form shows a row per column with what
+   the installation's defaults propose: the type, whether it is in the key,
+   the roles, the quality dimensions (chips) and the basic validations, each
+   with its severity. Untick what you don't want; untick **Map** on the
+   columns you don't want as fields.
+6. At the top, leave **Register the dashboard «Quality · Customers»**
+   ticked if you want a dashboard of the dataset's own, and pick the field
+   of the **Owners' dashboard** if the installation has an owners'
+   directory.
+7. Choose **Publish**.
+
+{/* SCREENSHOT PENDING (es and en): a new table's form, its rows per column, the key, the roles' and dimensions' chips and the validations with their severity. */}
+
+On publishing, the mapping goes on `main`. The rules and measures too, if
+you may approve rules (`quality:ApproveRules`); otherwise they wait in a
+draft for whoever approves rules. The first cut starts either way, and when
+it is done a notice says _customers is ready: 12,000 records evaluated._ It
+stays until you close it.
 
 The notices come only while Quality is open in your browser. If you
-close it, nothing is lost: the dataset appears under **Lake** once it is
-published, and its first cut under its **Cuts**.
+close it, nothing is lost: the sample waits for its form, and the dataset
+appears under **Lake** once it is published.
 
 ## What the proposal does
 
 1. It reads a **sample** of 10,000 records of the table and keeps counts:
-   how many are empty, how many different values, lengths. It never keeps a
-   value.
-2. It proposes the mapping: the fields and their types, the record key, the
-   roles, the priorities.
-3. It proposes rules for each field: `required` when no record of the
-   sample is empty and the column does not allow empty values; `unique` on
-   the primary key; `format` for a column that looks like an e-mail, a
-   mobile number or an identity document. Each is named `MAP-001`,
-   `MAP-002`… with severity major.
-4. It **publishes** the mapping and those rules directly on `main`, the
-   approved version: there is no draft to approve.
-5. It takes the **first cut**, today's, and evaluates it with those rules.
+   how many are empty, how many different values, lengths, how many look
+   like an e-mail, a mobile, a document or a date. It never keeps a value.
+2. It classifies each column by its name, its type and those counts
+   (document, name, e-mail, mobile, date, amount, owner code…).
+3. For each class it takes, from the installation's **defaults**, the
+   dimensions it measures and the validations it proposes, with their
+   severity and text. Quality ships some; the entity's configuration
+   changes them in `catalog/dimensions.yaml`.
+4. Validations are named `MAP-<Field>-<check>` (for example
+   `MAP-Nit-format`) and go in the field's rules file; measures go in the
+   global rules.
+
+An amount proposes `min: 0` while its **Allows negatives** is off.
+Changing the key or **Allows negatives** makes the proposal again with them.
 
 ## To see what was proposed
 
@@ -113,22 +142,94 @@ published, and its first cut under its **Cuts**.
 
 ![The properties of table dbo.ClientesNaturales: origin, ETL (schedule, window, whole load on each cut) and lake, and each column with its type, field and rules](../../../assets/guide/quality/q-table-en.webp)
 
-No screen shows the mapping itself yet: its roles, priorities and key are
-seen only through what they switch on.
+The whole mapping (roles, key, dimensions, validations) is seen and
+changed with **Edit mapping**, in the table's properties.
+
+**Edit connection**, in the same place, changes the server and credentials
+of the source the dataset reads: it is the same form as **Write
+credentials** in the explorer and needs `quality:ManageSources` on that
+source. The change applies to every dataset that reads the source, not
+only this one.
 
 ## What you can change afterwards
 
 - **The rules:** write, change and remove them as with any rule; see the
   [tutorial](../rule-tutorial/) and [Write, change and test a
   rule](../write-a-rule/).
+- **The source's server or credentials:** in the table's properties,
+  **Edit connection** (it changes the source for all its datasets).
 - **New columns:** when the source's table gains columns, open the dataset
   after **List again** on the source: the new ones show as **not read**.
   **Map the whole table**, under the dataset, adds them as fields, at once,
   ready for rules, with no role and medium priority.
-- **The roles, the priorities, the record key and the types** cannot be
-  changed yet: there is no screen for it. Mapping the table again proposes
-  the same, so it does not help. If something in the mapping is wrong, ask
-  whoever supports your installation.
+- **The mapping and its validations:** in the table's properties, choose
+  **Edit mapping**. See [A mapped dataset's
+  form](#a-mapped-datasets-form).
+
+## A mapped dataset's form
+
+It shows the mapping as `main` has it, **read-only**: a row per field with
+its column, type, key (🔑), roles (🔒 those the entity's configuration
+sets), dimensions and how many validations it has.
+
+1. Choose **Edit**. You need `quality:ManageDatasets` for the mapping and
+   the dashboard; with only `quality:EditRules` you change validations and
+   severities, always in a draft.
+2. On a row, choose **View / edit configuration**: the side panel shows
+   the description, type, key, **Allows negatives**, roles, dimensions and
+   validations with their severity. **Suggestions** are what the defaults
+   propose and the field lacks: nothing is added unless ticked.
+3. **Add column** maps a column the dataset does not read, with its
+   defaults ticked. **Remove field** takes it out of the mapping.
+4. Choose **Save changes**. Everything is saved at once.
+
+{/* SCREENSHOT PENDING (es and en): a mapped dataset's form with a field's side panel open. */}
+
+- **The type** changes only while the dataset has no done cut: bronze
+  keeps the types it started with. To change it, remove the field and map
+  the column under another name.
+- **The key:** findings, bands and the owners' records are keyed by it;
+  comparisons with earlier cuts restart at the next cut.
+- **Removing a field** is refused when it is the key, the window's or the
+  load's field, or another dataset reads it through a reference. When the
+  dataset's own rules name it, they go with it, and that is for whoever
+  approves rules.
+- **What the configuration sets** (for example the roles of Confiar's
+  `key-fields.yaml`) shows with 🔒 and is not changed here.
+- **The dashboard** «Quality · &lt;Table&gt;» is registered or taken out with
+  its box, at once.
+
+## Changes to export
+
+When the dataset came from the entity's configuration (an applied
+release) and changed here since (the form, an approved draft), its form
+shows **Changes to export**: the changed files with their path in the
+entity's repository.
+
+1. Choose **Export to the configuration** (that dataset) or **Export all**
+   (those you may export). You need `quality:ManageDatasets` and
+   `quality:ViewRules` on each; it is audited.
+2. A `.zip` downloads with the files as `main` has them, at their paths
+   (`catalog/datasets/<d>.yaml`, `catalog/rules/<d>/*.yaml`),
+   `changes.patch` against the applied release's and `export.json`
+   (release, commit, datasets, files). It carries no data and no secret.
+3. In the entity's repository, from its root: `git apply changes.patch`,
+   its scripts' `--check`, and its usual review (signed commit, CI,
+   release).
+
+The next release compares three versions of each file: the release's,
+`main`'s and the exported one.
+
+- **The release brings the change:** nothing to do; the dataset leaves
+  Changes to export.
+- **The release brings the file as before and `main` holds what was
+  exported:** the export is not merged yet. It is listed as "exported, not
+  in the configuration yet" and the installation's version is kept; it
+  does not hold the approval (`qd config status` shows it; `qd config
+  resolve … --keep release` takes the release's).
+- **Both changed otherwise:** a conflict as always.
+
+{/* SCREENSHOT PENDING (es and en): Changes to export under a configuration dataset's form. */}
 
 ## To remove a dataset
 
@@ -150,7 +251,7 @@ extracted or evaluated.
 | No **Map this table** on the table                                                          | A dataset reads it already: the table shows **→** and the dataset's name.                                                                                            |
 | **There is a dataset with that name already.**                                              | Choose another name.                                                                                                                                                 |
 | **Check the table, the dataset or the sample.**                                             | The name is not valid, the table is not in the source's last listing (**List again** on the source, and try again), or your policies do not let you manage datasets. |
-| **… could not be mapped.**                                                                  | The sample could not be read; nothing was published. Check the source's connection ([Connect a source](../connect-a-source/#to-check-the-connection)) and map again. |
+| **… could not be mapped.**                                                                  | The sample could not be read; there is no proposal. Check the source's connection ([Connect a source](../connect-a-source/#to-check-the-connection)) and map again.  |
 | **…'s data could not be collected.** or **…'s rules could not be evaluated.**               | The dataset was published, but its first cut failed. See [When a run fails](../run-cuts/#when-a-run-fails).                                                          |
 | The circle stays on _queued, waiting for a worker_                                          | No worker is taking jobs. Tell your administrator.                                                                                                                   |
 | **… was not deleted: one of its cuts is being collected or evaluated. Wait for it to end.** | Wait until the cut is **Evaluated** or **Failed**, then delete again.                                                                                                |

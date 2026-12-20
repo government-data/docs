@@ -21,7 +21,7 @@ aparecen solo en tres lugares:
   página de la tabla tal como está ahora en la fuente.
 - **Probar**, en el editor de reglas: hasta 10 registros de cada resultado,
   en la pestaña **Resultado**.
-- La **Consola SQL del lago**, para los responsables de datos: las filas que
+- La **Consola SQL del lago**, para los custodios de datos: las filas que
   devuelve una consulta sobre el lago, escrita en SQL (lenguaje de consulta
   estructurado).
 

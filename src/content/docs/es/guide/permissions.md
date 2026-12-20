@@ -13,12 +13,17 @@ cada trabajo, está en [Administrar usuarios y accesos](../manage-access/).
 
 Las políticas listas, con la marca **incluida** en el producto. Las del
 núcleo: **Administrador** `administrator` (todo) y **Auditor** `auditor`
-(la auditoría). Las de Calidad, que trae su módulo: **Responsable**
+(la auditoría). Las de Calidad, que trae su módulo: **Custodio de datos**
 `quality:Steward`, **Analista** `quality:Analyst`, **Lector**
 `quality:Viewer`, **Auditor** `quality:Auditor` (se da junto con el
 `auditor` del núcleo para el control interno) y **Admin** `quality:Admin`
-(todos los permisos de Calidad), y para las campañas de asesores
-`quality:Advisor`, `quality:OfficeSupervisor` y `quality:Supervisor`.
+(todos los permisos de Calidad), y para los responsables de registros
+(un asesor, un oficial de crédito: quien responde por los datos de un
+registro) `quality:Owner`, `quality:GroupSupervisor` y
+`quality:Supervisor`. Sus textos nombran responsables, grupos y registros
+con las palabras de la entidad (Confiar: asesor, oficina, cliente) cuando
+su directorio de responsables las da; si no, responsable, grupo y
+registro.
 
 ## Calidad de datos
 
@@ -83,7 +88,7 @@ hace entrar a la gente a través del núcleo.
 | ------------------------------- | -------------------------------------------------- | ------------------------ |
 | **Calidad**                     | La web de Calidad, en `/quality/`             | `quality:ViewRules`      |
 | **Orquestador**                 | La web del orquestador, en `/orchestrator/`        | `orchestrator:ViewFlows` |
-| **Análisis**                    | Apache Superset, en `/bi/`                         | Cualquiera de `quality:ViewResults`, `quality:ViewOwnAdvisor`, `quality:ViewOfficeAdvisors`, `bi-superset:Author`, `bi-superset:Administer` |
+| **Análisis**                    | Apache Superset, en `/bi/`                         | Cualquiera de `quality:ViewResults`, `quality:ViewOwnRecords`, `quality:ViewGroupOwners`, `quality:ViewAllOwners`, `bi-superset:Author`, `bi-superset:Administer` |
 | **Lago**                        | La consola del lago (RustFS), en `/rustfs/console/` | `lake-rustfs:UseConsole` |
 | **Monitorización**              | Grafana, en `/grafana/`: los registros y métricas de cada máquina, y las alertas | `observability:View` |
 | **Guía de usuario**             | Esta guía, en `/docs/es/`                          | Cualquiera con sesión    |
@@ -104,8 +109,9 @@ hace entrar a la gente a través del núcleo.
 | `observability:Administer`     | Administrar Grafana                                                                     | `observability:Administrators`                          |
 
 En Superset, **Ver resultados** hace de una persona lectora de los
-dashboards; `quality:ViewOwnAdvisor` y `quality:ViewOfficeAdvisors`,
-lectora solo del dashboard de asesores. Lo que muestra Grafana está en
+dashboards; `quality:ViewOwnRecords`, `quality:ViewGroupOwners` y
+`quality:ViewAllOwners`, lectora solo del dashboard de responsables;
+quien solo tiene esas llega a ese dashboard al iniciar sesión. Lo que muestra Grafana está en
 [Grafana](../stack/grafana/) y en [Logs y alertas](../logs-and-alerts/);
 sus registros pueden citar un valor de los datos, así que da
 Monitorización a personas que puedan ver los datos.
@@ -118,5 +124,5 @@ Monitorización a personas que puedan ver los datos.
   main](../rules-to-main/#quién-puede-hacer-qué)).
 - **Los valores necesitan su propio permiso.** Ninguna política lista,
   salvo `quality:Analyst` y `quality:Admin`, muestra los valores de las
-  fuentes; a un responsable de datos que deba verlos, dale
+  fuentes; a un custodio de datos que deba verlos, dale
   `quality:Steward` y `quality:Analyst` juntas.

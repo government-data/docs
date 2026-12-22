@@ -117,6 +117,32 @@ La puerta del lago deja pasar el bucket de respaldos sin preguntar al núcleo
 (un master nuevo debe leer su copia mientras el núcleo es lo que restaura),
 con una revisión propia ([Acceso al lago](../access/#el-camino-de-los-respaldos)).
 
+## Buckets de datos
+
+Un **bucket de datos** es un bucket del lago que guarda los archivos de
+datos propios de la entidad, que una fuente de archivos de Calidad puede
+leer en su sitio ([Archivos como fuente](../../connect-a-source/#archivos-como-fuente)).
+Un administrador los gestiona en Configuración → Lago → **Buckets de
+datos**:
+
+- **Marcar** un bucket existente, o **Crear y marcar** uno nuevo. Los
+  buckets internos (`qd-lake`, `qd-store-*`, todo nombre `qd-`) nunca son de
+  datos.
+- **Desmarcar** un bucket que ninguna fuente lee. Un bucket que lee una
+  fuente no se puede desmarcar: cambia o elimina esas fuentes primero.
+- Un bucket que pide una fuente (guardada, o declarada por un release de
+  configuración) y que aún no está marcado aparece **pendiente**, con quién
+  lo pide y un botón para marcarlo o crearlo. Solo un administrador marca.
+
+Cada marca, creación y desmarca queda auditada (`lake:data-bucket:marked`,
+`…:created`, `…:unmarked`). Calidad lee un bucket de datos con keys que
+duran minutos y solo **leen y listan** bajo el prefijo de la fuente; nunca
+escribe ahí. La tarjeta muestra la **rotación** de cada bucket de datos
+(sus reglas de ciclo de vida) de solo lectura; se editan en la consola del
+lago. Así se rotan los archivos de una fuente de archivos: los subidos, que
+quedan en `qd-lake`, no rotan, porque el adaptador vuelve a poner las
+reglas de `qd-lake` cada hora.
+
 ## Los usuarios del lago
 
 | Usuario | Lo crea | Puede llegar a |

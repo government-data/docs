@@ -15,8 +15,7 @@ esta página lo cuenta completo.
 ## Qué bases de datos se pueden conectar
 
 Hoy una fuente puede ser una base **PostgreSQL**, **MySQL** o **SQL
-Server**. Calidad lee tablas; las hojas de cálculo y los archivos
-todavía no pueden ser fuente.
+Server**, o **archivos** (CSV o TXT): ver [Archivos como fuente](#archivos-como-fuente).
 
 La lista **Motor** del formulario también muestra `oracle` y `openedge`.
 Aún no están listos: hoy no se puede leer una fuente de ninguno de los dos.
@@ -137,6 +136,53 @@ fuente no se puede quitar mientras algún dataset la lea: quita antes esos
 datasets, como explica
 [Mapear una tabla en un dataset](../map-a-table/#para-quitar-un-dataset), o
 conserva la fuente.
+
+## Archivos como fuente
+
+Una fuente con el motor **Archivos** lee archivos de texto delimitado (CSV
+o TXT). En **Dónde están los archivos** dice de dónde vienen:
+
+- **Subidos a la plataforma**: las personas (o una cuenta de servicio, por
+  `PUT`) los suben en **Archivos y formatos** de la fuente. Quedan en el
+  lago de la plataforma, en la carpeta propia de la fuente.
+- **Un bucket de datos del lago**: los archivos se leen donde están, en un
+  bucket del lago de la plataforma que un administrador marcó como de datos
+  (Configuración → Lago → **Buckets de datos**). Elige el bucket y, si los
+  archivos están en una carpeta, el **Prefijo**. Solo se leen los archivos
+  de ese nivel; las subcarpetas no.
+- **Un almacén compatible con S3**: los archivos se leen donde están, en un
+  bucket de otro almacén. Escribe su **Endpoint**, **Región**, **Bucket**,
+  **Prefijo** y una **Access key** y **Secret key** que puedan leer y
+  listar ese bucket (basta una de solo lectura). Las keys se guardan
+  cifradas y no se vuelven a mostrar. **CA (PEM)** solo si el certificado
+  del almacén lo firma una CA propia.
+
+**Probar conexión** lista el prefijo una vez y dice cuántos archivos y
+carpetas encontró, o por qué no pudo: acceso negado, el bucket no existe,
+no se llegó al almacén, certificado no confiable o bucket no marcado como
+de datos.
+
+La plataforma **nunca escribe en un bucket que lee**: no se sube nada ahí,
+y eliminar la fuente nunca borra esos archivos. Cada corte lista primero el
+prefijo: los archivos nuevos y cambiados se leen (por su ETag, tamaño y
+hora), un archivo que ya no está en el bucket queda registrado (sus filas
+ya cargadas se conservan; el diálogo de archivos dice «ya no está en el
+bucket»), y **Listar ahora** en el diálogo de archivos hace lo mismo en
+cualquier momento.
+
+Si el bucket de la fuente aún no está marcado como de datos (por ejemplo,
+lo declaró un release de configuración), la fuente **espera**: su diálogo
+de archivos lo dice y sus cortes esperan hasta que un administrador marque
+el bucket. No fallan.
+
+### Rotar los archivos viejos
+
+Calidad nunca borra archivos por antigüedad. Para rotarlos, deja los
+archivos en un bucket de datos y dale a ese bucket una regla de ciclo de
+vida en la consola del lago (Configuración → Lago muestra la rotación de
+cada bucket de datos). Los archivos **subidos a la plataforma** no rotan:
+están en el bucket propio de la plataforma, cuyas reglas la plataforma
+vuelve a poner cada hora.
 
 ## Problemas
 

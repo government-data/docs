@@ -109,6 +109,29 @@ The lake's gate lets the backups bucket through without asking the core
 (a new master must read its copy back while the core is what it restores),
 with a check of its own ([Access to the lake](../access/#the-backups-path)).
 
+## Data buckets
+
+A **data bucket** is a bucket of the lake that holds the entity's own data
+files, which a files source of Quality may read in place
+([Files as a source](../../connect-a-source/#files-as-a-source)). An
+administrator manages them in Settings → Lake → **Data buckets**:
+
+- **Mark** an existing bucket, or **Create and mark** a new one. Internal
+  buckets (`qd-lake`, `qd-store-*`, every `qd-` name) are never data buckets.
+- **Unmark** a bucket no source reads. A bucket a source reads cannot be
+  unmarked: change or delete those sources first.
+- A bucket a source asks for (saved, or declared by a configuration
+  release) but not marked yet shows **pending**, naming who asks, with one
+  button to mark or create it. Only an administrator marks.
+
+Each mark, creation and unmark is audited (`lake:data-bucket:marked`,
+`…:created`, `…:unmarked`). Quality reads a data bucket with keys that last
+minutes and only **read and list** under the source's prefix; it never
+writes there. The card shows each data bucket's **rotation** (its lifecycle
+rules) read-only; edit them in the lake console. This is the way to rotate
+a files source's raw files: uploaded files, kept in `qd-lake`, have no
+rotation, because the adapter puts `qd-lake`'s rules back every hour.
+
 ## The lake's users
 
 | User | Made by | May reach |

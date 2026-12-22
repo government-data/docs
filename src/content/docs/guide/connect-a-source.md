@@ -15,8 +15,7 @@ page is the fuller account.
 ## Which databases can be connected
 
 Today a source can be a **PostgreSQL**, **MySQL** or **SQL Server**
-database. Quality reads tables; spreadsheets and files cannot be a
-source yet.
+database, or **files** (CSV or TXT): see [Files as a source](#files-as-a-source).
 
 The **Engine** list in the form also shows `oracle` and `openedge`. They are
 not ready yet: a source of either kind cannot be read today.
@@ -132,6 +131,50 @@ The source and its credentials, the previous version too, are gone. A
 source cannot be removed while a dataset reads it: remove those datasets
 first, as [Map a table into a dataset](../map-a-table/#to-remove-a-dataset)
 explains, or keep the source.
+
+## Files as a source
+
+A source with the engine **Files** reads delimited text files (CSV or
+TXT). Under **Where the files are** it says where they come from:
+
+- **Uploaded to the platform**: people (or a service account, by `PUT`)
+  upload them in the source's **Files and layouts**. They are kept in the
+  platform's lake, in the source's own folder.
+- **A data bucket of the lake**: the files are read where they are, in a
+  bucket of the platform's lake that an administrator marked as a data
+  bucket (Settings → Lake → **Data buckets**). Choose the bucket and, if the
+  files are in a folder, the **Prefix**. Only the files at that level are
+  read; sub-folders are not.
+- **An S3-compatible store**: the files are read where they are, in a bucket
+  of another store. Write its **Endpoint**, **Region**, **Bucket**,
+  **Prefix**, and an **Access key** and **Secret key** that may read and
+  list that bucket (a read-only key is enough). The keys are kept
+  encrypted and never shown again. **CA (PEM)** only if the store's
+  certificate is signed by your own CA.
+
+**Test connection** lists the prefix once and says how many files and
+folders it found, or why it could not: access denied, no such bucket, store
+not reached, certificate not trusted, or bucket not marked as a data bucket.
+
+The platform **never writes into a bucket it reads**: nothing is uploaded
+there, and deleting the source never deletes those files. Each cut lists
+the prefix first: new and changed files are read (by their ETag, size and
+time), a file no longer in the bucket is recorded as gone (its rows already
+loaded stay; the files dialog says "no longer in the bucket"), and
+**List now** in the files dialog does the same at any moment.
+
+If the source's bucket is not marked as a data bucket yet (for example, a
+configuration release declared it), the source **waits**: its files dialog
+says so and its cuts wait until an administrator marks the bucket. They do
+not fail.
+
+### Rotating old files
+
+Quality never deletes raw files by age. To rotate them, keep the files in a
+data bucket and give that bucket a lifecycle rule in the lake console
+(Settings → Lake shows each data bucket's rotation). Files **uploaded to the
+platform** have no rotation: they are in the platform's own bucket, whose
+rules the platform puts back every hour.
 
 ## Problems
 

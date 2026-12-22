@@ -303,7 +303,7 @@ resumen de cada regla está en español y en inglés.
 | `missed_fires`                                        | Se perdieron disparos programados en los últimos 15 minutos                               | El orquestador estuvo caído o atrasado: sus logs (`orchestrator-server-1`); el siguiente disparo corre normal.                                             |
 | `trino_heap_high`                                     | El heap de un nodo de Trino sigue por encima del 90 % de su máximo tras las recolecciones durante 10 minutos (el coordinador o un worker, con su máquina) | Abre el tablero **Trino**: la fila del nodo (el heap, la memoria de sus consultas frente a su tope) y, en la fila del clúster, qué grupo de recursos tiene la memoria. Un corte queda muy por debajo; un nodo que se queda ahí necesita una máquina con más memoria (su heap sigue a la de la máquina). |
 | `trino_gc_high`                                       | Un nodo de Trino pasa más del 20 % de su tiempo en la recolección de basura durante 10 minutos | Mismo tablero, **Tiempo en recolección de basura** y el heap del nodo: al nodo le falta heap para su carga. Reparte los horarios de los cortes o dale más memoria a la máquina del nodo. |
-| `errors_logged`                                       | Un contenedor registró líneas de error o fatales en 5 minutos                             | Busca los errores de ese contenedor (receta de arriba). Justo después de instalar, actualizar o reiniciar puede dispararse y resolverse sola (ver Límites). |
+| `errors_logged`                                       | Un contenedor registró líneas de error o fatales en 5 minutos, y sigue así tras 2 minutos | Busca los errores de ese contenedor (receta de arriba). Justo después de instalar, actualizar o reiniciar puede dispararse y resolverse sola (ver Límites). |
 | `cut_failed`                                          | Falló un corte; nombra el dataset, el corte, el error y la causa del motor                | Abre **Logs por ejecución** en ese dataset y corte. Corrige la fuente (una tabla renombrada, una contraseña cambiada…) y ejecuta el corte otra vez con **Reemplazarlo**. |
 | `mail_failed`                                         | No se enviaron en 15 minutos correos a algunos destinatarios (una campaña, una invitación, un correo de cuenta), con el motivo | Revisa **Configuración**, **Correo saliente** (envía una prueba) y las entregas de la campaña.                                   |
 | `alerting_heartbeat`                                  | Siempre: le dice al core que las alertas funcionan                                        | Nada. No se envía por correo.                                                                                                                             |
@@ -371,6 +371,9 @@ logs. Ver [Si una ejecución falla](../run-cuts/#si-una-ejecución-falla).
 - `errors_logged` deja fuera el propio módulo de observabilidad (Grafana,
   Loki, Mimir, Alloy): lee sus errores con
   `{compose_project="observability", level=~"error|fatal"}`.
+- `errors_logged` deja fuera los errores de una sesión de psql de una
+  persona en el PostgreSQL del núcleo (sus líneas llevan `app=psql`); léelos
+  con `{container="core-postgres-1"} |= "app=psql"`.
 
 ## A dónde ir después
 

@@ -294,7 +294,7 @@ rule's summary is in Spanish and English.
 | `missed_fires`                                        | Scheduled fires were missed in the last 15 minutes                                             | The orchestrator was down or late: its logs (`orchestrator-server-1`); the next fire runs normally.                                                  |
 | `trino_heap_high`                                     | A Trino node's heap stays over 90 % of its maximum after collections for 10 minutes (the coordinator or a worker, with its machine) | Open the **Trino** dashboard: the node's row (heap, its queries' memory against their cap) and, in the cluster's row, which resource group holds memory. A cut stays well below; a node that stays there needs a machine with more memory (its heap follows the machine's). |
 | `trino_gc_high`                                       | A Trino node spends over 20 % of its time in garbage collection for 10 minutes                 | Same dashboard, the node's **Tiempo en recolección de basura** and heap: the node is short of heap for its load. Spread the cuts' schedules or give the node's machine more memory. |
-| `errors_logged`                                       | A container logged error or fatal lines in 5 minutes                                           | Search that container's errors (recipe above). Right after an install, update or restart it may fire and clear by itself (see Known limits).          |
+| `errors_logged`                                       | A container logged error or fatal lines in 5 minutes, still so after 2 minutes | Search that container's errors (recipe above). Right after an install, update or restart it may fire and clear by itself (see Known limits).          |
 | `cut_failed`                                          | A cut failed; names the dataset, the cut, the error and the engine's cause                     | Open **Logs por ejecución** on that dataset and cut. Fix the source (a table renamed, a password changed…) and run the cut again with **Replace it**.  |
 | `mail_failed`                                         | E-mails to some recipients were not sent in 15 minutes (a campaign, an invitation, an account e-mail), with the reason | Check **Settings**, **Outgoing mail** (send a test) and the campaign's deliveries.                                                         |
 | `alerting_heartbeat`                                  | Always: it tells the core that alerting is alive                                               | Nothing. It is not mailed.                                                                                                                         |
@@ -359,6 +359,9 @@ logs. See [When a run fails](../run-cuts/#when-a-run-fails).
 - `errors_logged` leaves out the observability module itself (Grafana,
   Loki, Mimir, Alloy): read its errors with
   `{compose_project="observability", level=~"error|fatal"}`.
+- `errors_logged` leaves out the errors of a person's psql session on the
+  core's PostgreSQL (its lines carry `app=psql`); read them with
+  `{container="core-postgres-1"} |= "app=psql"`.
 
 ## Where next
 

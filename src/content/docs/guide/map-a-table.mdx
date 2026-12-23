@@ -115,7 +115,10 @@ The dataset's bronze, silver, the files' rejects and its gold rows stay in
 that bucket, in its own catalogs (`lake_<bucket>`, `lake_maint_<bucket>`,
 `gold_<bucket>`; `qd-lake`'s are `lake_qd_lake`…), read with the bucket's
 own key. The mapping names the bucket chosen, `qd-lake` too. A files
-source kept in a data bucket offers that bucket only.
+source kept in a data bucket offers that bucket only, so that bucket must
+also be marked for layers: until it is, the form says so and the map cannot
+be published (an administrator chooses **Use for layers** in Settings →
+Lake; the bucket is offered about a minute later).
 
 The bucket is fixed at the first cut: a later mapping that names another
 one is refused (_bucket_fixed_). Its gold still reaches every dashboard,

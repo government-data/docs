@@ -125,6 +125,12 @@ leer en su sitio ([Archivos como fuente](../../connect-a-source/#archivos-como-f
 Un administrador los gestiona en Configuración → Lago → **Buckets de
 datos**:
 
+- La tarjeta **lista cada bucket del lago** salvo los internos
+  (`qd-store-*`, copias de seguridad, registros y métricas), cada uno con su
+  estado: sin marcar (las fuentes de archivos no lo ofrecen hasta marcarlo),
+  de datos (las fuentes de archivos lo ofrecen; para guardar ahí también las
+  tablas de los datasets, márcalo además para capas) o con capas. `qd-lake`
+  aparece como el bucket con capas de la plataforma.
 - **Marcar** un bucket existente, o **Crear y marcar** uno nuevo. Los
   buckets internos (`qd-lake`, `qd-store-*`, todo nombre `qd-`) nunca son de
   datos.

@@ -15,7 +15,7 @@ page is the fuller account.
 ## Which databases can be connected
 
 Today a source can be a **PostgreSQL**, **MySQL** or **SQL Server**
-database, or **files** (CSV or TXT): see [Files as a source](#files-as-a-source).
+database, or **files** (CSV, TXT or Excel): see [Files as a source](#files-as-a-source).
 
 The **Engine** list in the form also shows `oracle` and `openedge`. They are
 not ready yet: a source of either kind cannot be read today.
@@ -135,7 +135,8 @@ explains, or keep the source.
 ## Files as a source
 
 A source with the engine **Files** reads delimited text files (CSV or
-TXT). Under **Where the files are** it says where they come from:
+TXT) and workbooks (Excel `.xlsx` and `.xls`, OpenDocument `.ods`): see
+[Workbooks](#workbooks). Under **Where the files are** it says where they come from:
 
 - **Uploaded to the platform**: people (or a service account, by `PUT`)
   upload them in the source's **Files and layouts**. They are kept in the
@@ -143,8 +144,9 @@ TXT). Under **Where the files are** it says where they come from:
 - **A data bucket of the lake**: the files are read where they are, in a
   bucket of the platform's lake that an administrator marked as a data
   bucket (Settings → Lake → **Data buckets**). Choose the bucket and, if the
-  files are in a folder, the **Prefix**. Only the files at that level are
-  read; sub-folders are not.
+  files are in a folder, the **Prefix**. The files at that level and in its
+  sub-folders (up to 5 levels) are read; a file's name keeps its folders
+  (`serie/movimientos_2026-12-01.csv`).
 - **An S3-compatible store**: the files are read where they are, in a bucket
   of another store. Write its **Endpoint**, **Region**, **Bucket**,
   **Prefix**, and an **Access key** and **Secret key** that may read and
@@ -155,6 +157,25 @@ TXT). Under **Where the files are** it says where they come from:
 **Test connection** lists the prefix once and says how many files and
 folders it found, or why it could not: access denied, no such bucket, store
 not reached, certificate not trusted, or bucket not marked as a data bucket.
+An object the platform does not take is not dropped silently: the last
+listing shows it with its reason (not a file name, a folder deeper than 5
+levels, or a format not read, such as Parquet, PDF, archives or images),
+and says when the prefix held no file at all.
+
+A files source has **no table to map until a layout is confirmed**: open
+**Files and layouts**, confirm the layout of each series, and its table
+appears in the explorer and in **Map a table**.
+
+### Workbooks
+
+An Excel or OpenDocument file is read **one sheet per series**: detection
+lists the workbook's sheets, and the layout names the sheet and the **first
+row** of the table (for a sheet with a title above it), with the header and
+types guessed from its cells. Rows carry the sheet in `_sheet` beside the
+file in `_file`. A sheet that is no longer in a later file fails the cut
+(_sheet gone_); a formula cell saved without its value (a file written by a
+program, not by Excel) is a reject, `formula_without_value`; date cells are
+read as dates. Limits: 256 MiB per file, 20 million cells.
 
 The platform **never writes into a bucket it reads**: nothing is uploaded
 there, and deleting the source never deletes those files. Each cut lists

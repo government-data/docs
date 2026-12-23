@@ -116,6 +116,11 @@ files, which a files source of Quality may read in place
 ([Files as a source](../../connect-a-source/#files-as-a-source)). An
 administrator manages them in Settings → Lake → **Data buckets**:
 
+- The card **lists every bucket of the lake** but the internal ones
+  (`qd-store-*`, backups, logs and metrics), each with its state: not
+  marked (files sources do not offer it until it is), data bucket (files
+  sources offer it; to keep datasets' tables there too, mark it for layers
+  as well), or layers. `qd-lake` shows as the platform's layers bucket.
 - **Mark** an existing bucket, or **Create and mark** a new one. Internal
   buckets (`qd-lake`, `qd-store-*`, every `qd-` name) are never data buckets.
 - **Unmark** a bucket no source reads. A bucket a source reads cannot be

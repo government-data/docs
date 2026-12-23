@@ -162,11 +162,17 @@ el predeterminado.
   nombre de otro).
 - **Sus tablas en SQL:** una sentencia que nombra un espacio de una capa
   sin catálogo lee `qd-lake`. Para un conjunto de datos en un bucket con
-  capas, escribe el catálogo del bucket: en la consola de Calidad
-  `lake_<bucket>` (`"lake_datos_b"."clientes_silver"."clientes"`), y en un
-  conjunto de datos de Análisis de un release de configuración, cuyo SQL
-  lee por `gold`, `gold_<bucket>`. Los tableros propios de la plataforma no
-  necesitan nada: sus vistas de unión leen todos los buckets.
+  capas, escribe el catálogo del bucket en la consola de Calidad:
+  `lake_<bucket>` (`"lake_datos_b"."clientes_silver"."clientes"`). Análisis
+  no necesita nada: los conjuntos de datos de un release de configuración
+  siguen escribiendo nombres neutros (`"clientes_silver"."clientes"`) y
+  Análisis lee las tablas de cada conjunto de datos del catálogo donde
+  Calidad dice que están sus capas (`gold_<bucket>`, o `gold` para
+  `qd-lake`), al importar el release y de nuevo antes de un minuto cuando
+  un conjunto de datos recibe su bucket. Una consulta que lee conjuntos de
+  datos de varios buckets lee cada tabla del suyo; los filtros y máscaras
+  de cada persona siguen aplicando. Los tableros propios de la plataforma
+  leen vistas de unión sobre todos los buckets.
 - Las **versiones** quedan siempre activadas.
 - **Ciclo de vida:** no se marca mientras una regla del bucket venza o mueva
   objetos **actuales** (se nombran las reglas); las reglas sobre versiones

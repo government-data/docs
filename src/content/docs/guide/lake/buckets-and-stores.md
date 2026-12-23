@@ -149,11 +149,16 @@ default.
   `maint-…` cannot hold layers (their catalogs would take another's name).
 - **Naming its tables in SQL:** a statement that names a layer schema with
   no catalog reads `qd-lake`. For a dataset in a layers bucket, write the
-  bucket's catalog: in the Quality console `lake_<bucket>`
-  (`"lake_datos_b"."clientes_silver"."clientes"`), and in an Analytics
-  dataset of a configuration release, whose SQL reads through `gold`,
-  `gold_<bucket>`. The platform's own dashboards need nothing: their union
-  views read every bucket.
+  bucket's catalog in the Quality console: `lake_<bucket>`
+  (`"lake_datos_b"."clientes_silver"."clientes"`). Analytics needs nothing:
+  a configuration release's datasets keep writing neutral names
+  (`"clientes_silver"."clientes"`), and Analytics reads each dataset's
+  tables from the catalog Quality says its layers are in (`gold_<bucket>`,
+  or `gold` for `qd-lake`), when the release is imported and again within
+  a minute once a dataset gets its bucket. A query that reads datasets of
+  several buckets reads each table from its own; people's filters and
+  masks apply as before. The platform's own dashboards read union views
+  over every bucket.
 - **Versioning** is always on.
 - **Lifecycle:** marking is refused while a rule of the bucket expires or
   moves **current** objects (the rules are named); rules on noncurrent

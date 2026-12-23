@@ -118,7 +118,11 @@ los rechazos de los archivos y las filas de oro del dataset quedan en ese
 bucket, en sus propios catálogos (`lake_<bucket>`, `lake_maint_<bucket>`,
 `gold_<bucket>`; los de `qd-lake` son `lake_qd_lake`…), leídos con la clave
 propia del bucket. El mapeo nombra el bucket elegido, también `qd-lake`. Una
-fuente de archivos guardada en un bucket de datos solo ofrece ese bucket.
+fuente de archivos guardada en un bucket de datos solo ofrece ese bucket, así
+que ese bucket también debe estar marcado para capas: mientras no lo esté, el
+formulario lo dice y el mapeo no se puede publicar (un administrador elige
+**Usar para capas** en Configuración → Lago; el bucket se ofrece cerca de un
+minuto después).
 
 El bucket queda fijo en el primer corte: un mapeo posterior que nombre otro
 se rechaza (_bucket_fixed_). Su oro sigue llegando a todos los tableros,

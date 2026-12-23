@@ -15,7 +15,7 @@ esta página lo cuenta completo.
 ## Qué bases de datos se pueden conectar
 
 Hoy una fuente puede ser una base **PostgreSQL**, **MySQL** o **SQL
-Server**, o **archivos** (CSV o TXT): ver [Archivos como fuente](#archivos-como-fuente).
+Server**, o **archivos** (CSV, TXT o Excel): ver [Archivos como fuente](#archivos-como-fuente).
 
 La lista **Motor** del formulario también muestra `oracle` y `openedge`.
 Aún no están listos: hoy no se puede leer una fuente de ninguno de los dos.
@@ -140,7 +140,8 @@ conserva la fuente.
 ## Archivos como fuente
 
 Una fuente con el motor **Archivos** lee archivos de texto delimitado (CSV
-o TXT). En **Dónde están los archivos** dice de dónde vienen:
+o TXT) y libros (Excel `.xlsx` y `.xls`, OpenDocument `.ods`): ver
+[Libros](#libros). En **Dónde están los archivos** dice de dónde vienen:
 
 - **Subidos a la plataforma**: las personas (o una cuenta de servicio, por
   `PUT`) los suben en **Archivos y formatos** de la fuente. Quedan en el
@@ -148,8 +149,9 @@ o TXT). En **Dónde están los archivos** dice de dónde vienen:
 - **Un bucket de datos del lago**: los archivos se leen donde están, en un
   bucket del lago de la plataforma que un administrador marcó como de datos
   (Configuración → Lago → **Buckets de datos**). Elige el bucket y, si los
-  archivos están en una carpeta, el **Prefijo**. Solo se leen los archivos
-  de ese nivel; las subcarpetas no.
+  archivos están en una carpeta, el **Prefijo**. Se leen los archivos de ese
+  nivel y de sus subcarpetas (hasta 5 niveles); el nombre de un archivo
+  conserva sus carpetas (`serie/movimientos_2026-12-01.csv`).
 - **Un almacén compatible con S3**: los archivos se leen donde están, en un
   bucket de otro almacén. Escribe su **Endpoint**, **Región**, **Bucket**,
   **Prefijo** y una **Access key** y **Secret key** que puedan leer y
@@ -160,7 +162,26 @@ o TXT). En **Dónde están los archivos** dice de dónde vienen:
 **Probar conexión** lista el prefijo una vez y dice cuántos archivos y
 carpetas encontró, o por qué no pudo: acceso negado, el bucket no existe,
 no se llegó al almacén, certificado no confiable o bucket no marcado como
-de datos.
+de datos. Un objeto que la plataforma no toma no se descarta en silencio: el
+último listado lo muestra con su razón (no es un nombre de archivo, una
+carpeta a más de 5 niveles o un formato que no se lee, como Parquet, PDF,
+comprimidos o imágenes) y dice cuándo el prefijo no tenía ningún archivo.
+
+Una fuente de archivos **no tiene tabla que mapear hasta que se confirma un
+formato**: abre **Archivos y formatos**, confirma el formato de cada serie y
+su tabla aparece en el explorador y en **Mapear una tabla**.
+
+### Libros
+
+Un archivo de Excel u OpenDocument se lee **una hoja por serie**: la
+detección lista las hojas del libro y el formato nombra la hoja y la
+**primera fila** de la tabla (para una hoja con un título encima), con el
+encabezado y los tipos adivinados de sus celdas. Las filas llevan la hoja en
+`_sheet` junto al archivo en `_file`. Una hoja que ya no está en un archivo
+posterior hace fallar el corte (_hoja ausente_); una celda con fórmula
+guardada sin su valor (un archivo escrito por un programa, no por Excel) es
+un rechazo, `formula_without_value`; las celdas de fecha se leen como
+fechas. Límites: 256 MiB por archivo, 20 millones de celdas.
 
 La plataforma **nunca escribe en un bucket que lee**: no se sube nada ahí,
 y eliminar la fuente nunca borra esos archivos. Cada corte lista primero el

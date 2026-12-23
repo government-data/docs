@@ -125,6 +125,12 @@ leer en su sitio ([Archivos como fuente](../../connect-a-source/#archivos-como-f
 Un administrador los gestiona en Configuración → Lago → **Buckets de
 datos**:
 
+- La tarjeta **lista cada bucket del lago** salvo los internos
+  (`qd-store-*`, copias de seguridad, registros y métricas), cada uno con su
+  estado: sin marcar (las fuentes de archivos no lo ofrecen hasta marcarlo),
+  de datos (las fuentes de archivos lo ofrecen; para guardar ahí también las
+  tablas de los datasets, márcalo además para capas) o con capas. `qd-lake`
+  aparece como el bucket con capas de la plataforma.
 - **Marcar** un bucket existente, o **Crear y marcar** uno nuevo. Los
   buckets internos (`qd-lake`, `qd-store-*`, todo nombre `qd-`) nunca son de
   datos.
@@ -187,10 +193,19 @@ otro: sus catálogos llevan su nombre, como los de los demás.
   aplicando, en cada catálogo.
 - **Tras actualizar desde 1.4.x**, donde los catálogos de `qd-lake` eran
   `lake`, `lake_maint` y `gold`: la actualización los renombra, ningún dato
-  se mueve y los conjuntos de datos de Análisis se reescriben al momento.
-  Una consulta guardada por una persona en SQL Lab, un gráfico propio o una
-  sentencia guardada en otro sitio que nombre `lake.` o `gold.` se cambia a
-  mano a `lake_qd_lake.` o `gold_qd_lake.`.
+  se mueve y los conjuntos de datos de Análisis se reescriben al momento, y
+  también lo que las personas guardaron allí a mano: las consultas guardadas
+  y las pestañas abiertas de SQL Lab (su SQL y su catálogo), los conjuntos
+  de datos que crearon y las expresiones SQL propias de sus gráficos. Cada
+  tabla nombrada con `gold.`, `lake.` o `lake_maint.` se lee del catálogo
+  del bucket donde está (`"gold_datos_b".clientes_silver.…`,
+  `"gold_qd_lake".quality_gold.…`); el texto entre comillas, los
+  comentarios y las etiquetas Jinja quedan como están, y hacerlo otra vez no
+  cambia nada. El registro del módulo nombra lo cambiado por tipo y número
+  (`saved_query 12`, `chart 40`), nunca una sentencia ni un valor. Una
+  sentencia guardada fuera de Análisis (un script, un informe propio) se
+  cambia a mano al catálogo del bucket (`gold_qd_lake.`, `lake_qd_lake.`
+  para `qd-lake`).
 - Las **versiones** quedan siempre activadas.
 - **Ciclo de vida:** no se marca mientras una regla del bucket venza o mueva
   objetos **actuales** (se nombran las reglas); las reglas sobre versiones

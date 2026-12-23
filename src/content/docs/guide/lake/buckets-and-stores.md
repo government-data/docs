@@ -116,6 +116,11 @@ files, which a files source of Quality may read in place
 ([Files as a source](../../connect-a-source/#files-as-a-source)). An
 administrator manages them in Settings → Lake → **Data buckets**:
 
+- The card **lists every bucket of the lake** but the internal ones
+  (`qd-store-*`, backups, logs and metrics), each with its state: not
+  marked (files sources do not offer it until it is), data bucket (files
+  sources offer it; to keep datasets' tables there too, mark it for layers
+  as well), or layers. `qd-lake` shows as the platform's layers bucket.
 - **Mark** an existing bucket, or **Create and mark** a new one. Internal
   buckets (`qd-lake`, `qd-store-*`, every `qd-` name) are never data buckets.
 - **Unmark** a bucket no source reads. A bucket a source reads cannot be
@@ -173,10 +178,17 @@ catalogs are named after it, as theirs are.
   own; people's filters and masks apply as before, in every catalog.
 - **After an update from 1.4.x**, where `qd-lake`'s catalogs were `lake`,
   `lake_maint` and `gold`: the update renames them, no data moves, and
-  Analytics' datasets are rewritten at once. A query saved by a person in
-  SQL Lab, a chart of their own or a statement kept elsewhere that names
-  `lake.` or `gold.` must be changed by hand to `lake_qd_lake.` or
-  `gold_qd_lake.`.
+  Analytics' datasets are rewritten at once, and so is what people saved
+  there by hand: SQL Lab's saved queries and open tabs (their SQL and their
+  catalog), the datasets they made and their charts' own SQL expressions.
+  Each table named with `gold.`, `lake.` or `lake_maint.` is read from the
+  catalog of the bucket it lives in (`"gold_datos_b".clientes_silver.…`,
+  `"gold_qd_lake".quality_gold.…`); text in quotes, comments and Jinja tags
+  is left as written, and doing it again changes nothing. The module's log
+  names what changed by kind and number (`saved_query 12`, `chart 40`),
+  never a statement or a value. A statement kept outside Analytics (a
+  script, a report of your own) is changed by hand to the bucket's catalog
+  (`gold_qd_lake.`, `lake_qd_lake.` for `qd-lake`).
 - **Versioning** is always on.
 - **Lifecycle:** marking is refused while a rule of the bucket expires or
   moves **current** objects (the rules are named); rules on noncurrent

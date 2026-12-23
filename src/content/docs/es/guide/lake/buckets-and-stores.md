@@ -151,28 +151,46 @@ de los conjuntos de datos que se mapeen en él: su bronce, su plata, los
 rechazos de los archivos y su oro, como tablas del catálogo de tablas propio
 del bucket, junto a los archivos que ya guarda. El bucket se elige al mapear
 la tabla ([Dónde quedan sus
-capas](../../map-a-table/#dónde-quedan-sus-capas)); `qd-lake` sigue siendo
-el predeterminado.
+capas](../../map-a-table/#dónde-quedan-sus-capas)); `qd-lake`, el de la
+plataforma, es el predeterminado y es un bucket con capas como cualquier
+otro: sus catálogos llevan su nombre, como los de los demás.
 
 - Cada bucket con capas tiene su **propia clave del motor de consultas**,
   creada al marcarlo y guardada sellada por el núcleo; ninguna clave llega a
   dos buckets. Trino lo lee por sus propios catálogos, `lake_<bucket>`,
-  `lake_maint_<bucket>` y `gold_<bucket>` (`-` pasa a `_`). Los buckets
-  llamados `maint` o `maint-…` no admiten capas (sus catálogos tomarían el
-  nombre de otro).
-- **Sus tablas en SQL:** una sentencia que nombra un espacio de una capa
-  sin catálogo lee `qd-lake`. Para un conjunto de datos en un bucket con
-  capas, escribe el catálogo del bucket en la consola de Calidad:
-  `lake_<bucket>` (`"lake_datos_b"."clientes_silver"."clientes"`). Análisis
-  no necesita nada: los conjuntos de datos de un release de configuración
-  siguen escribiendo nombres neutros (`"clientes_silver"."clientes"`) y
-  Análisis lee las tablas de cada conjunto de datos del catálogo donde
-  Calidad dice que están sus capas (`gold_<bucket>`, o `gold` para
-  `qd-lake`), al importar el release y de nuevo antes de un minuto cuando
-  un conjunto de datos recibe su bucket. Una consulta que lee conjuntos de
-  datos de varios buckets lee cada tabla del suyo; los filtros y máscaras
-  de cada persona siguen aplicando. Los tableros propios de la plataforma
-  leen vistas de unión sobre todos los buckets.
+  `lake_maint_<bucket>` y `gold_<bucket>` (`-` pasa a `_`). Los de
+  `qd-lake` son `lake_qd_lake`, `lake_maint_qd_lake` y `gold_qd_lake`:
+  **ningún catálogo queda sin nombre**, y no hay catálogo `lake` ni `gold`.
+  Los buckets llamados `maint` o `maint-…` no admiten capas (sus catálogos
+  tomarían el nombre de otro).
+- **Se listan todos los buckets.** Configuración → Lago muestra cada bucket
+  con capas (`qd-lake` incluido) con sus tres catálogos; la consola de
+  Calidad lista los catálogos de todos los buckets con capas y, en cada uno,
+  los espacios de las capas de los conjuntos de datos que puedes ver y
+  `quality_gold`; SQL Lab de Análisis lista el `gold_<bucket>` de cada
+  bucket; el tablero de Infraestructura dibuja cada bucket por su nombre.
+- **Sus tablas en SQL:** escribe el catálogo del bucket
+  (`"lake_datos_b"."clientes_silver"."clientes"`,
+  `"lake_qd_lake"."detallado_silver"."detallado"`); la consola completa los
+  nombres de las tablas con él. En SQL Lab un nombre sin catálogo lee el
+  catálogo elegido sobre el editor (`gold_qd_lake` si no eliges otro); las
+  vistas de `quality_gold` son las mismas en el oro de cada bucket (cada una
+  lee las filas de todos los buckets), así que una consulta de tablero lee
+  lo mismo con cualquiera. Los conjuntos de datos propios de Análisis no
+  necesitan nada: los de un release de configuración siguen escribiendo
+  nombres neutros (`"clientes_silver"."clientes"`) y Análisis lee las tablas
+  de cada conjunto de datos del catálogo donde Calidad dice que están sus
+  capas (`gold_<bucket>`, `gold_qd_lake` para `qd-lake`), al importar el
+  release y de nuevo antes de un minuto cuando un conjunto de datos recibe
+  su bucket. Una consulta que lee conjuntos de datos de varios buckets lee
+  cada tabla del suyo; los filtros y máscaras de cada persona siguen
+  aplicando, en cada catálogo.
+- **Tras actualizar desde 1.4.x**, donde los catálogos de `qd-lake` eran
+  `lake`, `lake_maint` y `gold`: la actualización los renombra, ningún dato
+  se mueve y los conjuntos de datos de Análisis se reescriben al momento.
+  Una consulta guardada por una persona en SQL Lab, un gráfico propio o una
+  sentencia guardada en otro sitio que nombre `lake.` o `gold.` se cambia a
+  mano a `lake_qd_lake.` o `gold_qd_lake.`.
 - Las **versiones** quedan siempre activadas.
 - **Ciclo de vida:** no se marca mientras una regla del bucket venza o mueva
   objetos **actuales** (se nombran las reglas); las reglas sobre versiones

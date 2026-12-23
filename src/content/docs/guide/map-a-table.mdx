@@ -112,7 +112,9 @@ The new table's form asks **Where its layers live**: **qd-lake (the
 platform's lake)**, the default, or a data bucket an administrator marked
 for layers ([Layers buckets](../lake/buckets-and-stores/#layers-buckets)).
 The dataset's bronze, silver, the files' rejects and its gold rows stay in
-that bucket, in its own catalogs, read with the bucket's own key. A files
+that bucket, in its own catalogs (`lake_<bucket>`, `lake_maint_<bucket>`,
+`gold_<bucket>`; `qd-lake`'s are `lake_qd_lake`…), read with the bucket's
+own key. The mapping names the bucket chosen, `qd-lake` too. A files
 source kept in a data bucket offers that bucket only.
 
 The bucket is fixed at the first cut: a later mapping that names another

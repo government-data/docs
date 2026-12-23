@@ -25,9 +25,11 @@ Analytics' menus and pages follow your language.
   the apps menu as **Analytics**, to explore gold's tables read-only and
   build charts and dashboards of their own.
 - Superset reaches Trino through one connection, **Quality results**,
-  which the module makes at install and sets again at every update from
-  the endpoint the query module declares, so no address is typed by
-  hand.
+  whose own catalog is `qd-lake`'s gold (`gold_qd_lake`); SQL Lab lists
+  every layers bucket's gold catalog (`gold_<bucket>`), each read as the
+  person. The module makes it at install and sets it again at every
+  update from the endpoint the query module declares, so no address is
+  typed by hand.
 - The dashboards the platform ships are replaced at each update; a
   dashboard that someone builds is theirs and stays.
 

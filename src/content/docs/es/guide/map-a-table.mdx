@@ -108,6 +108,22 @@ Los avisos solo llegan mientras tengas Calidad abierta en el
 navegador. Si lo cierras no se pierde nada: la muestra espera su
 formulario, y el dataset aparece en **Lago** en cuanto se publica.
 
+## Dónde quedan sus capas
+
+El formulario de una tabla nueva pregunta **Dónde quedan sus capas**:
+**qd-lake (el lago de la plataforma)**, el predeterminado, o un bucket de
+datos que un administrador marcó para capas ([Buckets con
+capas](../lake/buckets-and-stores/#buckets-con-capas)). El bronce, la plata,
+los rechazos de los archivos y las filas de oro del dataset quedan en ese
+bucket, en sus propios catálogos, leídos con la clave propia del bucket. Una
+fuente de archivos guardada en un bucket de datos solo ofrece ese bucket.
+
+El bucket queda fijo en el primer corte: un mapeo posterior que nombre otro
+se rechaza (_bucket_fixed_). Su oro sigue llegando a todos los tableros,
+campañas y gráficos de responsables, porque las vistas de oro de la
+plataforma leen el de cada bucket; las reglas de un dataset pueden
+referirse a datasets de otros buckets.
+
 ## Qué hace la propuesta
 
 1. Lee una **muestra** de 10.000 registros de la tabla y guarda conteos:

@@ -143,6 +143,41 @@ lago. Así se rotan los archivos de una fuente de archivos: los subidos, que
 quedan en `qd-lake`, no rotan, porque el adaptador vuelve a poner las
 reglas de `qd-lake` cada hora.
 
+### Buckets con capas
+
+Un bucket de datos que un administrador marca **para capas** (Configuración →
+Lago → Buckets de datos, **Usar para capas**) puede guardar además las tablas
+de los conjuntos de datos que se mapeen en él: su bronce, su plata, los
+rechazos de los archivos y su oro, como tablas del catálogo de tablas propio
+del bucket, junto a los archivos que ya guarda. El bucket se elige al mapear
+la tabla ([Dónde quedan sus
+capas](../../map-a-table/#dónde-quedan-sus-capas)); `qd-lake` sigue siendo
+el predeterminado.
+
+- Cada bucket con capas tiene su **propia clave del motor de consultas**,
+  creada al marcarlo y guardada sellada por el núcleo; ninguna clave llega a
+  dos buckets. Trino lo lee por sus propios catálogos, `lake_<bucket>`,
+  `lake_maint_<bucket>` y `gold_<bucket>` (`-` pasa a `_`). Los buckets
+  llamados `maint` o `maint-…` no admiten capas (sus catálogos tomarían el
+  nombre de otro).
+- Las **versiones** quedan siempre activadas.
+- **Ciclo de vida:** no se marca mientras una regla del bucket venza o mueva
+  objetos **actuales** (se nombran las reglas); las reglas sobre versiones
+  antiguas se conservan. Una regla sobre objetos actuales añadida después en
+  la consola del lago se **quita** en la siguiente revisión de cada hora y
+  queda auditada (`lake:data-bucket:lifecycle-stripped`). RustFS 1.0.7 no
+  aplica el ciclo de vida a las tablas de un bucket de tablas; la regla se
+  rechaza para que nadie cuente con ella, y porque borraría los archivos de
+  las tablas.
+- Un bucket con capas que tiene tablas **no se puede desmarcar**; cuando se
+  borran sus conjuntos sí, y su clave se elimina.
+- Las instantáneas antiguas y los archivos sin referencia de las tablas los
+  limpia el trabajo de mantenimiento de Calidad, como en `qd-lake`; el
+  mantenimiento de tablas propio de RustFS 1.0.7 no se usa (sus trabajos no
+  terminan).
+
+Marcar para capas queda auditado (`lake:data-bucket:layers`).
+
 ## Los usuarios del lago
 
 | Usuario | Lo crea | Puede llegar a |
@@ -151,6 +186,7 @@ reglas de `qd-lake` cada hora.
 | `qd-lake-admin` | El adaptador, desde las llaves root (las mismas en cada reinicio) | Toda acción en `qd-lake` y `qd-store-*`, y la API de administración de RustFS: lo que el núcleo pide a través del adaptador |
 | Motor de consultas | El adaptador, con llaves que emitieron los agentes de los módulos de consulta | Objetos y catálogo de `qd-lake` solamente: el coordinador y los workers de Trino |
 | Emisor STS | El adaptador, con llaves que emite la plataforma | Objetos y catálogo de `qd-lake`, como techo: el núcleo le pide credenciales que duran minutos, reducidas a lo que un trabajo puede tocar |
+| El usuario del motor de un bucket con capas | El adaptador, con la clave que el núcleo creó al marcar el bucket para capas | Objetos y catálogo de tablas de ese único bucket: Trino, por `lake_<bucket>`, `lake_maint_<bucket>`, `gold_<bucket>` |
 | El usuario de un store | El adaptador, con llaves que emitió el agente del módulo | Solo el bucket de su store |
 | Las personas, en la consola | RustFS, al entrar con el núcleo | Solo nombres de buckets, o todo para quien administra el lago ([Consola y permisos](../console-and-permissions/)) |
 

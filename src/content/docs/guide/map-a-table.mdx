@@ -106,6 +106,20 @@ The notices come only while Quality is open in your browser. If you
 close it, nothing is lost: the sample waits for its form, and the dataset
 appears under **Lake** once it is published.
 
+## Where its layers live
+
+The new table's form asks **Where its layers live**: **qd-lake (the
+platform's lake)**, the default, or a data bucket an administrator marked
+for layers ([Layers buckets](../lake/buckets-and-stores/#layers-buckets)).
+The dataset's bronze, silver, the files' rejects and its gold rows stay in
+that bucket, in its own catalogs, read with the bucket's own key. A files
+source kept in a data bucket offers that bucket only.
+
+The bucket is fixed at the first cut: a later mapping that names another
+one is refused (_bucket_fixed_). Its gold still reaches every dashboard,
+campaign and owners' chart, because the platform's gold views read every
+bucket's; a dataset's rules may refer to datasets of other buckets.
+
 ## What the proposal does
 
 1. It reads a **sample** of 10,000 records of the table and keeps counts:

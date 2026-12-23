@@ -160,6 +160,13 @@ el predeterminado.
   `lake_maint_<bucket>` y `gold_<bucket>` (`-` pasa a `_`). Los buckets
   llamados `maint` o `maint-…` no admiten capas (sus catálogos tomarían el
   nombre de otro).
+- **Sus tablas en SQL:** una sentencia que nombra un espacio de una capa
+  sin catálogo lee `qd-lake`. Para un conjunto de datos en un bucket con
+  capas, escribe el catálogo del bucket: en la consola de Calidad
+  `lake_<bucket>` (`"lake_datos_b"."clientes_silver"."clientes"`), y en un
+  conjunto de datos de Análisis de un release de configuración, cuyo SQL
+  lee por `gold`, `gold_<bucket>`. Los tableros propios de la plataforma no
+  necesitan nada: sus vistas de unión leen todos los buckets.
 - Las **versiones** quedan siempre activadas.
 - **Ciclo de vida:** no se marca mientras una regla del bucket venza o mueva
   objetos **actuales** (se nombran las reglas); las reglas sobre versiones

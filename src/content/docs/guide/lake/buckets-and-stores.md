@@ -147,6 +147,13 @@ default.
   reads it through its own catalogs, `lake_<bucket>`, `lake_maint_<bucket>`
   and `gold_<bucket>` (`-` becomes `_`). Buckets named `maint` or
   `maint-…` cannot hold layers (their catalogs would take another's name).
+- **Naming its tables in SQL:** a statement that names a layer schema with
+  no catalog reads `qd-lake`. For a dataset in a layers bucket, write the
+  bucket's catalog: in the Quality console `lake_<bucket>`
+  (`"lake_datos_b"."clientes_silver"."clientes"`), and in an Analytics
+  dataset of a configuration release, whose SQL reads through `gold`,
+  `gold_<bucket>`. The platform's own dashboards need nothing: their union
+  views read every bucket.
 - **Versioning** is always on.
 - **Lifecycle:** marking is refused while a rule of the bucket expires or
   moves **current** objects (the rules are named); rules on noncurrent

@@ -115,7 +115,9 @@ El formulario de una tabla nueva pregunta **Dónde quedan sus capas**:
 datos que un administrador marcó para capas ([Buckets con
 capas](../lake/buckets-and-stores/#buckets-con-capas)). El bronce, la plata,
 los rechazos de los archivos y las filas de oro del dataset quedan en ese
-bucket, en sus propios catálogos, leídos con la clave propia del bucket. Una
+bucket, en sus propios catálogos (`lake_<bucket>`, `lake_maint_<bucket>`,
+`gold_<bucket>`; los de `qd-lake` son `lake_qd_lake`…), leídos con la clave
+propia del bucket. El mapeo nombra el bucket elegido, también `qd-lake`. Una
 fuente de archivos guardada en un bucket de datos solo ofrece ese bucket.
 
 El bucket queda fijo en el primer corte: un mapeo posterior que nombre otro

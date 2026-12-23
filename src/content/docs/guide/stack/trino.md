@@ -54,8 +54,10 @@ before it ever reaches Trino.
   durations, never a record's values. Samples shown while testing a rule
   go through the application, which checks the person's permission and
   writes the view to the audit log.
-- **People read only gold.** For dashboards, Trino offers gold read-only,
-  with each person's row filters applied; bronze and silver are for jobs.
+- **People read only gold.** For dashboards, Trino offers every layers
+  bucket's gold catalog (`gold_<bucket>`, `gold_qd_lake` for `qd-lake`)
+  read-only, with each person's row filters applied; bronze and silver are
+  for jobs.
 - No memory dump is ever written to disk, as it could hold records.
 
 ## How it talks to the rest

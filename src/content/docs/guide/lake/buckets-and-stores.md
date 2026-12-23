@@ -139,26 +139,44 @@ buckets, **Use for layers**) may also hold the tables of the datasets mapped
 into it: their bronze, silver, the files' rejects and their gold, as tables
 of the bucket's own table catalog, next to the files it holds. The bucket is
 chosen when the table is mapped ([Where its layers
-live](../../map-a-table/#where-its-layers-live)); `qd-lake` stays the
-default.
+live](../../map-a-table/#where-its-layers-live)); `qd-lake`, the
+platform's own, is the default, and is a layers bucket like any other: its
+catalogs are named after it, as theirs are.
 
 - Each layers bucket has its **own query-engine key**, made when it is
   marked and kept sealed by the core; no key reaches two buckets. Trino
   reads it through its own catalogs, `lake_<bucket>`, `lake_maint_<bucket>`
-  and `gold_<bucket>` (`-` becomes `_`). Buckets named `maint` or
-  `maint-…` cannot hold layers (their catalogs would take another's name).
-- **Naming its tables in SQL:** a statement that names a layer schema with
-  no catalog reads `qd-lake`. For a dataset in a layers bucket, write the
-  bucket's catalog in the Quality console: `lake_<bucket>`
-  (`"lake_datos_b"."clientes_silver"."clientes"`). Analytics needs nothing:
-  a configuration release's datasets keep writing neutral names
+  and `gold_<bucket>` (`-` becomes `_`). `qd-lake`'s are `lake_qd_lake`,
+  `lake_maint_qd_lake` and `gold_qd_lake`: **no catalog is unnamed**, and
+  there is no catalog `lake` or `gold`. Buckets named `maint` or `maint-…`
+  cannot hold layers (their catalogs would take another's name).
+- **Every bucket is listed.** Settings → Lake shows each layers bucket
+  (`qd-lake` included) with its three catalogs; the Quality console lists
+  the catalogs of every layers bucket and, in each, the layer schemas of
+  the datasets you may view and `quality_gold`; Analytics' SQL Lab lists
+  every bucket's `gold_<bucket>`; the Infrastructure dashboard draws each
+  bucket by name.
+- **Naming its tables in SQL:** write the bucket's catalog
+  (`"lake_datos_b"."clientes_silver"."clientes"`,
+  `"lake_qd_lake"."detallado_silver"."detallado"`); the console completes
+  table names with it. In SQL Lab a name without a catalog reads the
+  catalog chosen above the editor (`gold_qd_lake` unless you choose
+  another); `quality_gold`'s views are the same in every bucket's gold
+  (each one reads every bucket's rows), so a dashboard query reads the
+  same whichever is chosen. Analytics' own datasets need nothing: a
+  configuration release's datasets keep writing neutral names
   (`"clientes_silver"."clientes"`), and Analytics reads each dataset's
-  tables from the catalog Quality says its layers are in (`gold_<bucket>`,
-  or `gold` for `qd-lake`), when the release is imported and again within
-  a minute once a dataset gets its bucket. A query that reads datasets of
-  several buckets reads each table from its own; people's filters and
-  masks apply as before. The platform's own dashboards read union views
-  over every bucket.
+  tables from the catalog Quality says its layers are in
+  (`gold_<bucket>`, `gold_qd_lake` for `qd-lake`), when the release is
+  imported and again within a minute once a dataset gets its bucket. A
+  query that reads datasets of several buckets reads each table from its
+  own; people's filters and masks apply as before, in every catalog.
+- **After an update from 1.4.x**, where `qd-lake`'s catalogs were `lake`,
+  `lake_maint` and `gold`: the update renames them, no data moves, and
+  Analytics' datasets are rewritten at once. A query saved by a person in
+  SQL Lab, a chart of their own or a statement kept elsewhere that names
+  `lake.` or `gold.` must be changed by hand to `lake_qd_lake.` or
+  `gold_qd_lake.`.
 - **Versioning** is always on.
 - **Lifecycle:** marking is refused while a rule of the bucket expires or
   moves **current** objects (the rules are named); rules on noncurrent

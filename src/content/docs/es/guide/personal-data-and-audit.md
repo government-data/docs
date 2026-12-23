@@ -36,11 +36,11 @@ qué. Entre las políticas listas solo lo permite `quality:Analyst` (y
 que `quality:Steward`, `quality:Viewer` y `quality:Auditor` trabajan con valores
 enmascarados.
 
-| Dónde         | Mostrar los valores completos requiere **Ver datos personales** en…            |
-| ------------- | ------------------------------------------------------------------------------ |
-| **Probar**    | el dataset cuya regla se prueba                                                |
-| **Registros** | cada dataset que lee la tabla; en todos los datasets si todavía ninguno la lee |
-| La consola    | todos los datasets                                                             |
+| Dónde         | Mostrar los valores completos requiere **Ver datos personales** en…                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Probar**    | el dataset cuya regla se prueba                                                                                          |
+| **Registros** | cada dataset que lee la tabla; en todos los datasets si todavía ninguno la lee                                           |
+| La consola    | cada dataset cuyos resultados puede ver (los que la sentencia podía leer); en todos los datasets si no puede ver ninguno |
 
 Sin el permiso la pantalla dice _valores enmascarados: verlos completos
 requiere el permiso de datos personales._ Con él dice _Valores

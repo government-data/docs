@@ -33,11 +33,11 @@ policies only `quality:Analyst` (and `administrator`) allows it; an account
 with the role Administrator may too. So `quality:Steward`, `quality:Viewer`
 and `quality:Auditor` work with masked values.
 
-| Where       | Showing whole values needs **View personal data** on…                    |
-| ----------- | ------------------------------------------------------------------------ |
-| **Test**    | the dataset whose rule is tested                                         |
-| **Records** | every dataset that reads the table; on all datasets if none reads it yet |
-| The console | every dataset                                                            |
+| Where       | Showing whole values needs **View personal data** on…                                                       |
+| ----------- | ----------------------------------------------------------------------------------------------------------- |
+| **Test**    | the dataset whose rule is tested                                                                            |
+| **Records** | every dataset that reads the table; on all datasets if none reads it yet                                    |
+| The console | every dataset whose results you may view (those the statement could read); on all datasets if you view none |
 
 Without the permission the screen says _values masked: seeing them whole
 needs the personal data permission._ With it, it says _Values masked._ and

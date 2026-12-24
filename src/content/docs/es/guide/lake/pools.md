@@ -149,9 +149,13 @@ Cuando los pools se llenan (la línea `lake pools` del doctor, la alerta
    máquinas en **Configuración**, **Máquinas**.
 
 El pool entra al lago cuando sus cuatro máquinas están aprobadas y todos los
-pools anteriores entraron: en menos de un minuto cada máquina del lago toma
-la nueva lista de pools (cada una reinicia su RustFS por turno). **Deberías
-ver** el pool _En el lago_ con su espacio. Los objetos nuevos van entonces
+pools anteriores entraron: sus máquinas arrancan RustFS con la nueva lista
+de pools y esperan, y el core pide al lago que tome el pool **en vivo** (el
+mantenimiento de pools de RustFS: cada nodo revisa la nueva lista y luego
+todos cambian a ella a la vez). Ninguna máquina de los pools anteriores se
+reinicia y el lago sigue sirviendo; las peticiones pueden esperar unos
+segundos en el cambio. **Deberías ver** el pool _En el lago_ con su
+espacio. Los objetos nuevos van entonces
 sobre todo al pool con más espacio; los ya escritos se quedan donde están
 hasta un rebalanceo.
 
@@ -187,12 +191,12 @@ Un pool puede sacarse conservando sus datos, siempre que quede otro pool
 2. Cuando la fila diga _Retirada completa_, **Quitar del lago**. No se
    puede deshacer.
 3. **Las escrituras se pausan** mientras el pool sale (la tarjeta dice _El
-   pool … está saliendo del lago_): el catálogo de tablas de RustFS no se
-   mueve con la retirada, así que el core lee primero la ubicación de los
-   metadatos de cada tabla, deja que las máquinas del lago se reinicien sin
-   el pool, y luego registra de nuevo cada tabla en los pools que quedan y
-   aplica otra vez las reglas de los buckets. Un minuto o dos; las lecturas
-   siguen, `qd doctor` dice `lake pool leaving`.
+   pool … está saliendo del lago_): el core lee primero la ubicación de los
+   metadatos de cada tabla, pide al lago que saque el pool **en vivo**
+   (ninguna máquina se reinicia), luego revisa cada tabla en el catálogo de
+   los pools que quedan (registra de nuevo la que falte) y aplica otra vez
+   las reglas de los buckets. Un minuto o dos; las lecturas siguen, `qd
+   doctor` dice `lake pool leaving`.
 4. Retira las cuatro máquinas del pool en **Configuración**, **Máquinas**.
 
 Se audita como `lake:pool:decommission`, `lake:pool:decommission-canceled`
@@ -216,7 +220,10 @@ y `lake:pool:removed` sobre `lake/pool:<nombre>`.
   en pools.
 - Un pool son exactamente cuatro máquinas de un disco; otras formas se
   rechazan.
+- Los pools necesitan RustFS 1.1.0 o posterior (su mantenimiento de pools
+  y recarga en vivo); todos los pools tienen el mismo ancho.
 - El traslado, la salida de un pool y el rebalanceo se verificaron en
   máquinas de desarrollo (el traslado, cuatro máquinas de pool de 1 vCPU) y
-  contra RustFS 1.0.7 en una prueba (añadir un segundo pool, rebalanceo,
-  retirada de datos y salida), aún no en hardware de producción.
+  contra RustFS 1.1.0 en una prueba (añadir un segundo pool en vivo,
+  rebalanceo, retirada de datos y salida en vivo, reiniciar nodos uno a
+  uno), aún no en hardware de producción.

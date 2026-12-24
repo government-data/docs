@@ -194,14 +194,14 @@ catalogs are named after it, as theirs are.
   moves **current** objects (the rules are named); rules on noncurrent
   versions are kept. A rule on current objects added later in the lake
   console is **taken off** at the next hourly round and audited
-  (`lake:data-bucket:lifecycle-stripped`). RustFS 1.0.7 does not apply
+  (`lake:data-bucket:lifecycle-stripped`). RustFS does not apply
   lifecycle to a table bucket's tables anyway; the rule is refused so that
   nobody counts on it, and because it would delete the tables' files.
 - A layers bucket holding tables **cannot be unmarked**; once its datasets
   are deleted it can, and its key is removed.
 - The tables' old snapshots and unreferenced files are cleaned by Quality's
-  maintenance job, as in `qd-lake`; RustFS 1.0.7's own table maintenance is
-  not used (its jobs do not complete).
+  maintenance job, as in `qd-lake`; RustFS's own table maintenance is
+  not used (with 1.0.7 its jobs did not complete).
 
 Marking for layers is audited (`lake:data-bucket:layers`).
 

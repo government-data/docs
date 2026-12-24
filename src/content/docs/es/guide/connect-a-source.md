@@ -144,7 +144,8 @@ o TXT) y libros (Excel `.xlsx` y `.xls`, OpenDocument `.ods`): ver
 [Libros](#libros). En **Dónde están los archivos** dice de dónde vienen:
 
 - **Subidos a la plataforma**: las personas (o una cuenta de servicio, por
-  `PUT`) los suben en **Archivos y formatos** de la fuente. Quedan en el
+  `PUT`) los suben en la página de la fuente (**Archivos, conjuntos y
+  tablas**). Quedan en el
   lago de la plataforma, en la carpeta propia de la fuente.
 - **Un bucket de datos del lago**: los archivos se leen donde están, en un
   bucket del lago de la plataforma que un administrador marcó como de datos
@@ -168,8 +169,10 @@ carpeta a más de 5 niveles o un formato que no se lee, como Parquet, PDF,
 comprimidos o imágenes) y dice cuándo el prefijo no tenía ningún archivo.
 
 Una fuente de archivos **no tiene tabla que mapear hasta que se confirma un
-formato**: abre **Archivos y formatos**, confirma el formato de cada serie y
-su tabla aparece en el explorador y en **Mapear una tabla**.
+formato**: abre la página de la fuente (**Archivos, conjuntos y tablas**,
+ver [La página de una fuente de archivos](../files-source/)), confirma el
+formato de cada conjunto y su tabla aparece en el explorador y en **Mapear
+una tabla**.
 
 ### Libros
 
@@ -188,8 +191,10 @@ y eliminar la fuente nunca borra esos archivos. Cada corte lista primero el
 prefijo: los archivos nuevos y cambiados se leen (por su ETag, tamaño y
 hora), un archivo que ya no está en el bucket queda registrado (sus filas
 ya cargadas se conservan; el diálogo de archivos dice «ya no está en el
-bucket»), y **Listar ahora** en el diálogo de archivos hace lo mismo en
-cualquier momento.
+bucket»), y **Listar ahora** en la página de la fuente hace lo mismo en
+cualquier momento. Sobre un bucket del lago no hace falta esperar al
+listado: el lago avisa a Calidad cuando llega o se quita cada archivo (ver
+[cómo se entera Calidad](../files-source/#1-ubicación)).
 
 Si el bucket de la fuente aún no está marcado como de datos (por ejemplo,
 lo declaró un release de configuración), la fuente **espera**: su diálogo

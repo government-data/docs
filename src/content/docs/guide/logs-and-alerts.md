@@ -362,6 +362,10 @@ logs. See [When a run fails](../run-cuts/#when-a-run-fails).
 - `errors_logged` leaves out the errors of a person's psql session on the
   core's PostgreSQL (its lines carry `app=psql`); read them with
   `{container="core-postgres-1"} |= "app=psql"`.
+- `errors_logged` leaves out the lake's RustFS reporting, at start, that
+  its scanner has no usage snapshot yet (`Scanner cycle completed without
+  a durable data usage snapshot`, `could not certify complete usage`): the
+  buckets' sizes come a few minutes later.
 
 ## Where next
 

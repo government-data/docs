@@ -143,8 +143,11 @@ When the pools fill (the `lake pools` doctor line, the
    **Settings**, **Machines**.
 
 The pool joins the lake once its four machines are approved and every
-earlier pool joined: within a minute every lake machine takes the new
-list of pools (each restarts its RustFS in turn). **You should see** the
+earlier pool joined: its machines start RustFS with the new list of pools
+and wait, and the core asks the lake to take the pool **live** (RustFS's
+pool maintenance: every node checks the new list, then all switch to it at
+once). No machine of the earlier pools restarts and the lake keeps serving;
+requests may wait a few seconds at the switch. **You should see** the
 pool _In the lake_ with its space. New objects then land mostly on the
 pool with more room; objects already written stay where they are until a
 rebalance.
@@ -180,11 +183,12 @@ stays (409 `last` otherwise):
 2. When the row says _Decommission complete_, **Remove from the lake**.
    This cannot be undone.
 3. **Writes pause** while the pool leaves (the card says _The pool … is
-   leaving the lake_): RustFS's table catalog does not move with a
-   decommission, so the core reads every table's metadata location first,
-   lets the lake machines restart without the pool, then registers every
-   table again on the pools left and applies the buckets' rules again. A
-   minute or two; reads go on, `qd doctor` says `lake pool leaving`.
+   leaving the lake_): the core reads every table's metadata location
+   first, asks the lake to take the pool out **live** (no machine
+   restarts), then checks every table in the catalog of the pools left
+   (registering again any that is missing) and applies the buckets' rules
+   again. A minute or two; reads go on, `qd doctor` says `lake pool
+   leaving`.
 4. Retire the pool's four machines in **Settings**, **Machines**.
 
 Audited as `lake:pool:decommission`, `lake:pool:decommission-canceled` and
@@ -206,7 +210,10 @@ Audited as `lake:pool:decommission`, `lake:pool:decommission-canceled` and
   node is down, Loki, Mimir and the backups wait for it (the lake proxies
   do not). The DRBD floating address is not used once the lake is in pools.
 - A pool is exactly four machines of one disk; other shapes are refused.
+- Pools need RustFS 1.1.0 or later (its pool maintenance and live
+  reload); every pool has the same width.
 - The move, the pool's handover and the rebalance were verified on
   development machines (the move, four pool machines of 1 vCPU) and
-  against RustFS 1.0.7 in a test (adding a second pool, rebalance,
-  decommission and removal), not yet on production hardware.
+  against RustFS 1.1.0 in a test (adding a second pool live, rebalance,
+  decommission and removal live, restarting nodes one by one), not yet on
+  production hardware.

@@ -211,7 +211,7 @@ otro: sus catálogos llevan su nombre, como los de los demás.
   objetos **actuales** (se nombran las reglas); las reglas sobre versiones
   antiguas se conservan. Una regla sobre objetos actuales añadida después en
   la consola del lago se **quita** en la siguiente revisión de cada hora y
-  queda auditada (`lake:data-bucket:lifecycle-stripped`). RustFS 1.0.7 no
+  queda auditada (`lake:data-bucket:lifecycle-stripped`). RustFS no
   aplica el ciclo de vida a las tablas de un bucket de tablas; la regla se
   rechaza para que nadie cuente con ella, y porque borraría los archivos de
   las tablas.
@@ -219,7 +219,7 @@ otro: sus catálogos llevan su nombre, como los de los demás.
   borran sus conjuntos sí, y su clave se elimina.
 - Las instantáneas antiguas y los archivos sin referencia de las tablas los
   limpia el trabajo de mantenimiento de Calidad, como en `qd-lake`; el
-  mantenimiento de tablas propio de RustFS 1.0.7 no se usa (sus trabajos no
+  mantenimiento de tablas propio de RustFS no se usa (con 1.0.7 sus trabajos no
   terminan).
 
 Marcar para capas queda auditado (`lake:data-bucket:layers`).

@@ -374,6 +374,10 @@ logs. Ver [Si una ejecución falla](../run-cuts/#si-una-ejecución-falla).
 - `errors_logged` deja fuera los errores de una sesión de psql de una
   persona en el PostgreSQL del núcleo (sus líneas llevan `app=psql`); léelos
   con `{container="core-postgres-1"} |= "app=psql"`.
+- `errors_logged` deja fuera el aviso del RustFS del lago, al arrancar, de
+  que su escáner aún no tiene una foto del uso (`Scanner cycle completed
+  without a durable data usage snapshot`, `could not certify complete
+  usage`): el tamaño de los buckets llega unos minutos después.
 
 ## A dónde ir después
 

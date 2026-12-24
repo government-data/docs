@@ -139,7 +139,7 @@ TXT) and workbooks (Excel `.xlsx` and `.xls`, OpenDocument `.ods`): see
 [Workbooks](#workbooks). Under **Where the files are** it says where they come from:
 
 - **Uploaded to the platform**: people (or a service account, by `PUT`)
-  upload them in the source's **Files and layouts**. They are kept in the
+  upload them on the source's page (**Files, sets and tables**). They are kept in the
   platform's lake, in the source's own folder.
 - **A data bucket of the lake**: the files are read where they are, in a
   bucket of the platform's lake that an administrator marked as a data
@@ -163,8 +163,9 @@ levels, or a format not read, such as Parquet, PDF, archives or images),
 and says when the prefix held no file at all.
 
 A files source has **no table to map until a layout is confirmed**: open
-**Files and layouts**, confirm the layout of each series, and its table
-appears in the explorer and in **Map a table**.
+the source's page (**Files, sets and tables**, see
+[A files source's page](../files-source/)), confirm the format of each set,
+and its table appears in the explorer and in **Map a table**.
 
 ### Workbooks
 
@@ -182,7 +183,10 @@ there, and deleting the source never deletes those files. Each cut lists
 the prefix first: new and changed files are read (by their ETag, size and
 time), a file no longer in the bucket is recorded as gone (its rows already
 loaded stay; the files dialog says "no longer in the bucket"), and
-**List now** in the files dialog does the same at any moment.
+**List now** on the source's page does the same at any moment. Over a lake
+bucket there is no need to wait for a listing: the lake tells Quality as
+each file arrives or is removed (see
+[how Quality learns of new files](../files-source/#1-location)).
 
 If the source's bucket is not marked as a data bucket yet (for example, a
 configuration release declared it), the source **waits**: its files dialog

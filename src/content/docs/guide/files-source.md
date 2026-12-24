@@ -35,9 +35,9 @@ The step also says how Quality learns of new files:
   removed under the prefix (an *event*); the file is compared with its set
   within seconds. The lake keeps an event it could not deliver (Quality
   being restarted, say) on its own disk and delivers it later. A listing
-  every night, at each cut and with **List now** checks nothing was missed.
+  once a day, at each cut and with **List now** checks nothing was missed.
 - **An S3-compatible store outside the lake:** it cannot tell Quality;
-  its files are read when the prefix is listed (nightly, at each cut and
+  its files are read when the prefix is listed (once a day, at each cut and
   with **List now**).
 - **Uploaded here:** a file is checked as soon as it is uploaded.
 

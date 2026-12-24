@@ -37,10 +37,10 @@ El paso también dice cómo se entera Calidad de los archivos nuevos:
   quita un archivo bajo el prefijo (un *evento*); el archivo se compara con
   su conjunto en segundos. El lago guarda en su propio disco un evento que
   no pudo entregar (por ejemplo, mientras Calidad se reinicia) y lo entrega
-  después. Un listado cada noche, en cada corte y con **Listar ahora**
+  después. Un listado una vez al día, en cada corte y con **Listar ahora**
   revisa que nada se haya perdido.
 - **Un almacén compatible con S3 fuera del lago:** no puede avisar; sus
-  archivos se leen al listar el prefijo (cada noche, en cada corte y con
+  archivos se leen al listar el prefijo (una vez al día, en cada corte y con
   **Listar ahora**).
 - **Subidos aquí:** un archivo se compara en cuanto se sube.
 

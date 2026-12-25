@@ -38,6 +38,45 @@ configuración, las máquinas de la instalación y sus certificados;
 **Configuración** en el menú de aplicaciones. Cada aplicación es un módulo
 que lo requiere, Calidad incluida.
 
+## Notificaciones
+
+La campana arriba a la derecha, junto al menú del perfil, está en cada
+página de la plataforma, también dentro de las aplicaciones. Su número es
+cuántas notificaciones no has leído. Ábrela para ver el panel:
+
+- **En curso**: operaciones en marcha, como una actualización de la
+  plataforma, con su etapa y, cuando lo dicen, **Paso N de M** y una barra.
+  Una que no dice nada hace 24 horas muestra **Sin noticias desde …** en
+  vez de parecer viva.
+- **Eventos**: lo que terminó o pasó: **Terminó**, **Falló** o un
+  **Aviso** (una versión ofrecida, una carga fuera de su rango).
+
+Haz clic en una notificación para abrirla ahí mismo, una a la vez: el
+detalle completo, su avance, cuándo empezó y su último cambio, quién la
+envió (la plataforma o una aplicación) y sus datos (como las versiones de
+una actualización, o el dataset y las filas de un corte). Abrirla la marca
+como leída. **Ver**, cuando la notificación lleva a una página, te lleva
+allí y cierra el panel; nada más te saca de la página en la que estás.
+Cada una se puede marcar como leída o **Descartar** (×), y **Marcar todo
+como leído** borra el número. Una notificación descartada vuelve si cambia
+de estado (una actualización que estaba en curso y termina). Leída y
+descartada son solo tuyas, iguales en cada pestaña.
+
+El panel se actualiza solo a medida que pasan las cosas, sin recargar. Las
+notificaciones terminadas se guardan 3 días desde su último cambio; una en
+curso se guarda hasta que termina.
+
+**Quién ve qué** depende de tus permisos, revisados cada vez que el panel
+lista o recibe una: al perder un permiso se ocultan sus notificaciones.
+Hoy:
+
+| Notificación | Quién la ve |
+| ------------ | ----------- |
+| Una actualización de la plataforma en curso, su resultado y una versión nueva ofrecida (lleva a **Configuración**, **Actualizaciones**) | Quien administra las actualizaciones (`admin:ManageUpdates`): los administradores |
+| Una carga de una fuente fuera de su rango esperado (lleva al [Seguimiento de cargas](../load-monitoring/) de la fuente) | Quien puede ver esa fuente (`quality:ViewSources`) |
+
+![El panel de notificaciones con notificaciones de prueba: en En curso, un corte que se extrae abierto ahí mismo, con su barra en el paso 2 de 4, sus datos, quién la envió y Ver; en Eventos, un aviso y un corte que falló](../../../../assets/guide/platform/notifications-es.webp)
+
 ## Una instalación, una organización
 
 Una instalación es el conjunto de servidores donde una organización corre

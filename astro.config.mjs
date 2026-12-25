@@ -182,6 +182,7 @@ const QUALITY = {
           items: [
             "guide/connect-a-source",
             "guide/files-source",
+            "guide/load-monitoring",
             "guide/map-a-table",
             "guide/run-cuts",
           ],

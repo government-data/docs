@@ -276,6 +276,21 @@ Un tablero que reúne todo lo de una ejecución.
 
 ![El tablero «Logs por ejecución» sobre una ejecución fallida: las ejecuciones, por qué falló y sus líneas en orden](../../../../assets/guide/logs/run-logs.webp)
 
+## El tablero «Cargas»
+
+Las cargas de las tablas de las fuentes y de los conjuntos de archivos
+(ver [Seguimiento de cargas](../load-monitoring/)): **Dashboards**, carpeta
+**Government Data · Monitorización**, **Cargas**. Su rango son los últimos
+30 días. Arriba, las alertas `load_anomaly` activas y el registro de
+cargas fuera de rango (fuente, tabla, dataset y corte, filas, rango
+esperado, más o menos filas, y «level shift» cuando tres seguidas movieron
+el nivel). Elige la **fuente** y la **tabla** (una fila por tabla elegida)
+para ver, de cada una: sus filas cargadas frente al mínimo y el máximo
+esperados (sin rango mientras la tabla aprende), si su última carga quedó
+fuera de rango (1) o no (0), las filas leídas y rechazadas (archivos) y la
+duración de la carga (se muestra, nunca se alerta). La decisión sobre una
+carga se toma en Calidad, no aquí.
+
 ## Alertas
 
 Grafana revisa las reglas de alerta cada minuto. Están en **Alertas**,
@@ -294,7 +309,9 @@ resumen de cada regla está en español y en inglés.
 | `lake_disk_filling`, `lake_disk_filling_critical` | Un disco del lago (el de cada máquina de un pool, en un lago de pools) está usado en más de 80 % (85 %) durante 30 minutos | Como arriba; un pool más lleno recibe menos objetos nuevos, y ninguno cerca del 90 % ([Pools del lago](../lake/pools/)). |
 | `memory_low`, `memory_low_critical`                   | A una máquina le queda menos de 10 % (5 %) de memoria disponible                          | Mira qué contenedor la usa en **Infraestructura**; una máquina que se queda ahí necesita más memoria.                                                      |
 | `network_errors`                                      | Una interfaz de red descarta o falla paquetes                                             | Avisa a quien opera la red, con la máquina y la interfaz.                                                                                                |
-| `clock_offset`, `clock_offset_critical`, `clock_unsynchronised` | El reloj de una máquina se desvía más de 1 s (30 s) o no está sincronizado     | Corrige la sincronización de hora de la máquina (NTP): los certificados y el inicio de sesión fallan con un reloj errado.                                  |
+| `clock_offset`, `clock_offset_critical`, `clock_unsynchronised` | El propio servicio de hora de la máquina dice que se desvía más de 1 s (30 s), durante 5 minutos, o que no está sincronizado | Corrige la sincronización de hora de la máquina (NTP): los certificados y el inicio de sesión fallan con un reloj errado.                                  |
+| `clock_skew`                                          | El reloj de una máquina unida difiere más de 2 s del del maestro, durante 2 minutos, según lo midió el núcleo (`qd_machine_clock_offset_seconds`, por `vm` y `role`); el resumen da los segundos | En esa máquina, `timedatectl` y su servicio de hora (`chrony` o `systemd-timesyncd`); `sudo qd doctor` en el maestro nombra cada máquina desviada (su línea `clock`). El lago rechaza las tablas Iceberg escritas con un reloj un minuto desviado. |
+| `clock_skew_critical`                                 | Lo mismo, más de 30 s, durante 1 minuto                                                    | Como arriba, ya: pasado un minuto el lago rechaza escrituras y una tabla puede quedar ilegible; los cortes fallan hasta que los relojes coincidan y luego corren de nuevo. |
 | `certificate_expiring`, `node_certificate_low`        | El certificado de una máquina vence pronto                                                | Se renueva solo; si esto sigue, la máquina no alcanza al servidor principal: revisa que esté encendida y aprobada en **Configuración**, **Máquinas**.              |
 | `machine_silent`                                      | Una máquina no envía métricas                                                             | Revisa que la máquina esté encendida y se pueda alcanzar.                                                                                                 |
 | `runner_silent`                                       | Hay ejecuciones en cola y ningún runner de ese motor está vivo                            | Revisa que la máquina del motor (`trino-worker`, el servidor principal) esté encendida; los logs del runner (`engine-trino-runner-1`).                    |
@@ -305,10 +322,26 @@ resumen de cada regla está en español y en inglés.
 | `trino_gc_high`                                       | Un nodo de Trino pasa más del 20 % de su tiempo en la recolección de basura durante 10 minutos | Mismo tablero, **Tiempo en recolección de basura** y el heap del nodo: al nodo le falta heap para su carga. Reparte los horarios de los cortes o dale más memoria a la máquina del nodo. |
 | `errors_logged`                                       | Un contenedor registró líneas de error o fatales en 5 minutos, y sigue así tras 2 minutos | Busca los errores de ese contenedor (receta de arriba). Justo después de instalar, actualizar o reiniciar puede dispararse y resolverse sola (ver Límites). |
 | `cut_failed`                                          | Falló un corte; nombra el dataset, el corte, el error y la causa del motor                | Abre **Logs por ejecución** en ese dataset y corte. Corrige la fuente (una tabla renombrada, una contraseña cambiada…) y ejecuta el corte otra vez con **Reemplazarlo**. |
+| `file_structure_changed`                              | Un archivo de una fuente de archivos llegó con otra estructura que el formato de su conjunto (nombra la fuente, el conjunto, el archivo y qué cambió) | Abre la página de la fuente en Calidad, **Conjuntos**: acepta el cambio o descarta el archivo ([Un archivo cuya estructura cambió](../files-source/#un-archivo-cuya-estructura-cambió)). |
+| `load_anomaly`                                        | La carga de una tabla de una fuente (o de un conjunto de archivos) trajo un número de filas fuera de su rango esperado; nombra la tabla, la fuente, el dataset, el corte, las filas y el rango. Solo cuando el seguimiento de la fuente avisa por correo | Abre el **Seguimiento de cargas** de la fuente en Calidad: **Acepta** la carga si era correcta, **Descártala** si no (y corrige la fuente; luego ejecuta el corte otra vez). Ver [Seguimiento de cargas](../load-monitoring/) y el tablero **Cargas** de abajo. |
 | `mail_failed`                                         | No se enviaron en 15 minutos correos a algunos destinatarios (una campaña, una invitación, un correo de cuenta), con el motivo | Revisa **Configuración**, **Correo saliente** (envía una prueba) y las entregas de la campaña.                                   |
 | `alerting_heartbeat`                                  | Siempre: le dice al core que las alertas funcionan                                        | Nada. No se envía por correo.                                                                                                                             |
 
 ![El detalle de una regla: cut_failed](../../../../assets/guide/logs/alert-rule-es.webp)
+
+**Por qué dos clases de alerta de reloj.** `clock_offset`,
+`clock_offset_critical` y `clock_unsynchronised` leen lo que informa el
+propio servicio de hora de cada máquina (`node_timex_offset_seconds`,
+`node_timex_sync_status`): la corrección que todavía aplica y si se cree
+sincronizado. Un reloj que se desvía mientras su servicio sigue informando
+una corrección pequeña y «sincronizado» (una máquina cuya fuente de reloj
+del kernel quedó inestable se atrasó ~70 s así) no dispara ninguna.
+`clock_skew` y `clock_skew_critical` no le creen a la máquina: el núcleo
+compara el reloj de cada máquina unida con el del maestro cada vez que la
+máquina informa (más o menos cada minuto) y exporta la diferencia como
+`qd_machine_clock_offset_seconds{vm, role}` (negativa: atrasada). El
+maestro es la referencia, así que no tiene `clock_skew` propio; su servicio
+de hora lo siguen vigilando las tres primeras.
 
 ### A dónde llegan
 

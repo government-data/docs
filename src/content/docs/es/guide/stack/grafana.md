@@ -1,6 +1,6 @@
 ---
 title: Grafana
-description: La aplicación de monitorización de la plataforma, con los logs técnicos y las métricas de cada máquina, cuatro tableros y las alertas, enviadas a los buzones de alertas de la instalación.
+description: La aplicación de monitorización de la plataforma, con los logs técnicos y las métricas de cada máquina, sus tableros y las alertas, enviadas a los buzones de alertas de la instalación.
 sidebar:
   label: Grafana
 ---
@@ -43,6 +43,8 @@ Grafana. Están solo en español.
 | **Infraestructura**    | Una máquina a la vez: CPU, memoria, red, cada disco, el desfase del reloj, sus recursos en una tabla y sus alertas activas          |
 | **Orquestador**        | La cola de ejecuciones, las ejecuciones por resultado y su duración, las perdidas, los ejecutores de jobs vivos y sus recursos, el retraso de las programaciones, los disparos perdidos y las retenciones |
 | **Operación**          | Los trabajos en la cola por tipo y estado, las ejecuciones terminadas en la última hora, el último mantenimiento hecho o fallido, los certificados de las máquinas |
+| **Trino**              | El clúster del motor SQL (consultas, fallos, memoria por grupo de recursos) y una fila por nodo (heap, memoria de consultas, CPU, recolección de basura, tareas) |
+| **Cargas**             | Las cargas de las tablas y conjuntos de archivos de las fuentes: alertas `load_anomaly` activas, el registro de cargas fuera de rango y, por tabla, sus filas contra la banda esperada, fuera de rango, filas leídas y rechazadas y la duración de la carga ([Seguimiento de cargas](../../load-monitoring/)) |
 | **Logs por ejecución** | Una ejecución de un corte: por qué falló, sus líneas en orden en todos los servicios, sus consultas de Trino; también cada línea de una petición ([cómo usarlo](../../logs-and-alerts/#el-tablero-logs-por-ejecución)) |
 
 Quien puede explorar (ver abajo) también busca cualquier log o métrica en
@@ -51,14 +53,17 @@ Quien puede explorar (ver abajo) también busca cualquier log o métrica en
 ## Alertas
 
 Grafana revisa sus reglas cada minuto. Están en la carpeta **Government
-Data · Máquinas · Machines**, en tres grupos:
+Data · Máquinas · Machines**, en estos grupos (y `heartbeat`, que solo le dice al núcleo que las alertas están vivas):
 
 - **machines**: el disco, el pool del lago, la memoria, los errores de
-  red, el reloj, los certificados, una máquina que no envía métricas;
+  red, el reloj (el servicio de hora de cada máquina, y su reloj contra el
+  del maestro), los certificados, una máquina que no envía métricas;
 - **orchestrator**: ningún ejecutor vivo para ejecuciones en cola, una
   cola atascada, un ejecutor en pausa, disparos programados perdidos;
 - **logs**: errores registrados por un contenedor, un corte fallido (con
-  la causa del motor), correos que no se enviaron.
+  la causa del motor), un archivo que cambió de estructura, una carga fuera
+  de su rango esperado, correos que no se enviaron;
+- **trino**: un nodo de Trino corto de heap u ocupado recolectando basura.
 
 ![Las reglas de alerta de Grafana: los grupos heartbeat, logs, machines, orchestrator y trino de la carpeta Government Data · Máquinas](../../../../../assets/guide/monitoring/g-alerts-es.webp)
 

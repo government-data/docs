@@ -117,7 +117,16 @@ que el servicio leyó en su última revisión, hace a lo sumo una hora);
 servidor (las actualizaciones de su sistema operativo son de TI), cuando
 Docker está fuera de las versiones soportadas, el servidor necesita
 reiniciar o tiene actualizaciones de seguridad pendientes (ver
-[Actualizaciones de seguridad](../../security-updates/)). Con el lago
+[Actualizaciones de seguridad](../../security-updates/)). `clock` compara
+el reloj de cada máquina unida con el del maestro, tal como lo midió el
+núcleo cuando la máquina informó por última vez (se dejan fuera las
+máquinas desconectadas o sin informe hace más de cinco minutos): `WARN`
+por encima de 2 s, o cuando el servicio de hora de una máquina (o el del
+propio maestro, `timedatectl`) dice que no está sincronizado, `FAIL` por
+encima de 30 s; nombra cada máquina desviada, la peor primero, y si va
+atrasada o adelantada (el lago rechaza las tablas Iceberg escritas con un
+reloj un minuto desviado: revisa `chrony` o `systemd-timesyncd` en esa
+máquina). Con el lago
 bajo DRBD, `lake disk` dice `WARN` cuando el lago está lleno al 80 %
 (`QD_DOCTOR_LAKE_FULL_PERCENT` fija otro umbral), `lake rollback point`
 cómo guarda el lago la próxima actualización (una copia al día aparte, o un
@@ -145,6 +154,7 @@ PASS  internal certificate: in place (qd renew renews it when due)
 PASS  enrolment certificate: 364 days left; renewed by the agent at two thirds of its life
 PASS  core: answers 1.4.0, the installed version
 PASS  modules: every module healthy
+PASS  clock: 2 machine(s) within 40 ms of the master
 PASS  docker: Docker Engine 29.10.0, Compose 5.8.0
 PASS  reboot: none pending
 WARN  security updates: 3 OS security update(s) waiting, for IT to apply (managed by your IT's process, not by Government Data)

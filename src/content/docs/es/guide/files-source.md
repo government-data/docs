@@ -13,10 +13,34 @@ ve la página.
 
 Una fuente de archivos (ver [Archivos como fuente](../connect-a-source/#archivos-como-fuente))
 tiene una página con todo lo de sus archivos: en **Fuentes**, abre el menú
-de la fuente y elige **Archivos, conjuntos y tablas**. La página tiene cinco
-pasos; cada uno queda en ✔ cuando está listo, o en ⚠ con lo que falta y el
-botón que lo resuelve. Se actualiza sola cada pocos segundos: un archivo que
-llega, una comparación, un mapeo o un corte en camino aparecen sin recargar.
+de la fuente y elige **Archivos, conjuntos y tablas** (la página es
+**Archivos de <fuente>**). La página tiene cinco pestañas, una por paso:
+**1. Ubicación**, **2. Archivos**, **3. Conjuntos**, **4. Tablas** y **5.
+Publicar y primer corte**. Cada pestaña lleva una marca:
+
+- ✔ **Listo**;
+- ⚠ **Falta algo**: falta algo ahí, y la pestaña dice qué, con el botón que
+  lo resuelve;
+- ○ **Espera**: primero debe estar listo un paso anterior (la pestaña lo
+  nombra y lleva a él), o la plataforma está trabajando (un bucket que se
+  prepara, un primer corte en camino) y nadie tiene que hacer nada.
+
+La pestaña abierta queda en la dirección (`?tab=ubicacion`, `archivos`,
+`conjuntos`, `tablas` o `publicar`): un enlace o el botón Atrás del
+navegador abren la misma pestaña. Sin pestaña en la dirección, la página
+abre la primera que necesita acción (si no, la primera sin terminar; si no,
+la de los cortes). Un archivo que inicia un conjunto nuevo, un archivo que
+cambió y la pista de archivos del diálogo de mapeo pasan solos a
+**Conjuntos**. La página se actualiza sola cada pocos segundos: un archivo
+que llega, una comparación, un mapeo o un corte en camino aparecen sin
+recargar.
+
+Cuando algo falla (un mapeo, la ubicación, el formato de un conjunto, una
+subida, un listado), el mensaje dice por qué: el motivo en una frase, lo
+que dijo el servidor o el motor, y el id de la petición (**Solicitud:
+…**). Dale ese id a quien da soporte a la instalación: con él encuentra
+cada línea de la petición en los registros ([Una petición por su
+id](../logs-and-alerts/#una-petición-por-su-id)).
 
 ## 1. Ubicación
 
@@ -30,6 +54,25 @@ una confirmación que dice qué cambia); a los demás se les dice quién debe
 hacerlo y dónde (Configuración → Lago). Una vez marcado, la plataforma crea
 los catálogos del bucket, lo que toma unos minutos; el paso se pone en ✔
 cuando están.
+
+Mientras el bucket se prepara, el paso queda en **Espera** («la plataforma
+está preparando el bucket», sin ⚠: nadie tiene que hacer nada) y muestra
+una barra con la etapa en curso, **paso N de 4**:
+
+1. **Marcándolo como bucket de datos**;
+2. **Marcándolo para capas**;
+3. **Esperando a que la plataforma empiece a crear sus catálogos**;
+4. **Creando sus catálogos en Trino (lake, lake_maint y gold del bucket) y
+   sus tablas de oro**.
+
+Si un intento falla, el paso dice cuándo y que la plataforma lo intenta de
+nuevo sola (cada pocos minutos al principio, como mucho cada 30 minutos);
+si sigue fallando, **Logs por ejecución** en Monitorización dice por qué.
+Un bucket sin marcar lo dice en su lugar (no es bucket de datos, o es de
+datos pero no está marcado para capas), con **Marcar para capas** para un
+administrador del lago.
+
+![La página de una fuente de archivos en su pestaña Ubicación, mientras el bucket se prepara para capas: las cinco pestañas con sus marcas y la barra en el paso 4 de 4](../../../../assets/guide/quality/files-location-preparing-es.webp)
 
 El paso también dice cómo se entera Calidad de los archivos nuevos:
 
@@ -123,6 +166,10 @@ dice; vuelve a pulsar **Mapear** en un momento.
 
 Cada dataset publicado de la fuente con su último corte. Al publicar un
 mapeo se abre su primer corte.
+
+Desde entonces cada carga de un conjunto se compara con lo que el conjunto
+suele traer: ver [Seguimiento de cargas](../load-monitoring/) (el enlace
+**Seguimiento de cargas** de arriba de la página).
 
 ## Cómo funcionan los eventos (para administradores)
 

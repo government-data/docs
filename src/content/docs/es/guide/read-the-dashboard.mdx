@@ -29,8 +29,9 @@ pestaña **Calidad** de la tabla que lee el dataset, abierta desde
 
 ## Para elegir el corte y el dataset
 
-- **El dataset.** Cada dataset tiene su propio dashboard. Para comparar
-  dos, abre el de cada uno; no hay un dashboard que junte varios.
+- **El dataset.** Cada dataset tiene su propio dashboard. Para ver juntos
+  los datasets de una fuente, está el
+  [tablero de la fuente](#el-tablero-de-calidad-de-una-fuente).
 - **El corte.** **Corte** lista los cortes evaluados del dataset, el más
   reciente primero. Cada gráfica muestra el corte elegido, calculado a la
   fecha de ese corte y nunca a la de hoy, así que un corte viejo sigue
@@ -40,6 +41,32 @@ pestaña **Calidad** de la tabla que lee el dataset, abierta desde
 Para ver qué cambió entre dos fechas, lee primero la tendencia y luego
 elige cada corte y compara las tablas que hay bajo las gráficas. Más en
 [Antes de leer una gráfica](../charts/#antes-de-leer-una-gráfica).
+
+## El tablero de calidad de una fuente
+
+Una fuente (una base de datos o una fuente de archivos) puede tener su propio
+tablero en **Análisis**, **Calidad · <fuente>**, con todo lo de **Calidad de
+los datos** (conformidad por dimensión y regla, hallazgos y tendencia por
+corte, registros, deriva, atípicos, cambios de banda) para los datasets
+mapeados desde ella. Está apagado hasta que alguien lo activa.
+
+1. En el **Explorador**, abrir el menú de la fuente y elegir **Tablero de
+   calidad de la fuente**.
+2. Marcar **Tablero de calidad de la fuente** (hace falta poder administrar
+   la fuente, `quality:ManageSources`).
+
+**Resultado:** en cerca de un minuto, **Análisis** lista **Calidad ·
+<fuente>**; el filtro **Conjunto de datos** ofrece solo los datasets de esa
+fuente y abre en el que más gráficos aplican. Al desmarcarlo, el tablero se
+retira. Cada persona ve el tablero solo si puede leer al menos uno de sus
+datasets, y dentro de él solo esos datasets, con los datos personales
+enmascarados como en cualquier otro tablero. Un dataset sin reglas aparece
+igual: la pestaña **Resumen** dice «No aplica: requiere reglas» hasta que se
+definan en el formulario de mapeo.
+
+La marca queda en el archivo de la fuente de la configuración
+(`catalog/sources/<fuente>.yaml`, `dashboard: true`) y se exporta con
+**Cambios por exportar**, como el seguimiento de cargas.
 
 ## Una pregunta, de arriba abajo
 

@@ -57,6 +57,36 @@ screens:
 
 ![The chains task's detail: engine, folder, state, time limit, the chart of its last 50 runs and the last run](../../../../assets/guide/orchestrator/orch-flow-en.webp)
 
+### Quality's processes and tasks
+
+Quality keeps its work in the orchestrator as one **process** (a folder)
+per source, named «Calidad · <source>», and «Calidad · plataforma» for
+what no source owns. Inside each process:
+
+- one **task per mapped table**, named after the table: its cuts (opened
+  by hand or by its schedule), its rule tests and its dashboards, each run
+  with its own history and log;
+- the task «listado de la fuente»: the source's catalog, listings and
+  records pages. A files source's conversion is a step of each cut, so it
+  shows in the table's task.
+
+«Calidad · plataforma» holds gold's install, maintenance, the campaigns'
+progress, the removal of deleted tables' data, the console and any other
+job. Quality makes, renames, moves and retires them by itself: a new
+source or table gets its task within a minute; a deleted one is disabled
+with its history (deleted only when it never ran). These tasks are not run
+by hand: quality starts their runs.
+
+Each run carries **labels** (table, cut, source, kind), shown in the runs
+list and on the run's page; a label opens the runs that share it (for
+instance every run of one cut). A table whose rules read others shows
+**Waits for** with those tables' tasks: its cut of the day starts after
+theirs. In Loki, the runner's lines carry `flow` (the task's id) besides
+`run`; quality's own lines name `dataset` and `cut`.
+
+Who sees the orchestrator sees every process: the orchestrator does not
+yet filter by quality's per-source permissions.
+
 What each person may do there comes from their permissions
 ([Permissions](../../permissions/#the-applications-and-the-apps-menu)).
 The servers' resources, memory, disk and processor, are not shown here:

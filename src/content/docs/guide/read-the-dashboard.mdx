@@ -29,8 +29,9 @@ the Explorer.
 
 ## To choose the cut and the dataset
 
-- **The dataset.** Each dataset has its own dashboard. To compare two
-  datasets, open each one's; there is no dashboard across datasets.
+- **The dataset.** Each dataset has its own dashboard. To see a source's
+  datasets together there is the
+  [source's dashboard](#a-sources-quality-dashboard).
 - **The cut.** **Cut** lists the dataset's evaluated cuts, the latest
   first. Every chart shows the cut chosen, worked out at that cut's date,
   never today's, so an old cut keeps saying what it said on its day.
@@ -40,6 +41,32 @@ the Explorer.
 To see what changed between two dates, read the trend first, then choose
 each cut in turn and compare the tables under the charts. More in [Before
 you read a chart](../charts/#before-you-read-a-chart).
+
+## A source's quality dashboard
+
+A source (a database or a files source) may have its own dashboard in
+**Analytics**, **Calidad · <source>**, with everything **Calidad de los
+datos** has (compliance by dimension and rule, findings and trend across
+cuts, records, drift, outliers, band moves) for the datasets mapped from it.
+It is off until someone turns it on.
+
+1. In the **Explorer**, open the source's menu and choose **Source quality
+   dashboard**.
+2. Check **Source quality dashboard** (it takes managing the source,
+   `quality:ManageSources`).
+
+**You should see**, in about a minute, **Calidad · <source>** in
+**Analytics**; its **Conjunto de datos** filter offers only that source's
+datasets and opens on the one most charts apply to. Unchecked, the dashboard
+goes. A person sees it only if they may read at least one of its datasets,
+and in it only those, personal data masked as in any dashboard. A dataset
+without rules shows too: its **Resumen** tab says "No aplica: requiere
+reglas" until rules are written in the map form.
+
+The check is kept in the source's file of the configuration
+(`catalog/sources/<source>.yaml`, `dashboard: true`) and exported with
+**Changes to export**, as the loads' watch is. Dashboards are in Spanish
+only.
 
 ## Follow a question down
 

@@ -94,6 +94,8 @@ and two buttons, with an optional **Reason**:
 Both are audited and kept under **Earlier decisions** (table, cut, rows,
 decision, by whom, reason).
 
+![A table's card in Load monitoring: its loads against the expected range, the last eight loads with one out of range, and the earlier decision that accepted it](../../../assets/guide/quality/load-monitoring-en.webp)
+
 ## How it is told
 
 A load out of range is told, as the source's settings say:

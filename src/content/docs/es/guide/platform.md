@@ -73,7 +73,23 @@ Hoy:
 | Notificación | Quién la ve |
 | ------------ | ----------- |
 | Una actualización de la plataforma en curso, su resultado y una versión nueva ofrecida (lleva a **Configuración**, **Actualizaciones**) | Quien administra las actualizaciones (`admin:ManageUpdates`): los administradores |
+| Una alerta de Grafana activa: **Falló** si es crítica, **Aviso** si es una advertencia, con el resumen de la alerta y sus datos (máquina, contenedor, dataset, corte, valor medido, activa desde). Se queda mientras la alerta siga activa, por largo que sea; cuando se despeja pasa a **Terminó**, con el título **Resuelta: …**, y se va 3 días después. **Ver** abre la regla de la alerta en Grafana | Los administradores |
 | Una carga de una fuente fuera de su rango esperado (lleva al [Seguimiento de cargas](../load-monitoring/) de la fuente) | Quien puede ver esa fuente (`quality:ViewSources`) |
+| Un corte, desde que se abre o se dispara su programación: **En curso** con su paso (preparar, convertir en archivos, extraer, derivar, evaluar; **Paso N de M**) o lo que espera (el corte de hoy de un dataset que leen sus reglas, un archivo nuevo); luego **Terminó** con sus registros, reglas con hallazgos y hallazgos, o **Falló** con el paso, el motivo y lo que dijo el motor. **Ver** abre las ejecuciones del dataset | Quien puede ver las ejecuciones de ese dataset (`quality:ViewPipelines` sobre él) |
+| Falló el último listado de una fuente de archivos (se va cuando un listado funciona) | Quien puede ver esa fuente (`quality:ViewSources`) |
+| Un conjunto de archivos tiene archivos cuya estructura cambió, esperando que alguien los acepte o descarte (se va al decidir). **Ver** abre los **Conjuntos** de la fuente | Quien administra esa fuente (`quality:ManageSources`) |
+| Una fuente que se elimina (se borran sus archivos del lago), luego terminada, o fallida tras 3 intentos (sigue intentando) | Quien administra esa fuente (`quality:ManageSources`) |
+| Un dataset que se elimina, hasta que sus resultados ya no están | Quien administra ese dataset (`quality:ManageDatasets`) |
+| Una versión de configuración que espera aprobación, con sus conflictos contados (se va al aprobarla o descartarla). **Ver** abre las reglas | Quien aprueba reglas (`quality:ApproveRules`) |
+| El envío de los correos de una campaña, luego cuántos se enviaron, fallaron o no se notificaron. **Ver** abre las campañas | Quien edita las reglas de la campaña (`quality:EditRules`) |
+
+Las alertas también llegan por correo a los buzones de alertas
+(Configuración → Correo), así que un administrador puede ver un corte
+fallido dos veces: como el corte de Calidad y como la alerta `cut_failed`.
+
+![La notificación de un corte de Calidad abierta ahí mismo: terminó, con sus registros, reglas con hallazgos y hallazgos, las filas leídas y cargadas, sus datos (tabla, corte, fuente, tabla de la fuente), enviada por quality, y Ver para abrir las ejecuciones del dataset](../../../../assets/guide/platform/notifications-cut-es.webp)
+
+![La notificación de una alerta de Grafana abierta ahí mismo, resuelta: el reloj de lake-1 difería 5 s del del maestro; máquina, servicio, valor medido, activa desde y resuelta, enviada por core, y Ver para abrir la regla de la alerta](../../../../assets/guide/platform/notifications-alert-es.webp)
 
 ![El panel de notificaciones con notificaciones de prueba: en En curso, un corte que se extrae abierto ahí mismo, con su barra en el paso 2 de 4, sus datos, quién la envió y Ver; en Eventos, un aviso y un corte que falló](../../../../assets/guide/platform/notifications-es.webp)
 

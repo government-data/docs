@@ -69,6 +69,11 @@ layers), with **Mark for layers** for a lake administrator.
 
 ![A files source's page on its Location tab, while the bucket is prepared for layers: the five tabs with their marks, the bar at step 4 of 4 and a failed try the platform will repeat](../../../assets/guide/quality/files-location-retry-en.webp)
 
+Once the location is ready the step says **Done** and where the files are
+read and the layers go:
+
+![The Location tab of a files source, done: the files are read in place in the lake bucket pw-flujo under the prefix entregas/, the tables' layers go to the same bucket, and the lake tells Quality as each file arrives](../../../assets/guide/quality/files-location-done-en.webp)
+
 The step also says how Quality learns of new files:
 
 - **A lake bucket:** the lake tells Quality as soon as a file is put in or
@@ -126,8 +131,10 @@ When a file arrives with a structure that differs from its set's format
 or encoding, values of another type), it is marked **changed** with what
 changed, held out of every cut, and logged once; Grafana's alert
 `file_structure_changed` mails the alert mailboxes (Settings → Mail). The
-same file is never alerted twice, even when it is judged again. A person
-decides on the page:
+same file is never alerted twice, even when it is judged again. Whoever
+manages the source also sees it in the
+[notifications bell](../platform/#notifications) until it is decided; a failed
+listing of the source shows there too, to whoever may view the source. A person decides on the page:
 
 - **Accept the change:** a new version of the set's format is made from the
   file (its new columns added to the set's table; the columns it keeps keep

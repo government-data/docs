@@ -67,7 +67,23 @@ Today:
 | Notification | Who sees it |
 | ------------ | ----------- |
 | A platform update under way, its outcome, and a new version offered (it leads to **Settings**, **Updates**) | Whoever manages updates (`admin:ManageUpdates`): the administrators |
+| A Grafana alert firing: **Failed** for a critical one, **Notice** for a warning, with the alert's summary and its facts (machine, container, dataset, cut, measured value, active since). It stays while the alert fires, however long; once it clears it becomes **Done**, titled **Resolved: …**, and goes 3 days later. **View** opens the alert's rule in Grafana | The administrators |
 | A source's load out of its expected range (it leads to the source's [Load monitoring](../load-monitoring/)) | Whoever may view that source (`quality:ViewSources`) |
+| A cut, from the moment it is opened or its schedule fires: **In progress** with its step (prepare, convert for files, extract, derive, evaluate; **Step N of M**) or what it waits for (today's cut of a dataset its rules read, a new file); then **Done** with its records, rules with findings and findings, or **Failed** with the step, the reason and what the engine said. **View** opens the dataset's runs | Whoever may view that dataset's runs (`quality:ViewPipelines` on it) |
+| The newest listing of a files source failed (gone once a listing works) | Whoever may view that source (`quality:ViewSources`) |
+| A files set has files whose structure changed, waiting for someone to accept or discard them (gone once decided). **View** opens the source's **Sets** | Whoever manages that source (`quality:ManageSources`) |
+| A source being deleted (its lake files being removed), then done, or failed after 3 tries (it keeps trying) | Whoever manages that source (`quality:ManageSources`) |
+| A dataset being deleted, until its results are gone | Whoever manages that dataset (`quality:ManageDatasets`) |
+| A configuration release waiting for approval, with its conflicts counted (gone once approved or discarded). **View** opens the rules | Whoever approves rules (`quality:ApproveRules`) |
+| A campaign's e-mails being sent, then how many were sent, failed or not notified. **View** opens the campaigns | Whoever edits the campaign's rules (`quality:EditRules`) |
+
+Alerts are also mailed to the alert mailboxes (Settings → Mail), so an
+administrator may see a failed cut twice: once as Quality's cut, once as
+the `cut_failed` alert.
+
+![A Quality cut's notification opened in place: done, with its records, rules with findings and findings, the rows read and loaded, its facts (table, cut, source, source table), sent by quality, and View to open the dataset's runs](../../../assets/guide/platform/notifications-cut-en.webp)
+
+![A Grafana alert's notification opened in place, resolved: the clock of lake-1 was 5 s off the master's; machine, service, measured value, firing since and resolved at, sent by core, and View to open the alert's rule](../../../assets/guide/platform/notifications-alert-en.webp)
 
 ![The notifications panel with test notifications: under In progress, a cut being extracted, step 2 of 4 with its bar; under Events, a notice, a failed cut and a finished cut opened in place, with its facts, who sent it and View](../../../assets/guide/platform/notifications-en.webp)
 

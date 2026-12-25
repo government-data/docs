@@ -137,6 +137,8 @@ rules) read-only; edit them in the lake console. This is the way to rotate
 a files source's raw files: uploaded files, kept in `qd-lake`, have no
 rotation, because the adapter puts `qd-lake`'s rules back every hour.
 
+![Settings, Lake, Data buckets: four data buckets marked for layers, each with its rotation, who reads it and its catalogs in Trino, Remove the mark on those no source reads, qd-lake as the platform's internal layers bucket, and Create a data bucket](../../../../assets/guide/lake/data-buckets-en.webp)
+
 ### Layers buckets
 
 A data bucket an administrator marks **for layers** (Settings → Lake → Data

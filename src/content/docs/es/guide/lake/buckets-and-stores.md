@@ -149,6 +149,8 @@ lago. Así se rotan los archivos de una fuente de archivos: los subidos, que
 quedan en `qd-lake`, no rotan, porque el adaptador vuelve a poner las
 reglas de `qd-lake` cada hora.
 
+![Configuración, Lago, Buckets de datos: cuatro buckets de datos marcados para capas, cada uno con su rotación, quién lo lee y sus catálogos en Trino, Quitar la marca en los que ninguna fuente lee, qd-lake como bucket de capas interno de la plataforma, y Crear un bucket de datos](../../../../../assets/guide/lake/data-buckets-es.webp)
+
 ### Buckets con capas
 
 Un bucket de datos que un administrador marca **para capas** (Configuración →

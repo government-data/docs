@@ -74,6 +74,11 @@ administrador del lago.
 
 ![La página de una fuente de archivos en su pestaña Ubicación, mientras el bucket se prepara para capas: las cinco pestañas con sus marcas y la barra en el paso 4 de 4](../../../../assets/guide/quality/files-location-preparing-es.webp)
 
+Cuando la ubicación está lista, el paso dice **Listo** y dónde se leen los
+archivos y adónde van las capas:
+
+![La pestaña Ubicación de una fuente de archivos, lista: los archivos se leen en su sitio en el bucket pw-flujo del lago, bajo el prefijo entregas/, las capas de sus tablas van al mismo bucket y el lago avisa al llegar cada archivo](../../../../assets/guide/quality/files-location-done-es.webp)
+
 El paso también dice cómo se entera Calidad de los archivos nuevos:
 
 - **Un bucket del lago:** el lago avisa a Calidad en cuanto se pone o se
@@ -138,7 +143,11 @@ separador o codificación, valores de otro tipo), se marca **cambió** con lo
 que cambió, queda fuera de todo corte y se registra una vez; la alerta
 `file_structure_changed` de Grafana escribe a los buzones de alertas
 (Configuración → Correo). El mismo archivo nunca alerta dos veces, aunque
-se vuelva a comparar. Una persona decide en la página:
+se vuelva a comparar. Quien administra la fuente también lo ve en la
+[campana de notificaciones](../platform/#notificaciones) hasta que se
+decida; un listado fallido de la fuente también aparece ahí, para quien
+puede ver la fuente. Una persona decide en la
+página:
 
 - **Aceptar el cambio:** se hace una nueva versión del formato del conjunto
   a partir del archivo (sus columnas nuevas se agregan a la tabla del

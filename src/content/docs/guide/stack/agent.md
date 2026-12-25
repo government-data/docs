@@ -114,7 +114,14 @@ its last check, at most an hour ago); `docker`, `reboot` and `security
 updates` say `WARN`, for the server's IT (its operating system updates are
 IT's), when Docker is outside the supported versions, the server needs a
 reboot or has security updates waiting (see [Security
-updates](../../security-updates/)). With the lake under DRBD, `lake disk`
+updates](../../security-updates/)). `clock` compares each joined
+machine's clock with the master's, as the core measured it when the
+machine last reported (machines offline or silent for over five minutes
+are left out): `WARN` past 2 s, or when a machine's time service (or the
+master's own, `timedatectl`) says it is not synchronised, `FAIL` past
+30 s; it names each machine off, the worst first, and whether it is
+behind or ahead (the lake refuses Iceberg tables written by a clock a
+minute off: check that machine's `chrony` or `systemd-timesyncd`). With the lake under DRBD, `lake disk`
 says `WARN` when the lake is 80 % full (`QD_DOCTOR_LAKE_FULL_PERCENT` sets
 another threshold), `lake rollback point` how the next update keeps the
 lake (a copy up to date kept apart, or a dump; `WARN` while a copy is kept
@@ -140,6 +147,7 @@ PASS  internal certificate: in place (qd renew renews it when due)
 PASS  enrolment certificate: 364 days left; renewed by the agent at two thirds of its life
 PASS  core: answers 1.4.0, the installed version
 PASS  modules: every module healthy
+PASS  clock: 2 machine(s) within 40 ms of the master
 PASS  docker: Docker Engine 29.10.0, Compose 5.8.0
 PASS  reboot: none pending
 WARN  security updates: 3 OS security update(s) waiting, for IT to apply (managed by your IT's process, not by Government Data)

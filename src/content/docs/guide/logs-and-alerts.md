@@ -267,6 +267,20 @@ Spanish only.
 
 ![The "Logs por ejecución" dashboard on a failed run: the runs, why it failed, and its lines in order](../../../assets/guide/logs/run-logs.webp)
 
+## The "Cargas" dashboard
+
+The loads of the sources' tables and files sets (see [Load
+monitoring](../load-monitoring/)), in Spanish only: **Dashboards**, folder
+**Government Data · Monitorización**, **Cargas**. Its range is the last 30
+days. At the top, the `load_anomaly` alerts firing and the log of loads out
+of range (source, table, dataset and cut, rows, expected range, more or
+fewer, and "level shift" when three in a row moved the level). Choose the
+**source** and the **table** (one row per table chosen) to see, for each:
+its rows loaded against the expected minimum and maximum (no range while
+the table learns), whether its last load was out of range (1) or not (0),
+rows read and rejected (files), and the load's duration (shown, never
+alerted on). The decision on a load is made in Quality, not here.
+
 ## Alerts
 
 Grafana checks the alert rules every minute. They are in **Alerting**,
@@ -285,7 +299,9 @@ rule's summary is in Spanish and English.
 | `lake_disk_filling`, `lake_disk_filling_critical` | A lake disk (each pool machine's, in a lake of pools) is over 80 % (85 %) used for 30 minutes | As above; a fuller pool gets fewer new objects, and none near 90 % ([Lake pools](../lake/pools/)). |
 | `memory_low`, `memory_low_critical`                   | A machine has under 10 % (5 %) of its memory available                                         | See which container uses it in **Infraestructura**; a machine that stays there needs more memory.                                                    |
 | `network_errors`                                      | A network interface drops or fails packets                                                     | Tell whoever runs the network, with the machine and interface named.                                                                                |
-| `clock_offset`, `clock_offset_critical`, `clock_unsynchronised` | A machine's clock is off by over 1 s (30 s) or not synchronised                       | Fix the machine's time synchronisation (NTP): certificates and sign-in fail with a wrong clock.                                                      |
+| `clock_offset`, `clock_offset_critical`, `clock_unsynchronised` | The machine's own time service says it is off by over 1 s (30 s), for 5 minutes, or not synchronised | Fix the machine's time synchronisation (NTP): certificates and sign-in fail with a wrong clock.                                                      |
+| `clock_skew`                                          | A joined machine's clock is more than 2 s from the master's, for 2 minutes, as the core measured it (`qd_machine_clock_offset_seconds`, by `vm` and `role`); the summary gives the seconds | On that machine, `timedatectl` and its time service (`chrony` or `systemd-timesyncd`); `sudo qd doctor` on the master names every machine off (its `clock` line). The lake refuses Iceberg tables written by a clock a minute off. |
+| `clock_skew_critical`                                 | The same, more than 30 s, for 1 minute                                                         | As above, now: past a minute the lake refuses writes and a table may be left unreadable; cuts fail until the clocks agree, then run again. |
 | `certificate_expiring`, `node_certificate_low`        | A machine's certificate expires soon                                                           | It is renewed by itself; if this stays, the machine cannot reach the main server: check it is on and approved in **Settings**, **Machines**.                 |
 | `machine_silent`                                      | A machine sends no metrics                                                                     | Check that the machine is on and reachable.                                                                                                         |
 | `runner_silent`                                       | Runs are queued and no runner of that engine is alive                                          | Check the engine's machine (`trino-worker`, the main server) is on; the runner's logs (`engine-trino-runner-1`).                                    |
@@ -296,10 +312,26 @@ rule's summary is in Spanish and English.
 | `trino_gc_high`                                       | A Trino node spends over 20 % of its time in garbage collection for 10 minutes                 | Same dashboard, the node's **Tiempo en recolección de basura** and heap: the node is short of heap for its load. Spread the cuts' schedules or give the node's machine more memory. |
 | `errors_logged`                                       | A container logged error or fatal lines in 5 minutes, still so after 2 minutes | Search that container's errors (recipe above). Right after an install, update or restart it may fire and clear by itself (see Known limits).          |
 | `cut_failed`                                          | A cut failed; names the dataset, the cut, the error and the engine's cause                     | Open **Logs por ejecución** on that dataset and cut. Fix the source (a table renamed, a password changed…) and run the cut again with **Replace it**.  |
+| `file_structure_changed`                              | A file of a files source arrived with another structure than its set's format (names the source, the set, the file and what changed) | Open the source's page in Quality, **Sets**: accept the change or discard the file ([A file whose structure changed](../files-source/#a-file-whose-structure-changed)). |
+| `load_anomaly`                                        | A source table's (or files set's) load brought a number of rows out of its expected range; names the table, the source, the dataset, the cut, the rows and the range. Only when the source's monitoring tells by e-mail | Open the source's **Load monitoring** in Quality: **Accept** the load if it was right, **Dismiss** it if not (and fix the source, then run the cut again). See [Load monitoring](../load-monitoring/) and the **Cargas** dashboard below. |
 | `mail_failed`                                         | E-mails to some recipients were not sent in 15 minutes (a campaign, an invitation, an account e-mail), with the reason | Check **Settings**, **Outgoing mail** (send a test) and the campaign's deliveries.                                                         |
 | `alerting_heartbeat`                                  | Always: it tells the core that alerting is alive                                               | Nothing. It is not mailed.                                                                                                                         |
 
 ![A rule's detail: cut_failed](../../../assets/guide/logs/alert-rule-en.webp)
+
+**Why two kinds of clock alert.** `clock_offset`, `clock_offset_critical`
+and `clock_unsynchronised` read what each machine's own time service
+reports (`node_timex_offset_seconds`, `node_timex_sync_status`): the
+correction it is still applying, and whether it believes it is in sync. A
+clock that drifts while its service keeps reporting a small correction and
+"synchronised" (a machine whose kernel clock source went unstable fell ~70 s
+behind this way) fires none of them. `clock_skew` and
+`clock_skew_critical` do not trust the machine: the core compares each
+joined machine's clock with the master's every time the machine reports
+(about every minute) and exports the difference as
+`qd_machine_clock_offset_seconds{vm, role}` (negative: behind). The master
+itself is the reference, so it has no `clock_skew` of its own; its time
+service is still watched by the first three.
 
 ### Where they are sent
 

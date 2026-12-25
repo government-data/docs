@@ -12,10 +12,32 @@ and maps tables); marking a bucket for layers needs a lake administrator
 
 A files source (see [Files as a source](../connect-a-source/#files-as-a-source))
 has one page with everything about its files: open the source's menu in
-**Sources** and choose **Files, sets and tables**. The page has five steps,
-each marked ✔ when it is done, or ⚠ with what is missing and the button that
-fixes it. It refreshes itself every few seconds: a file that arrives, a
-check, a map or a cut on its way shows without reloading.
+**Sources** and choose **Files, sets and tables** (the page is **Files of
+<source>**). The page has five tabs, one per step: **1. Location**, **2.
+Files**, **3. Sets**, **4. Tables** and **5. Publish and first cut**. Each
+tab carries a mark:
+
+- ✔ **Done**;
+- ⚠ **Needs action**: something is missing there, and the tab says what,
+  with the button that fixes it;
+- ○ **Waiting**: an earlier step must be done first (the tab names it and
+  leads to it), or the platform is at work (a bucket being prepared, a
+  first cut on its way) and nobody needs to act.
+
+The open tab is kept in the address (`?tab=ubicacion`, `archivos`,
+`conjuntos`, `tablas` or `publicar`), so a link or the browser's Back opens
+the same tab. With no tab in the address the page opens on the first tab
+that needs action (else the first not done, else the cuts). A file that
+starts a new set, a changed file and the map dialog's files hint switch to
+**Sets** by themselves. The page refreshes itself every few seconds: a
+file that arrives, a check, a map or a cut on its way shows without
+reloading.
+
+When something fails (a map, a location, a set's format, an upload, a
+listing), the message says why: the reason as a sentence, what the server
+or the engine said, and the request's id (**Request: …**). Give that id to
+whoever supports the installation: it finds every line of the request in
+the logs ([A request by its id](../logs-and-alerts/#a-request-by-its-id)).
 
 ## 1. Location
 
@@ -28,6 +50,24 @@ A lake administrator presses **Mark for layers** (after a confirmation that
 says what it changes); anyone else is told who must and where (Settings →
 Lake). Once marked, the platform makes the bucket's catalogs, which takes a
 few minutes; the step turns ✔ when they are there.
+
+While the bucket is being prepared the step is **Waiting** ("the platform
+is preparing the bucket", no ⚠: nobody needs to act) and shows a bar with
+the stage under way, **step N of 4**:
+
+1. **Marking it as a data bucket**;
+2. **Marking it for layers**;
+3. **Waiting for the platform to start making its catalogs**;
+4. **Making its catalogs in Trino (lake, lake_maint and gold of the
+   bucket) and its gold tables**.
+
+If a try fails, the step says when, and that the platform tries again by
+itself (every few minutes at first, at most every 30 minutes); if it keeps
+failing, **Logs por ejecución** in Monitoring says why. A bucket not marked
+says so instead (not a data bucket, or a data bucket not marked for
+layers), with **Mark for layers** for a lake administrator.
+
+![A files source's page on its Location tab, while the bucket is prepared for layers: the five tabs with their marks, the bar at step 4 of 4 and a failed try the platform will repeat](../../../assets/guide/quality/files-location-retry-en.webp)
 
 The step also says how Quality learns of new files:
 
@@ -113,6 +153,10 @@ made), the page says so; press **Map** again in a moment.
 
 Each published dataset of the source with its latest cut. Publishing a
 map opens the first cut.
+
+From then on every load of a set is compared with what the set usually
+brings: see [Load monitoring](../load-monitoring/) (the **Load monitoring**
+link at the top of the page).
 
 ## How events work (for administrators)
 

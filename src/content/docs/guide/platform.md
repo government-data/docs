@@ -34,6 +34,43 @@ permissions, the audit trail, settings, the installation's machines and
 certificates; **Settings** in the apps menu. Every application is a module
 that requires it, Quality included.
 
+## Notifications
+
+The bell at the top right, beside the profile menu, is on every page of
+the platform, inside the applications too. Its number is how many
+notifications you have not read. Open it to see the panel:
+
+- **In progress**: operations under way, as a platform update, with their
+  stage and, when they say it, **Step N of M** and a bar. One that has said
+  nothing for 24 hours shows **No news since …** instead of looking alive.
+- **Events**: what ended or happened: **Done**, **Failed** or a
+  **Notice** (a version offered, a load out of its range).
+
+Click a notification to open it in place, one at a time: the whole detail,
+its progress, when it started and last changed, who sent it (the platform
+or an application) and its facts (as the versions of an update, or a
+cut's dataset and rows). Opening it marks it read. **View**, when the
+notification leads to a page, takes you there and closes the panel;
+nothing else leaves the page you are on. Each one can be marked read or
+**Dismissed** (×), and **Mark all as read** clears the number. A dismissed
+notification comes back if its state changes (an update that was running
+and ends). Read and dismissed are yours alone, the same in every tab.
+
+The panel updates by itself as things happen, with no reload. Finished
+notifications are kept 3 days after their last change; one in progress is
+kept until it ends.
+
+**Who sees what** depends on your permissions, checked each time the
+panel lists or receives one: losing a permission hides its notifications.
+Today:
+
+| Notification | Who sees it |
+| ------------ | ----------- |
+| A platform update under way, its outcome, and a new version offered (it leads to **Settings**, **Updates**) | Whoever manages updates (`admin:ManageUpdates`): the administrators |
+| A source's load out of its expected range (it leads to the source's [Load monitoring](../load-monitoring/)) | Whoever may view that source (`quality:ViewSources`) |
+
+![The notifications panel with test notifications: under In progress, a cut being extracted, step 2 of 4 with its bar; under Events, a notice, a failed cut and a finished cut opened in place, with its facts, who sent it and View](../../../assets/guide/platform/notifications-en.webp)
+
 ## One installation, one organisation
 
 An installation is the set of servers where one organisation runs

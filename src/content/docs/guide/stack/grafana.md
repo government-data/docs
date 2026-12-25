@@ -1,6 +1,6 @@
 ---
 title: Grafana
-description: The monitoring application of the platform, with the technical logs and the metrics of every machine, four dashboards and the alerts, mailed to the installation's alert mailboxes.
+description: The monitoring application of the platform, with the technical logs and the metrics of every machine, its dashboards and the alerts, mailed to the installation's alert mailboxes.
 sidebar:
   label: Grafana
 ---
@@ -42,6 +42,8 @@ Grafana. They are in Spanish only.
 | **Infraestructura**    | One machine at a time: CPU, memory, network, each disk, the clock's offset, its resources in a table and its active alerts      |
 | **Orquestador**        | The queue of runs, runs by result and their duration, lost runs, the live job runners and their resources, the schedules' lag, missed fires and holds |
 | **Operación**          | Jobs in the queue by kind and state, runs finished in the last hour, the last maintenance done or failed, the machines' certificates |
+| **Trino**              | The SQL engine's cluster (queries, failures, memory per resource group) and a row per node (heap, query memory, CPU, garbage collection, tasks) |
+| **Cargas**             | The loads of the sources' tables and files sets: active `load_anomaly` alerts, the log of loads out of range and, per table, its rows against the expected band, out of range, rows read and rejected, and the load's duration ([Load monitoring](../../load-monitoring/)) |
 | **Logs por ejecución** | One run of a cut: why it failed, its lines in order across services, its Trino queries; also every line of one request ([how to use it](../../logs-and-alerts/#the-logs-por-ejecución-dashboard)) |
 
 Whoever may explore (see below) can also search any log or metric in
@@ -50,14 +52,17 @@ Whoever may explore (see below) can also search any log or metric in
 ## Alerts
 
 Grafana checks its rules every minute. They are in the folder
-**Government Data · Máquinas · Machines**, in three groups:
+**Government Data · Máquinas · Machines**, in these groups (and `heartbeat`, which only tells the core alerting is alive):
 
-- **machines**: disk, the lake's pool, memory, network errors, the clock,
+- **machines**: disk, the lake's pool, memory, network errors, the clock
+  (each machine's own time service, and its clock against the master's),
   the certificates, a machine that sends no metrics;
 - **orchestrator**: no live runner for queued runs, a stuck queue, a
   paused runner, missed scheduled fires;
 - **logs**: errors logged by a container, a failed cut (with the engine's
-  cause), e-mails that were not sent.
+  cause), a file whose structure changed, a load out of its expected range,
+  e-mails that were not sent;
+- **trino**: a Trino node short of heap or busy collecting garbage.
 
 ![Grafana's alert rules: the groups heartbeat, logs, machines, orchestrator and trino in the folder Government Data · Máquinas](../../../../assets/guide/monitoring/g-alerts-en.webp)
 

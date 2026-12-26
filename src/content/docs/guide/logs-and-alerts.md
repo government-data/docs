@@ -398,6 +398,13 @@ logs. See [When a run fails](../run-cuts/#when-a-run-fails).
   its scanner has no usage snapshot yet (`Scanner cycle completed without
   a durable data usage snapshot`, `could not certify complete usage`): the
   buckets' sizes come a few minutes later.
+- `errors_logged` leaves out the core's Traefik reporting that a sign-in
+  check was cancelled (`context canceled` … `Error calling
+  http://api:8080/auth/verify`): the browser closed the page or the request
+  before the answer, which is not a fault. A check that times out (`context
+  deadline exceeded`) is still counted. It also leaves out Dolt's `table not
+  found: sources` while the first source is saved on a new catalog, as it
+  does `table not found: mappings`.
 
 ## Where next
 

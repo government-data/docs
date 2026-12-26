@@ -411,6 +411,13 @@ logs. Ver [Si una ejecución falla](../run-cuts/#si-una-ejecución-falla).
   que su escáner aún no tiene una foto del uso (`Scanner cycle completed
   without a durable data usage snapshot`, `could not certify complete
   usage`): el tamaño de los buckets llega unos minutos después.
+- `errors_logged` deja fuera el aviso del Traefik del núcleo de que se
+  canceló una verificación de sesión (`context canceled` … `Error calling
+  http://api:8080/auth/verify`): el navegador cerró la página o la petición
+  antes de la respuesta, lo que no es una falla. Una verificación que vence
+  su plazo (`context deadline exceeded`) sí cuenta. También deja fuera el
+  `table not found: sources` de Dolt mientras se guarda la primera fuente en
+  un catálogo nuevo, como hace con `table not found: mappings`.
 
 ## A dónde ir después
 

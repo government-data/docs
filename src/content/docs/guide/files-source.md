@@ -158,8 +158,8 @@ a cut uses: rows read, rows rejected with their reason, the header's
 metadata and the control totals. With personal data and without the
 permission to see it, the values are masked.
 
-- **Encoding:** UTF-8, Windows-1252 or Latin-1 (ISO-8859-1). Latin-1 is
-  never guessed: it is chosen.
+- **Encoding,** by its IANA name: `UTF-8`, `windows-1252` or
+  `ISO-8859-1` (Latin-1). Latin-1 is never guessed: it is chosen.
 - **Fixed width:** a file without a separator is read with **Read as fixed
   width**. Each field is cut by its start and end positions, counted from
   1 and both included, as a technical annex writes them. Line ends CRLF,
@@ -177,8 +177,10 @@ permission to see it, the values are masked.
 - **Column steps,** in order, on the text before its type: slice, trim,
   strip leading zeros, remove inner spaces, join columns, split by a
   separator, value map, constant. No code runs.
-- **Dates:** DD/MM/YYYY, DDMMYYYY, YYYYMMDD, MM/DD/YYYY, two-digit years
-  with their pivot year, and several forms per column.
+- **Dates,** written as `DateTimeFormatter` patterns (Trino's
+  `parse_datetime` syntax): `dd/MM/yyyy`, `ddMMyyyy`, `yyyyMMdd`,
+  `yyyy-MM-dd`, `MM/dd/yyyy`, two-digit years (`dd/MM/yy`, `ddMMyy`,
+  `yyMMdd`) with their pivot year, and several forms per column.
 - **Numbers:** implied decimals (`0001250` with two decimals is `12.50`),
   decimal comma or point, trailing sign (`125-`), leading zeros, rates
   ×100.
@@ -210,14 +212,17 @@ parts:
     pattern: "plano_{yyyymmdd}.txt"
     layout:
       format: {format: fixed_width, line_end: crlf}
-      encoding: latin1
+      encoding: ISO-8859-1
       header: false
       columns:
         - {name: cuenta, type: {kind: text}, start: 1, end: 10}
         - {name: valor, type: {kind: decimal, point: ",", scale: 2, implied: true}, start: 11, end: 22}
+        - {name: fecha, type: {kind: date, format: ddMMyyyy}, start: 23, end: 30}
 ```
 
-**Export formats** (Sets tab) downloads those files as saved, to keep
+Every key and value is in English and follows a standard (IANA charsets,
+`DateTimeFormatter` patterns); the names used before (`latin1`,
+`dmy_compact`…) are still read. **Export formats** (Sets tab) downloads those files as saved, to keep
 beside the rules. A configuration version carrying them saves them when it
 is applied (or approved), as a person would, and, if the source does not
 exist yet, when it is made; a format equal to the saved one changes
@@ -234,9 +239,12 @@ made), the page says so; press **Map** again in a moment.
 ### Derived fields
 
 A dataset can declare **derived** fields in its mapping: a restricted
-expression over its fields (arithmetic, `||`, comparisons, `upper`,
-`lower`, `trim`, `length`, `substr`, `concat`, `coalesce`, `nullif`,
-`round`, `abs`, `year`, `month`, `day`, `days_between`, `if`), with a type (`text`, `number`, `date`, `boolean`).
+expression over its fields with SQL's (Trino's) function names
+(arithmetic, `||`, comparisons, `upper`, `lower`, `trim`, `length`,
+`substring` (or `substr`), `concat`, `coalesce`, `nullif`, `round`, `abs`,
+`year`, `month`, `day`, `date_diff('day' | 'month' | 'year', a, b)`, `if`,
+`cast(a AS varchar | bigint | double | date | boolean)`), with a type
+(`text`, `number`, `date`, `boolean`).
 They are computed into silver when each cut is derived and versioned with
 the mapping. A row whose field could not be derived (its inputs present) is
 marked in `_not_derived` with the field's name, and the cut counts it in

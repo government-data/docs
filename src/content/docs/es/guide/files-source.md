@@ -173,8 +173,8 @@ motivo, los metadatos del encabezado y los totales de control. Con datos
 personales y sin el permiso de verlos, los valores se muestran
 enmascarados.
 
-- **Codificación:** UTF-8, Windows-1252 o Latin-1 (ISO-8859-1). Latin-1 no
-  se adivina: se elige.
+- **Codificación,** por su nombre IANA: `UTF-8`, `windows-1252` o
+  `ISO-8859-1` (Latin-1). Latin-1 no se adivina: se elige.
 - **Ancho fijo:** un archivo sin separador se lee con **Leer como ancho
   fijo**. Cada campo se corta por su posición inicial y final, contadas
   desde 1 y ambas incluidas, como las escribe un anexo técnico. Fin de
@@ -194,8 +194,10 @@ enmascarados.
   recortar espacios, quitar ceros a la izquierda, quitar espacios internos,
   unir columnas, partir por un separador, tabla de valores, constante. No
   se ejecuta código.
-- **Fechas:** DD/MM/AAAA, DDMMAAAA, AAAAMMDD, MM/DD/AAAA, año de dos dígitos
-  con su año pivote, y varias formas por columna.
+- **Fechas,** escritas como patrones de `DateTimeFormatter` (la sintaxis
+  de `parse_datetime` de Trino): `dd/MM/yyyy`, `ddMMyyyy`, `yyyyMMdd`,
+  `yyyy-MM-dd`, `MM/dd/yyyy`, año de dos dígitos (`dd/MM/yy`, `ddMMyy`,
+  `yyMMdd`) con su año pivote, y varias formas por columna.
 - **Números:** decimales implícitos (`0001250` con dos decimales es
   `12,50`), coma o punto decimal, signo al final (`125-`), ceros a la
   izquierda, tasas ×100.
@@ -227,14 +229,17 @@ parts:
     pattern: "plano_{yyyymmdd}.txt"
     layout:
       format: {format: fixed_width, line_end: crlf}
-      encoding: latin1
+      encoding: ISO-8859-1
       header: false
       columns:
         - {name: cuenta, type: {kind: text}, start: 1, end: 10}
         - {name: valor, type: {kind: decimal, point: ",", scale: 2, implied: true}, start: 11, end: 22}
+        - {name: fecha, type: {kind: date, format: ddMMyyyy}, start: 23, end: 30}
 ```
 
-**Exportar formatos** (pestaña Conjuntos) descarga esos archivos tal como
+Toda llave y valor va en inglés y sigue un estándar (nombres IANA de
+codificación, patrones de `DateTimeFormatter`); los nombres de antes
+(`latin1`, `dmy_compact`…) se siguen leyendo. **Exportar formatos** (pestaña Conjuntos) descarga esos archivos tal como
 están guardados, para guardarlos junto a las reglas. Una versión de
 configuración que los trae los guarda al aplicarse (o al aprobarse), como
 los guardaría una persona, y si la fuente aún no existe, cuando se crea; un
@@ -252,10 +257,13 @@ dice; vuelve a pulsar **Mapear** en un momento.
 ### Campos derivados
 
 Un dataset puede declarar en su mapeo campos **derivados**: una expresión
-restringida sobre sus campos (operaciones aritméticas, `||`, comparaciones,
-`upper`, `lower`, `trim`, `length`, `substr`, `concat`, `coalesce`,
-`nullif`, `round`, `abs`, `year`, `month`, `day`, `days_between`, `if`),
-con un tipo (`text`, `number`, `date`, `boolean`). Se calculan en silver al derivar cada corte y se versionan con
+restringida sobre sus campos con los nombres de función de SQL (Trino)
+(operaciones aritméticas, `||`, comparaciones, `upper`, `lower`, `trim`,
+`length`, `substring` (o `substr`), `concat`, `coalesce`, `nullif`,
+`round`, `abs`, `year`, `month`, `day`,
+`date_diff('day' | 'month' | 'year', a, b)`, `if`,
+`cast(a AS varchar | bigint | double | date | boolean)`), con un tipo
+(`text`, `number`, `date`, `boolean`). Se calculan en silver al derivar cada corte y se versionan con
 el mapeo. Una fila cuyo campo no se pudo derivar (con sus entradas
 presentes) queda marcada en `_not_derived` con el nombre del campo, y el
 corte lo cuenta en la campana; nunca queda un vacío sin motivo.

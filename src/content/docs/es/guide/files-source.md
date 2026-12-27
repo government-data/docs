@@ -162,6 +162,89 @@ página:
 Volver a guardar desde cero el formato de un conjunto (el paso de formato)
 también compara de nuevo todos sus archivos.
 
+### El formato de un conjunto
+
+El formato dice cómo se leen los bytes del archivo y qué columnas salen de
+él. El editor muestra cada columna con su nombre (editable, también para las
+columnas sin encabezado), su nombre en Trino, su tipo y sus pasos, y
+**Vista previa** lo aplica a las primeras filas de la muestra con
+el mismo código que usa un corte: filas leídas, filas rechazadas con su
+motivo, los metadatos del encabezado y los totales de control. Con datos
+personales y sin el permiso de verlos, los valores se muestran
+enmascarados.
+
+- **Codificación,** por su nombre IANA: `UTF-8`, `windows-1252` o
+  `ISO-8859-1` (Latin-1). Latin-1 no se adivina: se elige.
+- **Ancho fijo:** un archivo sin separador se lee con **Leer como ancho
+  fijo**. Cada campo se corta por su posición inicial y final, contadas
+  desde 1 y ambas incluidas, como las escribe un anexo técnico. Fin de
+  línea CRLF, LF o cualquiera.
+- **Tipos de registro:** las líneas se distinguen por su lugar (la primera,
+  la última) o por el valor de un tramo (`1-2 = 01`). Un registro de
+  **encabezado** o de **pie** no es una fila de la tabla: sus campos, con
+  tipo, son los **metadatos del archivo**, que se guardan, se muestran en la
+  pestaña Archivos y en el detalle de archivos del corte, y llegan a la
+  tabla como columnas `<registro>_<campo>`. Los registros de **detalle** son
+  la tabla; un tipo puede **omitirse**.
+- **Totales de control:** conteo de filas, suma, valores distintos o
+  secuencia de una columna, contra un campo del encabezado. Un total que no
+  cuadra no detiene el corte: el archivo se carga igual, el detalle de
+  archivos del corte lo marca y la campana avisa a quien ve la fuente.
+- **Pasos de columna,** en orden, sobre el texto antes del tipo: tramo,
+  recortar espacios, quitar ceros a la izquierda, quitar espacios internos,
+  unir columnas, partir por un separador, tabla de valores, constante. No
+  se ejecuta código.
+- **Fechas,** escritas como patrones de `DateTimeFormatter` (la sintaxis
+  de `parse_datetime` de Trino): `dd/MM/yyyy`, `ddMMyyyy`, `yyyyMMdd`,
+  `yyyy-MM-dd`, `MM/dd/yyyy`, año de dos dígitos (`dd/MM/yy`, `ddMMyy`,
+  `yyMMdd`) con su año pivote, y varias formas por columna.
+- **Números:** decimales implícitos (`0001250` con dos decimales es
+  `12,50`), coma o punto decimal, signo al final (`125-`), ceros a la
+  izquierda, tasas ×100.
+- **Otras columnas:** el nombre de la hoja o del tipo de registro, la fecha
+  que trae el nombre del archivo, una constante.
+
+Una fila que un paso o un tipo no puede leer va a la tabla de rechazos
+`<tabla>_rejects` con su motivo (`value_slice_out_of_range`, `value_not_date`, `row_width`…), nunca
+como un valor vacío.
+
+Un libro de Excel u OpenDocument puede leer **varias hojas** de las mismas
+columnas en una sola tabla; la columna de hoja dice de cuál viene cada fila.
+
+Cambiar el formato de un conjunto que ya tiene archivos convertidos hace una
+**nueva versión**: los archivos anteriores se siguen leyendo con la suya.
+Cada cambio se registra en la auditoría con los elementos que cambiaron
+(nunca un valor) y requiere `quality:ManageSources`.
+
+### Los formatos en la configuración
+
+Los formatos viajan en el repositorio de configuración como
+`catalog/sources/<fuente>/layouts/<serie>.yaml`, uno por serie, cada parte
+con su carpeta, su patrón y su formato:
+
+```yaml
+parts:
+  detalle:
+    folder: entregas
+    pattern: "plano_{yyyymmdd}.txt"
+    layout:
+      format: {format: fixed_width, line_end: crlf}
+      encoding: ISO-8859-1
+      header: false
+      columns:
+        - {name: cuenta, type: {kind: text}, start: 1, end: 10}
+        - {name: valor, type: {kind: decimal, point: ",", scale: 2, implied: true}, start: 11, end: 22}
+        - {name: fecha, type: {kind: date, format: ddMMyyyy}, start: 23, end: 30}
+```
+
+Toda llave y valor va en inglés y sigue un estándar (nombres IANA de
+codificación, patrones de `DateTimeFormatter`); los nombres de antes
+(`latin1`, `dmy_compact`…) se siguen leyendo. **Exportar formatos** (pestaña Conjuntos) descarga esos archivos tal como
+están guardados, para guardarlos junto a las reglas. Una versión de
+configuración que los trae los guarda al aplicarse (o al aprobarse), como
+los guardaría una persona, y si la fuente aún no existe, cuando se crea; un
+formato igual al guardado no cambia nada.
+
 ## 4. Tablas
 
 Cada conjunto es una tabla por mapear. Escribe el nombre del dataset y
@@ -170,6 +253,30 @@ muestra y se perfila, y **Revisar y publicar** abre el formulario del mapeo
 (campos, llave, cómo carga cada corte sus archivos). Si la ubicación aún no
 está lista (las capas de su bucket todavía se están creando), la página lo
 dice; vuelve a pulsar **Mapear** en un momento.
+
+### Campos derivados
+
+Un dataset puede declarar en su mapeo campos **derivados**: una expresión
+restringida sobre sus campos con los nombres de función de SQL (Trino)
+(operaciones aritméticas, `||`, comparaciones, `upper`, `lower`, `trim`,
+`length`, `substring` (o `substr`), `concat`, `coalesce`, `nullif`,
+`round`, `abs`, `year`, `month`, `day`,
+`date_diff('day' | 'month' | 'year', a, b)`, `if`,
+`cast(a AS varchar | bigint | double | date | boolean)`), con un tipo
+(`text`, `number`, `date`, `boolean`). Se calculan en silver al derivar cada corte y se versionan con
+el mapeo. Una fila cuyo campo no se pudo derivar (con sus entradas
+presentes) queda marcada en `_not_derived` con el nombre del campo, y el
+corte lo cuenta en la campana; nunca queda un vacío sin motivo.
+
+```yaml
+derived:
+  saldo_total:
+    expr: "saldo_capital + saldo_intereses"
+    type: number
+```
+
+Se escriben en el mapeo o con `PUT /quality/datasets/{dataset}/derived`
+(`quality:ManageDatasets`, auditado).
 
 ## 5. Publicar y primer corte
 

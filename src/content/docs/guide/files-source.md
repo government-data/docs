@@ -148,6 +148,86 @@ listing of the source shows there too, to whoever may view the source. A person 
 Saving a set's format again from scratch (the layout step) also compares
 every file of the set again.
 
+### A set's format
+
+The format says how the file's bytes are read and which columns come out
+of it. The editor shows each column with its name (editable, also for
+columns without a header), its Trino name, its type and its steps, and
+**Preview** runs it on the sample's first rows with the same code
+a cut uses: rows read, rows rejected with their reason, the header's
+metadata and the control totals. With personal data and without the
+permission to see it, the values are masked.
+
+- **Encoding,** by its IANA name: `UTF-8`, `windows-1252` or
+  `ISO-8859-1` (Latin-1). Latin-1 is never guessed: it is chosen.
+- **Fixed width:** a file without a separator is read with **Read as fixed
+  width**. Each field is cut by its start and end positions, counted from
+  1 and both included, as a technical annex writes them. Line ends CRLF,
+  LF or either.
+- **Record types:** lines are told apart by their place (the first, the
+  last) or by a slice's value (`1-2 = 01`). A **header** or **trailer**
+  record is not a row of the table: its typed fields are the **file's
+  metadata**, kept, shown in the Files tab and in the cut's files detail,
+  and carried into the table as `<record>_<field>` columns. **Detail**
+  records are the table; a type can be **skipped**.
+- **Control totals:** a column's row count, sum, distinct values or
+  sequence, against a header field. A total that does not match does not
+  stop the cut: the file is loaded all the same, the cut's files detail
+  marks it and the bell tells whoever views the source.
+- **Column steps,** in order, on the text before its type: slice, trim,
+  strip leading zeros, remove inner spaces, join columns, split by a
+  separator, value map, constant. No code runs.
+- **Dates,** written as `DateTimeFormatter` patterns (Trino's
+  `parse_datetime` syntax): `dd/MM/yyyy`, `ddMMyyyy`, `yyyyMMdd`,
+  `yyyy-MM-dd`, `MM/dd/yyyy`, two-digit years (`dd/MM/yy`, `ddMMyy`,
+  `yyMMdd`) with their pivot year, and several forms per column.
+- **Numbers:** implied decimals (`0001250` with two decimals is `12.50`),
+  decimal comma or point, trailing sign (`125-`), leading zeros, rates
+  ×100.
+- **Other columns:** the sheet's or record type's name, the date the file's
+  name carries, a constant.
+
+A row a step or a type cannot read goes to the rejects table
+`<table>_rejects` with its reason (`value_slice_out_of_range`, `value_not_date`, `row_width`…), never
+as an empty value.
+
+An Excel or OpenDocument workbook can read **several sheets** of the same
+columns into one table; the sheet column says where each row came from.
+
+Changing the format of a set that already has converted files makes a
+**new version**: earlier files are still read with theirs. Each change is
+audited with the items it changed (never a value) and needs
+`quality:ManageSources`.
+
+### Formats in the configuration
+
+Formats travel in the configuration repository as
+`catalog/sources/<source>/layouts/<series>.yaml`, one per series, each part
+with its folder, its pattern and its format:
+
+```yaml
+parts:
+  detalle:
+    folder: entregas
+    pattern: "plano_{yyyymmdd}.txt"
+    layout:
+      format: {format: fixed_width, line_end: crlf}
+      encoding: ISO-8859-1
+      header: false
+      columns:
+        - {name: cuenta, type: {kind: text}, start: 1, end: 10}
+        - {name: valor, type: {kind: decimal, point: ",", scale: 2, implied: true}, start: 11, end: 22}
+        - {name: fecha, type: {kind: date, format: ddMMyyyy}, start: 23, end: 30}
+```
+
+Every key and value is in English and follows a standard (IANA charsets,
+`DateTimeFormatter` patterns); the names used before (`latin1`,
+`dmy_compact`…) are still read. **Export formats** (Sets tab) downloads those files as saved, to keep
+beside the rules. A configuration version carrying them saves them when it
+is applied (or approved), as a person would, and, if the source does not
+exist yet, when it is made; a format equal to the saved one changes
+nothing.
+
 ## 4. Tables
 
 Each set is a table to map. Name the dataset and press **Map**: the set's
@@ -155,6 +235,30 @@ newest file is converted as a sample and profiled, and **Review and
 publish** opens the map form (fields, key, how each cut loads its files).
 If the location is not ready yet (its bucket's layers are still being
 made), the page says so; press **Map** again in a moment.
+
+### Derived fields
+
+A dataset can declare **derived** fields in its mapping: a restricted
+expression over its fields with SQL's (Trino's) function names
+(arithmetic, `||`, comparisons, `upper`, `lower`, `trim`, `length`,
+`substring` (or `substr`), `concat`, `coalesce`, `nullif`, `round`, `abs`,
+`year`, `month`, `day`, `date_diff('day' | 'month' | 'year', a, b)`, `if`,
+`cast(a AS varchar | bigint | double | date | boolean)`), with a type
+(`text`, `number`, `date`, `boolean`).
+They are computed into silver when each cut is derived and versioned with
+the mapping. A row whose field could not be derived (its inputs present) is
+marked in `_not_derived` with the field's name, and the cut counts it in
+the bell; never an empty value without a reason.
+
+```yaml
+derived:
+  saldo_total:
+    expr: "saldo_capital + saldo_intereses"
+    type: number
+```
+
+They are written in the mapping or with `PUT
+/quality/datasets/{dataset}/derived` (`quality:ManageDatasets`, audited).
 
 ## 5. Publish and first cut
 

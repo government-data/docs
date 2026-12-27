@@ -18,12 +18,16 @@ never a record's values. This page is the order to read it in;
 
 ## To open a dataset's dashboard
 
-1. In the **Explorer** in the side bar, open **Lake**: each dataset is a
-   line marked **◆**.
-2. Open the dataset, **◆ customers**, and choose **Dashboard**.
+1. In the **Explorer** in the side bar, open the menu of the table or the
+   dataset, **◆ customers**, and choose **Dashboard**.
+2. If the menu offers no **Dashboard**, its source's dashboard is not on
+   (see [A source's quality dashboard](#a-sources-quality-dashboard)) or you
+   may not open **Analytics**: open **Analytics** → **Calidad de los
+   datos** and choose the dataset in its **Conjunto de datos** filter.
 
-**You should see** the page **Dashboard of customers**, with the **Cut**
-selector at the top and the charts under it. The same charts are in the
+**You should see** the dashboard **Calidad · &lt;source&gt;** inside the
+platform, its **Conjunto de datos** filter already on **customers**, the
+**Cut** selector at the top and the charts under it. The same charts are in the
 **Quality** tab of the table the dataset reads, opened from **Sources** in
 the Explorer.
 
@@ -50,15 +54,24 @@ datos** has (compliance by dimension and rule, findings and trend across
 cuts, records, drift, outliers, band moves) for the datasets mapped from it.
 It is off until someone turns it on.
 
-1. In the **Explorer**, open the source's menu and choose **Source quality
-   dashboard**.
-2. Check **Source quality dashboard** (it takes managing the source,
+1. Open the **Sources** page (the **Sources** title above the
+   **Explorer**): the **Quality dashboard** column says its state; it is in
+   the source's **Edit** form too. A files source has it at the top of its page too; in the
+   **Explorer**, the source's menu has **Source quality dashboard**.
+2. Press **Turn on** (it takes managing the source,
    `quality:ManageSources`).
 
-**You should see**, in about a minute, **Calidad · &lt;source&gt;** in
-**Analytics**; its **Conjunto de datos** filter offers only that source's
-datasets and opens on the one most charts apply to. Unchecked, the dashboard
-goes. A person sees it only if they may read at least one of its datasets,
+**You should see** the state go from **Off** to **Being made** and, in about
+a minute, to **Ready**, with the link **Open the dashboard**; **Analytics**
+lists **Calidad · &lt;source&gt;** and the menu of each of the source's
+tables offers **Dashboard**, opened on that table. Its **Conjunto de datos**
+filter offers only that source's datasets. **No mapped tables** means no
+table of the source is mapped yet; **Failed**, that Analytics could not make
+it or does not answer (it tries again every minute).
+
+**Turn off** asks first: the dashboard goes (**Being removed**, then
+**Off**), its links stop opening and the tables' menu no longer offers
+**Dashboard**; no data is deleted. A person sees it only if they may read at least one of its datasets,
 and in it only those, personal data masked as in any dashboard. A dataset
 without rules shows too: its **Resumen** tab says "No aplica: requiere
 reglas" until rules are written in the map form.

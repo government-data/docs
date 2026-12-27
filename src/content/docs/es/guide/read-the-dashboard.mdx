@@ -20,7 +20,8 @@ un registro. Esta página dice en qué orden leerlo;
 
 1. En el **Explorador** de la barra lateral, abre el menú de la tabla o del
    dataset, **◆ customers**, y elige **Tablero**.
-2. Si el menú no ofrece **Tablero**, el tablero de su fuente no está activo
+2. Si el menú no ofrece **Tablero**, la tabla no está marcada en el tablero
+   de su fuente
    (ver [El tablero de calidad de una fuente](#el-tablero-de-calidad-de-una-fuente))
    o no puedes abrir **Análisis**: abre **Análisis** → **Calidad de los
    datos** y elige el dataset en el filtro **Conjunto de datos**.
@@ -51,36 +52,50 @@ elige cada corte y compara las tablas que hay bajo las gráficas. Más en
 Una fuente (una base de datos o una fuente de archivos) puede tener su propio
 tablero en **Análisis**, **Calidad · &lt;fuente&gt;**, con todo lo de **Calidad de
 los datos** (conformidad por dimensión y regla, hallazgos y tendencia por
-corte, registros, deriva, atípicos, cambios de banda) para los datasets
-mapeados desde ella. Está apagado hasta que alguien lo activa.
+corte, registros, deriva, atípicos, cambios de banda) para sus tablas
+marcadas. Cada tabla mapeada desde ella tiene su propia marca, desmarcada al
+principio (también las que se mapeen después): el tablero no existe hasta
+que se marca una tabla y se retira al desmarcar la última. Quien administra
+la fuente decide qué tablas muestra.
 
-1. Abrir la página **Fuentes** (el título **Fuentes** sobre el
-   **Explorador**): la columna **Tablero de calidad** dice su estado; está
-   también en **Editar** de la fuente. En una fuente de archivos está también arriba de su página; en el
-   **Explorador**, en el menú de la fuente, **Tablero de calidad de la
-   fuente**.
-2. Pulsar **Activar** (hace falta poder administrar la fuente,
-   `quality:ManageSources`).
+1. Abrir la página de la tabla (su fila en **Fuentes** del **Explorador**):
+   en la pestaña **Origen**, la fila **Tablero de calidad** tiene la marca
+   **Mostrar en «Calidad · &lt;fuente&gt;»**.
+2. Marcarla (hace falta poder administrar la fuente,
+   `quality:ManageSources`). Quien no puede cambiarla ve la marca y su
+   estado, sin poder editarlos.
 
-**Resultado:** el estado pasa de **Desactivado** a **Creándose** y, en cerca
-de un minuto, a **Listo**, con el enlace **Abrir el tablero**; **Análisis**
-lista **Calidad · &lt;fuente&gt;** y el menú de cada tabla de la fuente ofrece
-**Tablero**, abierto en esa tabla. El filtro **Conjunto de datos** ofrece
-solo los datasets de esa fuente. **Sin tablas mapeadas** quiere decir que
-ninguna tabla de la fuente está mapeada todavía; **Falló**, que Análisis no
-pudo crearlo o no responde (lo intenta de nuevo cada minuto).
+**Resultado:** la fila dice **Incluyéndose** y, en cerca de un minuto, **En
+el tablero**, con el enlace **Ver tablero** (para quien puede leer los
+resultados de ese dataset); **Análisis** lista **Calidad · &lt;fuente&gt;** y el
+menú de cada tabla marcada ofrece **Tablero**, abierto en esa tabla. El
+filtro **Conjunto de datos** ofrece solo las tablas marcadas. **Falló**
+quiere decir que Análisis no pudo crearlo o no responde (lo intenta de nuevo
+cada minuto).
 
-**Desactivar** pregunta antes: el tablero se retira (**Retirándose**, luego
-**Desactivado**), sus enlaces dejan de abrir y el menú de las tablas ya no
-ofrece **Tablero**; no se borra ningún dato. Cada persona ve el tablero solo si puede leer al menos uno de sus
-datasets, y dentro de él solo esos datasets, con los datos personales
-enmascarados como en cualquier otro tablero. Un dataset sin reglas aparece
-igual: la pestaña **Resumen** dice «No aplica: requiere reglas» hasta que se
-definan en el formulario de mapeo.
+Desmarcar una tabla la quita del tablero (**Quitándose**, luego **Sin
+marcar**); desmarcar la última pregunta antes, porque el tablero se retira
+con ella: sus enlaces dejan de abrir y el menú de las tablas ya no ofrece
+**Tablero**. No se borra ningún dato.
 
-La marca queda en el archivo de la fuente de la configuración
-(`catalog/sources/<fuente>.yaml`, `dashboard: true`) y se exporta con
-**Cambios por exportar**, como el seguimiento de cargas.
+La fuente dice cuántas de sus tablas están marcadas, en la página
+**Fuentes** (columna **Tablero de calidad**), en **Editar** de la fuente,
+arriba de la página de una fuente de archivos y en el menú de la fuente en
+el **Explorador** (**Tablero de calidad de la fuente**): **Activar (todas
+las tablas)** marca todas las tablas mapeadas en ese momento (**Marcar
+todas las tablas** cuando ya hay algunas), **Desactivar** las desmarca
+todas, preguntando antes.
+
+Cada persona ve el tablero solo si puede leer al menos uno de sus datasets,
+y dentro de él solo esos datasets, con los datos personales enmascarados
+como en cualquier otro tablero. Un dataset sin reglas aparece igual: la
+pestaña **Resumen** dice «No aplica: requiere reglas» hasta que se definan
+en el formulario de mapeo.
+
+Las marcas quedan en el archivo de la fuente de la configuración
+(`catalog/sources/<fuente>.yaml`, `dashboard: ["clientes", "cuentas"]`, los
+datasets marcados) y se exportan con **Cambios por exportar**, como el
+seguimiento de cargas.
 
 ## Una pregunta, de arriba abajo
 

@@ -20,7 +20,8 @@ never a record's values. This page is the order to read it in;
 
 1. In the **Explorer** in the side bar, open the menu of the table or the
    dataset, **◆ customers**, and choose **Dashboard**.
-2. If the menu offers no **Dashboard**, its source's dashboard is not on
+2. If the menu offers no **Dashboard**, the table is not checked in its
+   source's dashboard
    (see [A source's quality dashboard](#a-sources-quality-dashboard)) or you
    may not open **Analytics**: open **Analytics** → **Calidad de los
    datos** and choose the dataset in its **Conjunto de datos** filter.
@@ -51,35 +52,47 @@ you read a chart](../charts/#before-you-read-a-chart).
 A source (a database or a files source) may have its own dashboard in
 **Analytics**, **Calidad · &lt;source&gt;**, with everything **Calidad de los
 datos** has (compliance by dimension and rule, findings and trend across
-cuts, records, drift, outliers, band moves) for the datasets mapped from it.
-It is off until someone turns it on.
+cuts, records, drift, outliers, band moves) for the tables of it that are
+checked. Each table mapped from it has its own check, unchecked at first
+(tables mapped later too): the dashboard does not exist until a table is
+checked, and goes when the last one is unchecked. Who manages the source
+decides which tables it shows.
 
-1. Open the **Sources** page (the **Sources** title above the
-   **Explorer**): the **Quality dashboard** column says its state; it is in
-   the source's **Edit** form too. A files source has it at the top of its page too; in the
-   **Explorer**, the source's menu has **Source quality dashboard**.
-2. Press **Turn on** (it takes managing the source,
-   `quality:ManageSources`).
+1. Open the table's page (its row in **Sources** in the **Explorer**): on
+   the **Origin** tab, the **Quality dashboard** row has the check **Show in
+   «Calidad · &lt;source&gt;»**.
+2. Check it (it takes managing the source, `quality:ManageSources`). Whoever
+   may not change it sees the check and its state, not editable.
 
-**You should see** the state go from **Off** to **Being made** and, in about
-a minute, to **Ready**, with the link **Open the dashboard**; **Analytics**
-lists **Calidad · &lt;source&gt;** and the menu of each of the source's
-tables offers **Dashboard**, opened on that table. Its **Conjunto de datos**
-filter offers only that source's datasets. **No mapped tables** means no
-table of the source is mapped yet; **Failed**, that Analytics could not make
-it or does not answer (it tries again every minute).
+**You should see** the row say **Being added** and, in about a minute,
+**In the dashboard**, with the link **Open dashboard** (for whoever may read
+that dataset's results); **Analytics** lists **Calidad · &lt;source&gt;**, and
+the menu of each checked table offers **Dashboard**, opened on that table.
+Its **Conjunto de datos** filter offers only the checked tables. **Failed**
+means Analytics could not make it or does not answer (it tries again every
+minute).
 
-**Turn off** asks first: the dashboard goes (**Being removed**, then
-**Off**), its links stop opening and the tables' menu no longer offers
-**Dashboard**; no data is deleted. A person sees it only if they may read at least one of its datasets,
-and in it only those, personal data masked as in any dashboard. A dataset
-without rules shows too: its **Resumen** tab says "No aplica: requiere
-reglas" until rules are written in the map form.
+Unchecking a table takes it out of the dashboard (**Being taken out**, then
+**Not checked**); unchecking the last one asks first, since the dashboard
+goes with it: its links stop opening and no table's menu offers
+**Dashboard**. No data is deleted.
 
-The check is kept in the source's file of the configuration
-(`catalog/sources/<source>.yaml`, `dashboard: true`) and exported with
-**Changes to export**, as the loads' watch is. Dashboards are in Spanish
-only.
+The source itself says how many of its tables are checked, on the
+**Sources** page (the **Quality dashboard** column), in its **Edit** form,
+at the top of a files source's page and in the source's menu in the
+**Explorer** (**Source quality dashboard**): **Turn on (every table)**
+checks every table mapped now (**Check every table** once some are),
+**Turn off** unchecks them all, asking first.
+
+A person sees the dashboard only if they may read at least one of its
+datasets, and in it only those, personal data masked as in any dashboard.
+A dataset without rules shows too: its **Resumen** tab says "No aplica:
+requiere reglas" until rules are written in the map form.
+
+The checks are kept in the source's file of the configuration
+(`catalog/sources/<source>.yaml`, `dashboard: ["customers", "accounts"]`,
+the checked datasets) and exported with **Changes to export**, as the loads'
+watch is. Dashboards are in Spanish only.
 
 ## Follow a question down
 

@@ -158,8 +158,11 @@ a cut uses: rows read, rows rejected with their reason, the header's
 metadata and the control totals. With personal data and without the
 permission to see it, the values are masked.
 
-- **Encoding,** by its IANA name: `UTF-8`, `windows-1252` or
-  `ISO-8859-1` (Latin-1). Latin-1 is never guessed: it is chosen.
+- **Encoding,** by its IANA name: `UTF-8` (with or without a byte order
+  mark: the mark is detected and dropped on reading), `UTF-16LE`,
+  `UTF-16BE`, `windows-1252` or `ISO-8859-1` (Latin-1). Latin-1 is never
+  guessed: it is chosen. A format saved as `UTF-8-BOM` is still read, as
+  `UTF-8`.
 - **Fixed width:** a file without a separator is read with **Read as fixed
   width**. Each field is cut by its start and end positions, counted from
   1 and both included, as a technical annex writes them. Line ends CRLF,
@@ -168,7 +171,18 @@ permission to see it, the values are masked.
   last) or by a slice's value (`1-2 = 01`). A **header** or **trailer**
   record is not a row of the table: its typed fields are the **file's
   metadata**, kept, shown in the Files tab and in the cut's files detail,
-  and carried into the table as `<record>_<field>` columns. **Detail**
+  and carried into the table as `<record>_<field>` columns. Each metadata
+  field is named by its record and field (`header.cutoff`,
+  `trailer.records`): a header field and a trailer field of one name do not
+  collide, and a control total's list shows them as "header · records". An
+  older format naming the field alone (`records`) is still read when only
+  one record has that field.
+- **Who sees the metadata:** the same personal-data rules as columns.
+  Without `quality:ViewPersonalData` on the cut's dataset (in the cut's
+  files detail), or on every dataset reading the file's sets (in the Files
+  tab; on every dataset while none reads them), metadata and control total
+  values are shown masked (letters as `x`, digits as `9`), as in the
+  format's preview, and the page says so. **Detail**
   records are the table; a type can be **skipped**.
 - **Control totals:** a column's row count, sum, distinct values or
   sequence, against a header field. A total that does not match does not
@@ -223,7 +237,11 @@ parts:
 Every key and value is in English and follows a standard (IANA charsets,
 `DateTimeFormatter` patterns); the names used before (`latin1`,
 `dmy_compact`…) are still read. **Export formats** (Sets tab) downloads those files as saved, to keep
-beside the rules. A configuration version carrying them saves them when it
+beside the rules. When an applied configuration version declared the source's
+formats and they changed here since (another format, folder or pattern, a
+part added or removed), each series is listed in **Changes to export** on
+the page as its file `layouts/<series>.yaml` (added, changed or removed)
+and exported with the source's other changes. A configuration version carrying them saves them when it
 is applied (or approved), as a person would, and, if the source does not
 exist yet, when it is made; a format equal to the saved one changes
 nothing.
@@ -257,13 +275,33 @@ derived:
     type: number
 ```
 
-They are written in the mapping or with `PUT
-/quality/datasets/{dataset}/derived` (`quality:ManageDatasets`, audited).
+They are written in the mapping, in the **Derived fields** section of the
+mapping form and of the table's properties (**Derived fields** tab), or
+with `PUT /quality/datasets/{dataset}/derived`; all need
+`quality:ManageDatasets` on the dataset and are audited. The section adds,
+changes and removes fields (name, type, expression and description); each
+expression is checked by the server as it is written, and why it is
+refused (a function not in the list, a field not mapped, where the
+expression stops reading) shows under the field. **Preview** computes the
+fields on the first rows of the newest cut in silver, through the SQL
+console (needs `quality:QueryData`; personal data comes out masked as in
+the console). **Show code** shows the `derived:` block as the mapping
+holds it.
+
+A field added or changed is written from the next cut on: earlier cuts
+keep it empty (silver is not rewritten). To have it in an earlier cut, run
+that cut again.
 
 ## 5. Publish and first cut
 
 Each published dataset of the source with its latest cut. Publishing a
 map opens the first cut.
+
+A cut opened by a person (**Run now**, publishing) keeps that request's
+id: the cuts dialog shows it as **Reference**, with **Copy**, and so does a
+failed cut's notification. A cut's failure reads the same in the cuts
+dialog and in the bell: the step and class, the cause, **What to do** and
+what the engine said.
 
 From then on every load of a set is compared with what the set usually
 brings: see [Load monitoring](../load-monitoring/) (the **Load monitoring**

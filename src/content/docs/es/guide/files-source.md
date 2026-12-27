@@ -12,8 +12,8 @@ administrador del lago (**Administrar máquinas**). Quien puede ver la fuente
 ve la página.
 
 Una fuente de archivos (ver [Archivos como fuente](../connect-a-source/#archivos-como-fuente))
-tiene una página con todo lo de sus archivos: en **Fuentes**, abre el menú
-de la fuente y elige **Archivos, conjuntos y tablas** (la página es
+tiene una página con todo lo de sus archivos: en **Fuentes**, abrir el menú
+de la fuente y elegir **Archivos, conjuntos y tablas** (la página es
 **Archivos de <fuente>**). La página tiene cinco pestañas, una por paso:
 **1. Ubicación**, **2. Archivos**, **3. Conjuntos**, **4. Tablas** y **5.
 Publicar y primer corte**. Cada pestaña lleva una marca:
@@ -38,7 +38,7 @@ recargar.
 Cuando algo falla (un mapeo, la ubicación, el formato de un conjunto, una
 subida, un listado), el mensaje dice por qué: el motivo en una frase, lo
 que dijo el servidor o el motor, y el id de la petición (**Solicitud:
-…**). Dale ese id a quien da soporte a la instalación: con él encuentra
+…**). Ese id es lo que necesita quien da soporte a la instalación: con él encuentra
 cada línea de la petición en los registros ([Una petición por su
 id](../logs-and-alerts/#una-petición-por-su-id)).
 
@@ -115,7 +115,7 @@ compara con él al llegar. Los archivos que ningún conjunto toma se proponen
 como conjuntos (uno por carpeta, o por nombre para los archivos sueltos):
 **Confirmar formato** en la muestra de la propuesta. Un archivo también puede
 iniciar un conjunto por sí mismo (**Nuevo conjunto desde este archivo**). Un
-archivo que está en dos conjuntos se señala: cambia sus patrones para que
+archivo que está en dos conjuntos se señala: cambiar sus patrones para que
 cada archivo quede en uno.
 
 Cada conjunto muestra su patrón, la versión de su formato, sus archivos por
@@ -156,8 +156,8 @@ página:
   (algunos valores de otro tipo) se lee con la versión actual y sus valores
   malos van a los rechazos. Los demás archivos que cambiaron en el conjunto
   se comparan de nuevo de inmediato: los que la nueva versión lee, se leen.
-- **Descartar el archivo:** ningún corte del conjunto lo lee. Entrega un
-  archivo corregido con otro nombre, o reemplázalo en el bucket.
+- **Descartar el archivo:** ningún corte del conjunto lo lee. Para leerlo, entregar un
+  archivo corregido con otro nombre, o reemplazarlo en el bucket.
 
 Volver a guardar desde cero el formato de un conjunto (el paso de formato)
 también compara de nuevo todos sus archivos.
@@ -173,8 +173,10 @@ motivo, los metadatos del encabezado y los totales de control. Con datos
 personales y sin el permiso de verlos, los valores se muestran
 enmascarados.
 
-- **Codificación,** por su nombre IANA: `UTF-8`, `windows-1252` o
-  `ISO-8859-1` (Latin-1). Latin-1 no se adivina: se elige.
+- **Codificación,** por su nombre IANA: `UTF-8` (con o sin marca de orden
+  de bytes: la marca se detecta y se quita al leer), `UTF-16LE`, `UTF-16BE`,
+  `windows-1252` o `ISO-8859-1` (Latin-1). Latin-1 no se adivina: se elige.
+  Un formato guardado como `UTF-8-BOM` se sigue leyendo, como `UTF-8`.
 - **Ancho fijo:** un archivo sin separador se lee con **Leer como ancho
   fijo**. Cada campo se corta por su posición inicial y final, contadas
   desde 1 y ambas incluidas, como las escribe un anexo técnico. Fin de
@@ -184,7 +186,19 @@ enmascarados.
   **encabezado** o de **pie** no es una fila de la tabla: sus campos, con
   tipo, son los **metadatos del archivo**, que se guardan, se muestran en la
   pestaña Archivos y en el detalle de archivos del corte, y llegan a la
-  tabla como columnas `<registro>_<campo>`. Los registros de **detalle** son
+  tabla como columnas `<registro>_<campo>`. Cada metadato se nombra por su
+  registro y su campo (`encabezado.fecha_corte`, `pie.registros`): un campo
+  del encabezado y uno del pie con el mismo nombre no se pisan, y la lista
+  de un total de control los muestra como «encabezado · registros». Un
+  formato de antes que nombra el campo solo (`registros`) se sigue leyendo
+  cuando un solo registro tiene ese campo.
+- **Quién ve los metadatos:** las mismas reglas de datos personales que las
+  columnas. Sin `quality:ViewPersonalData` sobre el dataset del corte (en el
+  detalle de archivos del corte), o sobre cada dataset que lee los conjuntos
+  del archivo (en la pestaña Archivos; sobre todos los datasets cuando
+  ninguno lo lee aún), los valores de los metadatos y de los totales de
+  control se muestran enmascarados (letras como `x`, cifras como `9`), como
+  en la vista previa del formato, y la página lo dice. Los registros de **detalle** son
   la tabla; un tipo puede **omitirse**.
 - **Totales de control:** conteo de filas, suma, valores distintos o
   secuencia de una columna, contra un campo del encabezado. Un total que no
@@ -240,19 +254,24 @@ parts:
 Toda llave y valor va en inglés y sigue un estándar (nombres IANA de
 codificación, patrones de `DateTimeFormatter`); los nombres de antes
 (`latin1`, `dmy_compact`…) se siguen leyendo. **Exportar formatos** (pestaña Conjuntos) descarga esos archivos tal como
-están guardados, para guardarlos junto a las reglas. Una versión de
+están guardados, para guardarlos junto a las reglas. Cuando una versión de
+configuración aplicada declaró los formatos de la fuente y aquí cambiaron
+desde entonces (otro formato, otra carpeta o patrón, una parte agregada o
+quitada), cada serie aparece en **Cambios por exportar** de la página como
+su archivo `layouts/<serie>.yaml` (agregado, cambiado o quitado) y se
+exporta con el resto de cambios de la fuente. Una versión de
 configuración que los trae los guarda al aplicarse (o al aprobarse), como
 los guardaría una persona, y si la fuente aún no existe, cuando se crea; un
 formato igual al guardado no cambia nada.
 
 ## 4. Tablas
 
-Cada conjunto es una tabla por mapear. Escribe el nombre del dataset y
-pulsa **Mapear**: el archivo más nuevo del conjunto se convierte como
+Cada conjunto es una tabla por mapear. Escribir el nombre del dataset y
+pulsar **Mapear**: el archivo más nuevo del conjunto se convierte como
 muestra y se perfila, y **Revisar y publicar** abre el formulario del mapeo
 (campos, llave, cómo carga cada corte sus archivos). Si la ubicación aún no
 está lista (las capas de su bucket todavía se están creando), la página lo
-dice; vuelve a pulsar **Mapear** en un momento.
+dice; volver a pulsar **Mapear** en un momento.
 
 ### Campos derivados
 
@@ -275,13 +294,34 @@ derived:
     type: number
 ```
 
-Se escriben en el mapeo o con `PUT /quality/datasets/{dataset}/derived`
-(`quality:ManageDatasets`, auditado).
+Se escriben en el mapeo, en la sección **Campos derivados** del formulario
+del mapeo y de las propiedades de la tabla (pestaña **Campos derivados**), o
+con `PUT /quality/datasets/{dataset}/derived`; todo requiere
+`quality:ManageDatasets` sobre el dataset y queda en la auditoría. La
+sección agrega, cambia y quita campos (nombre, tipo, expresión y
+descripción); cada expresión se revisa en el servidor mientras se escribe, y
+el motivo de un rechazo (una función que no está en la lista, un campo que
+no está mapeado, dónde deja de leerse la expresión) aparece bajo el campo.
+**Vista previa** calcula los campos sobre las primeras filas del corte más
+reciente en plata, a través de la consola SQL (requiere
+`quality:QueryData`; los datos personales salen enmascarados como en la
+consola). **Ver código** muestra el bloque `derived:` tal como queda en el
+mapeo.
+
+Un campo agregado o cambiado se escribe desde el próximo corte: los cortes
+anteriores lo dejan vacío (plata no se reescribe). Para tenerlo en un corte
+anterior, correr ese corte de nuevo.
 
 ## 5. Publicar y primer corte
 
 Cada dataset publicado de la fuente con su último corte. Al publicar un
 mapeo se abre su primer corte.
+
+Un corte que abrió una persona (**Ejecutar ahora**, al publicar) guarda el id
+de esa petición: el diálogo de cortes lo muestra como **Referencia**, con
+**Copiar**, y la notificación de un corte fallido también. La falla de un
+corte se ve igual en el diálogo de cortes y en la campana: el paso y la
+clase, la causa, **Qué hacer** y lo que dijo el motor.
 
 Desde entonces cada carga de un conjunto se compara con lo que el conjunto
 suele traer: ver [Seguimiento de cargas](../load-monitoring/) (el enlace

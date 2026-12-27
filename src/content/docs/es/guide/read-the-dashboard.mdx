@@ -18,11 +18,15 @@ un registro. Esta página dice en qué orden leerlo;
 
 ## Para abrir el dashboard de un dataset
 
-1. En el **Explorador** de la barra lateral, abre **Lago**: cada dataset es
-   una línea marcada con **◆**.
-2. Abre el dataset, **◆ customers**, y elige **Dashboard**.
+1. En el **Explorador** de la barra lateral, abre el menú de la tabla o del
+   dataset, **◆ customers**, y elige **Tablero**.
+2. Si el menú no ofrece **Tablero**, el tablero de su fuente no está activo
+   (ver [El tablero de calidad de una fuente](#el-tablero-de-calidad-de-una-fuente))
+   o no puedes abrir **Análisis**: abre **Análisis** → **Calidad de los
+   datos** y elige el dataset en el filtro **Conjunto de datos**.
 
-**Deberías ver** la página **Dashboard de customers**, con el selector
+**Deberías ver** el tablero **Calidad · &lt;fuente&gt;** dentro de la plataforma,
+con el filtro **Conjunto de datos** ya puesto en **customers**, el selector
 **Corte** arriba y las gráficas debajo. Las mismas gráficas están en la
 pestaña **Calidad** de la tabla que lee el dataset, abierta desde
 **Fuentes** en el Explorador.
@@ -50,15 +54,25 @@ los datos** (conformidad por dimensión y regla, hallazgos y tendencia por
 corte, registros, deriva, atípicos, cambios de banda) para los datasets
 mapeados desde ella. Está apagado hasta que alguien lo activa.
 
-1. En el **Explorador**, abrir el menú de la fuente y elegir **Tablero de
-   calidad de la fuente**.
-2. Marcar **Tablero de calidad de la fuente** (hace falta poder administrar
-   la fuente, `quality:ManageSources`).
+1. Abrir la página **Fuentes** (el título **Fuentes** sobre el
+   **Explorador**): la columna **Tablero de calidad** dice su estado; está
+   también en **Editar** de la fuente. En una fuente de archivos está también arriba de su página; en el
+   **Explorador**, en el menú de la fuente, **Tablero de calidad de la
+   fuente**.
+2. Pulsar **Activar** (hace falta poder administrar la fuente,
+   `quality:ManageSources`).
 
-**Resultado:** en cerca de un minuto, **Análisis** lista **Calidad ·
-&lt;fuente&gt;**; el filtro **Conjunto de datos** ofrece solo los datasets de esa
-fuente y abre en el que más gráficos aplican. Al desmarcarlo, el tablero se
-retira. Cada persona ve el tablero solo si puede leer al menos uno de sus
+**Resultado:** el estado pasa de **Desactivado** a **Creándose** y, en cerca
+de un minuto, a **Listo**, con el enlace **Abrir el tablero**; **Análisis**
+lista **Calidad · &lt;fuente&gt;** y el menú de cada tabla de la fuente ofrece
+**Tablero**, abierto en esa tabla. El filtro **Conjunto de datos** ofrece
+solo los datasets de esa fuente. **Sin tablas mapeadas** quiere decir que
+ninguna tabla de la fuente está mapeada todavía; **Falló**, que Análisis no
+pudo crearlo o no responde (lo intenta de nuevo cada minuto).
+
+**Desactivar** pregunta antes: el tablero se retira (**Retirándose**, luego
+**Desactivado**), sus enlaces dejan de abrir y el menú de las tablas ya no
+ofrece **Tablero**; no se borra ningún dato. Cada persona ve el tablero solo si puede leer al menos uno de sus
 datasets, y dentro de él solo esos datasets, con los datos personales
 enmascarados como en cualquier otro tablero. Un dataset sin reglas aparece
 igual: la pestaña **Resumen** dice «No aplica: requiere reglas» hasta que se

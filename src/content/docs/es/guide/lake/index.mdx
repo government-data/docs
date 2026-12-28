@@ -30,7 +30,7 @@ lee la salud del lago y gestiona sus pools ([Referencia](./reference/)).
 
 | Bucket | Qué tiene | Lo escribe |
 |---|---|---|
-| `qd-lake` | El almacén (warehouse) de la instalación: cada tabla Iceberg, en las capas bronce (los datos tal como se copiaron de las fuentes), plata (los datos ya mapeados) y oro (los resultados de calidad), y su catálogo | Trino, para los trabajos |
+| `qd-lake` | El almacén (warehouse) de la instalación: cada tabla Iceberg, en las capas bronze (los datos tal como se copiaron de las fuentes), silver (los datos ya mapeados) y gold (los resultados de calidad), y su catálogo | Trino, para los trabajos |
 | `qd-store-observability-logs` | Los logs de Loki, 90 días | Loki, en el master |
 | `qd-store-observability-metrics` | Las métricas de Mimir, 395 días | Mimir, en el master |
 | `qd-store-core-backups` | Los respaldos del master, cifrados, bajo un bloqueo que nadie puede acortar | El agente de actualización del master |

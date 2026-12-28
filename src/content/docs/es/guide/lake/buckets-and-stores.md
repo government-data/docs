@@ -12,7 +12,7 @@ qué protege sus objetos de ser sobrescritos o borrados.
 ## El almacén, `qd-lake`
 
 `qd-lake` es el único **almacén** (warehouse) de la instalación: cada tabla
-Iceberg de las capas bronce, plata y oro ([Apache Iceberg](../../stack/iceberg/)).
+Iceberg de las capas bronze, silver y gold ([Apache Iceberg](../../stack/iceberg/)).
 El núcleo pide al adaptador del lago crearlo en cuanto una máquina del lago
 responde (y otra vez cada hora, sin cambiar nada si ya está): primero el
 bucket, luego su **bucket de tablas**, el catálogo Iceberg REST propio de
@@ -155,8 +155,8 @@ reglas de `qd-lake` cada hora.
 
 Un bucket de datos que un administrador marca **para capas** (Configuración →
 Lago → Buckets de datos, **Usar para capas**) puede guardar además las tablas
-de los conjuntos de datos que se mapeen en él: su bronce, su plata, los
-rechazos de los archivos y su oro, como tablas del catálogo de tablas propio
+de los conjuntos de datos que se mapeen en él: su bronze, su silver, los
+rechazos de los archivos y su gold, como tablas del catálogo de tablas propio
 del bucket, junto a los archivos que ya guarda. El bucket se elige al mapear
 la tabla ([Dónde quedan sus
 capas](../../map-a-table/#dónde-quedan-sus-capas)); `qd-lake`, el de la
@@ -182,7 +182,7 @@ otro: sus catálogos llevan su nombre, como los de los demás.
   `"lake_qd_lake"."detallado_silver"."detallado"`); la consola completa los
   nombres de las tablas con él. En SQL Lab un nombre sin catálogo lee el
   catálogo elegido sobre el editor (`gold_qd_lake` si no eliges otro); las
-  vistas de `quality_gold` son las mismas en el oro de cada bucket (cada una
+  vistas de `quality_gold` son las mismas en el gold de cada bucket (cada una
   lee las filas de todos los buckets), así que una consulta de tablero lee
   lo mismo con cualquiera. Los conjuntos de datos propios de Análisis no
   necesitan nada: los de un release de configuración siguen escribiendo

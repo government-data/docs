@@ -48,7 +48,7 @@ Dónde están los archivos: subidos aquí, un bucket del lago de la plataforma
 (con su prefijo) o un bucket de un almacén compatible con S3.
 
 Un bucket del lago debe ser un **bucket de datos marcado para capas**: las
-tablas de la fuente guardan su bronce, plata y oro en el mismo bucket que
+tablas de la fuente guardan su bronze, silver y gold en el mismo bucket que
 los archivos. Un administrador del lago pulsa **Marcar para capas** (tras
 una confirmación que dice qué cambia); a los demás se les dice quién debe
 hacerlo y dónde (Configuración → Lago). Una vez marcado, la plataforma crea
@@ -63,7 +63,7 @@ una barra con la etapa en curso, **paso N de 4**:
 2. **Marcándolo para capas**;
 3. **Esperando a que la plataforma empiece a crear sus catálogos**;
 4. **Creando sus catálogos en Trino (lake, lake_maint y gold del bucket) y
-   sus tablas de oro**.
+   sus tablas de gold**.
 
 Si un intento falla, el paso dice cuándo y que la plataforma lo intenta de
 nuevo sola (cada pocos minutos al principio, como mucho cada 30 minutos);
@@ -303,13 +303,13 @@ descripción); cada expresión se revisa en el servidor mientras se escribe, y
 el motivo de un rechazo (una función que no está en la lista, un campo que
 no está mapeado, dónde deja de leerse la expresión) aparece bajo el campo.
 **Vista previa** calcula los campos sobre las primeras filas del corte más
-reciente en plata, a través de la consola SQL (requiere
+reciente en silver, a través de la consola SQL (requiere
 `quality:QueryData`; los datos personales salen enmascarados como en la
 consola). **Ver código** muestra el bloque `derived:` tal como queda en el
 mapeo.
 
 Un campo agregado o cambiado se escribe desde el próximo corte: los cortes
-anteriores lo dejan vacío (plata no se reescribe). Para tenerlo en un corte
+anteriores lo dejan vacío (silver no se reescribe). Para tenerlo en un corte
 anterior, correr ese corte de nuevo.
 
 ## 5. Publicar y primer corte

@@ -10,8 +10,8 @@ import FlowDiagram from "../../../../components/FlowDiagram.astro";
 import { startPath } from "../../../../components/startFlows";
 
 **Para** quien gestiona que se corrijan los datos que fallan, de una
-oficina, una región o un canal. **Al terminar** sabes dónde está la cola de
-tu grupo, cuánto hay abierto en ella, qué campos y reglas la forman y cómo
+oficina, una región o un canal. **Al terminar** se sabe dónde está la cola del
+grupo, cuánto hay abierto en ella, qué campos y reglas la forman y cómo
 ver que una corrección cuenta. El ejemplo es el dataset `customers` de
 [Conceptos](../concepts/), cuyas colas se reparten por `Region`.
 
@@ -21,21 +21,21 @@ ver que una corrección cuenta. El ejemplo es el dataset `customers` de
 
 - Una cuenta con la política `quality:Analyst`.
 - Un dataset con al menos un corte evaluado y un campo de agrupación, que
-  prepara el responsable de datos. Sin campo de agrupación, un dataset no
+  prepara el custodio de datos. Sin campo de agrupación, un dataset no
   tiene colas.
 
 ## 1. Abrir el dashboard
 
-En el **Explorador** de la barra lateral, abre **Lago**, luego el dataset,
-**◆ customers**, y elige **Dashboard**.
+En el **Explorador** de la barra lateral, abrir **Lago**, luego el dataset,
+**◆ customers**, y elegir **Dashboard**.
 
-**Deberías ver** la página **Dashboard de customers**, con el selector
+**Se debería ver** la página **Dashboard de customers**, con el selector
 **Corte** arriba, en el último corte evaluado. Si dice que aún no se ha
-evaluado ningún corte, pídele al responsable de datos que corra uno.
+evaluado ningún corte, pedirle al custodio de datos que corra uno.
 
 ## 2. Encontrar la cola del grupo
 
-Baja hasta **Colas de remediación**: una gráfica por cada campo de
+Bajar hasta **Colas de remediación**: una gráfica por cada campo de
 agrupación, como **Colas de remediación · Region**, con una columna por
 grupo. Su tabla trae, por grupo:
 
@@ -44,7 +44,7 @@ grupo. Su tabla trae, por grupo:
 - **Prioridad**: la prioridad sumada de los abiertos; alta con pocos
   hallazgos quiere decir pocos pero costosos.
 - **ANS** (acuerdo de nivel de servicio): los días que tiene la cola para
-  corregir un hallazgo, 30 salvo que el responsable de datos fije otro en
+  corregir un hallazgo, 30 salvo que el custodio de datos fije otro en
   **ANS de remediación**, debajo de las gráficas.
 - **Vencidos**, **Resueltos en este corte** y **Abierto más antiguo**: abajo
   se explica lo que muestran hoy.
@@ -56,33 +56,33 @@ remediación](../charts/#colas-de-remediación).
 
 En el mismo dashboard, **Campos con más fallos** y **Reglas con menor
 conformidad** dicen qué campos y qué reglas producen los hallazgos. Para ver
-ejemplos de registros que fallan, abre la regla en el Explorador, debajo de
-su campo, y elige **Probar**: la pestaña **Resultado** muestra sus conteos
+ejemplos de registros que fallan, abrir la regla en el Explorador, debajo de
+su campo, y elegir **Probar**: la pestaña **Resultado** muestra sus conteos
 en el último corte y unos pocos registros de cada resultado. Son registros
-de todo el dataset, no solo de tu grupo, enmascarados. Tu política te
+de todo el dataset, no solo del grupo, enmascarados. La política
 deja mostrar sus valores completos con **Mostrar valores** y un propósito,
 y cada consulta queda en el rastro de auditoría.
 
 ## 4. Hacer que se corrija en el origen
 
 Calidad solo lee. Los registros se corrigen donde viven, en el sistema
-de origen, por quien los captura o es su dueño; cuéntale qué regla falla y
+de origen, por quien los captura o es su dueño; contarle qué regla falla y
 por qué, tal como lo dice **Así se lee**.
 
 ## 5. Comprobar la corrección
 
-Un hallazgo queda resuelto cuando un corte posterior ya no lo falla. Espera
+Un hallazgo queda resuelto cuando un corte posterior ya no lo falla. Esperar
 el siguiente corte programado, o en **Cortes** del dataset elige **Ejecutar
 ahora** (con **Reemplazarlo (si no está en curso)** si el corte de hoy ya
-existe). Cuando quede **Evaluado**, elígelo en **Corte**: los **Abiertos**
-de tu grupo deberían bajar.
+existe). Cuando quede **Evaluado**, elegirlo en **Corte**: los **Abiertos**
+del grupo deberían bajar.
 
 ## Lo que todavía no está
 
 El producto todavía no lista los registros de una cola ni pasa un hallazgo
 de un corte al siguiente. Por eso hoy una cola muestra solo conteos, y
 **Vencidos**, **Resueltos en este corte** y **Abierto más antiguo** marcan
-0: cada hallazgo abierto cuenta desde el corte que se muestra. Apóyate en
+0: cada hallazgo abierto cuenta desde el corte que se muestra. Apoyarse en
 **Abiertos**, en cómo cambia de un corte a otro y en los ejemplos de
 **Probar**.
 
@@ -95,7 +95,7 @@ de un corte al siguiente. Por eso hoy una cola muestra solo conteos, y
   en el orden para leerlas.
 - [Datos personales y el rastro de
   auditoría](../personal-data-and-audit/): cómo mostrar los valores
-  completos y qué queda registrado cuando lo haces.
+  completos y qué queda registrado cuando se hace.
 - [Cómo leer el dashboard](../charts/): todas las gráficas, incluidas las
   de grupos, que muestran qué grupos se destacan.
 - [Conceptos: cola de remediación](../concepts/#cola-de-remediación).

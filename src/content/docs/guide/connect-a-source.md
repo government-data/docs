@@ -15,8 +15,7 @@ page is the fuller account.
 ## Which databases can be connected
 
 Today a source can be a **PostgreSQL**, **MySQL** or **SQL Server**
-database. Quality reads tables; spreadsheets and files cannot be a
-source yet.
+database, or **files** (CSV, TXT or Excel): see [Files as a source](#files-as-a-source).
 
 The **Engine** list in the form also shows `oracle` and `openedge`. They are
 not ready yet: a source of either kind cannot be read today.
@@ -132,6 +131,75 @@ The source and its credentials, the previous version too, are gone. A
 source cannot be removed while a dataset reads it: remove those datasets
 first, as [Map a table into a dataset](../map-a-table/#to-remove-a-dataset)
 explains, or keep the source.
+
+## Files as a source
+
+A source with the engine **Files** reads delimited text files (CSV or
+TXT) and workbooks (Excel `.xlsx` and `.xls`, OpenDocument `.ods`): see
+[Workbooks](#workbooks). Under **Where the files are** it says where they come from:
+
+- **Uploaded to the platform**: people (or a service account, by `PUT`)
+  upload them on the source's page (**Files, sets and tables**). They are kept in the
+  platform's lake, in the source's own folder.
+- **A data bucket of the lake**: the files are read where they are, in a
+  bucket of the platform's lake that an administrator marked as a data
+  bucket (Settings → Lake → **Data buckets**). Choose the bucket and, if the
+  files are in a folder, the **Prefix**. The files at that level and in its
+  sub-folders (up to 5 levels) are read; a file's name keeps its folders
+  (`serie/movimientos_2026-12-01.csv`).
+- **An S3-compatible store**: the files are read where they are, in a bucket
+  of another store. Write its **Endpoint**, **Region**, **Bucket**,
+  **Prefix**, and an **Access key** and **Secret key** that may read and
+  list that bucket (a read-only key is enough). The keys are kept
+  encrypted and never shown again. **CA (PEM)** only if the store's
+  certificate is signed by your own CA.
+
+**Test connection** lists the prefix once and says how many files and
+folders it found, or why it could not: access denied, no such bucket, store
+not reached, certificate not trusted, or bucket not marked as a data bucket.
+An object the platform does not take is not dropped silently: the last
+listing shows it with its reason (not a file name, a folder deeper than 5
+levels, or a format not read, such as Parquet, PDF, archives or images),
+and says when the prefix held no file at all.
+
+A files source has **no table to map until a layout is confirmed**: open
+the source's page (**Files, sets and tables**, see
+[A files source's page](../files-source/)), confirm the format of each set,
+and its table appears in the explorer and in **Map a table**.
+
+### Workbooks
+
+An Excel or OpenDocument file is read **one sheet per series**: detection
+lists the workbook's sheets, and the layout names the sheet and the **first
+row** of the table (for a sheet with a title above it), with the header and
+types guessed from its cells. Rows carry the sheet in `_sheet` beside the
+file in `_file`. A sheet that is no longer in a later file fails the cut
+(_sheet gone_); a formula cell saved without its value (a file written by a
+program, not by Excel) is a reject, `formula_without_value`; date cells are
+read as dates. Limits: 256 MiB per file, 20 million cells.
+
+The platform **never writes into a bucket it reads**: nothing is uploaded
+there, and deleting the source never deletes those files. Each cut lists
+the prefix first: new and changed files are read (by their ETag, size and
+time), a file no longer in the bucket is recorded as gone (its rows already
+loaded stay; the files dialog says "no longer in the bucket"), and
+**List now** on the source's page does the same at any moment. Over a lake
+bucket there is no need to wait for a listing: the lake tells Quality as
+each file arrives or is removed (see
+[how Quality learns of new files](../files-source/#1-location)).
+
+If the source's bucket is not marked as a data bucket yet (for example, a
+configuration release declared it), the source **waits**: its files dialog
+says so and its cuts wait until an administrator marks the bucket. They do
+not fail.
+
+### Rotating old files
+
+Quality never deletes raw files by age. To rotate them, keep the files in a
+data bucket and give that bucket a lifecycle rule in the lake console
+(Settings → Lake shows each data bucket's rotation). Files **uploaded to the
+platform** have no rotation: they are in the platform's own bucket, whose
+rules the platform puts back every hour.
 
 ## Problems
 

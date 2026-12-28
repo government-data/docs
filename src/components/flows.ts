@@ -61,7 +61,7 @@ const CHAIN = {
       "The chain, in order: the data steward connects a source, maps a table into a dataset, writes the rules and takes a cut; Quality evaluates it on its own; managers and compliance readers read the results, indicators and dashboard; an analyst works a remediation queue. Each step links to its section.",
   },
   es: {
-    groups: ["Responsable de datos", "Automático", "Gerencia o cumplimiento", "Analista"],
+    groups: ["Custodio de datos", "Automático", "Gerencia o cumplimiento", "Analista"],
     steps: [
       ["Fuente", "Una base de datos que la organización ya tiene, solo leída", "fuente"],
       [
@@ -82,7 +82,7 @@ const CHAIN = {
     ],
     loop: "El dato se corrige en la fuente; el siguiente corte muestra la corrección, y la cadena vuelve a empezar.",
     caption:
-      "La cadena, en orden: el responsable de datos conecta una fuente, mapea una tabla en un dataset, escribe las reglas y toma un corte; Calidad lo evalúa sin que nadie intervenga; la gerencia lee los resultados, los indicadores y el dashboard; un analista atiende una cola de remediación. Cada paso enlaza a su sección.",
+      "La cadena, en orden: el custodio de datos conecta una fuente, mapea una tabla en un dataset, escribe las reglas y toma un corte; Calidad lo evalúa sin que nadie intervenga; la gerencia lee los resultados, los indicadores y el dashboard; un analista atiende una cola de remediación. Cada paso enlaza a su sección.",
   },
 } as const;
 

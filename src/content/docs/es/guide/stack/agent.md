@@ -117,7 +117,16 @@ que el servicio leyó en su última revisión, hace a lo sumo una hora);
 servidor (las actualizaciones de su sistema operativo son de TI), cuando
 Docker está fuera de las versiones soportadas, el servidor necesita
 reiniciar o tiene actualizaciones de seguridad pendientes (ver
-[Actualizaciones de seguridad](../../security-updates/)). Con el lago
+[Actualizaciones de seguridad](../../security-updates/)). `clock` compara
+el reloj de cada máquina unida con el del maestro, tal como lo midió el
+núcleo cuando la máquina informó por última vez (se dejan fuera las
+máquinas desconectadas o sin informe hace más de cinco minutos): `WARN`
+por encima de 2 s, o cuando el servicio de hora de una máquina (o el del
+propio maestro, `timedatectl`) dice que no está sincronizado, `FAIL` por
+encima de 30 s; nombra cada máquina desviada, la peor primero, y si va
+atrasada o adelantada (el lago rechaza las tablas Iceberg escritas con un
+reloj un minuto desviado: revisar `chrony` o `systemd-timesyncd` en esa
+máquina). Con el lago
 bajo DRBD, `lake disk` dice `WARN` cuando el lago está lleno al 80 %
 (`QD_DOCTOR_LAKE_FULL_PERCENT` fija otro umbral), `lake rollback point`
 cómo guarda el lago la próxima actualización (una copia al día aparte, o un
@@ -145,6 +154,7 @@ PASS  internal certificate: in place (qd renew renews it when due)
 PASS  enrolment certificate: 364 days left; renewed by the agent at two thirds of its life
 PASS  core: answers 1.4.0, the installed version
 PASS  modules: every module healthy
+PASS  clock: 2 machine(s) within 40 ms of the master
 PASS  docker: Docker Engine 29.10.0, Compose 5.8.0
 PASS  reboot: none pending
 WARN  security updates: 3 OS security update(s) waiting, for IT to apply (managed by your IT's process, not by Government Data)
@@ -240,8 +250,8 @@ todos los módulos, la actualización queda `critical` y no pasa nada más
 por sí solo. `qd status` dice entonces por qué y nombra este comando.
 
 Una vez corregida la causa (la dicen el `why:` de `qd status` y
-`journalctl -u government-data-agent`), detén el servicio, corre
-`qd restore` y vuelve a iniciar el servicio. Pone de nuevo los módulos de
+`journalctl -u government-data-agent`), detener el servicio, correr
+`qd restore` y volver a iniciar el servicio. Pone de nuevo los módulos de
 la versión anterior y restaura el respaldo anotado con la actualización:
 cada base de datos se borra y se crea otra vez desde su volcado, así que
 no queda nada de lo que la versión nueva creó en ella, y luego los
@@ -284,7 +294,7 @@ guardado y cómo terminó la última migración. `drop-old` borra los
 volúmenes guardados (y el que dejó una actualización que volvió atrás),
 nunca el que está en uso; se niega mientras haya una actualización en
 curso, porque volver atrás puede necesitarlos. Nada los borra solo:
-bórralos cuando la versión nueva lleve corriendo el tiempo que consideres
+borrarlos cuando la versión nueva lleve corriendo el tiempo que consideres
 y el disco que ocupan haga falta.
 
 ```console
@@ -319,7 +329,7 @@ borra allí una prueba. `--from lake|remote` elige el destino.
 El kit de recuperación: la llave de respaldo, las llaves del bucket del
 lago, el nombre y la dirección de la máquina del lago, la CA de la
 instalación y el certificado del agente. Un maestro nuevo lo necesita para
-llegar a las copias y leerlas; guárdalo fuera de los servidores.
+llegar a las copias y leerlas; guardarlo fuera de los servidores.
 `qd doctor` avisa hasta que se escribe uno y cuando queda desactualizado.
 `install.sh --restore-from` lo importa.
 
@@ -355,7 +365,7 @@ repository  example-org/government-data-config-example
 Aplica una versión de configuración descargada de ese repositorio
 (`--sha256 HEX` en lugar de `--sums`): comprueba su suma, su repositorio y
 sus archivos, muestra los cambios y pide confirmar (`--yes` en scripts).
-El catálogo la recibe como un borrador que aprueba un responsable de datos
+El catálogo la recibe como un borrador que aprueba un custodio de datos
 (directo a main si el catálogo está vacío; [Para aprobar una versión de la
 configuración](../../rules-to-main/#para-aprobar-una-versión-de-la-configuración)),
 y sus tableros se importan una vez aprobada. `--dry-run` solo revisa y muestra los cambios. Se rechaza
@@ -401,7 +411,7 @@ received    1 release(s): 0.1.0
 #### `qd config approve VERSION [--yes]`
 
 Aprueba el borrador de una versión que espera y la lleva a `main`
-(plataforma 1.4.3 o posterior), como lo hace un responsable de datos por
+(plataforma 1.4.3 o posterior), como lo hace un custodio de datos por
 la API de calidad, con el certificado del agente: no hace falta una
 cuenta de la plataforma. Muestra los datasets y conflictos de la versión
 y pregunta (`--yes` en scripts); se niega mientras haya un conflicto
@@ -475,7 +485,7 @@ workers de Trino: el comando siembra por ese puerto y lo guarda en la
 fuente, así que debe ser el puerto con el que las máquinas de la
 instalación llegan a SQL Server. El agente corre el kit de
 configuración del sdk en un contenedor (su imagen, fijada en el agente,
-se descarga del registro de la versión la primera vez), sin cuenta tuya:
+se descarga del registro de la versión la primera vez), sin cuenta personal:
 las llamadas a la plataforma son del agente, quedan en la auditoría como
 suyas, y solo puede leer y guardar las fuentes declaradas y su historia
 de semilla.
@@ -488,10 +498,10 @@ de la entidad; en un servidor de desarrollo o de demostración, la
 herramienta de desarrollo del sdk `tools/dev/seed-data` llena las tablas
 con filas inventadas.
 
-Cuando las tablas tengan filas, ejecuta el corte de cada dataset ([Para
+Cuando las tablas tengan filas, ejecutar el corte de cada dataset ([Para
 ejecutar un corte ahora](../../run-cuts/#para-ejecutar-un-corte-ahora)),
-o espera las programaciones de la versión. El corte de una tabla vacía
-no lee registros. Con una versión posterior, aplícala y corre otra vez el
+o esperar las programaciones de la versión. El corte de una tabla vacía
+no lee registros. Con una versión posterior, aplicarla y correr otra vez el
 comando: solo se aplican sus pasos nuevos.
 
 | Opción | Qué hace |
@@ -529,7 +539,7 @@ plataforma todavía dice que sus pasos están sembrados y el comando se
 detiene ("the platform says NNNN is sown into this source, but this
 server's journal has no such step") sin cambiar nada. Una vez seguro de
 que es el servidor de la fuente, `--rebuild` registra esos pasos como
-deshechos y los siembra otra vez (pruébalo antes con `--dry-run`):
+deshechos y los siembra otra vez (probarlo antes con `--dry-run`):
 
 ```sh
 sudo qd config seed --server SQLHOST --rebuild
@@ -549,8 +559,8 @@ necesita.
 
 ### Módulos
 
-Se rechazan mientras corre el servicio del agente: detenlo antes y
-arráncalo de nuevo después, como en el primer ejemplo. Lo que requiere
+Se rechazan mientras corre el servicio del agente: detenerlo antes y
+arrancarlo de nuevo después, como en el primer ejemplo. Lo que requiere
 cada módulo, las máquinas que necesita y el orden para agregarlos:
 [Módulos](../../modules/).
 
@@ -576,7 +586,7 @@ $ sudo systemctl start government-data-agent
 
 Quita un módulo y conserva sus datos. Se rechaza si otro módulo requiere
 algo que solo él da, y mientras una máquina aprobada tiene uno de sus
-roles (los trabajadores de Trino, para `query-trino`): retira antes esa
+roles (los trabajadores de Trino, para `query-trino`): retirar antes esa
 máquina.
 
 ```console
@@ -615,7 +625,7 @@ tableros de Superset de la versión de configuración de la entidad están
 entre lo borrado: `qd module add` los importa otra vez desde la versión
 guardada en el master (aplicar de nuevo la misma versión no lo haría: una
 versión se entrega una sola vez) y dice cuántos objetos importó, o por qué
-no pudo (vuelve a ejecutar `qd module add`).
+no pudo (volver a ejecutar `qd module add`).
 
 ### Certificados
 
@@ -1045,7 +1055,7 @@ actualizaciones](../../administer-the-installation/#para-instalar-actualizacione
 Una máquina unida con un `qd-node` anterior al que se reemplaza solo lo
 conserva: ese agente de nodo toma una versión nueva solo en su ronda de
 horas, no informa y no se reemplaza (el resultado de cada actualización
-la nombra, como **legacy**). Reemplácelo una vez a mano; desde entonces
+la nombra, como **legacy**). Reemplazarlo una vez a mano; desde entonces
 sigue al núcleo por sí solo. En esa máquina, como root:
 
 ```sh

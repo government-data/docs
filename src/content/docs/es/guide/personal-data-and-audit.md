@@ -21,7 +21,7 @@ aparecen solo en tres lugares:
   página de la tabla tal como está ahora en la fuente.
 - **Probar**, en el editor de reglas: hasta 10 registros de cada resultado,
   en la pestaña **Resultado**.
-- La **Consola SQL del lago**, para los responsables de datos: las filas que
+- La **Consola SQL del lago**, para los custodios de datos: las filas que
   devuelve una consulta sobre el lago, escrita en SQL (lenguaje de consulta
   estructurado).
 
@@ -36,11 +36,11 @@ qué. Entre las políticas listas solo lo permite `quality:Analyst` (y
 que `quality:Steward`, `quality:Viewer` y `quality:Auditor` trabajan con valores
 enmascarados.
 
-| Dónde         | Mostrar los valores completos requiere **Ver datos personales** en…            |
-| ------------- | ------------------------------------------------------------------------------ |
-| **Probar**    | el dataset cuya regla se prueba                                                |
-| **Registros** | cada dataset que lee la tabla; en todos los datasets si todavía ninguno la lee |
-| La consola    | todos los datasets                                                             |
+| Dónde         | Mostrar los valores completos requiere **Ver datos personales** en…                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Probar**    | el dataset cuya regla se prueba                                                                                          |
+| **Registros** | cada dataset que lee la tabla; en todos los datasets si todavía ninguno la lee                                           |
+| La consola    | cada dataset cuyos resultados puede ver (los que la sentencia podía leer); en todos los datasets si no puede ver ninguno |
 
 Sin el permiso la pantalla dice _valores enmascarados: verlos completos
 requiere el permiso de datos personales._ Con él dice _Valores
@@ -48,21 +48,21 @@ enmascarados._ y ofrece **Mostrar valores**.
 
 ## Para mostrar los valores completos
 
-1. Encima de los valores enmascarados, elige **Mostrar valores**.
-2. En **Mostrar datos personales**, elige el **Propósito**:
+1. Encima de los valores enmascarados, elegir **Mostrar valores**.
+2. En **Mostrar datos personales**, elegir el **Propósito**:
    - **Revisión de la calidad de datos**
    - **Escritura o prueba de reglas**
    - **Corrección de datos**
    - **Solicitud de un cliente**
    - **Auditoría o control interno**
    - **Otro**
-3. En **Referencia (opcional)**, escribe el ticket o el caso para el que es
+3. En **Referencia (opcional)**, escribir el ticket o el caso para el que es
    la vista, como `INC-2041` o `CASO/2026/118`: hasta 32 caracteres,
    letras, dígitos y `- _ / # .`, sin espacios, con al menos una letra. Un
    ticket que es solo dígitos va con el prefijo de su sistema (`T-48213`).
    Nunca escribas un nombre ni un número de documento. Con **Otro** es
    obligatoria: **Referencia (obligatoria con Otro)**.
-4. Elige **Mostrar valores**.
+4. Elegir **Mostrar valores**.
 
 Los valores se muestran completos y, encima, una línea dice por qué:
 _Mostrando valores para: Revisión de la calidad de datos, INC-2041_, con
@@ -80,7 +80,7 @@ registrada igual, con el motivo.
 - Cerrar la sesión, que la sesión expire o cerrar la pestaña también lo
   olvidan.
 
-Si los valores no se pueden mostrar (no tienes el permiso, la lectura no
+Si los valores no se pueden mostrar (falta el permiso, la lectura no
 ha terminado, o la auditoría o el servicio no están disponibles), siguen
 enmascarados: la pantalla dice _Valores enmascarados._ y por qué, nunca
 _Mostrando valores para_. Con un motivo recordado, **Cambiar** lo abre
@@ -95,7 +95,7 @@ para volver a intentarlo o dar otro, y **Olvidar el motivo** lo olvida.
   personales** con el recurso `pipeline/customers`. **Probar** sobre el
   dataset `customers` le deja entonces mostrar sus valores; **Registros**, solo
   si ningún otro dataset lee la misma tabla.
-- **Para dejar de hacerlo:** quita esa política. Aplica de inmediato, a más
+- **Para dejar de hacerlo:** quitar esa política. Aplica de inmediato, a más
   tardar en un minuto.
 
 ## Qué queda registrado cuando alguien ve valores
@@ -123,7 +123,7 @@ Calidad todavía no tiene una pantalla propia para el rastro de
 auditoría. Monitorización, el Grafana de la instalación, tampoco lo
 muestra: muestra los registros y las métricas de las máquinas y nunca lee
 la base de datos de Calidad. Hasta que haya una pantalla para ello,
-pide a quien da soporte a tu instalación quién vio qué, con su propósito,
+pedir a quien da soporte a la instalación quién vio qué, con su propósito,
 referencia, filas y campos.
 
 ![Configuración, Auditoría, pestaña Eventos: filtros por periodo, evento, quién y recurso, y la lista de eventos con hora, evento, quién, acción, recurso e IP](../../../../assets/guide/platform/audit-es.webp)
@@ -145,16 +145,16 @@ El rastro todavía no se puede exportar desde el producto.
 
 ## Problemas
 
-| Lo que ves                                                                                            | Qué significa y qué hacer                                                  |
+| Lo que se ve                                                                                            | Qué significa y qué hacer                                                  |
 | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| **valores enmascarados: verlos completos requiere el permiso de datos personales.**, en **Resultado** | Tu política no permite **Ver datos personales** en este dataset.           |
+| **valores enmascarados: verlos completos requiere el permiso de datos personales.**, en **Resultado** | La política no permite **Ver datos personales** en este dataset.           |
 | **Los valores están enmascarados: …** en **Registros**                                                | Falta en al menos un dataset que lee la tabla.                             |
-| **La referencia no es un número de ticket o de caso: …**                                              | Escribe un número de ticket o de caso como `INC-2041`, sin espacios.       |
-| **Con Otro, escribe la referencia del ticket o del caso.**                                            | **Otro** requiere una referencia; o elige el propósito que corresponde.    |
-| **La auditoría no está disponible, así que los valores no se pueden mostrar: …**                      | No se mostró ni se registró nada. Inténtalo más tarde.                     |
-| **Estos valores ya no se guardan: vuelve a leerlos.**                                                 | Una lectura se guarda una hora (una prueba, un día). Vuelve a leerla.      |
-| **No puedes ver los registros de esta fuente.**                                                       | Tu política no te deja ver esta fuente.                                    |
-| No hay **Registros** junto a una tabla                                                                | La tabla ya no está en la fuente, o tu política no te deja ver fuentes.    |
+| **La referencia no es un número de ticket o de caso: …**                                              | Escribir un número de ticket o de caso como `INC-2041`, sin espacios.       |
+| **Con Otro, escribe la referencia del ticket o del caso.**                                            | **Otro** requiere una referencia; o elegir el propósito que corresponde.    |
+| **La auditoría no está disponible, así que los valores no se pueden mostrar: intentar más tarde.**                      | No se mostró ni se registró nada. Intentarlo más tarde.                     |
+| **Estos valores ya no se guardan: leerlos de nuevo.**                                                 | Una lectura se guarda una hora (una prueba, un día). Volver a leerla.      |
+| **Sin permiso para ver los registros de esta fuente.**                                                       | La política no deja ver esta fuente.                                    |
+| No hay **Registros** junto a una tabla                                                                | La tabla ya no está en la fuente, o la política no deja ver fuentes.    |
 
 ## A dónde ir después
 

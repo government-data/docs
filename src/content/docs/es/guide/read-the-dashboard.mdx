@@ -18,28 +18,84 @@ un registro. Esta página dice en qué orden leerlo;
 
 ## Para abrir el dashboard de un dataset
 
-1. En el **Explorador** de la barra lateral, abre **Lago**: cada dataset es
-   una línea marcada con **◆**.
-2. Abre el dataset, **◆ customers**, y elige **Dashboard**.
+1. En el **Explorador** de la barra lateral, abrir el menú de la tabla o del
+   dataset, **◆ customers**, y elegir **Tablero**.
+2. Si el menú no ofrece **Tablero**, la tabla no está marcada en el tablero
+   de su fuente
+   (ver [El tablero de calidad de una fuente](#el-tablero-de-calidad-de-una-fuente))
+   o no se puede abrir **Análisis**: abrir **Análisis** → **Calidad de los
+   datos** y elegir el dataset en el filtro **Conjunto de datos**.
 
-**Deberías ver** la página **Dashboard de customers**, con el selector
+**Se debería ver** el tablero **Calidad · &lt;fuente&gt;** dentro de la plataforma,
+con el filtro **Conjunto de datos** ya puesto en **customers**, el selector
 **Corte** arriba y las gráficas debajo. Las mismas gráficas están en la
 pestaña **Calidad** de la tabla que lee el dataset, abierta desde
 **Fuentes** en el Explorador.
 
 ## Para elegir el corte y el dataset
 
-- **El dataset.** Cada dataset tiene su propio dashboard. Para comparar
-  dos, abre el de cada uno; no hay un dashboard que junte varios.
+- **El dataset.** Cada dataset tiene su propio dashboard. Para ver juntos
+  los datasets de una fuente, está el
+  [tablero de la fuente](#el-tablero-de-calidad-de-una-fuente).
 - **El corte.** **Corte** lista los cortes evaluados del dataset, el más
   reciente primero. Cada gráfica muestra el corte elegido, calculado a la
   fecha de ese corte y nunca a la de hoy, así que un corte viejo sigue
   diciendo lo que dijo en su día. Las gráficas que comparan (bandas, grupos
   que cambiaron, deriva) lo comparan con el corte evaluado anterior.
 
-Para ver qué cambió entre dos fechas, lee primero la tendencia y luego
-elige cada corte y compara las tablas que hay bajo las gráficas. Más en
+Para ver qué cambió entre dos fechas, leer primero la tendencia y luego
+elige cada corte y comparar las tablas que hay bajo las gráficas. Más en
 [Antes de leer una gráfica](../charts/#antes-de-leer-una-gráfica).
+
+## El tablero de calidad de una fuente
+
+Una fuente (una base de datos o una fuente de archivos) puede tener su propio
+tablero en **Análisis**, **Calidad · &lt;fuente&gt;**, con todo lo de **Calidad de
+los datos** (conformidad por dimensión y regla, hallazgos y tendencia por
+corte, registros, deriva, atípicos, cambios de banda) para sus tablas
+marcadas. Cada tabla mapeada desde ella tiene su propia marca, desmarcada al
+principio (también las que se mapeen después): el tablero no existe hasta
+que se marca una tabla y se retira al desmarcar la última. Quien administra
+la fuente decide qué tablas muestra.
+
+1. Abrir la página de la tabla (su fila en **Fuentes** del **Explorador**):
+   en la pestaña **Origen**, la fila **Tablero de calidad** tiene la marca
+   **Mostrar en «Calidad · &lt;fuente&gt;»**.
+2. Marcarla (hace falta poder administrar la fuente,
+   `quality:ManageSources`). Quien no puede cambiarla ve la marca y su
+   estado, sin poder editarlos.
+
+**Resultado:** la fila dice **Incluyéndose** y, en cerca de un minuto, **En
+el tablero**, con el enlace **Ver tablero** (para quien puede leer los
+resultados de ese dataset); **Análisis** lista **Calidad · &lt;fuente&gt;** y el
+menú de cada tabla marcada ofrece **Tablero**, abierto en esa tabla. El
+filtro **Conjunto de datos** ofrece solo las tablas marcadas. **Falló**
+quiere decir que Análisis no pudo crearlo o no responde (lo intenta de nuevo
+cada minuto).
+
+Desmarcar una tabla la quita del tablero (**Quitándose**, luego **Sin
+marcar**); desmarcar la última pregunta antes, porque el tablero se retira
+con ella: sus enlaces dejan de abrir y el menú de las tablas ya no ofrece
+**Tablero**. No se borra ningún dato.
+
+La fuente dice cuántas de sus tablas están marcadas, en la página
+**Fuentes** (columna **Tablero de calidad**), en **Editar** de la fuente,
+arriba de la página de una fuente de archivos y en el menú de la fuente en
+el **Explorador** (**Tablero de calidad de la fuente**): **Activar (todas
+las tablas)** marca todas las tablas mapeadas en ese momento (**Marcar
+todas las tablas** cuando ya hay algunas), **Desactivar** las desmarca
+todas, preguntando antes.
+
+Cada persona ve el tablero solo si puede leer al menos uno de sus datasets,
+y dentro de él solo esos datasets, con los datos personales enmascarados
+como en cualquier otro tablero. Un dataset sin reglas aparece igual: la
+pestaña **Resumen** dice «No aplica: requiere reglas» hasta que se definan
+en el formulario de mapeo.
+
+Las marcas quedan en el archivo de la fuente de la configuración
+(`catalog/sources/<fuente>.yaml`, `dashboard: ["clientes", "cuentas"]`, los
+datasets marcados) y se exportan con **Cambios por exportar**, como el
+seguimiento de cargas.
 
 ## Una pregunta, de arriba abajo
 
@@ -51,7 +107,7 @@ gráficas en el mismo corte.
 
 ## ¿La calidad mejora o empeora?
 
-Mira **Conformidad e IGCD por corte**: la proporción de revisiones de reglas
+Mirar **Conformidad e IGCD por corte**: la proporción de revisiones de reglas
 que pasaron y el IGCD (índice global de calidad de datos), la cifra única
 del dataset, de 0 a 1, en los últimos doce cortes. Que suba es bueno. El eje
 no empieza en cero, así que lee los valores en la tabla de abajo antes de
@@ -61,16 +117,16 @@ corte](../charts/#conformidad-e-igcd-por-corte).
 
 ## ¿Qué tipo de problema domina?
 
-Mira **Fallos por dimensión y severidad**: completitud, validez, actualidad
+Mirar **Fallos por dimensión y severidad**: completitud, validez, actualidad
 y las demás dimensiones, repartidas en bloqueantes, mayores y menores.
-Empieza por los bloqueantes y los mayores. Muchos fallos de completitud
+Empezar por los bloqueantes y los mayores. Muchos fallos de completitud
 apuntan a cómo se capturan los datos; muchos de actualidad, a datos que
 nadie ha actualizado. Más en [Fallos por dimensión y
 severidad](../charts/#fallos-por-dimensión-y-severidad).
 
 ## ¿Dónde falla?
 
-Mira **Campos con más fallos** y después **Campos con menor ICD** (índice
+Mirar **Campos con más fallos** y después **Campos con menor ICD** (índice
 de confiabilidad del dato). Un campo con muchos fallos puede ser solo el
 más revisado: su tabla dice cuántas reglas lo leen. Un campo con ICD bajo y
 pocos fallos suele estar viejo más que errado. **Campos más vacíos** muestra
@@ -80,23 +136,23 @@ ICD](../charts/#campos-con-menor-icd).
 
 ## ¿Qué regla falla, y sobre qué?
 
-1. Mira **Reglas con menor conformidad**: cada regla con su campo,
+1. Mirar **Reglas con menor conformidad**: cada regla con su campo,
    dimensión, severidad, los registros a los que aplica y sus fallos. Una
    regla que aplica a pocos registros se mueve mucho de un corte a otro.
-2. Para ver qué revisa la regla, ábrela en el Explorador, debajo de su campo
+2. Para ver qué revisa la regla, abrirla en el Explorador, debajo de su campo
    (**◆ customers**, luego `Email`, luego `EML-02`): **Así se lee** la dice
    en palabras.
-3. Para ver ejemplos, elige **Probar**. La pestaña **Resultado** muestra los
+3. Para ver ejemplos, elegir **Probar**. La pestaña **Resultado** muestra los
    conteos de la regla y unos pocos registros de cada resultado. Corre
    sobre el último corte del dataset, sea cual sea el que muestre el
    dashboard.
 
-Los valores de **Resultado** salen enmascarados; si tu política te deja
+Los valores de **Resultado** salen enmascarados; si la política deja
 ver datos personales, como `quality:Analyst`, **Mostrar valores** los
 muestra con un motivo: ver [Datos personales y
 el rastro de auditoría](../personal-data-and-audit/). Una conformidad baja
 quiere decir que los datos están mal o que la regla está mal planteada:
-revisa la regla con su autor antes de que alguien corrija miles de
+revisar la regla con su autor antes de que alguien corrija miles de
 registros. Más en [Reglas con menor
 conformidad](../charts/#reglas-con-menor-conformidad).
 
@@ -125,14 +181,14 @@ grupo salen una vez por cada campo de agrupación:
 
 ## Problemas
 
-| Lo que ves                                                      | Qué significa y qué hacer                                                                                                                 |
+| Lo que se ve                                                      | Qué significa y qué hacer                                                                                                                 |
 | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Aún no se ha evaluado ningún corte de este dataset.**         | Todavía no hay qué graficar. Pídele al responsable de datos que corra un corte ([Ejecutar y programar cortes](../run-cuts/)).             |
+| **Aún no se ha evaluado ningún corte de este dataset.**         | Todavía no hay qué graficar. Pedir al custodio de datos que corra un corte ([Ejecutar y programar cortes](../run-cuts/)).             |
 | El nombre de una gráfica seguido de **sin datos en este corte** | La gráfica aplica al dataset, pero este corte no le dio nada, como un primer corte sin nada con qué compararse. No es un cero.            |
 | Falta una gráfica que esperabas                                 | Al mapeo del dataset le falta el campo que necesita: ver [Antes de leer una gráfica](../charts/#antes-de-leer-una-gráfica).               |
-| **No se pudo cargar. Intenta de nuevo.**                        | Recarga la página. Si sigue, pregúntale a tu administrador si tu política te deja ver los resultados de este dataset.                     |
-| No hay **Explorador** en la barra lateral                       | Tus políticas no te dejan ver reglas ni fuentes. Pídeselo a tu administrador.                                                             |
-| Tu grupo no aparece en **Colas de remediación**                 | La gráfica muestra los quince grupos con más hallazgos abiertos: ver [Atender una cola de remediación](../work-a-queue/#qué-es-una-cola). |
+| **No se pudo cargar. Intentar de nuevo.**                        | Recargar la página. Si sigue, pregúntale al administrador si la política deja ver los resultados de este dataset.                     |
+| No hay **Explorador** en la barra lateral                       | Las políticas no dejan ver reglas ni fuentes. Pedirlo al administrador.                                                             |
+| El grupo no aparece en **Colas de remediación**                 | La gráfica muestra los quince grupos con más hallazgos abiertos: ver [Atender una cola de remediación](../work-a-queue/#qué-es-una-cola). |
 | **Reglas con menor conformidad** muestra "—" en una regla       | La regla no aplicó a ningún registro en este corte.                                                                                       |
 
 ## A dónde ir después

@@ -109,6 +109,104 @@ The lake's gate lets the backups bucket through without asking the core
 (a new master must read its copy back while the core is what it restores),
 with a check of its own ([Access to the lake](../access/#the-backups-path)).
 
+## Data buckets
+
+A **data bucket** is a bucket of the lake that holds the entity's own data
+files, which a files source of Quality may read in place
+([Files as a source](../../connect-a-source/#files-as-a-source)). An
+administrator manages them in Settings → Lake → **Data buckets**:
+
+- The card **lists every bucket of the lake** but the internal ones
+  (`qd-store-*`, backups, logs and metrics), each with its state: not
+  marked (files sources do not offer it until it is), data bucket (files
+  sources offer it; to keep datasets' tables there too, mark it for layers
+  as well), or layers. `qd-lake` shows as the platform's layers bucket.
+- **Mark** an existing bucket, or **Create and mark** a new one. Internal
+  buckets (`qd-lake`, `qd-store-*`, every `qd-` name) are never data buckets.
+- **Unmark** a bucket no source reads. A bucket a source reads cannot be
+  unmarked: change or delete those sources first.
+- A bucket a source asks for (saved, or declared by a configuration
+  release) but not marked yet shows **pending**, naming who asks, with one
+  button to mark or create it. Only an administrator marks.
+
+Each mark, creation and unmark is audited (`lake:data-bucket:marked`,
+`…:created`, `…:unmarked`). Quality reads a data bucket with keys that last
+minutes and only **read and list** under the source's prefix; it never
+writes there. The card shows each data bucket's **rotation** (its lifecycle
+rules) read-only; edit them in the lake console. This is the way to rotate
+a files source's raw files: uploaded files, kept in `qd-lake`, have no
+rotation, because the adapter puts `qd-lake`'s rules back every hour.
+
+![Settings, Lake, Data buckets: four data buckets marked for layers, each with its rotation, who reads it and its catalogs in Trino, Remove the mark on those no source reads, qd-lake as the platform's internal layers bucket, and Create a data bucket](../../../../assets/guide/lake/data-buckets-en.webp)
+
+### Layers buckets
+
+A data bucket an administrator marks **for layers** (Settings → Lake → Data
+buckets, **Use for layers**) may also hold the tables of the datasets mapped
+into it: their bronze, silver, the files' rejects and their gold, as tables
+of the bucket's own table catalog, next to the files it holds. The bucket is
+chosen when the table is mapped ([Where its layers
+live](../../map-a-table/#where-its-layers-live)); `qd-lake`, the
+platform's own, is the default, and is a layers bucket like any other: its
+catalogs are named after it, as theirs are.
+
+- Each layers bucket has its **own query-engine key**, made when it is
+  marked and kept sealed by the core; no key reaches two buckets. Trino
+  reads it through its own catalogs, `lake_<bucket>`, `lake_maint_<bucket>`
+  and `gold_<bucket>` (`-` becomes `_`). `qd-lake`'s are `lake_qd_lake`,
+  `lake_maint_qd_lake` and `gold_qd_lake`: **no catalog is unnamed**, and
+  there is no catalog `lake` or `gold`. Buckets named `maint` or `maint-…`
+  cannot hold layers (their catalogs would take another's name).
+- **Every bucket is listed.** Settings → Lake shows each layers bucket
+  (`qd-lake` included) with its three catalogs; the Quality console lists
+  the catalogs of every layers bucket and, in each, the layer schemas of
+  the datasets you may view and `quality_gold`; Analytics' SQL Lab lists
+  every bucket's `gold_<bucket>`; the Infrastructure dashboard draws each
+  bucket by name.
+- **Naming its tables in SQL:** write the bucket's catalog
+  (`"lake_datos_b"."clientes_silver"."clientes"`,
+  `"lake_qd_lake"."detallado_silver"."detallado"`); the console completes
+  table names with it. In SQL Lab a name without a catalog reads the
+  catalog chosen above the editor (`gold_qd_lake` unless you choose
+  another); `quality_gold`'s views are the same in every bucket's gold
+  (each one reads every bucket's rows), so a dashboard query reads the
+  same whichever is chosen. Analytics' own datasets need nothing: a
+  configuration release's datasets keep writing neutral names
+  (`"clientes_silver"."clientes"`), and Analytics reads each dataset's
+  tables from the catalog Quality says its layers are in
+  (`gold_<bucket>`, `gold_qd_lake` for `qd-lake`), when the release is
+  imported and again within a minute once a dataset gets its bucket. A
+  query that reads datasets of several buckets reads each table from its
+  own; people's filters and masks apply as before, in every catalog.
+- **After an update from 1.4.x**, where `qd-lake`'s catalogs were `lake`,
+  `lake_maint` and `gold`: the update renames them, no data moves, and
+  Analytics' datasets are rewritten at once, and so is what people saved
+  there by hand: SQL Lab's saved queries and open tabs (their SQL and their
+  catalog), the datasets they made and their charts' own SQL expressions.
+  Each table named with `gold.`, `lake.` or `lake_maint.` is read from the
+  catalog of the bucket it lives in (`"gold_datos_b".clientes_silver.…`,
+  `"gold_qd_lake".quality_gold.…`); text in quotes, comments and Jinja tags
+  is left as written, and doing it again changes nothing. The module's log
+  names what changed by kind and number (`saved_query 12`, `chart 40`),
+  never a statement or a value. A statement kept outside Analytics (a
+  script, a report of your own) is changed by hand to the bucket's catalog
+  (`gold_qd_lake.`, `lake_qd_lake.` for `qd-lake`).
+- **Versioning** is always on.
+- **Lifecycle:** marking is refused while a rule of the bucket expires or
+  moves **current** objects (the rules are named); rules on noncurrent
+  versions are kept. A rule on current objects added later in the lake
+  console is **taken off** at the next hourly round and audited
+  (`lake:data-bucket:lifecycle-stripped`). RustFS does not apply
+  lifecycle to a table bucket's tables anyway; the rule is refused so that
+  nobody counts on it, and because it would delete the tables' files.
+- A layers bucket holding tables **cannot be unmarked**; once its datasets
+  are deleted it can, and its key is removed.
+- The tables' old snapshots and unreferenced files are cleaned by Quality's
+  maintenance job, as in `qd-lake`; RustFS's own table maintenance is
+  not used (with 1.0.7 its jobs did not complete).
+
+Marking for layers is audited (`lake:data-bucket:layers`).
+
 ## The lake's users
 
 | User | Made by | May reach |
@@ -117,6 +215,7 @@ with a check of its own ([Access to the lake](../access/#the-backups-path)).
 | `qd-lake-admin` | The adapter, from the root keys (the same on every restart) | Every action in `qd-lake` and `qd-store-*`, and RustFS's admin API: what the core asks through the adapter |
 | Query engine | The adapter, with keys the query modules' agents issued | Objects and catalog of `qd-lake` only: Trino's coordinator and workers |
 | STS issuer | The adapter, with keys issued by the platform | Objects and catalog of `qd-lake`, as a ceiling: the core asks it for credentials that last minutes and are narrowed to what one job may touch |
+| A layers bucket's engine user | The adapter, with the key the core made when the bucket was marked for layers | Objects and table catalog of that one bucket: Trino, through `lake_<bucket>`, `lake_maint_<bucket>`, `gold_<bucket>` |
 | A store's user | The adapter, with keys the module's agent issued | Its own store bucket only |
 | People, in the console | RustFS, at their sign-in with the core | Bucket names only, or everything for lake administrators ([Console and permissions](../console-and-permissions/)) |
 

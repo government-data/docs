@@ -5,22 +5,22 @@ sidebar:
   label: Logs y alertas
 ---
 
-**Para** quien opera la instalación en el día a día: tienes una cuenta en
+**Para** quien opera la instalación en el día a día, con una cuenta en
 la plataforma y en Grafana (**Monitorización** en el menú de aplicaciones),
-no una consola en los servidores. **Al final** sabrás por qué falló un
+no una consola en los servidores. **Al final** se sabrá por qué falló un
 corte, seguirás una ejecución o una petición por todos los servicios y
-sabrás qué te pide cada alerta.
+se sabrá qué pide cada alerta.
 
 **Quién puede hacerlo:** `observability:View` (política **Lectores de la
 monitorización**) abre los tableros y las alertas; **Explorar**, donde
-escribes tus propias búsquedas, necesita `observability:Edit` (**Editores
+se escriben búsquedas propias, necesita `observability:Edit` (**Editores
 de la monitorización**); los silencios también. Ver
 [Permisos](../permissions/).
 
 ## Dónde están los logs
 
 Cada servicio de cada máquina escribe sus logs en un solo lugar, Loki, que
-Grafana lee. Nunca necesitas entrar a un servidor para leer un log.
+Grafana lee. Nunca se necesita entrar a un servidor para leer un log.
 
 - **Contenedores.** Cada servicio de cada módulo corre en un contenedor; su
   salida se recoge en su propia máquina y se envía a Loki en el servidor
@@ -37,7 +37,7 @@ Grafana lee. Nunca necesitas entrar a un servidor para leer un log.
   200 MB. Los logs nunca llenan un disco; las líneas más antiguas se buscan
   en Loki, no en la máquina.
 
-Cada línea lleva estas **etiquetas**, con las que eliges líneas en Loki:
+Cada línea lleva estas **etiquetas**, con las que se eligen líneas en Loki:
 
 | Etiqueta          | Qué contiene                                                    | Ejemplos                                       |
 | ----------------- | --------------------------------------------------------------- | ---------------------------------------------- |
@@ -83,12 +83,12 @@ los datos.
 
 ## Buscar en Explorar
 
-1. En el menú de aplicaciones, abre **Monitorización**.
-2. En el menú de Grafana, abre **Explorar**. La fuente de datos es **Loki**.
-3. Pasa el editor de consultas a **Código**, pega una receta de abajo y
-   elige arriba un rango de tiempo (las últimas 24 horas, por ejemplo).
-4. Ejecútala con el botón azul de actualizar, arriba (ejecutar consulta),
-   o con Mayús+Enter. Las líneas más nuevas salen primero; abre una para
+1. En el menú de aplicaciones, abrir **Monitorización**.
+2. En el menú de Grafana, abrir **Explorar**. La fuente de datos es **Loki**.
+3. Pasar el editor de consultas a **Código**, pegar una receta de abajo y
+   elegir arriba un rango de tiempo (las últimas 24 horas, por ejemplo).
+4. Ejecutarla con el botón azul de actualizar, arriba (ejecutar consulta),
+   o con Mayús+Enter. Las líneas más nuevas salen primero; abrir una para
    ver sus campos.
 
 Grafana muestra cada hora en la zona horaria de la plataforma, la de
@@ -102,7 +102,7 @@ ejecución** abre el tablero de la ejecución (abajo).
 
 ## Recetas
 
-Cópialas tal cual y cambia lo que está entre ángulos. `{vm=~".+"}` lee
+Copiarlas tal cual y cambiar lo que está entre ángulos. `{vm=~".+"}` lee
 todas las máquinas y todos los módulos.
 
 ### Los errores de un servicio
@@ -129,7 +129,7 @@ Solo un dataset, y solo los cortes que fallaron:
 ```
 
 La línea nombra la ejecución (`run`) que falló, su `error`, su `statement`
-y la `cause`. Lleva el `run` a la receta siguiente o a **Logs por
+y la `cause`. Llevar el `run` a la receta siguiente o a **Logs por
 ejecución**.
 
 ### Todas las líneas de una ejecución
@@ -154,7 +154,7 @@ El runner nombra cada consulta que envió (`trino_query_id`, como
 
 Cada respuesta de la plataforma lleva un encabezado `X-Request-Id`, y el
 cuerpo de un error lleva el mismo id como `trace_id`. Cuando alguien
-reporte un error, pídele ese id (en el navegador: herramientas de
+reporte un error, pedirle ese id (en el navegador: herramientas de
 desarrollo, **Red**, la petición, sus encabezados de respuesta). Luego:
 
 ```text
@@ -197,8 +197,8 @@ y el resultado (`phase="done"`, `kind`). Son decenas de líneas por
 actualización; mientras espera (trabajo en curso, máquinas que arrancan)
 escribe como mucho una línea cada 30 segundos.
 
-Elige el rango de tiempo de la actualización (desde **Actualizar ahora**
-hasta su resultado) y lee todas las líneas del agente; los cambios de fase,
+Elegir el rango de tiempo de la actualización (desde **Actualizar ahora**
+hasta su resultado) y leer todas las líneas del agente; los cambios de fase,
 los pasos de la instalación y el resultado nombran la versión:
 
 ```text
@@ -244,26 +244,26 @@ ponerlo:
 
 El registro de auditoría dice quién hizo qué; sus eventos guardan el id de
 la petición que los hizo. La pantalla de auditoría aún no lo muestra. Con
-una sesión de administrador, abre en el navegador
-`https://<tu instalación>/api/audit/events?limit=200` (los más nuevos
-primero; `from` y `to` toman segundos Unix para acotar el tiempo) y busca
+una sesión de administrador, abrir en el navegador
+`https://<instalación>/api/audit/events?limit=200` (los más nuevos
+primero; `from` y `to` toman segundos Unix para acotar el tiempo) y buscar
 el id en la página: el evento con ese `request_id` es el que buscas.
 
 ## El tablero «Logs por ejecución»
 
 Un tablero que reúne todo lo de una ejecución.
 
-1. En Grafana, abre **Paneles de control**, carpeta **Government Data ·
+1. En Grafana, abrir **Paneles de control**, carpeta **Government Data ·
    Monitorización**, **Logs por ejecución**.
-2. Elige arriba el rango de tiempo de modo que cubra el corte (las últimas
+2. Elegir arriba el rango de tiempo de modo que cubra el corte (las últimas
    24 horas, los últimos 7 días).
 3. Acota la lista con **Dataset** y **Corte** (la fecha del corte, como
-   `2026-12-08`), o déjalos vacíos.
+   `2026-12-08`), o dejarlos vacíos.
 4. En **Ejecuciones**, cada ejecución de quality en el rango, con su
-   resultado (**Terminada** o **Falló**), su tipo, su error y su causa. Elige el id de una
-   ejecución para abrirla. También puedes escribir el id en **Id de la
+   resultado (**Terminada** o **Falló**), su tipo, su error y su causa. Elegir el id de una
+   ejecución para abrirla. También se puede escribir el id en **Id de la
    ejecución**.
-5. Lee, de arriba abajo:
+5. Leer, de arriba abajo:
    - **Por qué falló**: las líneas del fallo de quality, del runner y del
      corte, con el mensaje del motor;
    - **Líneas de la ejecución, en orden**: cada línea que nombra la
@@ -275,6 +275,21 @@ Un tablero que reúne todo lo de una ejecución.
    (`request_id`), en cualquier servicio.
 
 ![El tablero «Logs por ejecución» sobre una ejecución fallida: las ejecuciones, por qué falló y sus líneas en orden](../../../../assets/guide/logs/run-logs.webp)
+
+## El tablero «Cargas»
+
+Las cargas de las tablas de las fuentes y de los conjuntos de archivos
+(ver [Seguimiento de cargas](../load-monitoring/)): **Dashboards**, carpeta
+**Government Data · Monitorización**, **Cargas**. Su rango son los últimos
+30 días. Arriba, las alertas `load_anomaly` activas y el registro de
+cargas fuera de rango (fuente, tabla, dataset y corte, filas, rango
+esperado, más o menos filas, y «level shift» cuando tres seguidas movieron
+el nivel). Elegir la **fuente** y la **tabla** (una fila por tabla elegida)
+para ver, de cada una: sus filas cargadas frente al mínimo y el máximo
+esperados (sin rango mientras la tabla aprende), si su última carga quedó
+fuera de rango (1) o no (0), las filas leídas y rechazadas (archivos) y la
+duración de la carga (se muestra, nunca se alerta). La decisión sobre una
+carga se toma en Calidad, no aquí.
 
 ## Alertas
 
@@ -288,27 +303,46 @@ resumen de cada regla está en español y en inglés.
 
 | Regla                                                 | Se dispara cuando                                                                         | Qué hacer primero                                                                                                                                         |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `disk_low`, `disk_critical`                           | Al disco de una máquina le queda menos de 10 % (5 %) libre                                | Busca qué creció (los logs de esa máquina, su tablero **Infraestructura**); avisa a quien da soporte a la instalación antes de que llegue a 0.            |
-| `disk_filling`                                        | Un disco se llenará en menos de 24 horas al ritmo de las últimas 6                        | Como arriba, antes de que quede poco.                                                                                                                     |
-| `lake_pool_filling`, `lake_pool_filling_critical` | El lago está usado en más de 80 % (90 %) y se llenará en menos de 30 días | Crece el disco de datos de las máquinas del lago o, en un lago de pools, añade un pool ([Cuando el lago se llena](../lake/capacity/#cuando-el-lago-se-llena)). |
+| `disk_low`, `disk_critical`                           | Al disco de una máquina le queda menos de 10 % (5 %) libre                                | Buscar qué creció (los logs de esa máquina, su tablero **Infraestructura**); avisar a quien da soporte a la instalación antes de que llegue a 0.            |
+| `disk_filling`                                        | Un disco con menos de 40 % libre se llenará en menos de 24 horas al ritmo de las últimas 6 | Como arriba, antes de que quede poco.                                                                                                                     |
+| `lake_pool_filling`, `lake_pool_filling_critical` | El lago está usado en más de 80 % (90 %) y se llenará en menos de 30 días | Crecer el disco de datos de las máquinas del lago o, en un lago de pools, añadir un pool ([Cuando el lago se llena](../lake/capacity/#cuando-el-lago-se-llena)). |
 | `lake_disk_filling`, `lake_disk_filling_critical` | Un disco del lago (el de cada máquina de un pool, en un lago de pools) está usado en más de 80 % (85 %) durante 30 minutos | Como arriba; un pool más lleno recibe menos objetos nuevos, y ninguno cerca del 90 % ([Pools del lago](../lake/pools/)). |
-| `memory_low`, `memory_low_critical`                   | A una máquina le queda menos de 10 % (5 %) de memoria disponible                          | Mira qué contenedor la usa en **Infraestructura**; una máquina que se queda ahí necesita más memoria.                                                      |
-| `network_errors`                                      | Una interfaz de red descarta o falla paquetes                                             | Avisa a quien opera la red, con la máquina y la interfaz.                                                                                                |
-| `clock_offset`, `clock_offset_critical`, `clock_unsynchronised` | El reloj de una máquina se desvía más de 1 s (30 s) o no está sincronizado     | Corrige la sincronización de hora de la máquina (NTP): los certificados y el inicio de sesión fallan con un reloj errado.                                  |
-| `certificate_expiring`, `node_certificate_low`        | El certificado de una máquina vence pronto                                                | Se renueva solo; si esto sigue, la máquina no alcanza al servidor principal: revisa que esté encendida y aprobada en **Configuración**, **Máquinas**.              |
-| `machine_silent`                                      | Una máquina no envía métricas                                                             | Revisa que la máquina esté encendida y se pueda alcanzar.                                                                                                 |
-| `runner_silent`                                       | Hay ejecuciones en cola y ningún runner de ese motor está vivo                            | Revisa que la máquina del motor (`trino-worker`, el servidor principal) esté encendida; los logs del runner (`engine-trino-runner-1`).                    |
+| `memory_low`, `memory_low_critical`                   | A una máquina le queda menos de 10 % (5 %) de memoria disponible                          | Mirar qué contenedor la usa en **Infraestructura**; una máquina que se queda ahí necesita más memoria.                                                      |
+| `network_errors`                                      | Una interfaz de red descarta o falla paquetes                                             | Avisar a quien opera la red, con la máquina y la interfaz.                                                                                                |
+| `clock_offset`, `clock_offset_critical`, `clock_unsynchronised` | El propio servicio de hora de la máquina dice que se desvía más de 1 s (30 s), durante 5 minutos, o que no está sincronizado | Corregir la sincronización de hora de la máquina (NTP): los certificados y el inicio de sesión fallan con un reloj errado.                                  |
+| `clock_skew`                                          | El reloj de una máquina unida difiere más de 2 s del del maestro, durante 2 minutos, según lo midió el núcleo (`qd_machine_clock_offset_seconds`, por `vm` y `role`); el resumen da los segundos | En esa máquina, `timedatectl` y su servicio de hora (`chrony` o `systemd-timesyncd`); `sudo qd doctor` en el maestro nombra cada máquina desviada (su línea `clock`). El lago rechaza las tablas Iceberg escritas con un reloj un minuto desviado. |
+| `clock_skew_critical`                                 | Lo mismo, más de 30 s, durante 1 minuto                                                    | Como arriba, ya: pasado un minuto el lago rechaza escrituras y una tabla puede quedar ilegible; los cortes fallan hasta que los relojes coincidan y luego corren de nuevo. |
+| `certificate_expiring`, `node_certificate_low`        | El certificado de una máquina vence pronto                                                | Se renueva solo; si esto sigue, la máquina no alcanza al servidor principal: revisar que esté encendida y aprobada en **Configuración**, **Máquinas**.              |
+| `machine_silent`                                      | Una máquina no envía métricas                                                             | Revisar que la máquina esté encendida y se pueda alcanzar.                                                                                                 |
+| `observability_silent`                                | Ninguna máquina entrega métricas a Mimir desde hace 3 minutos (salta 1 minuto después, en el maestro): las métricas y los registros de todas las máquinas llegan a Loki y Mimir por el `observability-gate` del maestro, así que mientras está caído no salta ninguna alerta basada en registros (`errors_logged`, `cut_failed`, `mail_failed`…) ni las de las métricas de las máquinas | `sudo qd doctor` en el maestro (su línea `modules` nombra `observability/gate`); arrancarlo de nuevo (`sudo docker start observability-gate-1`) o leer sus logs (`docker logs observability-gate-1`). Las máquinas guardan lo que no pudieron enviar y lo envían cuando el gate vuelve (ver Límites). |
+| `runner_silent`                                       | Hay ejecuciones en cola y ningún runner de ese motor está vivo                            | Revisar que la máquina del motor (`trino-worker`, el servidor principal) esté encendida; los logs del runner (`engine-trino-runner-1`).                    |
 | `queue_stuck`                                         | La ejecución lista más antigua lleva más de 15 minutos esperando                          | Como arriba; un runner puede estar ocupado con una ejecución larga (tablero **Orquestador**).                                                             |
-| `runner_paused`                                       | Un runner dejó de tomar ejecuciones nuevas para proteger su máquina                       | El motivo es `low_disk` o `low_memory`: libera disco o memoria en esa máquina; vuelve a tomar ejecuciones por su cuenta.                                   |
+| `runner_paused`                                       | Un runner dejó de tomar ejecuciones nuevas para proteger su máquina                       | El motivo es `low_disk` o `low_memory`: liberar disco o memoria en esa máquina; vuelve a tomar ejecuciones por su cuenta.                                   |
 | `missed_fires`                                        | Se perdieron disparos programados en los últimos 15 minutos                               | El orquestador estuvo caído o atrasado: sus logs (`orchestrator-server-1`); el siguiente disparo corre normal.                                             |
-| `trino_heap_high`                                     | El heap de un nodo de Trino sigue por encima del 90 % de su máximo tras las recolecciones durante 10 minutos (el coordinador o un worker, con su máquina) | Abre el tablero **Trino**: la fila del nodo (el heap, la memoria de sus consultas frente a su tope) y, en la fila del clúster, qué grupo de recursos tiene la memoria. Un corte queda muy por debajo; un nodo que se queda ahí necesita una máquina con más memoria (su heap sigue a la de la máquina). |
-| `trino_gc_high`                                       | Un nodo de Trino pasa más del 20 % de su tiempo en la recolección de basura durante 10 minutos | Mismo tablero, **Tiempo en recolección de basura** y el heap del nodo: al nodo le falta heap para su carga. Reparte los horarios de los cortes o dale más memoria a la máquina del nodo. |
-| `errors_logged`                                       | Un contenedor registró líneas de error o fatales en 5 minutos                             | Busca los errores de ese contenedor (receta de arriba). Justo después de instalar, actualizar o reiniciar puede dispararse y resolverse sola (ver Límites). |
-| `cut_failed`                                          | Falló un corte; nombra el dataset, el corte, el error y la causa del motor                | Abre **Logs por ejecución** en ese dataset y corte. Corrige la fuente (una tabla renombrada, una contraseña cambiada…) y ejecuta el corte otra vez con **Reemplazarlo**. |
-| `mail_failed`                                         | No se enviaron en 15 minutos correos a algunos destinatarios (una campaña, una invitación, un correo de cuenta), con el motivo | Revisa **Configuración**, **Correo saliente** (envía una prueba) y las entregas de la campaña.                                   |
+| `trino_heap_high`                                     | El heap de un nodo de Trino sigue por encima del 90 % de su máximo tras las recolecciones durante 10 minutos (el coordinador o un worker, con su máquina) | Abrir el tablero **Trino**: la fila del nodo (el heap, la memoria de sus consultas frente a su tope) y, en la fila del clúster, qué grupo de recursos tiene la memoria. Un corte queda muy por debajo; un nodo que se queda ahí necesita una máquina con más memoria (su heap sigue a la de la máquina). |
+| `trino_gc_high`                                       | Un nodo de Trino pasa más del 20 % de su tiempo en la recolección de basura durante 10 minutos | Mismo tablero, **Tiempo en recolección de basura** y el heap del nodo: al nodo le falta heap para su carga. Repartir los horarios de los cortes o darle más memoria a la máquina del nodo. |
+| `errors_logged`                                       | Un contenedor registró líneas de error o fatales en 5 minutos, y sigue así tras 2 minutos | Buscar los errores de ese contenedor (receta de arriba). Justo después de instalar, actualizar o reiniciar puede dispararse y resolverse sola (ver Límites). |
+| `cut_failed`                                          | Falló un corte; nombra el dataset, el corte, el error y la causa del motor                | Abrir **Logs por ejecución** en ese dataset y corte. Corregir la fuente (una tabla renombrada, una contraseña cambiada…) y ejecutar el corte otra vez con **Reemplazarlo**. |
+| `file_structure_changed`                              | Un archivo de una fuente de archivos llegó con otra estructura que el formato de su conjunto (nombra la fuente, el conjunto, el archivo y qué cambió) | Abrir la página de la fuente en Calidad, **Conjuntos**: aceptar el cambio o descartar el archivo ([Un archivo cuya estructura cambió](../files-source/#un-archivo-cuya-estructura-cambió)). |
+| `load_anomaly`                                        | La carga de una tabla de una fuente (o de un conjunto de archivos) trajo un número de filas fuera de su rango esperado; nombra la tabla, la fuente, el dataset, el corte, las filas y el rango. Solo cuando el seguimiento de la fuente avisa por correo | Abrir el **Seguimiento de cargas** de la fuente en Calidad: **Acepta** la carga si era correcta, **Descártala** si no (y corregir la fuente; luego ejecuta el corte otra vez). Ver [Seguimiento de cargas](../load-monitoring/) y el tablero **Cargas** de abajo. |
+| `mail_failed`                                         | No se enviaron en 15 minutos correos a algunos destinatarios (una campaña, una invitación, un correo de cuenta), con el motivo | Revisar **Configuración**, **Correo saliente** (envía una prueba) y las entregas de la campaña.                                   |
 | `alerting_heartbeat`                                  | Siempre: le dice al core que las alertas funcionan                                        | Nada. No se envía por correo.                                                                                                                             |
 
 ![El detalle de una regla: cut_failed](../../../../assets/guide/logs/alert-rule-es.webp)
+
+**Por qué dos clases de alerta de reloj.** `clock_offset`,
+`clock_offset_critical` y `clock_unsynchronised` leen lo que informa el
+propio servicio de hora de cada máquina (`node_timex_offset_seconds`,
+`node_timex_sync_status`): la corrección que todavía aplica y si se cree
+sincronizado. Un reloj que se desvía mientras su servicio sigue informando
+una corrección pequeña y «sincronizado» (una máquina cuya fuente de reloj
+del kernel quedó inestable se atrasó ~70 s así) no dispara ninguna.
+`clock_skew` y `clock_skew_critical` no le creen a la máquina: el núcleo
+compara el reloj de cada máquina unida con el del maestro cada vez que la
+máquina informa (más o menos cada minuto) y exporta la diferencia como
+`qd_machine_clock_offset_seconds{vm, role}` (negativa: atrasada). El
+maestro es la referencia, así que no tiene `clock_skew` propio; su servicio
+de hora lo siguen vigilando las tres primeras.
 
 ### A dónde llegan
 
@@ -357,20 +391,61 @@ logs. Ver [Si una ejecución falla](../run-cuts/#si-una-ejecución-falla).
 ## Límites conocidos
 
 - Un error que Traefik da por su cuenta (sin ruta, o `502`/`504` cuando un
-  módulo está caído) no lleva id de petición: busca las líneas de Traefik
+  módulo está caído) no lleva id de petición: buscar las líneas de Traefik
   por hora (`{container="core-traefik-1"}`) y los logs del módulo en ese
   momento.
 - El trabajo que una petición deja para después (la cola, los disparos
   programados, los correos de una campaña) no queda atado al id de esa
-  petición: síguelo por su `run`, `job`, `dataset`, `cut` o `campaign`.
+  petición: seguirlo por su `run`, `job`, `dataset`, `cut` o `campaign`.
 - Superset (los tableros, **Análisis**), el propio Grafana, la consola del
   lago y esta guía no leen ni responden un id de petición.
 - `errors_logged` puede dispararse unos minutos después de instalar,
   actualizar o reiniciar un servicio (servicios que arrancan mientras otros
-  aún no están listos) y resolverse sola. Si sigue, lee los errores.
+  aún no están listos) y resolverse sola. Si sigue, leer los errores.
 - `errors_logged` deja fuera el propio módulo de observabilidad (Grafana,
-  Loki, Mimir, Alloy): lee sus errores con
+  Loki, Mimir, Alloy): leer sus errores con
   `{compose_project="observability", level=~"error|fatal"}`.
+- `errors_logged` deja fuera los errores de una sesión de psql de una
+  persona en el PostgreSQL del núcleo (sus líneas llevan `app=psql`); leerlos
+  con `{container="core-postgres-1"} |= "app=psql"`.
+- `errors_logged` deja fuera el aviso del RustFS del lago, al arrancar, de
+  que su escáner aún no tiene una foto del uso (`Scanner cycle completed
+  without a durable data usage snapshot`, `could not certify complete
+  usage`): el tamaño de los buckets llega unos minutos después.
+- `errors_logged` deja fuera el aviso del Traefik del núcleo de que se
+  canceló una verificación de sesión (`context canceled` … `Error calling
+  http://api:8080/auth/verify`): el navegador cerró la página o la petición
+  antes de la respuesta, lo que no es una falla. Una verificación que vence
+  su plazo (`context deadline exceeded`) sí cuenta. También deja fuera el
+  `table not found: sources` de Dolt mientras se guarda la primera fuente en
+  un catálogo nuevo, como hace con `table not found: mappings`.
+- `errors_logged` deja fuera el aviso del RustFS del lago al detenerse de
+  que no pudo enviar sus últimas métricas (`observability guard shutdown
+  failed`): pasa cuando se detiene antes de que la puerta OTLP de su
+  máquina esté arriba (al instalar); no pierde datos del lago.
+- `errors_logged` cuenta solo si siguen las líneas de un servicio que aún
+  no existe o aún no responde: el Traefik del núcleo o una puerta que no
+  encuentra el nombre de su servicio (`lookup … on 127.0.0.11:53: server
+  misbehaving` … `Error while dialing backend`), el RustFS del lago
+  respondiendo 503 mientras arranca y el RustFS sin poder enviar sus
+  métricas (`PeriodicReader.ExportError` con un 502) mientras la puerta OTLP
+  de su máquina no está arriba. Esas líneas aparecen mientras un
+  módulo se instala o se reinicia; la alerta las toma en cuenta cuando
+  hay alguna en el último minuto y también hace 4 minutos, es decir, cuando
+  el servicio sigue sin estar unos 6 minutos (con los 2 minutos de la
+  regla).
+- Las métricas y los registros de todas las máquinas llegan a Mimir y
+  Loki por el `observability-gate` del maestro. Mientras está caído Grafana
+  no ve datos nuevos: las reglas sobre métricas pasan a «sin datos»
+  (normal) a los 5 minutos y ninguna regla de registros puede saltar; solo
+  salta `observability_silent` (unos 4–5 minutos después de la caída) y
+  `sudo qd doctor` falla en su línea `modules`. Docker vuelve a arrancar el
+  gate si se cae solo, no si se detuvo a mano. Mientras está caído no se
+  pierde nada: en una prueba de 10 minutos llegaron todas las métricas y
+  todas las líneas de registro al volver el gate, con su propia hora (las
+  métricas esperan en el Alloy de cada máquina, en disco; los registros en
+  los búferes descritos en «Cuánto tiempo»). Una caída de más de 10 horas
+  deja de avisarse con `observability_silent`.
 
 ## A dónde ir después
 

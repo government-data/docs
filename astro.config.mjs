@@ -179,7 +179,13 @@ const QUALITY = {
         {
           label: "Data",
           translations: { es: "Datos" },
-          items: ["guide/connect-a-source", "guide/map-a-table", "guide/run-cuts"],
+          items: [
+            "guide/connect-a-source",
+            "guide/files-source",
+            "guide/load-monitoring",
+            "guide/map-a-table",
+            "guide/run-cuts",
+          ],
         },
         {
           label: "Rules",

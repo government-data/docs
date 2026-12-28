@@ -58,6 +58,38 @@ misma cuenta, y la web sigue el idioma elegido allí. Tiene tres pantallas:
 
 ![El detalle de la tarea chains: motor, carpeta, estado, tiempo máximo, el gráfico de sus últimas 50 ejecuciones y la última ejecución](../../../../../assets/guide/orchestrator/orch-flow-es.webp)
 
+### Los procesos y tasks de Calidad
+
+Calidad guarda su trabajo en el orquestador como un **proceso** (una
+carpeta) por fuente, «Calidad · <fuente>», y «Calidad · plataforma» para
+lo que no es de ninguna fuente. Dentro de cada proceso:
+
+- un **task por tabla mapeada**, con el nombre de la tabla: sus cortes
+  (lanzados a mano o por su programación), sus pruebas de reglas y sus
+  tableros, cada ejecución con su historial y su registro;
+- el task «listado de la fuente»: el catálogo, los listados y las páginas
+  de registros de la fuente. La conversión de una fuente de archivos es un
+  paso de cada corte, así que aparece en el task de la tabla.
+
+«Calidad · plataforma» reúne la instalación de gold, el mantenimiento, el
+avance de las campañas, el retiro de los datos de tablas borradas, la
+consola y cualquier otro trabajo. Calidad los crea, renombra, mueve y
+retira sola: una fuente o tabla nueva tiene su task en menos de un minuto;
+una borrada queda deshabilitada con su historial (se borra solo si nunca
+corrió). Estos tasks no se ejecutan a mano: Calidad inicia sus
+ejecuciones.
+
+Cada ejecución lleva **etiquetas** (tabla, corte, fuente, clase), que se
+ven en la lista de ejecuciones y en la página de la ejecución; una
+etiqueta abre las ejecuciones que la comparten (por ejemplo, todas las de
+un corte). Una tabla cuyas reglas leen otras muestra **Espera a** con los
+tasks de esas tablas: su corte del día empieza después del de ellas. En
+Loki, las líneas del ejecutor llevan `flow` (el id del task) además de
+`run`; las de Calidad nombran `dataset` y `cut`.
+
+Quien ve el orquestador ve todos los procesos: el orquestador todavía no
+filtra por los permisos por fuente de Calidad.
+
 Lo que cada persona puede hacer allí sale de sus permisos
 ([Permisos](../../permissions/#las-aplicaciones-y-el-menú-de-aplicaciones)).
 Los recursos de los servidores, memoria, disco y procesador, no se

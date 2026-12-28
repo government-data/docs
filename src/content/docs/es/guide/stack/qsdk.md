@@ -149,7 +149,7 @@ solicitud se firma con `sign-enrolment`.
 
 ```console
 $ qsdk new-installation --domain datos.example.org --entity "Entidad Ejemplo" \
-    --contact ti@example.org --token-file token.txt > /dev/null
+    --contact infraestructura@example.org --token-file token.txt > /dev/null
 installation qd-01m93q39sv1nbhh1y9ae5gvc05 (Entidad Ejemplo), token valid until 2026-12-22 15:04 UTC
 token file   token.txt (0600: send it, then delete it)
 On the entity's server, as root, with the token in token.txt:
@@ -248,7 +248,7 @@ secuencia siguiente. En orden:
 6. La llave de KMS firma el SHA-256 del índice; la firma debe verificar con
    la llave del índice (ARCHIVO de `--index-key`, PEM, o si no la llave
    pública de KMS). Si entretanto entró otra publicación se detiene
-   (córrelo otra vez); si no, se escriben el índice y su `.sig`.
+   (correrlo otra vez); si no, se escriben el índice y su `.sig`.
 
 Solo avisa cuando el manifiesto de un paquete necesita un agente más
 nuevo que el más antiguo que reportaron las instalaciones del canal, o que
@@ -282,7 +282,7 @@ registro (`HOST/RUTA/REPO@sha256:…`), como el archivo de la versión nombra
 las imágenes. El inicio de sesión, cuando están `QSDK_REGISTRY_USER` (y
 `QSDK_REGISTRY_PASSWORD`), se le da a Docker por su entrada estándar, en
 una configuración que se borra después. Un registro por HTTP sin cifrar
-debe ser uno que el daemon de Docker permita. Para ECR, sube como siempre;
+debe ser uno que el daemon de Docker permita. Para ECR, subir como siempre;
 este comando es para los otros registros (ver [El origen de las
 versiones](../../release-origin/#para-quien-publica-un-origen-que-no-es-el-de-aws)).
 
@@ -326,7 +326,7 @@ llave de KMS y se verifica con la llave del índice antes de escribirlo.
 Desde entonces:
 
 - a ninguna instalación se le ofrece, y `qsdk publish` rechaza su número:
-  publica el arreglo con una versión nueva;
+  publicar el arreglo con una versión nueva;
 - a las instalaciones que la corren se les avisa en su siguiente revisión
   (`qd status`, `qd doctor`, la página **Actualizaciones**), con el
   motivo, y se les ofrece la versión más nueva que puedan tomar, sin
@@ -411,7 +411,7 @@ origen HTTPS de forma anónima), que debe verificar, y nombra cada versión
 ofrecida aquí que falta allá. Un cambio de la forma de AWS (un bucket
 `s3://` sin prefijo, Roles Anywhere, el ECR de la cuenta) se escribe como
 `moved_to`, que lee todo agente que sigue cambios; cualquier otro como
-`moved_to_origin`, que los agentes más antiguos ignoran: publica primero
+`moved_to_origin`, que los agentes más antiguos ignoran: publicar primero
 una versión con el agente nuevo.
 
 ```console
@@ -420,7 +420,7 @@ warning   1.4.0 is offered here and not listed at the new origin
 index     index/stable.json sequence 17, move 4f1c… announced, signed and verified
 ```
 
-Mantén el origen viejo sirviendo hasta que todas las instalaciones se
+Mantener el origen viejo sirviendo hasta que todas las instalaciones se
 hayan cambiado.
 
 #### `qsdk origin cancel …`

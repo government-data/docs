@@ -1,6 +1,6 @@
 ---
 title: "Tareas: mapear una tabla en un dataset"
-description: Qué decide el mapeo, los roles de los campos y qué activa cada uno, qué hace la propuesta automática, qué se puede cambiar después y cómo quitar un dataset.
+description: Qué decide el mapeo, los roles de los campos y qué activa cada uno, el formulario que propone los valores por defecto, cómo editar un dataset mapeado y cómo quitarlo.
 sidebar:
   label: Mapear una tabla en un dataset
   order: 2.2
@@ -9,10 +9,10 @@ sidebar:
 import FlowDiagram from "../../../../components/FlowDiagram.astro";
 import { taskFlow } from "../../../../components/taskFlows";
 
-**Quién lo hace:** un responsable de datos, con la política
+**Quién lo hace:** un custodio de datos, con la política
 `quality:Steward`. Antes hay que conectar la fuente
 ([Conectar una fuente](../connect-a-source/)). La primera vez está en
-[Primeros pasos: responsable de datos](../start-steward/#2-mapear-una-tabla);
+[Primeros pasos: custodio de datos](../start-steward/#2-mapear-una-tabla);
 esta página lo cuenta completo. El ejemplo es la tabla `customers` de
 [Conceptos](../concepts/).
 
@@ -54,52 +54,104 @@ campo como mucho: la primera columna que encaja. Otros dos roles son de un
 indicador sectorial opcional y nunca se proponen. Las gráficas que no
 necesitan rol salen en todo dataset.
 
+Un dataset cuyos registros tienen responsable (un asesor, un oficial de
+crédito) se vincula al tablero de responsables con un parámetro de la
+tabla, no con un rol: sus reglas globales nombran el directorio de
+responsables y el campo con el código del responsable
+(`owners_dashboard`), y las propiedades de la tabla lo muestran y lo
+cambian. El directorio de responsables, un dataset por instalación, da
+`owner_email`, `owner_group` y `display_name`. Ninguno se propone: los
+escribe la configuración. Ver
+[Calidad](../stack/quality/#responsables-de-los-registros).
+
 Mapear también marca, por su nombre, los campos cuyo valor se desactualiza,
 como un correo, un teléfono, una dirección, un ingreso o un empleador: el
 tiempo desde la última actualización les baja el ICD.
 
 ## Para mapear una tabla
 
-1. En el **Explorador**, abre la fuente y luego el esquema, hasta ver la
+1. En el **Explorador**, abrir la fuente y luego el esquema, hasta ver la
    tabla, marcada **sin leer**.
-2. Abre la tabla y elige **Mapear esta tabla**.
-3. En **Mapear una tabla de …**, revisa la **Tabla** (`esquema.tabla`, como
-   la nombra la fuente) y escribe el nombre del **Dataset**: minúsculas,
+2. Abrir la tabla y elegir **Mapear esta tabla**.
+3. En **Mapear una tabla de …**, revisar la **Tabla** (`esquema.tabla`, como
+   la nombra la fuente) y escribir el nombre del **Dataset**: minúsculas,
    números y `_`, empezando por una letra, como `customers`. Después no se
    puede cambiar.
-4. Elige **Mapear y recolectar**.
+4. Elegir **Perfilar y proponer**.
 
-**Deberías ver** el aviso _Mapeando customers: te avisamos cuando esté
-listo._ y un círculo que gira junto a la tabla; pasa el puntero por encima
-para leer en qué paso va y desde qué hora: esperando un worker, tomando la
-muestra, recolectando los datos, evaluando las reglas. Al terminar, un aviso
-dice _customers está listo: 12.000 registros evaluados._ y se queda hasta
-que lo cierres.
+**Se debería ver** el aviso _Perfilando customers: un aviso llega cuando la
+propuesta esté lista._ y un círculo que gira junto a la tabla; pasar el
+puntero por encima para leer en qué paso va. Cuando la muestra está
+perfilada, un aviso dice _La propuesta de customers está lista: revisarla y
+publicarla._ con el botón **Revisar propuesta**.
 
-Los avisos solo llegan mientras tengas Calidad abierta en el
-navegador. Si lo cierras no se pierde nada: el dataset aparece en **Lago**
-en cuanto se publica, y su primer corte en sus **Cortes**.
+5. Elegir **Revisar propuesta**. El formulario muestra una fila por columna
+   con lo que proponen los valores por defecto de la instalación: el tipo,
+   si va en la llave, los roles, las dimensiones de la calidad (chips) y las
+   validaciones básicas, cada una con su severidad. Desmarcar lo que no
+   haga falta; desmarcar **Mapear** en las columnas que no deban ser campo.
+6. Arriba, dejar marcado **Registrar el dashboard «Quality · Customers»**
+   si se quiere un tablero propio del dataset, y elegir el campo del
+   **Tablero de responsables** si la instalación tiene directorio de
+   responsables.
+7. Elegir **Publicar**.
+
+{/* CAPTURA PENDIENTE (es y en): el formulario de una tabla nueva, con sus filas por columna, la llave, los chips de roles y dimensiones y las validaciones con su severidad. */}
+
+Al publicar, el mapeo va a `main`. Las reglas y las medidas también, si
+se puede aprobar reglas (`quality:ApproveRules`); si no, quedan en un
+borrador que aprueba quien aprueba reglas. El primer corte empieza en ambos
+casos, y al terminar un aviso dice _customers está listo: 12.000 registros
+evaluados._ y se queda hasta que lo cierres.
+
+Los avisos solo llegan mientras Calidad esté abierta en el
+navegador. Si lo cierras no se pierde nada: la muestra espera su
+formulario, y el dataset aparece en **Lago** en cuanto se publica.
+
+## Dónde quedan sus capas
+
+El formulario de una tabla nueva pregunta **Dónde quedan sus capas**:
+**qd-lake (el lago de la plataforma)**, el predeterminado, o un bucket de
+datos que un administrador marcó para capas ([Buckets con
+capas](../lake/buckets-and-stores/#buckets-con-capas)). El bronze, el silver,
+los rechazos de los archivos y las filas de gold del dataset quedan en ese
+bucket, en sus propios catálogos (`lake_<bucket>`, `lake_maint_<bucket>`,
+`gold_<bucket>`; los de `qd-lake` son `lake_qd_lake`…), leídos con la clave
+propia del bucket. El mapeo nombra el bucket elegido, también `qd-lake`. Una
+fuente de archivos guardada en un bucket de datos solo ofrece ese bucket, así
+que ese bucket también debe estar marcado para capas: mientras no lo esté, el
+formulario lo dice y el mapeo no se puede publicar (un administrador elige
+**Usar para capas** en Configuración → Lago; el bucket se ofrece cerca de un
+minuto después).
+
+El bucket queda fijo en el primer corte: un mapeo posterior que nombre otro
+se rechaza (_bucket_fixed_). Su gold sigue llegando a todos los tableros,
+campañas y gráficos de responsables, porque las vistas de gold de la
+plataforma leen el de cada bucket; las reglas de un dataset pueden
+referirse a datasets de otros buckets.
 
 ## Qué hace la propuesta
 
 1. Lee una **muestra** de 10.000 registros de la tabla y guarda conteos:
-   cuántos vacíos, cuántos valores distintos, longitudes. Nunca guarda un
-   valor.
-2. Propone el mapeo: los campos y sus tipos, la llave del registro, los
-   roles, las prioridades.
-3. Propone reglas para cada campo: `required` cuando ningún registro de la
-   muestra está vacío y la columna no admite vacíos; `unique` en la llave
-   primaria; `format` en una columna que parece un correo, un celular o un
-   documento de identidad. Se llaman `MAP-001`, `MAP-002`…, con severidad
-   mayor.
-4. **Publica** el mapeo y esas reglas directo en `main`, la versión
-   aprobada: no hay borrador que aprobar.
-5. Toma el **primer corte**, el de hoy, y lo evalúa con esas reglas.
+   cuántos vacíos, cuántos valores distintos, longitudes, cuántos parecen
+   un correo, un celular, un documento o una fecha. Nunca guarda un valor.
+2. Clasifica cada columna por su nombre, su tipo y esos conteos (documento,
+   nombre, correo, celular, fecha, importe, código de responsable…).
+3. Para cada clase, toma de los **valores por defecto** de la instalación
+   las dimensiones que mide y las validaciones que propone, con su
+   severidad y su texto. Quality trae unos; la configuración de la entidad
+   los cambia en `catalog/dimensions.yaml`.
+4. Las validaciones se llaman `MAP-<Campo>-<chequeo>` (por ejemplo
+   `MAP-Nit-format`) y van en el archivo de reglas del campo; las medidas,
+   en las reglas globales.
+
+Un importe propone `min: 0` mientras su **Admite negativos** esté apagado.
+Cambiar la llave o **Admite negativos** rehace la propuesta con ellos.
 
 ## Para ver qué se propuso
 
 - **El dataset:** en **Lago**, en el Explorador, como **◆ customers**, con
-  la fuente y la tabla que lee. Ábrelo: una línea por columna, con sus
+  la fuente y la tabla que lee. Abrirlo: una línea por columna, con sus
   reglas debajo; una columna sin reglas aparece marcada **sin reglas**.
 - **El primer corte:** en los **Cortes** del dataset, **Evaluado**, con sus
   registros.
@@ -115,29 +167,104 @@ en cuanto se publica, y su primer corte en sus **Cortes**.
 
 ![Las propiedades de la tabla dbo.ClientesNaturales: origen, ETL (programación, ventana, carga completa en cada corte) y lago, y cada columna con su tipo, su campo y sus reglas](../../../../assets/guide/quality/q-table-es.webp)
 
-Ninguna pantalla muestra todavía el mapeo como tal: sus roles, prioridades
-y llave se ven solo por lo que activan.
+El mapeo completo (roles, llave, dimensiones, validaciones) se ve y se
+cambia en **Editar mapeo**, en las propiedades de la tabla.
+
+**Editar conexión**, en el mismo lugar, cambia el servidor y las
+credenciales de la fuente que lee el dataset: es el mismo formulario que
+**Escribir credenciales** en el explorador y pide `quality:ManageSources`
+sobre esa fuente. El cambio vale para todos los datasets que leen la
+fuente, no solo para este.
 
 ## Qué se puede cambiar después
 
 - **Las reglas:** se escriben, cambian y quitan como cualquier regla; ver el
   [tutorial](../rule-tutorial/) y [Escribir, cambiar y probar una
   regla](../write-a-rule/).
-- **Columnas nuevas:** cuando la tabla de la fuente gana columnas, abre el
+- **El servidor o las credenciales de la fuente:** en las propiedades de
+  la tabla, **Editar conexión** (cambia la fuente para todos sus datasets).
+- **Columnas nuevas:** cuando la tabla de la fuente gana columnas, abrir el
   dataset después de **Volver a listar** la fuente: las nuevas aparecen
   **sin leer**. **Mapear tabla completa**, bajo el dataset, las agrega como
   campos de una vez, listas para reglas, sin rol y con prioridad media.
-- **Los roles, las prioridades, la llave del registro y los tipos** todavía
-  no se pueden cambiar: no hay pantalla para eso. Mapear la tabla otra vez
-  propone lo mismo, así que no sirve. Si algo del mapeo quedó mal, pídeselo a
-  quien da soporte a tu instalación.
+- **El mapeo y sus validaciones:** en las propiedades de la tabla, elegir
+  **Editar mapeo**. Ver [El formulario de un dataset
+  mapeado](#el-formulario-de-un-dataset-mapeado).
+
+## El formulario de un dataset mapeado
+
+Muestra el mapeo tal como está en `main`, **de solo lectura**: una fila
+por campo con su columna, su tipo, la llave (🔑), sus roles (🔒 los que fija
+la configuración de la entidad), sus dimensiones y cuántas validaciones
+tiene.
+
+1. Elegir **Editar**. Se necesita `quality:ManageDatasets` para el mapeo y
+   el dashboard; con solo `quality:EditRules` cambias validaciones y
+   severidades, siempre en un borrador.
+2. En una fila, elegir **Ver / editar configuración**: el panel lateral
+   muestra la descripción, el tipo, la llave, **Admite negativos**, los
+   roles, las dimensiones y las validaciones con su severidad. Las
+   **Sugerencias** son lo que proponen los valores por defecto y el campo no
+   tiene: no se agregan sin marcarlas.
+3. **Agregar columna** mapea una columna que el dataset no lee, con sus
+   valores por defecto marcados. **Quitar campo** lo saca del mapeo.
+4. Elegir **Guardar cambios**. Todo se guarda de una vez.
+
+{/* CAPTURA PENDIENTE (es y en): el formulario de un dataset mapeado con el panel lateral de un campo abierto. */}
+
+- **El tipo** solo cambia mientras el dataset no tiene un corte hecho:
+  bronze guarda los tipos con que empezó. Para cambiarlo, quitar el campo y
+  mapear la columna con otro nombre.
+- **La llave:** los hallazgos, las bandas y los registros de responsables
+  se identifican por ella; las comparaciones con cortes anteriores empiezan
+  de nuevo en el próximo corte.
+- **Quitar un campo** se rechaza si es la llave, el campo de la ventana o
+  de la carga, o lo usa otro dataset por una referencia. Si lo nombran las
+  reglas del propio dataset, se quitan con él, y eso lo hace quien aprueba
+  reglas.
+- **Lo que fija la configuración** de la entidad (por ejemplo, los roles
+  de `key-fields.yaml` en Confiar) se muestra con 🔒 y no se cambia aquí.
+- **El dashboard** «Quality · &lt;Tabla&gt;» se registra o se retira con su
+  casilla, al momento.
+
+## Cambios por exportar
+
+Si el dataset vino de la configuración de la entidad (un release aplicado)
+y cambió aquí después (el formulario, un borrador aprobado), su formulario
+muestra **Cambios por exportar**: los archivos cambiados con su ruta en el
+repositorio de la entidad.
+
+1. Elegir **Exportar a la configuración** (ese dataset) o **Exportar todo**
+   (los que se puede exportar). Se necesita `quality:ManageDatasets` y
+   `quality:ViewRules` en cada uno; queda en la auditoría.
+2. Se descarga un `.zip` con los archivos tal como están en `main`, en sus
+   rutas (`catalog/datasets/<d>.yaml`, `catalog/rules/<d>/*.yaml`),
+   `changes.patch` contra los del release aplicado y `export.json`
+   (release, commit, datasets, archivos). No lleva datos ni secretos.
+3. En el repositorio de la entidad, desde la raíz: `git apply
+   changes.patch`, los `--check` de sus scripts, y su revisión de siempre
+   (commit firmado, CI, release).
+
+El próximo release compara tres versiones de cada archivo: la del release,
+la de `main` y la exportada.
+
+- **El release trae el cambio:** nada que hacer; el dataset sale de
+  Cambios por exportar.
+- **El release trae el archivo de antes y `main` tiene lo exportado:** la
+  exportación aún no se incorporó. Se lista como «exportado, aún no
+  incorporado en la configuración» y se conserva la versión de la
+  instalación; no detiene la aprobación (`qd config status` lo muestra;
+  `qd config resolve … --keep release` toma la del release).
+- **Ambos cambiaron de otra forma:** un conflicto como siempre.
+
+{/* CAPTURA PENDIENTE (es y en): Cambios por exportar bajo el formulario de un dataset de la configuración. */}
 
 ## Para quitar un dataset
 
-1. En el Explorador, haz clic derecho en el dataset (**◆ customers** en
-   **Lago**, o su tabla en la fuente) y elige **Borrar**.
-2. Lee qué se va, escribe el nombre del dataset en **Para confirmar,
-   escribe** y elige **Borrar**.
+1. En el Explorador, hacer clic derecho en el dataset (**◆ customers** en
+   **Lago**, o su tabla en la fuente) y elegir **Borrar**.
+2. Leer qué se va, escribir el nombre del dataset en **Para confirmar,
+   escribe** y elegir **Borrar**.
 
 El mapeo y las reglas salen de `main` (el historial del catálogo de reglas
 los conserva); se borran las programaciones, los cortes, los resultados y
@@ -147,16 +274,16 @@ cortes se esté recolectando o evaluando.
 
 ## Problemas
 
-| Lo que ves                                                                                   | Qué significa y qué hacer                                                                                                                                                       |
+| Lo que se ve                                                                                   | Qué significa y qué hacer                                                                                                                                                       |
 | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | No aparece **Mapear esta tabla** en la tabla                                                 | Ya la lee un dataset: la tabla muestra **→** y el nombre del dataset.                                                                                                           |
-| **Ya hay un dataset con ese nombre.**                                                        | Elige otro nombre.                                                                                                                                                              |
-| **Revisa la tabla, el dataset o la muestra.**                                                | El nombre no es válido, la tabla no está en el último listado de la fuente (**Volver a listar** la fuente e intentar de nuevo), o tus políticas no te dejan gestionar datasets. |
-| **No se pudo mapear ….**                                                                     | No se pudo leer la muestra; no se publicó nada. Revisa la conexión de la fuente ([Conectar una fuente](../connect-a-source/#para-comprobar-la-conexión)) y vuelve a mapear.     |
+| **Ya hay un dataset con ese nombre.**                                                        | Elegir otro nombre.                                                                                                                                                              |
+| **Revisa la tabla, el dataset o la muestra.**                                                | El nombre no es válido, la tabla no está en el último listado de la fuente (**Volver a listar** la fuente e intentar de nuevo), o las políticas no dejan gestionar datasets. |
+| **No se pudo mapear ….**                                                                     | No se pudo leer la muestra; no hay propuesta. Revisar la conexión de la fuente ([Conectar una fuente](../connect-a-source/#para-comprobar-la-conexión)) y volver a mapear.       |
 | **No se pudieron recolectar los datos de ….** o **No se pudieron evaluar las reglas de ….**  | El dataset quedó publicado, pero su primer corte falló. Ver [Si una ejecución falla](../run-cuts/#si-una-ejecución-falla).                                                      |
-| El círculo se queda en _en cola, esperando un worker_                                        | Ningún worker está tomando trabajos. Avísale a tu administrador.                                                                                                                |
-| **No se borró …: uno de sus cortes se está recolectando o evaluando. Espera a que termine.** | Espera a que el corte quede **Evaluado** o en **Falló** y vuelve a borrar.                                                                                                      |
-| **No se borró: el nombre escrito no es ….**                                                  | Escribe el nombre del dataset tal cual.                                                                                                                                         |
+| El círculo se queda en _en cola, esperando un worker_                                        | Ningún worker está tomando trabajos. Avisar al administrador.                                                                                                                |
+| **No se borró …: uno de sus cortes se está recolectando o evaluando. Espera a que termine.** | Esperar a que el corte quede **Evaluado** o en **Falló** y volver a borrar.                                                                                                      |
+| **No se borró: el nombre escrito no es ….**                                                  | Escribir el nombre del dataset tal cual.                                                                                                                                         |
 
 ## A dónde ir después
 

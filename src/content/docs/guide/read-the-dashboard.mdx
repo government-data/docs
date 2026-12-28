@@ -18,19 +18,25 @@ never a record's values. This page is the order to read it in;
 
 ## To open a dataset's dashboard
 
-1. In the **Explorer** in the side bar, open **Lake**: each dataset is a
-   line marked **◆**.
-2. Open the dataset, **◆ customers**, and choose **Dashboard**.
+1. In the **Explorer** in the side bar, open the menu of the table or the
+   dataset, **◆ customers**, and choose **Dashboard**.
+2. If the menu offers no **Dashboard**, the table is not checked in its
+   source's dashboard
+   (see [A source's quality dashboard](#a-sources-quality-dashboard)) or you
+   may not open **Analytics**: open **Analytics** → **Calidad de los
+   datos** and choose the dataset in its **Conjunto de datos** filter.
 
-**You should see** the page **Dashboard of customers**, with the **Cut**
-selector at the top and the charts under it. The same charts are in the
+**You should see** the dashboard **Calidad · &lt;source&gt;** inside the
+platform, its **Conjunto de datos** filter already on **customers**, the
+**Cut** selector at the top and the charts under it. The same charts are in the
 **Quality** tab of the table the dataset reads, opened from **Sources** in
 the Explorer.
 
 ## To choose the cut and the dataset
 
-- **The dataset.** Each dataset has its own dashboard. To compare two
-  datasets, open each one's; there is no dashboard across datasets.
+- **The dataset.** Each dataset has its own dashboard. To see a source's
+  datasets together there is the
+  [source's dashboard](#a-sources-quality-dashboard).
 - **The cut.** **Cut** lists the dataset's evaluated cuts, the latest
   first. Every chart shows the cut chosen, worked out at that cut's date,
   never today's, so an old cut keeps saying what it said on its day.
@@ -40,6 +46,53 @@ the Explorer.
 To see what changed between two dates, read the trend first, then choose
 each cut in turn and compare the tables under the charts. More in [Before
 you read a chart](../charts/#before-you-read-a-chart).
+
+## A source's quality dashboard
+
+A source (a database or a files source) may have its own dashboard in
+**Analytics**, **Calidad · &lt;source&gt;**, with everything **Calidad de los
+datos** has (compliance by dimension and rule, findings and trend across
+cuts, records, drift, outliers, band moves) for the tables of it that are
+checked. Each table mapped from it has its own check, unchecked at first
+(tables mapped later too): the dashboard does not exist until a table is
+checked, and goes when the last one is unchecked. Who manages the source
+decides which tables it shows.
+
+1. Open the table's page (its row in **Sources** in the **Explorer**): on
+   the **Origin** tab, the **Quality dashboard** row has the check **Show in
+   «Calidad · &lt;source&gt;»**.
+2. Check it (it takes managing the source, `quality:ManageSources`). Whoever
+   may not change it sees the check and its state, not editable.
+
+**You should see** the row say **Being added** and, in about a minute,
+**In the dashboard**, with the link **Open dashboard** (for whoever may read
+that dataset's results); **Analytics** lists **Calidad · &lt;source&gt;**, and
+the menu of each checked table offers **Dashboard**, opened on that table.
+Its **Conjunto de datos** filter offers only the checked tables. **Failed**
+means Analytics could not make it or does not answer (it tries again every
+minute).
+
+Unchecking a table takes it out of the dashboard (**Being taken out**, then
+**Not checked**); unchecking the last one asks first, since the dashboard
+goes with it: its links stop opening and no table's menu offers
+**Dashboard**. No data is deleted.
+
+The source itself says how many of its tables are checked, on the
+**Sources** page (the **Quality dashboard** column), in its **Edit** form,
+at the top of a files source's page and in the source's menu in the
+**Explorer** (**Source quality dashboard**): **Turn on (every table)**
+checks every table mapped now (**Check every table** once some are),
+**Turn off** unchecks them all, asking first.
+
+A person sees the dashboard only if they may read at least one of its
+datasets, and in it only those, personal data masked as in any dashboard.
+A dataset without rules shows too: its **Resumen** tab says "No aplica:
+requiere reglas" until rules are written in the map form.
+
+The checks are kept in the source's file of the configuration
+(`catalog/sources/<source>.yaml`, `dashboard: ["customers", "accounts"]`,
+the checked datasets) and exported with **Changes to export**, as the loads'
+watch is. Dashboards are in Spanish only.
 
 ## Follow a question down
 

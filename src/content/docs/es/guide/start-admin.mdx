@@ -10,66 +10,66 @@ import FlowDiagram from "../../../../components/FlowDiagram.astro";
 import { startPath } from "../../../../components/startFlows";
 
 **Para** quien instala Calidad y la mantiene. **Al terminar**, el
-producto corre en tu servidor, puedes entrar y un colaborador ya entró con la
+producto corre en el servidor, se puede entrar y un colaborador ya entró con la
 política que corresponde a su trabajo.
 
 <FlowDiagram {...startPath("admin", "es")} />
 
 ## Antes de empezar
 
-- Government Data instalado en el servidor de tu organización: lo hace
-  quien da soporte a tu instalación, ver [Instalar Government
+- Government Data instalado en el servidor de la organización: lo hace
+  quien da soporte a la instalación, ver [Instalar Government
   Data](../install/).
 - El servidor de correo de la organización (SMTP, el protocolo estándar de
   correo, u Office 365), para enviar a los colaboradores su enlace de activación.
 
 ## 1. Instalar
 
-Quien da soporte a tu instalación instala Government Data en el servidor,
+Quien da soporte a la instalación instala Government Data en el servidor,
 como describe [Instalar Government Data](../install/); Calidad viene
 con él.
 
-**Deberías recibir** de esa persona la dirección para entrar y un enlace
-para elegir tu contraseña como primer administrador, con tu correo. El
+**Se debería recibir** de esa persona la dirección para entrar y un enlace
+para elegir la contraseña como primer administrador, con el correo. El
 enlace sirve una sola vez. Si el navegador advierte sobre el certificado
 del sitio, pregúntale qué certificado instalar como confiable en los
 equipos que van a entrar.
 
 ## 2. Entrar por primera vez
 
-Abre el enlace. En **Activa tu cuenta**, escribe tu contraseña en
+Abrir el enlace. En **Activar la cuenta**, escribir la contraseña en
 **Contraseña nueva** y en **Repite la contraseña nueva**, según las reglas
-que aparecen, y elige **Activar la cuenta**. En **Iniciar sesión**, escribe
-tu **Correo** y tu **Contraseña** y elige **Entrar**.
+que aparecen, y elegir **Activar la cuenta**. En **Iniciar sesión**, escribir
+el **Correo** y la **Contraseña** y elegir **Entrar**.
 
-**Deberías ver** el producto abierto con tu sesión. Si el enlace venció,
-pide otro a quien da soporte a tu instalación: lo genera en el servidor.
+**Se debería ver** el producto abierto con la sesión. Si el enlace venció,
+pedir otro a quien da soporte a la instalación: lo genera en el servidor.
 
 ## 3. Configurar el correo saliente
 
 Las cuentas se activan por correo, así que el correo va primero. En el menú
 de arriba a la derecha elige **Configuración** y luego **Correo saliente**.
-Si la tarjeta dice **Sin configurar**, activa **Enviar correo**, elige el
-**Proveedor de correo**, llena los campos (cada uno trae su ayuda), usa
+Si la tarjeta dice **Sin configurar**, activar **Enviar correo**, elegir el
+**Proveedor de correo**, llenar los campos (cada uno trae su ayuda), usar
 **Enviar prueba** y después **Guardar**.
 
-**Deberías ver** que la tarjeta en **Configuración** dice _Activo_ y que el
-correo de prueba llegó a tu bandeja.
+**Se debería ver** que la tarjeta en **Configuración** dice _Activo_ y que el
+correo de prueba llegó a la bandeja.
 
 ## 4. Crear la cuenta de un colaborador
 
-En **Configuración**, abre **Usuarios y acceso**, pestaña **Usuarios**, y
-elige **Registrar usuario**. En **Nuevo usuario**, escribe su **Correo** y,
-si quieres, su nombre, deja el **Rol** en **Usuario** y elige **Crear y
+En **Configuración**, abrir **Usuarios y acceso**, pestaña **Usuarios**, y
+elegir **Registrar usuario**. En **Nuevo usuario**, escribir su **Correo** y,
+si se quiere, su nombre, dejar el **Rol** en **Usuario** y elegir **Crear y
 enviar el enlace**.
 
-**Deberías ver** la cuenta en la lista, **Pendiente de activar**, con
+**Se debería ver** la cuenta en la lista, **Pendiente de activar**, con
 **Nada** en **Acceso**. El rol **Administrador** puede todo, sin políticas.
 
 ## 5. Asignar una política
 
-En la fila de la cuenta, elige **Editar**. En **Políticas asignadas
-directamente**, marca la política lista que corresponde a su trabajo y elige
+En la fila de la cuenta, elegir **Editar**. En **Políticas asignadas
+directamente**, marcar la política lista que corresponde a su trabajo y elegir
 **Guardar cambios**:
 
 | Va a…                                           | Política          |
@@ -79,32 +79,32 @@ directamente**, marca la política lista que corresponde a su trabajo y elige
 | Leer dashboards e indicadores                   | `quality:Viewer`  |
 | Leer dashboards y el rastro de auditoría        | `quality:Auditor` y `auditor` |
 
-**Deberías ver** la política en **Acceso**. Para dar las mismas políticas a
-varias personas a la vez, usa la pestaña **Grupos**.
+**Se debería ver** la política en **Acceso**. Para dar las mismas políticas a
+varias personas a la vez, usar la pestaña **Grupos**.
 
 ## 6. Entrada del colaborador
 
-Abre el enlace que le llegó al correo, elige su contraseña en **Activa tu
-cuenta** y entra. **Deberías ver** que su cuenta pasa a **Activo**. Si el
-correo se perdió o el enlace venció, usa **Reenviar enlace**.
+Abrir el enlace que le llegó al correo, elegir su contraseña en **Activar la
+cuenta** y entra. **Se debería ver** que su cuenta pasa a **Activo**. Si el
+correo se perdió o el enlace venció, usar **Reenviar enlace**.
 
 ## Lo que el instalador no deja listo
 
 El instalador monta la aplicación: las pantallas, el inicio de sesión, la
 configuración, las actualizaciones y su propia base de datos. Para mapear
 tablas y tomar cortes hacen falta además el lago, Trino y el orquestador,
-que quien da soporte a tu instalación añade como módulos, y las máquinas en
+que quien da soporte a la instalación añade como módulos, y las máquinas en
 que corren: el servidor del lago y al menos un worker de Trino, que se unen
 como se describe en [Para añadir una
 máquina](../administer-the-installation/#para-añadir-una-máquina) y
 arrancan cuando los apruebas. Si el **Explorador** de la barra lateral
-queda vacío y dice **No se pudo cargar. Intenta de nuevo.**, pide a tu
-proveedor que los monte antes de que empiece el responsable de datos.
+queda vacío y dice **No se pudo cargar. Intentar de nuevo.**, pedir al
+proveedor que los monte antes de que empiece el custodio de datos.
 
 ## A dónde ir después
 
-- Tu responsable de datos sigue con
-  [Primeros pasos: responsable de datos](../start-steward/).
+- El custodio de datos sigue con
+  [Primeros pasos: custodio de datos](../start-steward/).
 - Las cuentas, los grupos y las políticas en detalle: [Administrar usuarios
   y accesos](../manage-access/).
 - El inicio de sesión con el [directorio de la empresa](../sign-in-with-ldap/)

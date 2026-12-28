@@ -54,7 +54,7 @@ actualizaciones. La instalación sigue funcionando.
 
 - El servidor del núcleo necesita **HTTPS de salida** hacia los puntos de
   servicio públicos de AWS para S3, ECR e IAM Roles Anywhere. Quien da
-  soporte a tu instalación te da la lista para tu firewall. No hace falta
+  soporte a la instalación da la lista para el firewall. No hace falta
   ninguna regla de entrada.
 - Los informes llevan versiones, pasos, duraciones y errores, nunca los
   datos de la organización.

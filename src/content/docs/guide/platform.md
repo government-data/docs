@@ -34,6 +34,59 @@ permissions, the audit trail, settings, the installation's machines and
 certificates; **Settings** in the apps menu. Every application is a module
 that requires it, Quality included.
 
+## Notifications
+
+The bell at the top right, beside the profile menu, is on every page of
+the platform, inside the applications too. Its number is how many
+notifications you have not read. Open it to see the panel:
+
+- **In progress**: operations under way, as a platform update, with their
+  stage and, when they say it, **Step N of M** and a bar. One that has said
+  nothing for 24 hours shows **No news since …** instead of looking alive.
+- **Events**: what ended or happened: **Done**, **Failed** or a
+  **Notice** (a version offered, a load out of its range).
+
+Click a notification to open it in place, one at a time: the whole detail,
+its progress, when it started and last changed, who sent it (the platform
+or an application) and its facts (as the versions of an update, or a
+cut's dataset and rows). Opening it marks it read. **View**, when the
+notification leads to a page, takes you there and closes the panel;
+nothing else leaves the page you are on. Each one can be marked read or
+**Dismissed** (×), and **Mark all as read** clears the number. A dismissed
+notification comes back if its state changes (an update that was running
+and ends). Read and dismissed are yours alone, the same in every tab.
+
+The panel updates by itself as things happen, with no reload. Finished
+notifications are kept 3 days after their last change; one in progress is
+kept until it ends.
+
+**Who sees what** depends on your permissions, checked each time the
+panel lists or receives one: losing a permission hides its notifications.
+Today:
+
+| Notification | Who sees it |
+| ------------ | ----------- |
+| A platform update under way, its outcome, and a new version offered (it leads to **Settings**, **Updates**) | Whoever manages updates (`admin:ManageUpdates`): the administrators |
+| A Grafana alert firing: **Failed** for a critical one, **Notice** for a warning, with the alert's summary and its facts (machine, container, dataset, cut, measured value, active since). It stays while the alert fires, however long; once it clears it becomes **Done**, titled **Resolved: …**, and goes 3 days later. **View** opens the alert's rule in Grafana | The administrators |
+| A source's load out of its expected range (it leads to the source's [Load monitoring](../load-monitoring/)) | Whoever may view that source (`quality:ViewSources`) |
+| A cut, from the moment it is opened or its schedule fires: **In progress** with its step (prepare, convert for files, extract, derive, evaluate; **Step N of M**) or what it waits for (today's cut of a dataset its rules read, a new file); then **Done** with its records, rules with findings and findings, or **Failed** with the step, the reason and what the engine said. **View** opens the dataset's runs | Whoever may view that dataset's runs (`quality:ViewPipelines` on it) |
+| The newest listing of a files source failed (gone once a listing works) | Whoever may view that source (`quality:ViewSources`) |
+| A files set has files whose structure changed, waiting for someone to accept or discard them (gone once decided). **View** opens the source's **Sets** | Whoever manages that source (`quality:ManageSources`) |
+| A source being deleted (its lake files being removed), then done, or failed after 3 tries (it keeps trying) | Whoever manages that source (`quality:ManageSources`) |
+| A dataset being deleted, until its results are gone | Whoever manages that dataset (`quality:ManageDatasets`) |
+| A configuration release waiting for approval, with its conflicts counted (gone once approved or discarded). **View** opens the rules | Whoever approves rules (`quality:ApproveRules`) |
+| A campaign's e-mails being sent, then how many were sent, failed or not notified. **View** opens the campaigns | Whoever edits the campaign's rules (`quality:EditRules`) |
+
+Alerts are also mailed to the alert mailboxes (Settings → Mail), so an
+administrator may see a failed cut twice: once as Quality's cut, once as
+the `cut_failed` alert.
+
+![A Quality cut's notification opened in place: done, with its records, rules with findings and findings, the rows read and loaded, its facts (table, cut, source, source table), sent by quality, and View to open the dataset's runs](../../../assets/guide/platform/notifications-cut-en.webp)
+
+![A Grafana alert's notification opened in place, resolved: the clock of lake-1 was 5 s off the master's; machine, service, measured value, firing since and resolved at, sent by core, and View to open the alert's rule](../../../assets/guide/platform/notifications-alert-en.webp)
+
+![The notifications panel with test notifications: under In progress, a cut being extracted, step 2 of 4 with its bar; under Events, a notice, a failed cut and a finished cut opened in place, with its facts, who sent it and View](../../../assets/guide/platform/notifications-en.webp)
+
 ## One installation, one organisation
 
 An installation is the set of servers where one organisation runs

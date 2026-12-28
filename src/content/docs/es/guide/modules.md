@@ -5,8 +5,8 @@ sidebar:
   label: Módulos
 ---
 
-**Para** quien opera el servidor de la instalación: tienes una consola en
-el servidor del núcleo (el master) y `sudo`. **Al final** sabes qué módulo
+**Para** quien opera el servidor de la instalación, con una consola en
+el servidor del núcleo (el master) y `sudo`. **Al final** se sabe qué módulo
 hay detrás de cada aplicación, qué necesita para funcionar, qué máquinas
 unir para él y los comandos para agregarlo o quitarlo.
 
@@ -68,8 +68,11 @@ requiere):
 - **`sql-query`** (`engine-trino`) → `quality`, `bi-superset`.
 - **`quality-results`** (`quality`) → `bi-superset`: las tablas que Calidad
   escribe en el lago, que leen los tableros, y las acciones de Calidad
-  (`quality:ViewResults` y las de los asesores) que deciden quién puede
-  abrir Análisis.
+  (`quality:ViewResults` y las de los responsables de registros) que
+  deciden quién puede abrir Análisis. El manifiesto de Análisis nombra
+  además, en `menu.landing`, la página a la que llega una persona al
+  iniciar sesión cuando todas sus acciones son de responsable (su
+  tablero, no el inicio de la plataforma).
 - **`trino-cluster`** en 484 (`engine-trino`) → `query-trino`: los
   workers corren la misma versión de Trino que el coordinador. Una versión
   de la plataforma en que difieren se rechaza al publicarla y antes de que
@@ -108,7 +111,7 @@ waiting for a lake machine to be approved (up to 10 minutes): join a lake machin
 ```
 
 En **Configuración**, **Máquinas** (en inglés, _Settings → Machines_, como
-dice el mensaje), une la máquina con el rol `lake` y apruébala ([Unir una
+dice el mensaje), une la máquina con el rol `lake` y aprobarla ([Unir una
 máquina](../install/#unir-una-máquina), [Para añadir una
 máquina](../administer-the-installation/#para-añadir-una-máquina)); el
 `add` sigue solo. Si pasan antes los 10 minutos, se detiene:
@@ -117,7 +120,7 @@ máquina](../administer-the-installation/#para-añadir-una-máquina)); el
 error: engine-trino requires the lake, and no lake machine is approved yet: join a lake machine in Settings → Machines, approve it, then run the command again (engine-trino stopped at lake: qd module add engine-trino resumes it)
 ```
 
-Corre el mismo comando otra vez cuando la máquina esté aprobada: sigue
+Correr el mismo comando otra vez cuando la máquina esté aprobada: sigue
 donde se detuvo. En una instalación nueva, correr otra vez el instalador
 hace lo mismo.
 
@@ -134,7 +137,7 @@ add bi-superset: done
 $ sudo systemctl start government-data-agent
 ```
 
-- **Detén antes el servicio del agente** y arráncalo después: el comando
+- **Detener antes el servicio del agente** y arrancarlo después: el comando
   necesita el candado del agente. Con el servicio corriendo no cambia nada
   y dice `error: another agent runs on this installation
   (/var/lib/government-data/updater/agent.lock is locked): stop the service
@@ -143,7 +146,7 @@ $ sudo systemctl start government-data-agent
 - **No hay opción de versión.** Un módulo se agrega en la versión que trae
   la versión de la plataforma instalada, descargado del origen de
   versiones en uso; uno que esa versión no trae se rechaza (`the platform
-  version 1.4.18 has no module NOMBRE`). Para cambiar de versión, actualiza
+  version 1.4.18 has no module NOMBRE`). Para cambiar de versión, actualizar
   la plataforma.
 - **Primero lo que requiere.** Si ningún módulo instalado da lo que
   requiere, no se agrega nada:
@@ -162,19 +165,19 @@ $ sudo systemctl start government-data-agent
 
 ### A partir del núcleo solo
 
-Agrégalos en este orden, cada uno después de lo que requiere, con el
+Agregarlos en este orden, cada uno después de lo que requiere, con el
 servicio detenido en cada `add`:
 
 1. `docs`
 2. `lake-rustfs`; luego arranca el servicio, une una máquina del lago (rol
-   `lake`), apruébala y detén otra vez el servicio.
+   `lake`), aprobarla y detener otra vez el servicio.
 3. `observability`
 4. `orchestrator`
 5. `engine-trino`
 6. `quality`
 7. `bi-superset`
 8. `query-trino`; luego arranca el servicio, une los workers de Trino
-   (rol `trino-worker`) que quieras y apruébalos.
+   (rol `trino-worker`) que hagan falta y aprobarlos.
 
 Los roles con que se puede unir una máquina son los que declaran los
 módulos instalados: sin `lake-rustfs` no se ofrece el rol `lake`, sin
@@ -204,15 +207,15 @@ Con el servicio detenido, como `add`. Se rechaza:
 
 - mientras una máquina aprobada tiene uno de sus roles (`lake-rustfs`,
   `query-trino`): `not removed: query-trino runs on the approved machines
-  trino-worker-1 (trino-worker): retire them first`. Retira la máquina en
-  **Configuración**, **Máquinas** y luego quita el módulo;
+  trino-worker-1 (trino-worker): retire them first`. Retirar la máquina en
+  **Configuración**, **Máquinas** y luego quitar el módulo;
 - cuando un módulo que revisa las bajas se niega: el orquestador se niega
   a quitar un módulo de motor mientras un flujo está fijado a él o una de
   sus ejecuciones está en cola o corriendo, y a su propia baja mientras un
   módulo de motor esté registrado en él, con conteos (`not removed:
   engine-trino: orchestrator refuses: …`).
 
-Para sacar un módulo que otros requieren, quita antes esos: para Calidad,
+Para sacar un módulo que otros requieren, quitar antes esos: para Calidad,
 `bi-superset`; para el lago, `bi-superset` y `quality` (requieren
 `sql-query`), `query-trino`,
 `engine-trino` y `observability`, y luego `lake-rustfs`.

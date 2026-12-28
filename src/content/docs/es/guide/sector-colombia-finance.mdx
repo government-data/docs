@@ -42,7 +42,7 @@ El indicador es todo o nada: una celda en 89,9 % vale lo mismo que una en
   caer, los correctos menos ese mismo 90 %.
 
 La lista exacta de campos y qué cuenta como activo los fijan la guía y la
-circular vigentes del supervisor: revísalos con tu equipo de cumplimiento
+circular vigentes del supervisor: revisarlos con el equipo de cumplimiento
 antes de confiar en la cifra.
 
 ### Para activarlo
@@ -51,7 +51,7 @@ El indicador necesita dos roles en el mapeo de un dataset: el rol de
 **campo del indicador** en cada campo obligatorio, y el de **registro
 activo** en el campo que dice si un cliente está activo, con los valores que
 significan activo. Mapear una tabla nunca los propone, y todavía ninguna
-pantalla los fija: pídeselo a quien da soporte a tu instalación. Sin un
+pantalla los fija: pedirlo a quien da soporte a la instalación. Sin un
 campo de registro activo, todo registro cuenta como activo. La gráfica
 **Indicador SFC** sale en el dashboard de un dataset en cuanto un campo
 tiene el rol del indicador.
@@ -68,7 +68,7 @@ agrega, por celda, **faltan para cumplir**, **margen** y **cercanía**.
 <Chart id="sfc-cells" />
 
 **Cómo leerla.** Los puntos rojos dentro de la franja son donde menos
-correcciones cambian la celda de 0 a 1: empieza por ahí y dimensiona el
+correcciones cambian la celda de 0 a 1: empezar por ahí y dimensionar el
 esfuerzo con _faltan_. Los verdes apenas por encima del 90 % están en
 riesgo: vigila su margen. El ejemplo usa cifras inventadas.
 
@@ -141,9 +141,9 @@ expuesta políticamente (PEP) es una regla entre campos típica:
 
 Los códigos de catálogos nacionales, como el de actividad económica (CIIU,
 la Clasificación Industrial Internacional Uniforme adaptada para Colombia)
-o un código DIVIPOLA, se revisan mejor contra el propio catálogo: mapea el
-catálogo como un dataset, decláralo como referencia en las [reglas
-globales](../share-rules/) y revisa el campo con `domain`. Mapea esos
+o un código DIVIPOLA, se revisan mejor contra el propio catálogo: mapear el
+catálogo como un dataset, declararlo como referencia en las [reglas
+globales](../share-rules/) y revisar el campo con `domain`. Mapear esos
 códigos como texto, o pierden sus ceros iniciales (`QR024`).
 
 ```yaml

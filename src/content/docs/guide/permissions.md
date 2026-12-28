@@ -13,12 +13,16 @@ policy. How policies are given, and which to give for each job, is in
 
 The ready-made policies, marked **built-in** in the product. The core's:
 **administrator** `administrator` (everything) and **auditor** `auditor`
-(the audit log). Quality's, from its module: **steward**
+(the audit log). Quality's, from its module: **data steward**
 `quality:Steward`, **analyst** `quality:Analyst`, **viewer**
 `quality:Viewer`, **auditor** `quality:Auditor` (give it with the core's
 `auditor` for internal control) and **admin** `quality:Admin` (every
-Quality permission), and for the advisors' campaigns
-`quality:Advisor`, `quality:OfficeSupervisor` and `quality:Supervisor`.
+Quality permission), and for the owners of records (an advisor, a loan
+officer: whoever answers for a record's data)
+`quality:Owner`, `quality:GroupSupervisor` and `quality:Supervisor`.
+Their texts name owners, groups and records in the entity's own words
+(Confiar: advisor, office, client) when its owners' directory gives them;
+otherwise owner, group and record.
 
 ## Data quality
 
@@ -82,7 +86,7 @@ application signs people in through the core.
 | ----------------------- | --------------------------------------------- | ------------------------ |
 | **Quality**             | Quality's web, at `/quality/`            | `quality:ViewRules`      |
 | **Orchestrator**        | The orchestrator's web, at `/orchestrator/`   | `orchestrator:ViewFlows` |
-| **Analytics**           | Apache Superset, at `/bi/`                    | Any of `quality:ViewResults`, `quality:ViewOwnAdvisor`, `quality:ViewOfficeAdvisors`, `bi-superset:Author`, `bi-superset:Administer` |
+| **Analytics**           | Apache Superset, at `/bi/`                    | Any of `quality:ViewResults`, `quality:ViewOwnRecords`, `quality:ViewGroupOwners`, `quality:ViewAllOwners`, `bi-superset:Author`, `bi-superset:Administer` |
 | **Lake**                | The lake's console (RustFS), at `/rustfs/console/` | `lake-rustfs:UseConsole` |
 | **Monitoring**          | Grafana, at `/grafana/`: the logs and metrics of every machine, and the alerts | `observability:View` |
 | **User guide**          | This guide, at `/docs/`                       | Anyone signed in         |
@@ -103,8 +107,9 @@ application signs people in through the core.
 | `observability:Administer`     | Administer Grafana                                                                   | `observability:Administrators`                          |
 
 In Superset, **View results** makes a person a reader of the dashboards;
-`quality:ViewOwnAdvisor` and `quality:ViewOfficeAdvisors`, a reader of the
-advisors' dashboard alone.
+`quality:ViewOwnRecords`, `quality:ViewGroupOwners` and
+`quality:ViewAllOwners`, a reader of the owners' dashboard alone; a person
+who holds only those lands on that dashboard after signing in.
 What Grafana shows is in [Grafana](../stack/grafana/) and
 [Logs and alerts](../logs-and-alerts/); its logs may quote a value of the
 data, so give Monitoring to people who may see the data.

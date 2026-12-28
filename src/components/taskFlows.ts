@@ -40,7 +40,7 @@ const FLOWS: Record<TaskFlow, Record<Lang, Path>> = {
         "Mapping a table: you choose the table and the dataset's name; Quality samples the table, publishes the mapping and the rules it proposes, takes the first cut and evaluates it. Each step links to where it is explained.",
     },
     es: {
-      groups: ["Responsable de datos", "Automático"],
+      groups: ["Custodio de datos", "Automático"],
       steps: [
         [
           "Mapear y recolectar",

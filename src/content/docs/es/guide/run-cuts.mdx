@@ -9,7 +9,7 @@ sidebar:
 import FlowDiagram from "../../../../components/FlowDiagram.astro";
 import { taskFlow } from "../../../../components/taskFlows";
 
-**Quién lo hace:** un responsable de datos, con la política
+**Quién lo hace:** un custodio de datos, con la política
 `quality:Steward`, ejecuta cortes y gestiona programaciones. Un analista,
 con `quality:Analyst`, también puede ejecutar un corte ahora. Mapear una
 tabla toma su primer corte por sí solo
@@ -34,13 +34,13 @@ siguiente corte; los anteriores quedan como se evaluaron.
 
 ## Para ejecutar un corte ahora
 
-1. En el **Explorador**, en **Lago**, abre el dataset (**◆ customers**) y
+1. En el **Explorador**, en **Lago**, abrir el dataset (**◆ customers**) y
    luego **Cortes**.
-2. Deja **Si el corte de hoy ya existe** en **No hacer nada**, o mira la
+2. Dejar **Si el corte de hoy ya existe** en **No hacer nada**, o mirar la
    sección siguiente.
-3. Elige **Ejecutar ahora**.
+3. Elegir **Ejecutar ahora**.
 
-**Deberías ver** _Corte 2026-11-12 en cola: se extrae y luego se evalúa._ y
+**Se debería ver** _Corte 2026-11-12 en cola: se extrae y luego se evalúa._ y
 el corte de hoy de primero en **Cortes**, **Extrayendo**. La fecha es la de
 hoy en la zona horaria de la instalación.
 
@@ -55,7 +55,7 @@ decir qué hacer con la primera. **Si el corte de hoy ya existe** ofrece:
 - **Reemplazarlo (si no está en curso)**: el corte de hoy se toma de nuevo,
   con los datos de la fuente tal como están ahora y las reglas que hay ahora
   en `main`; el aviso dice _Corte … reemplazado: se extrae de nuevo._ Úsalo
-  después de desplegar una regla que quieres ver hoy, después de que se
+  después de desplegar una regla que se quiere ver hoy, después de que se
   corrigieron los datos en la fuente, o para reintentar un corte que falló.
   Un corte que todavía se está extrayendo o evaluando nunca se reemplaza.
 
@@ -64,21 +64,21 @@ no se puede volver a ejecutar.
 
 ## Para programar un corte diario
 
-1. Abre el dataset en el Explorador y elige **+** junto a **Programaciones**
+1. Abrir el dataset en el Explorador y elegir **+** junto a **Programaciones**
    (**Agregar una programación a customers**).
-2. En **Nueva programación**, deja elegido **Diariamente**, con **Repetir
+2. En **Nueva programación**, dejar elegido **Diariamente**, con **Repetir
    cada** 1 días, y fija **Inicio** y **Hora**, por ejemplo 06:00, una hora
    tranquila para la fuente.
-3. Revisa la **Zona horaria**: empieza en `America/Bogota`; elige la de tu
+3. Revisar la **Zona horaria**: empieza en `America/Bogota`; elegir la de la
    organización.
-4. Deja **Qué dispara** en **Extrae el corte y lo evalúa**, y elige **Si el
+4. Dejar **Qué dispara** en **Extrae el corte y lo evalúa**, y elegir **Si el
    corte ya existe**, como en **Ejecutar ahora**.
-5. Deja marcada **Habilitada**. La línea junto a los botones dice la
-   programación en palabras; revísala y elige **Guardar**.
+5. Dejar marcada **Habilitada**. La línea junto a los botones dice la
+   programación en palabras; revisarla y elegir **Guardar**.
 
 ![El diálogo de ejecución de clientes_naturales, pestaña Programaciones: cada lunes a las 05:00 y la próxima vez que corre](../../../../assets/guide/quality/q-schedules-es.webp)
 
-**Deberías ver** la programación en **Programaciones**, descrita en
+**Se debería ver** la programación en **Programaciones**, descrita en
 palabras, con _próxima_ y la fecha y hora en que se dispara la próxima vez.
 Un corte programado lleva la fecha del día en que se dispara, en la zona
 horaria de la programación.
@@ -92,18 +92,24 @@ del día y una fecha de expiración.
 
 ## Para cambiar, pausar o quitar una programación
 
-- **Cambiarla:** elige su descripción en **Programaciones**, cambia el
-  formulario y elige **Guardar**.
-- **Pausarla:** ábrela igual, desmarca **Habilitada** y guarda. Aparece
+- **Cambiarla:** elegir su descripción en **Programaciones**, cambiar el
+  formulario y elegir **Guardar**.
+- **Pausarla:** abrirla igual, desmarcar **Habilitada** y guardar. Aparece
   **Deshabilitada** y no dispara nada hasta que la vuelvas a marcar.
-- **Quitarla:** elige **×** junto a ella y confirma. Una programación que ya
-  disparó cortes no se puede quitar: páusala en su lugar.
+- **Quitarla:** elegir **×** junto a ella y confirmar. Una programación que ya
+  disparó cortes no se puede quitar: pausarla en su lugar.
 
 ## Para seguir una ejecución
 
 En los **Cortes** del dataset, cada corte muestra su fecha, su estado y, una
 vez evaluado, sus registros:
 
+- **Esperando:** el corte aún no empieza porque espera algo, y lo dice
+  debajo con hasta cuándo espera: el corte de hoy de un dataset que sus
+  reglas consultan (aunque nadie lo haya abierto todavía ni haya una
+  programación para ese día), el listado de la fuente o la instalación de
+  gold. Espera a lo sumo 6 horas; si pasado ese plazo el otro corte sigue
+  sin estar, el corte falla diciendo cuál faltó.
 - **Extrayendo:** el corte espera un worker, o un worker está copiando la
   tabla de la fuente al lago.
 - **Evaluando:** la copia está completa y las reglas de `main` están
@@ -113,10 +119,17 @@ vez evaluado, sus registros:
 
 ![El diálogo de ejecución de clientes_naturales, pestaña Cortes: Ejecutar ahora y el corte del 2026-12-11, evaluado, con 394.619 registros](../../../../assets/guide/quality/q-cuts-es.webp)
 
-La lista no se actualiza sola: recarga la página y vuelve a abrir
-**Cortes** para ver avanzar el corte. El último resultado de una
+La lista se vuelve a leer sola mientras está abierta: cada 10 segundos
+mientras un corte corre o espera, cada 30 segundos si no (así aparece un
+corte que se empezó en otra parte), y al volver a la pestaña. Un corte
+reemplazado no muestra registros hasta que su nueva ejecución evalúe. El
+último resultado de una
 programación aparece a su lado: **Encolado**, **Reemplazado**, **Bloqueado**
 (el corte ya existía y se conservó) u **Omitido (tarde)**.
+
+La [campana de notificaciones](../platform/#notificaciones) sigue cada
+corte sin recargar: su paso mientras corre, lo que espera y cómo terminó,
+con **Ver** para abrir estas ejecuciones.
 
 ## Si una ejecución falla
 
@@ -127,7 +140,7 @@ sigue **El motor dijo: …** con su mensaje: puede citar un valor de los
 datos. Antes de fallar, Calidad reintenta el paso por su cuenta, tres
 veces en total.
 
-- **Falló al extraer:** no se pudo copiar la tabla de la fuente. Revisa la
+- **Falló al extraer:** no se pudo copiar la tabla de la fuente. Revisar la
   fuente como en
   [Conectar una fuente](../connect-a-source/#para-comprobar-la-conexión):
   una contraseña cambiada, un servidor que no responde, una tabla renombrada
@@ -135,10 +148,10 @@ veces en total.
   en curso)**.
 - **Falló al evaluar:** los datos se copiaron, pero las reglas no pudieron
   correr sobre ellos. Una regla que lee otro dataset necesita que ese
-  dataset tenga registros en la misma fecha, y el motivo lo nombra: toma
+  dataset tenga registros en la misma fecha, y el motivo lo nombra: tomar
   primero el corte de ese dataset. Luego ejecuta el corte otra vez con
-  **Reemplazarlo (si no está en curso)**. Si vuelve a fallar, avísale a quien
-  da soporte a tu instalación, con el dataset, la fecha y el motivo que
+  **Reemplazarlo (si no está en curso)**. Si vuelve a fallar, avisarle a quien
+  da soporte a la instalación, con el dataset, la fecha y el motivo que
   aparece.
 
 Un corte que falla también dispara la alerta `cut_failed`, que llega por
@@ -160,13 +173,13 @@ sigue la ejecución en [Logs y alertas](../logs-and-alerts/).
 
 ## Problemas
 
-| Lo que ves                                                                                                 | Qué significa y qué hacer                                                                                                                                          |
+| Lo que se ve                                                                                                 | Qué significa y qué hacer                                                                                                                                          |
 | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| No hay **Ejecutar ahora** en **Cortes**, ni **+** junto a **Programaciones**                               | Tus políticas no te dejan ejecutar cortes o gestionar programaciones. Pídeselo a tu administrador.                                                                 |
-| **El corte … ya existe y no se reemplazó.**                                                                | El corte de hoy existe, o todavía está en curso. Elige **Reemplazarlo (si no está en curso)**, o espera a que termine.                                             |
+| No hay **Ejecutar ahora** en **Cortes**, ni **+** junto a **Programaciones**                               | Las políticas no dejan ejecutar cortes o gestionar programaciones. Pedirlo al administrador.                                                                 |
+| **El corte … ya existe y no se reemplazó.**                                                                | El corte de hoy existe, o todavía está en curso. Elegir **Reemplazarlo (si no está en curso)**, o esperar a que termine.                                             |
 | **No se puede ejecutar: este dataset no se lee de una fuente, sus datos se cargaron al lago.**             | El dataset no tiene una fuente de la cual copiar, así que no se le puede tomar un corte.                                                                           |
-| Un corte se queda en **Extrayendo** mucho tiempo                                                           | Ningún worker lo está tomando. Avísale a tu administrador.                                                                                                         |
-| **¿Eliminar esta programación? …** y luego **Ya disparó cortes: deshabilítala en vez de eliminarla.**      | Desmarca **Habilitada** en su lugar.                                                                                                                               |
-| **La zona horaria no existe.**, **El cron no es válido.**, **Ese cron nunca vuelve a dispararse.**         | Corrige el campo que nombra y guarda otra vez.                                                                                                                     |
+| Un corte se queda en **Extrayendo** mucho tiempo                                                           | Ningún worker lo está tomando. Avisar al administrador.                                                                                                         |
+| **¿Eliminar esta programación? …** y luego **Ya disparó cortes: deshabilitarla en vez de eliminarla.**      | Desmarcar **Habilitada** en su lugar.                                                                                                                               |
+| **La zona horaria no existe.**, **El cron no es válido.**, **Ese cron nunca vuelve a dispararse.**         | Corregir el campo que nombra y guardar otra vez.                                                                                                                     |
 | Una programación muestra **Omitido (tarde)**                                                               | Le tocaba mientras la instalación estaba detenida, hace más tiempo del que la instalación permite (24 horas por defecto); se dispara otra vez a su siguiente hora. |
-| **Este dataset aún no tiene un corte extraído: extrae uno en Cortes para probar.**, en el editor de reglas | Todavía no se ha copiado ningún corte. Ejecuta uno ahora.                                                                                                          |
+| **Este dataset aún no tiene un corte extraído: extrae uno en Cortes para probar.**, en el editor de reglas | Todavía no se ha copiado ningún corte. Ejecutar uno ahora.                                                                                                          |

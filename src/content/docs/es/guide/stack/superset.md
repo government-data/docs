@@ -24,10 +24,12 @@ corte a otro.
   directamente, desde el menú de aplicaciones como **Análisis**, para
   explorar las tablas de gold en solo lectura y construir gráficos y
   paneles propios.
-- Superset llega a Trino por una sola conexión, **Quality results**, que
-  el módulo crea al instalarse y vuelve a ajustar en cada actualización
-  desde el endpoint que declara el módulo de consulta, así que no se
-  escribe ninguna dirección a mano.
+- Superset llega a Trino por una sola conexión, **Quality results**, cuyo
+  catálogo propio es el gold de `qd-lake` (`gold_qd_lake`); SQL Lab lista el
+  catálogo de gold de cada bucket con capas (`gold_<bucket>`), cada uno leído
+  como la persona. El módulo la crea al instalarse y la vuelve a ajustar
+  en cada actualización desde el endpoint que declara el módulo de
+  consulta, así que no se escribe ninguna dirección a mano.
 - Los dashboards que trae la plataforma se reemplazan en cada
   actualización; un dashboard que alguien construye es suyo y se queda.
 

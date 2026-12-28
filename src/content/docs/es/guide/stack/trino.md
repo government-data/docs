@@ -55,9 +55,10 @@ reglas, antes de que lleguen a Trino.
   duraciones, nunca los valores de un registro. Las muestras que se ven al
   probar una regla pasan por la aplicación, que revisa el permiso de la
   persona y escribe la vista en el log de auditoría.
-- **Las personas solo leen gold.** Para los dashboards, Trino ofrece gold
-  de solo lectura, con los filtros de filas de cada persona aplicados;
-  bronze y silver son para los trabajos.
+- **Las personas solo leen gold.** Para los dashboards, Trino ofrece el
+  catálogo de gold de cada bucket con capas (`gold_<bucket>`, `gold_qd_lake`
+  para `qd-lake`) de solo lectura, con los filtros de filas de cada
+  persona aplicados; bronze y silver son para los trabajos.
 - Nunca se escribe a disco un volcado de memoria, porque podría contener
   registros.
 
@@ -107,7 +108,7 @@ $ sudo systemctl start government-data-agent
 - **`engine-trino`**, el coordinador, en el master, con los ejecutores de
   jobs del orquestador y el servicio de reglas. **Requiere:** el núcleo,
   `lake` (`lake-rustfs` y una **máquina del lago aprobada**: sin ella, el
-  `add` espera hasta 10 minutos y luego se detiene; córrelo otra vez) y
+  `add` espera hasta 10 minutos y luego se detiene; correrlo otra vez) y
   `orchestration` (`orchestrator`). **Lo requieren:** `quality` y
   `bi-superset` (`sql-query`), `query-trino` (`trino-cluster`).
 - **`query-trino`**, los workers. **Requiere:** el núcleo y
@@ -117,6 +118,6 @@ $ sudo systemctl start government-data-agent
   una máquina](../../install/#unir-una-máquina)). Los workers son
   **opcionales**: sin ninguno aprobado, el coordinador corre las consultas
   él mismo. Quitar `query-trino` se rechaza mientras haya una máquina de
-  worker aprobada: retírala antes.
+  worker aprobada: retirarla antes.
 
 Orden, rechazos y cómo quitarlo: [Módulos](../../modules/).

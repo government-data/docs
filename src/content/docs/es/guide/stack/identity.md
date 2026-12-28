@@ -61,7 +61,7 @@ un encabezado `Retry-After` que dice cuántos segundos esperar.
 | Una cuenta tras contraseñas erradas                   | se bloquea a las 5, desde 1 minuto y el doble cada vez, hasta 1 hora | `ADMIN_LOCKOUT_MAX_ATTEMPTS`, `ADMIN_LOCKOUT_BASE_SECONDS`, `ADMIN_LOCKOUT_MAX_SECONDS` |
 | Una dirección tras contraseñas erradas seguidas       | se bloquea a las 50 sin un inicio de sesión entre ellas, con los mismos tiempos | `ADMIN_LOCKOUT_IP_MAX_ATTEMPTS` |
 
-Así, los asesores que invita una campaña pueden activar su cuenta e
+Así, los responsables de registros que invita una campaña pueden activar su cuenta e
 iniciar sesión desde la misma oficina a la vez. La dirección es la del
 cliente tal como la ve [Traefik](../traefik/): Traefik descarta cualquier
 `X-Forwarded-For` que mande el cliente y escribe la real. Con el correo

@@ -8,7 +8,7 @@ sidebar:
 import LakeFigure from "../../../../../components/LakeFigure.astro";
 
 **Para** quien opera la instalación o la revisa técnicamente. **Al final**
-sabes qué guarda el lago, qué máquinas participan, cómo le llega una
+se sabe qué guarda el lago, qué máquinas participan, cómo le llega una
 petición y dónde se explica cada concepto en esta sección.
 
 ## Qué es el lago
@@ -30,7 +30,7 @@ lee la salud del lago y gestiona sus pools ([Referencia](./reference/)).
 
 | Bucket | Qué tiene | Lo escribe |
 |---|---|---|
-| `qd-lake` | El almacén (warehouse) de la instalación: cada tabla Iceberg, en las capas bronce (los datos tal como se copiaron de las fuentes), plata (los datos ya mapeados) y oro (los resultados de calidad), y su catálogo | Trino, para los trabajos |
+| `qd-lake` | El almacén (warehouse) de la instalación: cada tabla Iceberg, en las capas bronze (los datos tal como se copiaron de las fuentes), silver (los datos ya mapeados) y gold (los resultados de calidad), y su catálogo | Trino, para los trabajos |
 | `qd-store-observability-logs` | Los logs de Loki, 90 días | Loki, en el master |
 | `qd-store-observability-metrics` | Las métricas de Mimir, 395 días | Mimir, en el master |
 | `qd-store-core-backups` | Los respaldos del master, cifrados, bajo un bloqueo que nadie puede acortar | El agente de actualización del master |
@@ -89,8 +89,8 @@ cómo una máquina termina en uno, están en [Diseños](./layouts/).
 :::caution[El disco de datos se formatea]
 Unir una máquina del lago formatea el disco de datos de la máquina: todo lo que tenga se
 pierde. Solo se toma un disco entero en blanco, nunca el del sistema.
-Revisa antes con `lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` y, con
-más de un disco en blanco, nómbralo con `--disks DISPOSITIVO`
+Revisar antes con `lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` y, con
+más de un disco en blanco, nombrarlo con `--disks DISPOSITIVO`
 ([Antes de unir](./layouts/#antes-de-unir-el-disco-de-datos-se-borra)).
 :::
 

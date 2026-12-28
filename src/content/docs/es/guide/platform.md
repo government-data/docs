@@ -38,6 +38,61 @@ configuración, las máquinas de la instalación y sus certificados;
 **Configuración** en el menú de aplicaciones. Cada aplicación es un módulo
 que lo requiere, Calidad incluida.
 
+## Notificaciones
+
+La campana arriba a la derecha, junto al menú del perfil, está en cada
+página de la plataforma, también dentro de las aplicaciones. Su número es
+cuántas notificaciones no se han leído. Abrirla para ver el panel:
+
+- **En curso**: operaciones en marcha, como una actualización de la
+  plataforma, con su etapa y, cuando lo dicen, **Paso N de M** y una barra.
+  Una que no dice nada hace 24 horas muestra **Sin noticias desde …** en
+  vez de parecer viva.
+- **Eventos**: lo que terminó o pasó: **Terminó**, **Falló** o un
+  **Aviso** (una versión ofrecida, una carga fuera de su rango).
+
+Hacer clic en una notificación para abrirla ahí mismo, una a la vez: el
+detalle completo, su avance, cuándo empezó y su último cambio, quién la
+envió (la plataforma o una aplicación) y sus datos (como las versiones de
+una actualización, o el dataset y las filas de un corte). Abrirla la marca
+como leída. **Ver**, cuando la notificación lleva a una página, lleva
+allí y cierra el panel; nada más saca de la página abierta.
+Cada una se puede marcar como leída o **Descartar** (×), y **Marcar todo
+como leído** borra el número. Una notificación descartada vuelve si cambia
+de estado (una actualización que estaba en curso y termina). Leída y
+descartada son solo de quien las marca, iguales en cada pestaña.
+
+El panel se actualiza solo a medida que pasan las cosas, sin recargar. Las
+notificaciones terminadas se guardan 3 días desde su último cambio; una en
+curso se guarda hasta que termina.
+
+**Quién ve qué** depende de las permisos, revisados cada vez que el panel
+lista o recibe una: al perder un permiso se ocultan sus notificaciones.
+Hoy:
+
+| Notificación | Quién la ve |
+| ------------ | ----------- |
+| Una actualización de la plataforma en curso, su resultado y una versión nueva ofrecida (lleva a **Configuración**, **Actualizaciones**) | Quien administra las actualizaciones (`admin:ManageUpdates`): los administradores |
+| Una alerta de Grafana activa: **Falló** si es crítica, **Aviso** si es una advertencia, con el resumen de la alerta y sus datos (máquina, contenedor, dataset, corte, valor medido, activa desde). Se queda mientras la alerta siga activa, por largo que sea; cuando se despeja pasa a **Terminó**, con el título **Resuelta: …**, y se va 3 días después. **Ver** abre la regla de la alerta en Grafana | Los administradores |
+| Una carga de una fuente fuera de su rango esperado (lleva al [Seguimiento de cargas](../load-monitoring/) de la fuente) | Quien puede ver esa fuente (`quality:ViewSources`) |
+| Un corte, desde que se abre o se dispara su programación: **En curso** con su paso (preparar, convertir en archivos, extraer, derivar, evaluar; **Paso N de M**) o lo que espera (el corte de hoy de un dataset que leen sus reglas, un archivo nuevo); luego **Terminó** con sus registros, reglas con hallazgos y hallazgos, o **Falló** con el paso, el motivo y lo que dijo el motor. **Ver** abre las ejecuciones del dataset | Quien puede ver las ejecuciones de ese dataset (`quality:ViewPipelines` sobre él) |
+| Falló el último listado de una fuente de archivos (se va cuando un listado funciona) | Quien puede ver esa fuente (`quality:ViewSources`) |
+| Un conjunto de archivos tiene archivos cuya estructura cambió, esperando que alguien los acepte o descarte (se va al decidir). **Ver** abre los **Conjuntos** de la fuente | Quien administra esa fuente (`quality:ManageSources`) |
+| Una fuente que se elimina (se borran sus archivos del lago), luego terminada, o fallida tras 3 intentos (sigue intentando) | Quien administra esa fuente (`quality:ManageSources`) |
+| Un dataset que se elimina, hasta que sus resultados ya no están | Quien administra ese dataset (`quality:ManageDatasets`) |
+| Una versión de configuración que espera aprobación, con sus conflictos contados (se va al aprobarla o descartarla). **Ver** abre las reglas | Quien aprueba reglas (`quality:ApproveRules`) |
+| El envío de los correos de una campaña, luego cuántos se enviaron, fallaron o no se notificaron. **Ver** abre las campañas | Quien edita las reglas de la campaña (`quality:EditRules`) |
+
+Las alertas también llegan por correo a los buzones de alertas
+(Configuración → Correo), así que un administrador puede ver un corte
+fallido dos veces: como el corte de Calidad y como la alerta `cut_failed`.
+
+![La notificación de un corte de Calidad abierta ahí mismo: terminó, con sus registros, reglas con hallazgos y hallazgos, las filas leídas y cargadas, sus datos (tabla, corte, fuente, tabla de la fuente), enviada por quality, y Ver para abrir las ejecuciones del dataset](../../../../assets/guide/platform/notifications-cut-es.webp)
+
+![La notificación de una alerta de Grafana abierta ahí mismo, resuelta: el reloj de lake-1 difería 5 s del del maestro; máquina, servicio, valor medido, activa desde y resuelta, enviada por core, y Ver para abrir la regla de la alerta](../../../../assets/guide/platform/notifications-alert-es.webp)
+
+![El panel de notificaciones con notificaciones de prueba: en En curso, un corte que se extrae abierto ahí mismo, con su barra en el paso 2 de 4, sus datos, quién la envió y Ver; en Eventos, un aviso y un corte que falló](../../../../assets/guide/platform/notifications-es.webp)
+
 ## Una instalación, una organización
 
 Una instalación es el conjunto de servidores donde una organización corre
@@ -88,7 +143,7 @@ tecnológico](../stack/overview/).
 
 ## A dónde ir después
 
-- **Para usar Calidad:** empieza por la [Introducción a
+- **Para usar Calidad:** empezar por la [Introducción a
   Calidad](../overview/) y sus [Conceptos](../concepts/).
 - **Para operar una instalación:** [Instalar Government Data](../install/),
   [Primeros pasos: administrador](../start-admin/), y luego [Correo, inicio de sesión y

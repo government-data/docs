@@ -59,7 +59,7 @@ seconds to wait.
 | An account after wrong passwords              | locked after 5, from 1 minute doubling up to 1 hour | `ADMIN_LOCKOUT_MAX_ATTEMPTS`, `ADMIN_LOCKOUT_BASE_SECONDS`, `ADMIN_LOCKOUT_MAX_SECONDS` |
 | An address after wrong passwords in a row     | locked after 50 with no sign-in between, same delays | `ADMIN_LOCKOUT_IP_MAX_ATTEMPTS` |
 
-So the advisors a campaign invites can activate their accounts and sign in
+So the owners of records a campaign invites can activate their accounts and sign in
 from the same office at once. The address is the client's as
 [Traefik](../traefik/) sees it: Traefik drops any `X-Forwarded-For` a
 client sends and writes the real one. With mail set up, a locked

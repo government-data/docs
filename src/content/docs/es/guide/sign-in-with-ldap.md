@@ -7,7 +7,7 @@ sidebar:
 ---
 
 **Quién lo hace:** un administrador: una cuenta con el rol
-**Administrador**, o una con la política `administrator`. Pídele al
+**Administrador**, o una con la política `administrator`. Pedir al
 equipo del directorio los datos de la conexión y una cuenta de servicio.
 **Al terminar**, las personas entran con el correo y la contraseña de su
 cuenta de trabajo, la plataforma les da el rol y las políticas que
@@ -43,13 +43,13 @@ sesión el directorio pone su nombre, su rol y sus grupos.
 
 ## Para conectar el directorio
 
-1. En **Configuración** (el menú de arriba a la derecha), elige **LDAP /
+1. En **Configuración** (el menú de arriba a la derecha), elegir **LDAP /
    Active Directory**.
-2. Marca **Permitir iniciar sesión con cuentas del directorio**.
+2. Marcar **Permitir iniciar sesión con cuentas del directorio**.
 3. En **Conexión**:
    - **URL del servidor**: el controlador de dominio, con `ldaps://`
      (puerto 636), que cifra la conexión, o con `ldap://` (puerto 389) y
-     **StartTLS (solo ldap://)** marcado. Con varios controladores, usa el
+     **StartTLS (solo ldap://)** marcado. Con varios controladores, usar el
      nombre DNS del dominio.
    - **CA del directorio (PEM)**: el certificado de la CA que firmó el del
      controlador, normalmente la CA interna de la organización, en texto
@@ -61,11 +61,11 @@ sesión el directorio pone su nombre, su rol y sus grupos.
    - **Tiempo de espera (segundos)**: cuánto se espera al directorio en
      cada operación (conectar, buscar, verificar), de 1 a 120; 5 suele
      bastar.
-4. En **Cuenta de servicio**, escribe el **DN de la cuenta** y la
+4. En **Cuenta de servicio**, escribir el **DN de la cuenta** y la
    **Contraseña** de una cuenta que pueda leer el directorio; basta un
    usuario sin privilegios. La contraseña se guarda cifrada y no se vuelve
    a mostrar; si la dejas vacía se conserva la guardada. Si vence, nadie
-   del directorio puede entrar: pide que no expire.
+   del directorio puede entrar: pedir que no expire.
 5. En **Usuarios y grupos**:
    - **Base de búsqueda (DN)**: desde dónde se busca a las personas, con
      sus subcarpetas. La raíz del dominio encuentra a todos; una OU acota
@@ -74,13 +74,13 @@ sesión el directorio pone su nombre, su rol y sus grupos.
      reemplaza por lo que la persona escribe en el campo de correo, y el
      filtro debe encontrar exactamente una entrada. El que trae busca un
      usuario de Active Directory por su UPN o por su `mail`. Para exigir un
-     grupo, agrega `(memberOf=<DN del grupo>)`.
+     grupo, agregar `(memberOf=<DN del grupo>)`.
    - **Grupos de administradores**: los DN de los grupos cuyos miembros
-     son **Administrador** aquí, uno por línea. Copia cada DN tal como lo
+     son **Administrador** aquí, uno por línea. Copiar cada DN tal como lo
      muestra **Probar** (abajo).
-6. Elige **Guardar**.
+6. Elegir **Guardar**.
 
-**Deberías ver** _Guardado. El inicio de sesión LDAP ya usa esta
+**Se debería ver** _Guardado. El inicio de sesión LDAP ya usa esta
 configuración._ y, arriba, quién la guardó y cuándo.
 
 ![La página LDAP / Active Directory: el inicio de sesión con el directorio permitido; la conexión ldaps://10.80.0.1:636 con la CA del directorio pegada y la verificación del certificado activa; la cuenta de servicio con su contraseña guardada; la base de búsqueda, el filtro de usuario y el grupo de administradores](../../../../assets/guide/platform/ldap-settings-es.webp)
@@ -94,14 +94,14 @@ configurado en las variables de entorno del servidor, la página lo dice;
 ## Para probar la conexión antes de guardar
 
 **Probar la conexión**, bajo el formulario, usa lo que está escrito aunque
-no esté guardado. Se conecta con la cuenta de servicio y, si escribes el
+no esté guardado. Se conecta con la cuenta de servicio y, si se escribe el
 correo de una persona, la busca. No verifica ninguna contraseña.
 
-1. Escribe el correo de un colaborador (o déjalo vacío para probar solo la
+1. Escribir el correo de un colaborador (o dejarlo vacío para probar solo la
    cuenta de servicio).
-2. Elige **Probar**.
+2. Elegir **Probar**.
 
-**Deberías ver** _Conexión correcta. Usuario encontrado._, con su **DN**,
+**Se debería ver** _Conexión correcta. Usuario encontrado._, con su **DN**,
 su **Correo**, su **Nombre**, si es **Administrador** (_Sí_, o _No (entra
 si está en un grupo enlazado en Usuarios y acceso)_) y sus grupos. Bajo
 **Grupos (directos y anidados)** salen también los grupos que la
@@ -117,22 +117,22 @@ correctas._
 Los grupos del directorio se enlazan a grupos de la plataforma, que dan
 las políticas ([grupos](../manage-access/#para-dar-políticas-a-varias-personas-grupos)).
 
-1. En **Configuración**, elige **Usuarios y acceso** y la pestaña
+1. En **Configuración**, elegir **Usuarios y acceso** y la pestaña
    **Grupos**.
-2. Elige **Nuevo grupo**, o **Editar** en uno que exista.
-3. En **Grupos del directorio**, escribe el DN de cada grupo del
+2. Elegir **Nuevo grupo**, o **Editar** en uno que exista.
+3. En **Grupos del directorio**, escribir el DN de cada grupo del
    directorio cuyos miembros entran a este grupo, uno por línea, tal como
    lo muestra **Probar**. No distingue mayúsculas.
-4. Marca las **Políticas** que da el grupo y elige **Guardar**.
+4. Marcar las **Políticas** que da el grupo y elegir **Guardar**.
 
-**Deberías ver** el grupo en la lista con el DN bajo su nombre. Cada
+**Se debería ver** el grupo en la lista con el DN bajo su nombre. Cada
 persona del directorio que entra aparece en **Personas** con la marca
 **LDAP**.
 
 ![La pestaña Grupos: el grupo stewards, enlazado al grupo del directorio QD-Stewards, con tres personas que llegaron del directorio (marca LDAP), la política quality:Steward y los botones En el directorio, Editar y Eliminar](../../../../assets/guide/platform/ldap-groups-es.webp)
 
 Para ver quién del directorio está en el grupo, entre o no a la
-plataforma, elige **En el directorio** en su fila. La lista se lee del
+plataforma, elegir **En el directorio** en su fila. La lista se lee del
 directorio en ese momento, con los miembros de los grupos anidados, y dice
 de cada persona **Ya entró** o **Aún no ha entrado**.
 
@@ -180,23 +180,23 @@ locales, pero no cierra las sesiones ya abiertas.
 Cuando el directorio rechaza a alguien que escribió la contraseña
 correcta, la pantalla de inicio de sesión dice por qué:
 
-![La pantalla Iniciar sesión con el mensaje «Tu cuenta está deshabilitada en el directorio. Pide a TI que la habilite.»](../../../../assets/guide/platform/ldap-refused-es.webp)
+![La pantalla Iniciar sesión con el mensaje «La cuenta está deshabilitada en el directorio. Pedir a TI que la habilite.»](../../../../assets/guide/platform/ldap-refused-es.webp)
 
-![La pantalla Iniciar sesión con el mensaje «Tu cuenta no tiene acceso a Government Data. Pide a un administrador que te dé acceso.»](../../../../assets/guide/platform/ldap-noaccess-es.webp)
+![La pantalla Iniciar sesión con el mensaje «La cuenta no tiene acceso a Government Data. Pedir acceso a un administrador.»](../../../../assets/guide/platform/ldap-noaccess-es.webp)
 
-| Lo que ves                                                                                    | Qué significa y qué hacer                                                                                                                                             |
+| Lo que se ve                                                                                    | Qué significa y qué hacer                                                                                                                                             |
 | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tu cuenta está deshabilitada en el directorio. Pide a TI que la habilite.**                 | La cuenta está deshabilitada en el directorio: la habilita el equipo del directorio.                                                                                  |
-| **Tu cuenta del directorio venció. Pide a TI que la renueve.**                                | La cuenta tiene fecha de vencimiento y ya pasó.                                                                                                                       |
-| **Debes cambiar tu contraseña antes de entrar: …**                                            | El directorio exige un cambio de contraseña (o la contraseña venció): la persona la cambia en Windows y vuelve a intentarlo.                                          |
-| **El directorio no te deja entrar a esta hora o desde aquí. …**                               | El directorio limita sus horas o sus equipos de inicio de sesión.                                                                                                     |
-| **Tu cuenta no tiene acceso a Government Data. …**                                            | Ninguno de sus grupos está en **Grupos de administradores** ni en los **Grupos del directorio** de un grupo: agrega el grupo que corresponda.                          |
+| **La cuenta está deshabilitada en el directorio. Pedir a TI que la habilite.**                 | La cuenta está deshabilitada en el directorio: la habilita el equipo del directorio.                                                                                  |
+| **La cuenta del directorio venció. Pedir a TI que la renueve.**                                | La cuenta tiene fecha de vencimiento y ya pasó.                                                                                                                       |
+| **Hay que cambiar la contraseña antes de entrar: …**                                            | El directorio exige un cambio de contraseña (o la contraseña venció): la persona la cambia en Windows y vuelve a intentarlo.                                          |
+| **El directorio no permite entrar a esta hora o desde aquí. …**                               | El directorio limita sus horas o sus equipos de inicio de sesión.                                                                                                     |
+| **La cuenta no tiene acceso a Government Data. …**                                            | Ninguno de sus grupos está en **Grupos de administradores** ni en los **Grupos del directorio** de un grupo: agregar el grupo que corresponda.                          |
 | **Correo o contraseña incorrectos.**                                                          | La contraseña está errada, la cuenta está bloqueada en el directorio, el filtro no la encuentra o encuentra más de una entrada, o el correo es de una cuenta local.    |
-| **El directorio no responde. Inténtalo más tarde.**                                           | La plataforma no llega al directorio en el **Tiempo de espera**: revisa la **URL del servidor**, la CA y la red.                                                      |
-| **Conexión correcta, pero el filtro no encontró a ese usuario.**, al probar                   | Revisa el **Filtro de usuario** y la **Base de búsqueda (DN)**.                                                                                                       |
+| **El directorio no responde. Intentar más tarde.**                                           | La plataforma no llega al directorio en el **Tiempo de espera**: revisar la **URL del servidor**, la CA y la red.                                                      |
+| **Conexión correcta, pero el filtro no encontró a ese usuario.**, al probar                   | Revisar el **Filtro de usuario** y la **Base de búsqueda (DN)**.                                                                                                       |
 | **El inicio de sesión con el directorio está apagado (Configuración → LDAP).**, en **En el directorio** | Permite antes el inicio de sesión con el directorio.                                                                                                         |
-| **No se pudo consultar el directorio.**, en **En el directorio**                              | El directorio no respondió a la consulta: revisa la conexión con **Probar**.                                                                                          |
-| **El nombre y el rol de esta cuenta los pone el directorio (LDAP).**                          | Una cuenta del directorio: cámbialos en el directorio.                                                                                                                |
+| **No se pudo consultar el directorio.**, en **En el directorio**                              | El directorio no respondió a la consulta: revisar la conexión con **Probar**.                                                                                          |
+| **El nombre y el rol de esta cuenta los pone el directorio (LDAP).**                          | Una cuenta del directorio: cambiarlos en el directorio.                                                                                                                |
 
 Cada rechazo por el directorio queda en el registro del servidor como una
 advertencia: _the directory refused a sign-in with the right password_,

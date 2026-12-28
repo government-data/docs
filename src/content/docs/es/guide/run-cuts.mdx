@@ -104,6 +104,12 @@ del día y una fecha de expiración.
 En los **Cortes** del dataset, cada corte muestra su fecha, su estado y, una
 vez evaluado, sus registros:
 
+- **Esperando:** el corte aún no empieza porque espera algo, y lo dice
+  debajo con hasta cuándo espera: el corte de hoy de un dataset que sus
+  reglas consultan (aunque nadie lo haya abierto todavía ni haya una
+  programación para ese día), el listado de la fuente o la instalación de
+  gold. Espera a lo sumo 6 horas; si pasado ese plazo el otro corte sigue
+  sin estar, el corte falla diciendo cuál faltó.
 - **Extrayendo:** el corte espera un worker, o un worker está copiando la
   tabla de la fuente al lago.
 - **Evaluando:** la copia está completa y las reglas de `main` están
@@ -113,8 +119,11 @@ vez evaluado, sus registros:
 
 ![El diálogo de ejecución de clientes_naturales, pestaña Cortes: Ejecutar ahora y el corte del 2026-12-11, evaluado, con 394.619 registros](../../../../assets/guide/quality/q-cuts-es.webp)
 
-La lista no se actualiza sola: recargar la página y volver a abrir
-**Cortes** para ver avanzar el corte. El último resultado de una
+La lista se vuelve a leer sola mientras está abierta: cada 10 segundos
+mientras un corte corre o espera, cada 30 segundos si no (así aparece un
+corte que se empezó en otra parte), y al volver a la pestaña. Un corte
+reemplazado no muestra registros hasta que su nueva ejecución evalúe. El
+último resultado de una
 programación aparece a su lado: **Encolado**, **Reemplazado**, **Bloqueado**
 (el corte ya existía y se conservó) u **Omitido (tarde)**.
 

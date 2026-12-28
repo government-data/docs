@@ -405,6 +405,18 @@ logs. See [When a run fails](../run-cuts/#when-a-run-fails).
   deadline exceeded`) is still counted. It also leaves out Dolt's `table not
   found: sources` while the first source is saved on a new catalog, as it
   does `table not found: mappings`.
+- `errors_logged` leaves out the lake's RustFS reporting, as it stops,
+  that it could not send its last metrics (`observability guard shutdown
+  failed`): it happens when it stops before its machine's OTLP gate is up
+  (at install); no lake data is lost.
+- `errors_logged` counts the lines of a service that does not exist or
+  answer yet only if they go on: the core's Traefik or a gate not finding
+  its service's name (`lookup … on 127.0.0.11:53: server misbehaving` …
+  `Error while dialing backend`) and the lake's RustFS answering 503 while
+  it starts. Those lines show while a module installs or restarts; the
+  alert takes them into account when there is one in the last minute and
+  also 4 minutes before, that is, when the service is still missing for
+  about 6 minutes (with the rule's 2 minutes).
 
 ## Where next
 

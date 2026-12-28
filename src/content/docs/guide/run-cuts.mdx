@@ -98,6 +98,12 @@ random delay, a repetition within the day, and an expiration date.
 Under the dataset's **Cuts**, each cut shows its date, its state and, once
 evaluated, its records:
 
+- **Waiting:** the cut has not started because it waits for something,
+  said below it with until when: today's cut of a dataset its rules read
+  (even if no one has opened it yet and no schedule is set for that day),
+  the source's listing, or gold's install. It waits 6 hours at most; if by
+  then the other cut is still not there, the cut fails naming the one
+  missing.
 - **Extracting:** the cut is waiting for a worker, or a worker is copying
   the source's table into the lake.
 - **Evaluating:** the copy is complete and the rules on `main` are running
@@ -107,8 +113,10 @@ evaluated, its records:
 
 ![The runs dialog of clientes_naturales, Cuts tab: Run now and the cut of 2026-12-11, evaluated, with 394,619 records](../../../assets/guide/quality/q-cuts-en.webp)
 
-The list does not refresh by itself: reload the page and open **Cuts**
-again to see the cut move on. A schedule's last outcome shows beside it:
+The list reads itself again while it is open: every 10 seconds while a
+cut runs or waits, every 30 seconds otherwise (so a cut started elsewhere
+shows), and on coming back to the tab. A replaced cut shows no records
+until its new run evaluated. A schedule's last outcome shows beside it:
 **Queued**, **Replaced**, **Blocked** (the cut was there and was kept) or
 **Skipped (late)**.
 

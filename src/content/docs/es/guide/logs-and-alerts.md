@@ -418,6 +418,19 @@ logs. Ver [Si una ejecución falla](../run-cuts/#si-una-ejecución-falla).
   su plazo (`context deadline exceeded`) sí cuenta. También deja fuera el
   `table not found: sources` de Dolt mientras se guarda la primera fuente en
   un catálogo nuevo, como hace con `table not found: mappings`.
+- `errors_logged` deja fuera el aviso del RustFS del lago al detenerse de
+  que no pudo enviar sus últimas métricas (`observability guard shutdown
+  failed`): pasa cuando se detiene antes de que la puerta OTLP de su
+  máquina esté arriba (al instalar); no pierde datos del lago.
+- `errors_logged` cuenta solo si siguen las líneas de un servicio que aún
+  no existe o aún no responde: el Traefik del núcleo o una puerta que no
+  encuentra el nombre de su servicio (`lookup … on 127.0.0.11:53: server
+  misbehaving` … `Error while dialing backend`) y el RustFS del lago
+  respondiendo 503 mientras arranca. Esas líneas aparecen mientras un
+  módulo se instala o se reinicia; la alerta las toma en cuenta cuando
+  hay alguna en el último minuto y también hace 4 minutos, es decir, cuando
+  el servicio sigue sin estar unos 6 minutos (con los 2 minutos de la
+  regla).
 
 ## A dónde ir después
 

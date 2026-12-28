@@ -18,8 +18,8 @@ que habla el protocolo **S3** y sirve un **catálogo Iceberg REST**. Es el
 almacenamiento del lago de la instalación:
 
 - las tablas del lago, en formato [Apache Iceberg](../iceberg/): los datos
-  copiados de las fuentes (bronce), los datos ya mapeados (plata) y los
-  resultados de calidad (oro), en el almacén `qd-lake`, con el catálogo que
+  copiados de las fuentes (bronze), los datos ya mapeados (silver) y los
+  resultados de calidad (gold), en el almacén `qd-lake`, con el catálogo que
   las lista;
 - los logs y las métricas que guardan [Loki](../loki/) y
   [Mimir](../mimir/), cada uno en su propio bucket;

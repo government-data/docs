@@ -113,8 +113,8 @@ formulario, y el dataset aparece en **Lago** en cuanto se publica.
 El formulario de una tabla nueva pregunta **Dónde quedan sus capas**:
 **qd-lake (el lago de la plataforma)**, el predeterminado, o un bucket de
 datos que un administrador marcó para capas ([Buckets con
-capas](../lake/buckets-and-stores/#buckets-con-capas)). El bronce, la plata,
-los rechazos de los archivos y las filas de oro del dataset quedan en ese
+capas](../lake/buckets-and-stores/#buckets-con-capas)). El bronze, el silver,
+los rechazos de los archivos y las filas de gold del dataset quedan en ese
 bucket, en sus propios catálogos (`lake_<bucket>`, `lake_maint_<bucket>`,
 `gold_<bucket>`; los de `qd-lake` son `lake_qd_lake`…), leídos con la clave
 propia del bucket. El mapeo nombra el bucket elegido, también `qd-lake`. Una
@@ -125,8 +125,8 @@ formulario lo dice y el mapeo no se puede publicar (un administrador elige
 minuto después).
 
 El bucket queda fijo en el primer corte: un mapeo posterior que nombre otro
-se rechaza (_bucket_fixed_). Su oro sigue llegando a todos los tableros,
-campañas y gráficos de responsables, porque las vistas de oro de la
+se rechaza (_bucket_fixed_). Su gold sigue llegando a todos los tableros,
+campañas y gráficos de responsables, porque las vistas de gold de la
 plataforma leen el de cada bucket; las reglas de un dataset pueden
 referirse a datasets de otros buckets.
 

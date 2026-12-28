@@ -434,18 +434,29 @@ logs. Ver [Si una ejecución falla](../run-cuts/#si-una-ejecución-falla).
   hay alguna en el último minuto y también hace 4 minutos, es decir, cuando
   el servicio sigue sin estar unos 6 minutos (con los 2 minutos de la
   regla).
-- Las métricas y los registros de todas las máquinas llegan a Mimir y
-  Loki por el `observability-gate` del maestro. Mientras está caído Grafana
-  no ve datos nuevos: las reglas sobre métricas pasan a «sin datos»
-  (normal) a los 5 minutos y ninguna regla de registros puede saltar; solo
-  salta `observability_silent` (unos 4–5 minutos después de la caída) y
-  `sudo qd doctor` falla en su línea `modules`. Docker vuelve a arrancar el
-  gate si se cae solo, no si se detuvo a mano. Mientras está caído no se
-  pierde nada: en una prueba de 10 minutos llegaron todas las métricas y
-  todas las líneas de registro al volver el gate, con su propia hora (las
-  métricas esperan en el Alloy de cada máquina, en disco; los registros en
-  los búferes descritos en «Cuánto tiempo»). Una caída de más de 10 horas
-  deja de avisarse con `observability_silent`.
+- Las métricas y los registros de todas las máquinas llegan a Mimir y Loki
+  por el `observability-gate` del maestro. Mientras está caído Grafana no ve
+  datos nuevos: las reglas sobre métricas pasan a «sin datos» (normal) a los
+  5 minutos y ninguna regla de registros puede saltar; solo salta
+  `observability_silent` (unos 4–5 minutos después de la caída) y `sudo qd
+  doctor` falla en su línea `modules`. Docker vuelve a arrancar el gate si
+  se cae solo, no si se detuvo a mano. Un gate que se cuelga en lugar de
+  terminar lo detecta su healthcheck: cada 10 segundos pasa una petición por
+  el gate hasta el `/ready` de Loki y de Mimir (sin una línea de registro
+  por prueba); tras cerca de un minuto sin ninguna respuesta (o sin su
+  vigilante del certificado) el gate aparece `unhealthy` en `docker ps`, la
+  prueba lo mata con una línea de error («Traefik is killed and Docker
+  starts the gate again») y Docker lo arranca de nuevo, unos 2 minutos
+  después de colgarse. Si el gate responde pero no alcanza ni a Loki ni a
+  Mimir aparece `unhealthy` y se deja correr (reiniciarlo no los traería de
+  vuelta). El `otlp-gate` de cada máquina se prueba igual, hasta el receptor
+  de su Alloy; las métricas OTLP que los contenedores de la máquina envían
+  mientras tanto (las de RustFS) no se guardan. Mientras el gate del maestro
+  está caído no se pierde nada: en una prueba de 10 minutos llegaron todas
+  las métricas y todas las líneas de registro al volver el gate, con su
+  propia hora (las métricas esperan en el Alloy de cada máquina, en disco;
+  los registros en los búferes descritos en «Cuánto tiempo»). Una caída de
+  más de 10 horas deja de avisarse con `observability_silent`.
 
 ## A dónde ir después
 

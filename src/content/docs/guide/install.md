@@ -166,7 +166,7 @@ value in brackets is taken with Enter):
 2. **Contact e-mail**: the publisher's enrolment service sends a 6-digit
    code there, and it is the installation's contact.
 3. **The platform's domain**, the address people will type
-   (`data.your-entity.org`).
+   (`data.entity.example`).
 4. **The first administrator's e-mail** [the contact e-mail].
 5. **This server's machine name** [its `hostname -f`]: a name of its own,
    not the domain, that the other machines reach it by. It needs no DNS
@@ -181,7 +181,7 @@ value in brackets is taken with Enter):
 It then shows a summary and asks **Continue?**. After that:
 
 - It registers the installation and says where the code went
-  (`a 6-digit code was sent to t***@your-entity.org`). Type the **6-digit
+  (`a 6-digit code was sent to i***@entity.example`). Type the **6-digit
   code** from that e-mail; it is valid 10 minutes and 5 tries. A wrong
   code says how many tries are left and asks again; `r` sends a new one.
   If the service refuses, it says why: the publisher blocks that address
@@ -258,7 +258,7 @@ tries are left; `--verification-code r` sends a new code (the one sent
 before no longer serves) and stops with 11:
 
 ```sh
-sudo bash install-government-data.sh --yes --entity "Your Entity" --email it@your-entity.org --domain data.your-entity.org
+sudo bash install-government-data.sh --yes --entity "Example Entity" --email infrastructure@entity.example --domain data.entity.example
 ```
 
 ```sh
@@ -281,7 +281,7 @@ sudo bash install-government-data.sh --yes --verification-code 123456
 | `--token-file FILE` | A one-time enrolment token the publisher made (`qsdk new-installation`, or `qsdk token renew` for a new server) instead of registering: the entity, contact and 6-digit code are not asked. |
 | `--code-file FILE`, `--code CODE`, `--certificate FILE` | An installation code the publisher made instead of registering (below). |
 | `--yes` | Ask nothing. |
-| `-- OPTIONS…` | Everything after `--` goes to `install.sh` as is: `-- --address 10.0.0.5`, `-- --tls-mode acme --acme-email it@your-entity.org`, `-- --restore-from kit.toml`. See [Every option of the installer](#every-option-of-the-installer). |
+| `-- OPTIONS…` | Everything after `--` goes to `install.sh` as is: `-- --address 10.0.0.5`, `-- --tls-mode acme --acme-email infrastructure@entity.example`, `-- --restore-from kit.toml`. See [Every option of the installer](#every-option-of-the-installer). |
 
 Exit status: 0 installed; 1 a step failed (run it again); 2 a refusal
 (it says why); 10 waiting for a signed certificate (code path); 11
@@ -370,7 +370,7 @@ gpg --import release-signing-key.asc && gpg --verify SHA256SUMS.asc SHA256SUMS &
 Then, as root in the folder the tarball made, in one line:
 
 ```sh
-sudo packaging/install.sh --code "$(cat code.txt)" --index-key index-key.pem --agent ./government-data-agent --machine-name qd-master.your-entity.org --admin-email admin@your-entity.org --timezone America/Bogota --install-docker
+sudo packaging/install.sh --code "$(cat code.txt)" --index-key index-key.pem --agent ./government-data-agent --machine-name qd-master.entity.example --admin-email admin@entity.example --timezone America/Bogota --install-docker
 ```
 
 - `--index-key` and `--agent` are the tarball's own files; `--agent` is

@@ -178,7 +178,7 @@ vuelve a preguntar; el valor entre corchetes se toma con Enter):
 2. **Correo de contacto**: el servicio de inscripción de quien publica
    envía allí un código de 6 dígitos, y es el contacto de la instalación.
 3. **El dominio de la plataforma**, la dirección que escribirá la gente
-   (`datos.tu-entidad.org`).
+   (`datos.entidad.example`).
 4. **El correo del primer administrador** [el de contacto].
 5. **El nombre de máquina de este servidor** [su `hostname -f`]: un
    nombre propio, no el dominio, con el que lo alcanzan las demás
@@ -194,7 +194,7 @@ vuelve a preguntar; el valor entre corchetes se toma con Enter):
 Luego muestra un resumen y pregunta **Continue?** (¿continuar?). Después:
 
 - Registra la instalación y dice adónde fue el código
-  (`a 6-digit code was sent to t***@tu-entidad.org`). Escribir el **código
+  (`a 6-digit code was sent to i***@entidad.example`). Escribir el **código
   de 6 dígitos** de ese correo; vale 10 minutos y 5 intentos. Un código
   incorrecto dice cuántos intentos quedan y vuelve a preguntar; `r` envía
   uno nuevo. Si el servicio lo rechaza, dice por qué: quien publica
@@ -275,7 +275,7 @@ dice cuántos intentos quedan; `--verification-code r` envía un código
 nuevo (el enviado antes ya no sirve) y se detiene con 11:
 
 ```sh
-sudo bash install-government-data.sh --yes --entity "Tu Entidad" --email ti@tu-entidad.org --domain datos.tu-entidad.org
+sudo bash install-government-data.sh --yes --entity "Entidad Ejemplo" --email infraestructura@entidad.example --domain datos.entidad.example
 ```
 
 ```sh
@@ -298,7 +298,7 @@ sudo bash install-government-data.sh --yes --verification-code 123456
 | `--token-file ARCHIVO` | Un token de inscripción de un solo uso hecho por quien publica (`qsdk new-installation`, o `qsdk token renew` para un servidor nuevo) en vez de registrar: no se preguntan la entidad, el contacto ni el código de 6 dígitos. |
 | `--code-file ARCHIVO`, `--code CÓDIGO`, `--certificate ARCHIVO` | Un código de instalación hecho por quien publica en vez de registrar (abajo). |
 | `--yes` | No preguntar nada. |
-| `-- OPCIONES…` | Todo lo que va después de `--` pasa tal cual a `install.sh`: `-- --address 10.0.0.5`, `-- --tls-mode acme --acme-email ti@tu-entidad.org`, `-- --restore-from kit.toml`. Ver [Todas las opciones del instalador](#todas-las-opciones-del-instalador). |
+| `-- OPCIONES…` | Todo lo que va después de `--` pasa tal cual a `install.sh`: `-- --address 10.0.0.5`, `-- --tls-mode acme --acme-email infraestructura@entidad.example`, `-- --restore-from kit.toml`. Ver [Todas las opciones del instalador](#todas-las-opciones-del-instalador). |
 
 Códigos de salida: 0 instalado; 1 falló un paso (correrlo otra vez); 2 un
 rechazo (dice por qué); 10 esperando un certificado firmado (camino del
@@ -393,7 +393,7 @@ gpg --import release-signing-key.asc && gpg --verify SHA256SUMS.asc SHA256SUMS &
 Luego, como root en la carpeta que creó el tarball, en una línea:
 
 ```sh
-sudo packaging/install.sh --code "$(cat code.txt)" --index-key index-key.pem --agent ./government-data-agent --machine-name qd-master.tu-entidad.org --admin-email admin@tu-entidad.org --timezone America/Bogota --install-docker
+sudo packaging/install.sh --code "$(cat code.txt)" --index-key index-key.pem --agent ./government-data-agent --machine-name qd-master.entidad.example --admin-email admin@entidad.example --timezone America/Bogota --install-docker
 ```
 
 - `--index-key` y `--agent` son los archivos del propio tarball;

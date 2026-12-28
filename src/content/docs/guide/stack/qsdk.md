@@ -139,7 +139,7 @@ signed with `sign-enrolment`.
 
 ```console
 $ qsdk new-installation --domain datos.example.org --entity "Entidad Ejemplo" \
-    --contact ti@example.org --token-file token.txt > /dev/null
+    --contact infrastructure@example.org --token-file token.txt > /dev/null
 installation qd-01m93q39sv1nbhh1y9ae5gvc05 (Entidad Ejemplo), token valid until 2026-12-22 15:04 UTC
 token file   token.txt (0600: send it, then delete it)
 On the entity's server, as root, with the token in token.txt:

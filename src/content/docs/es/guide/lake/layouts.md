@@ -5,7 +5,7 @@ sidebar:
   label: Diseños
 ---
 
-**Para** quien prepara los servidores del lago. **Al final** sabes qué
+**Para** quien prepara los servidores del lago. **Al final** se sabe qué
 diseño tendrá una máquina del lago antes de correr su comando de unión, y
 qué puede y qué no puede hacer cada diseño después.
 
@@ -73,8 +73,8 @@ cuando la máquina se aprueba, la primera máquina del lago crea en él un
 sistema de archivos XFS y el disco entero de una réplica se sobrescribe con
 la copia del lago. En una máquina de un pool (y en el diseño antiguo,
 `QD_JOIN_LAKE_DRIVES=xfs`) el propio script de unión formatea el disco XFS,
-durante la unión. Lo que tuviera el disco se pierde: dale al lago un disco
-sin nada que quieras conservar.
+durante la unión. Lo que tuviera el disco se pierde: darle al lago un disco
+sin nada que haga falta conservar.
 :::
 
 **Qué disco se toma.** Solo un disco entero **en blanco**
@@ -94,26 +94,26 @@ lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT
 
 El disco de datos es la fila de `TYPE` `disk` sin nada en `FSTYPE`,
 `PTTYPE` ni `MOUNTPOINT` y sin filas debajo (por ejemplo `sdb` o
-`nvme1n1`), del tamaño que le diste. Luego:
+`nvme1n1`), del tamaño que se le dio. Luego:
 
-- **Exactamente un disco así:** corre el comando de unión tal como lo da
+- **Exactamente un disco así:** correr el comando de unión tal como lo da
   **Configuración**, **Máquinas**; `--disks auto` toma ese disco.
-- **Varios:** una máquina del lago guarda un disco de datos. Agrega
+- **Varios:** una máquina del lago guarda un disco de datos. Agregar
   `--disks` y la ruta del disco al final de la misma línea del comando, por
   ejemplo `--disks /dev/sdb`; los otros se dejan quietos. También sirve un
   nombre estable de `ls -l /dev/disk/by-id/`. En el diseño DRBD varios
   discos en blanco sin `--disks` se rechazan; una máquina de un pool
   (`QD_JOIN_LAKE_DRIVES=xfs`) no se rechaza y formatea **todos** los discos
-  en blanco, así que nombra allí también el tuyo.
+  en blanco, así que allí también se nombra el de la máquina.
 - **Ninguno:** la unión se rechaza, antes de escribir nada, tanto en el
   diseño DRBD como en una máquina de un pool (`QD_JOIN_LAKE_DRIVES=xfs`).
   Una máquina de un pool dice "no blank data disk found", lista los discos
   que ve y termina con error: necesita exactamente un disco de datos en
-  blanco, y el disco del sistema nunca se usa. Agrega el disco (o nómbralo
-  con `--disks DEV`) y corre el comando de nuevo.
+  blanco, y el disco del sistema nunca se usa. Agregar el disco (o nombrarlo
+  con `--disks DEV`) y correr el comando de nuevo.
 - **El disco que querías aún muestra un sistema de archivos o particiones**
-  (un disco reutilizado): no se toma. Cuando estés seguro de que nada en él
-  hace falta, límpialo con `wipefs -a /dev/sdX` (esto lo borra) y revisa de
+  (un disco reutilizado): no se toma. Con la certeza de que nada en él
+  hace falta, limpiarlo con `wipefs -a /dev/sdX` (esto lo borra) y revisar de
   nuevo.
 
 ## Cómo elige la unión
@@ -133,7 +133,7 @@ por defecto. En este orden:
    en el diseño antiguo): se conservan, diseño antiguo.
 4. `--disks auto`, la máquina nunca nombró un disco DRBD y tiene **dos o más
    discos en blanco**: **se rechaza**, antes de escribir nada. El script
-   nombra los discos en blanco y dice cómo elegir: córrelo de nuevo con
+   nombra los discos en blanco y dice cómo elegir: correrlo de nuevo con
    `--disks DISPOSITIVO` para el diseño DRBD (los otros discos se dejan
    como están), o con `QD_JOIN_LAKE_DRIVES=xfs` en el entorno para el
    diseño antiguo. `--disks` con varios discos sin esa variable se rechaza
@@ -165,7 +165,7 @@ sistema de archivos ([Las copias del lago](../copies/#cómo-entra-un-disco)).
 - Nada pasa un lago de un diseño a otro. Cambiar de diseño es un lago nuevo
   y mover los datos, cosa que la plataforma no hace hoy.
 
-Elige el diseño antes de que se una la primera máquina del lago. En una
+Elegir el diseño antes de que se una la primera máquina del lago. En una
 instalación nueva, da a cada máquina del lago exactamente un disco de datos
 en blanco.
 

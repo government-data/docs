@@ -18,7 +18,7 @@ revisiones y su primera versión se puede aplicar con `qd config apply`.
   todas las revisiones, su CI (`check.yml` en cada pull request,
   `release.yml` en una etiqueta `v*`) y un README en español e inglés.
 - **El kit de configuración**, `tools/config-kit` en el sdk: el comando
-  `gd-config`, el mismo para toda entidad. Escribe y revisa lo que dicen
+  `gd-config`, el mismo para toda entidad. Escribir y revisa lo que dicen
   los archivos de la entidad: `key-fields` (los campos clave como roles
   de los mapeos), `sfc-matrix` (la matriz de campos mínimos como las
   medidas) y `seed` (los pasos de la semilla frente a los mapeos, y
@@ -34,16 +34,16 @@ el `PATH`, si no del sdk en GitHub en `GD_CONFIG_KIT_REF` (por omisión el
 
 ## Para empezar una entidad
 
-Cada comando es una línea, desde la raíz del repositorio. Cambia `ENTIDAD`
+Cada comando es una línea, desde la raíz del repositorio. Cambiar `ENTIDAD`
 por el nombre corto de la entidad.
 
-1. Copia la plantilla en un repositorio nuevo:
+1. Copiar la plantilla en un repositorio nuevo:
 
    ```sh
    cp -r government-data-config-template government-data-config-ENTIDAD && cd government-data-config-ENTIDAD && rm -rf .git && git init -b main
    ```
 
-2. Cambia el ejemplo por los archivos de la entidad: sus fuentes en
+2. Cambiar el ejemplo por los archivos de la entidad: sus fuentes en
    `catalog/sources/` (una por servidor, sin servidor ni credenciales), un
    mapeo por tabla en `catalog/datasets/`, sus reglas en
    `catalog/rules/<dataset>/`, los pasos de la semilla en `seed/steps/`, y
@@ -51,13 +51,13 @@ por el nombre corto de la entidad.
    Las programaciones, las campañas y la exportación de los tableros
    (`superset/export/`) son opcionales.
 
-3. Escribe los campos clave y la matriz en el catálogo:
+3. Escribir los campos clave y la matriz en el catálogo:
 
    ```sh
    scripts/gd-config key-fields && scripts/gd-config sfc-matrix
    ```
 
-4. Revisa todo como lo hará CI:
+4. Revisar todo como lo hará CI:
 
    ```sh
    scripts/gd-config key-fields --check && scripts/gd-config sfc-matrix --check && scripts/gd-config seed --check
@@ -104,8 +104,8 @@ Necesita `git` y [uv](https://docs.astral.sh/uv/), un login de SQL Server
 que pueda crear bases de datos y logins (`sa` por defecto), el puerto de
 SQL Server (`--port`; si no, el de la fuente declarada; si no, 1433; se
 guarda en la fuente) abierto a las máquinas de la instalación y la plataforma en 1.4.1 o
-posterior. Cambia `SQLHOST` por la dirección de SQL Server, `DOMAIN` por
-la de la plataforma y `ADMIN` por el correo de tu cuenta.
+posterior. Cambiar `SQLHOST` por la dirección de SQL Server, `DOMAIN` por
+la de la plataforma y `ADMIN` por el correo de la cuenta.
 
 Desde el clon, en su raíz, con la etiqueta de la versión:
 
@@ -123,7 +123,7 @@ uvx --from "git+https://github.com/government-data/sdk@v1.4.4#subdirectory=tools
 ```
 
 Pregunta, sin mostrarlas, la contraseña del login de SQL, la que recibe
-`qd_reader` si se crea y tu contraseña de la plataforma, y hace lo que
+`qd_reader` si se crea y la contraseña de la plataforma, y hace lo que
 hace `qd config seed` ([Semilla](../stack/agent/#semilla)). Para
 deshacer, `--undo --to NNNN` en lugar de `--reader qd_reader`. Además de
 las opciones de esa página:

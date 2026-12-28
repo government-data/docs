@@ -124,5 +124,5 @@ Monitorización a personas que puedan ver los datos.
   main](../rules-to-main/#quién-puede-hacer-qué)).
 - **Los valores necesitan su propio permiso.** Ninguna política lista,
   salvo `quality:Analyst` y `quality:Admin`, muestra los valores de las
-  fuentes; a un custodio de datos que deba verlos, dale
+  fuentes; a un custodio de datos que deba verlos, darle
   `quality:Steward` y `quality:Analyst` juntas.

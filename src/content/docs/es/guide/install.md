@@ -51,7 +51,7 @@ discos dimensionados juntos:
 
 :::caution[Unir borra el disco de datos]
 Unir una máquina del lago formatea su disco de datos: todo lo que tenga se
-pierde. Dale un disco en blanco; ver [Antes de unir: el disco de datos se
+pierde. Darle un disco en blanco; ver [Antes de unir: el disco de datos se
 borra](../lake/layouts/#antes-de-unir-el-disco-de-datos-se-borra).
 :::
 
@@ -59,7 +59,7 @@ borra](../lake/layouts/#antes-de-unir-el-disco-de-datos-se-borra).
   núcleo. Cada corte agrega al lago, y cada copia (una al día y una antes
   de cada actualización) se copia al almacén de copias del lago, donde
   queda **bloqueada 30 días** ([Respaldos y recuperación](../backups/)): nada la
-  borra antes. Dimensiónalo para el lago más 30 días de copias, con una
+  borra antes. Dimensionarlo para el lago más 30 días de copias, con una
   cuarta parte más, para que quede bajo el aviso del 80 % de `qd doctor`.
   El disco de datos de cada copia es al menos igual de grande: el lago
   toma el menor.
@@ -96,7 +96,7 @@ máquinas de Grafana avisan con 10 % libre en cualquier disco. Una
 actualización que volcaría el lago se niega antes de detener nada cuando la máquina que tiene
 el lago no tiene espacio para su volcado (`not updated: no room for a role
 backup: lake-1, which holds the lake, has … bytes free …`). Para agrandar el
-disco de datos, ve [Capacidad](../lake/capacity/#crecer-el-disco); para
+disco de datos, ver [Capacidad](../lake/capacity/#crecer-el-disco); para
 agrandar el disco del sistema, agranda el disco virtual y luego `growpart`
 y `resize2fs` (o la herramienta de su sistema de archivos) en la máquina.
 
@@ -112,7 +112,7 @@ Las máquinas del lago corren el kit DRBD del lago hecho para Ubuntu 24.04
 - **Docker Engine 29.4.1 o posterior con su complemento Compose 5.1.3 o
   posterior.** El instalador rechaza uno más viejo. En el servidor
   principal, `--install-docker` lo instala en Ubuntu 24.04 o 22.04 o
-  Debian 12 si no lo hay; en los demás casos, instálalo antes.
+  Debian 12 si no lo hay; en los demás casos, instalarlo antes.
 - **Acceso como root** (`sudo`) para quien instala.
 - `curl`, `sha256sum` y `base64`, presentes en casi todos los sistemas;
   una máquina que se une usa además `sed` y `getent`.
@@ -122,14 +122,14 @@ Las máquinas del lago corren el kit DRBD del lago hecho para Ubuntu 24.04
 - **Una red privada entre las máquinas.** La gente solo llega al puerto
   HTTPS (443) del servidor principal; en él, los puertos 80 y 443 deben
   estar libres.
-- **La dirección que escribe la gente**, como `datos.example.org`, en tu
+- **La dirección que escribe la gente**, como `datos.example.org`, en el
   DNS apuntando al servidor principal.
 - **El nombre de máquina del servidor principal**, como `core` o
   `qd-master.example.org`. No hace falta una entrada en el DNS: si no
   resuelve, el instalador le da la dirección del servidor en el
   `/etc/hosts` del propio servidor, y el comando de unión que muestra
   Configuración lleva esa dirección (`--master-address`), así que la
-  máquina que se une también la escribe en su `/etc/hosts`. Si tienes una
+  máquina que se une también la escribe en su `/etc/hosts`. Si hay una
   entrada en el DNS, se usa tal cual.
 - **Salida HTTPS desde el servidor principal** al origen de las
   versiones: por defecto los puntos de acceso públicos de AWS para S3, ECR
@@ -143,7 +143,7 @@ Las máquinas del lago corren el kit DRBD del lago hecho para Ubuntu 24.04
 
 ### Certificado y cuentas
 
-- **El certificado de la web**, uno de tres: el propio de tu organización
+- **El certificado de la web**, uno de tres: el propio de la organización
   (`--tls-cert` y `--tls-key`); uno de Let's Encrypt (`--tls-mode acme`,
   con DNS público para la dirección y el puerto 80 abierto); o, por
   defecto, uno que firma la propia CA de la instalación, en la que deben
@@ -194,15 +194,15 @@ vuelve a preguntar; el valor entre corchetes se toma con Enter):
 Luego muestra un resumen y pregunta **Continue?** (¿continuar?). Después:
 
 - Registra la instalación y dice adónde fue el código
-  (`a 6-digit code was sent to t***@tu-entidad.org`). Escribe el **código
+  (`a 6-digit code was sent to t***@tu-entidad.org`). Escribir el **código
   de 6 dígitos** de ese correo; vale 10 minutos y 5 intentos. Un código
   incorrecto dice cuántos intentos quedan y vuelve a preguntar; `r` envía
   uno nuevo. Si el servicio lo rechaza, dice por qué: quien publica
-  bloquea ese correo o la IP de este servidor (consulta a quien publica),
-  demasiados registros hoy (intenta mañana), no se pudo enviar el correo o
-  el servicio está ocupado (intenta más tarde), el servicio no responde
-  (revisa el acceso del servidor a él).
-- Corre el instalador, que obtiene por sí solo el certificado del
+  bloquea ese correo o la IP de este servidor (consultar a quien publica),
+  demasiados registros hoy (intentar mañana), no se pudo enviar el correo o
+  el servicio está ocupado (intentar más tarde), el servicio no responde
+  (revisar el acceso del servidor a él).
+- Correr el instalador, que obtiene por sí solo el certificado del
   servidor del servicio: nada va y viene con quien publica.
 - **El avance**: líneas cortas como `install: images 3/24` e
   `install: lake-rustfs: provisioned and started`; el registro detallado
@@ -210,13 +210,13 @@ Luego muestra un resumen y pregunta **Continue?** (¿continuar?). Después:
 - **El enlace del administrador** se imprime solo en esa terminal, una
   vez, en cuanto el núcleo corre, con lo que sigue, en orden (solo
   mientras no haya una máquina del lago aprobada); al final la corrida
-  solo dice que se imprimió arriba. Si vuelves a correr el comando ya
-  instalado no imprime otro (el que ya entregaste sigue sirviendo). Para
-  una corrida desatendida o un enlace perdido, corre
+  solo dice que se imprimió arriba. Corrido otra vez, el comando ya
+  instalado no imprime otro (el que ya se entregó sigue sirviendo). Para
+  una corrida desatendida o un enlace perdido, correr
   `sudo qd admin-link CORREO` en el servidor: imprime un enlace mientras
   aún no se haya elegido la contraseña; si ya se eligió y se perdió, sin
-  correo saliente, agrega `--force`.
-- **La CA de la instalación**: salvo que hayas dado tu propio
+  correo saliente, agregar `--force`.
+- **La CA de la instalación**: salvo que hayas dado el propio
   certificado, el certificado de la web lo firma la CA propia de la
   instalación. El instalador imprime dónde está esa CA, su SHA-256 y cómo
   descargarla; confía en ella en cada computador que abra la plataforma:
@@ -226,7 +226,7 @@ Luego muestra un resumen y pregunta **Continue?** (¿continuar?). Después:
   aprobada**: los módulos que guardan sus datos en el lago no pueden
   arrancar sin ella. Lo dice ("waiting for a lake machine to be
   approved"), agrega una línea cada dos minutos y sigue solo en cuanto hay
-  una. Haz la unión mientras espera, desde un navegador y la máquina del
+  una. Hacer la unión mientras espera, desde un navegador y la máquina del
   lago: ver [Mientras el instalador espera el
   lago](#mientras-el-instalador-espera-el-lago). Esperar es un paso, no
   una falla: si en esos 60 minutos no se aprobó ninguna máquina del lago,
@@ -254,14 +254,14 @@ seguridad](../security-updates/)).
 
 Algunas terminales envuelven el texto pegado en marcas (bracketed paste)
 que un shell sin soporte para ellas toma como texto: el comando empieza
-entonces con `^[[200~` y falla. Apaga las marcas en esa terminal y pega
+entonces con `^[[200~` y falla. Apagar las marcas en esa terminal y pegar
 otra vez:
 
 ```sh
 printf '\e[?2004l'
 ```
 
-o deja que bash las maneje: `export TERM=xterm-256color; bind 'set enable-bracketed-paste on'`.
+o dejar que bash las maneje: `export TERM=xterm-256color; bind 'set enable-bracketed-paste on'`.
 También sirve escribir a mano el comando corto. El script quita esas
 marcas de las respuestas que lee.
 
@@ -300,11 +300,11 @@ sudo bash install-government-data.sh --yes --verification-code 123456
 | `--yes` | No preguntar nada. |
 | `-- OPCIONES…` | Todo lo que va después de `--` pasa tal cual a `install.sh`: `-- --address 10.0.0.5`, `-- --tls-mode acme --acme-email ti@tu-entidad.org`, `-- --restore-from kit.toml`. Ver [Todas las opciones del instalador](#todas-las-opciones-del-instalador). |
 
-Códigos de salida: 0 instalado; 1 falló un paso (córrelo otra vez); 2 un
+Códigos de salida: 0 instalado; 1 falló un paso (correrlo otra vez); 2 un
 rechazo (dice por qué); 10 esperando un certificado firmado (camino del
 código); 11 esperando el código del correo; 12 una restauración esperando
 sus comandos; 13 en pausa, esperando que una máquina del lago se una y sea
-aprobada (córrelo otra vez entonces); 130 interrumpido (córrelo otra
+aprobada (correrlo otra vez entonces); 130 interrumpido (correrlo otra
 vez). `--restore-from KIT`
 (después de `--`) instala un master nuevo directamente sobre la copia más
 nueva de uno perdido: ver
@@ -312,18 +312,18 @@ nueva de uno perdido: ver
 
 #### Con un código de instalación de quien publica
 
-Cuando quien publica creó la instalación (`qsdk new-installation`) y te
+Cuando quien publica creó la instalación (`qsdk new-installation`) y
 envió su **código de instalación** (una línea larga que empieza por
 `qdc1-`), o la versión del instalador aún no tiene servicio de
 inscripción, el script pide ese código en vez de la entidad, el contacto
-y el dominio: pégalo, o da la ruta de un archivo que lo tenga
+y el dominio: pegarlo, o da la ruta de un archivo que lo tenga
 (`code.txt`). El código no es un secreto. Entonces la primera corrida se
 detiene con código de salida 10 e imprime la solicitud de certificado del
 servidor (también en `/etc/government-data/enrolment/request.csr`):
-envíala a quien publica, que la firma (`qsdk sign-enrolment`) y te
-devuelve `certificate.pem`. Pon ese archivo en
+enviarla a quien publica, que la firma (`qsdk sign-enrolment`) y
+devuelve `certificate.pem`. Poner ese archivo en
 `/opt/government-data-installer/certificate.pem` (o da
-`--certificate ARCHIVO`) y corre otra vez
+`--certificate ARCHIVO`) y correr otra vez
 `sudo bash install-government-data.sh`. Sin terminal:
 `--code-file code.txt --admin-email CORREO`.
 
@@ -356,7 +356,7 @@ OpenPGP llamada **Government Data release signing**, cuya huella es:
 
 La clave también está en este sitio:
 [release-signing-key.asc](../../../release-signing-key.asc). Tomes la
-copia que tomes, comprueba que su huella es esta antes de importarla.
+copia que tomes, comprobar que su huella es esta antes de importarla.
 
 En el servidor:
 
@@ -366,7 +366,7 @@ Primero descarga el release y muestra la huella de la clave, en una línea:
 base=https://github.com/government-data/sdk/releases/download/v1.4.5 && curl -fLO "$base/government-data-installer-1.4.5.tar.gz" && curl -fLO "$base/SHA256SUMS" && curl -fLO "$base/SHA256SUMS.asc" && curl -fLO "$base/release-signing-key.asc" && curl -fLO "$base/install-government-data.sh" && gpg --show-keys --with-fingerprint release-signing-key.asc
 ```
 
-Si es la huella de arriba, importa la clave, comprueba la firma y las sumas
+Si es la huella de arriba, importar la clave, comprobar la firma y las sumas
 y desempaqueta el instalador, en una línea (cada paso corre solo si el
 anterior pasó):
 
@@ -380,10 +380,10 @@ gpg --import release-signing-key.asc && gpg --verify SHA256SUMS.asc SHA256SUMS &
   certificada con una firma de confianza); `sha256sum` debe imprimir
   `government-data-installer-1.4.5.tar.gz: OK` e
   `install-government-data.sh: OK`. Si alguno falla, no corras nada de la
-  descarga. Con los dos comprobados puedes correr el propio script,
+  descarga. Con los dos comprobados se puede correr el propio script,
   `sudo bash ../install-government-data.sh` desde la carpeta del
   instalador, o seguir a mano abajo.
-- Usa el tarball: `install.sh` lee `docker-apt.sh` y las unidades de
+- Usar el tarball: `install.sh` lee `docker-apt.sh` y las unidades de
   systemd que tiene al lado, así que un `install.sh` suelto no instala
   por sí solo.
 - El `index-key.pem` del tarball es la clave con la que se comprueba el
@@ -400,10 +400,10 @@ sudo packaging/install.sh --code "$(cat code.txt)" --index-key index-key.pem --a
   `--agent` hace falta con `--code` (el agente lee el código) y debe ser
   ejecutable (el tarball conserva su modo; una copia que lo perdió se
   rechaza con `chmod +x` como arreglo).
-- Las paradas son las del camino del código: código 10 para el certificado (corre
+- Las paradas son las del camino del código: código 10 para el certificado (correr
   el mismo comando otra vez agregando `--certificate certificate.pem`),
   código 13 cuando ninguna máquina del lago se aprobó en 60 minutos
-  (córrelo otra vez cuando haya una).
+  (correrlo otra vez cuando haya una).
   `--version V` es el `--platform-version` del script; `--admin-link`
   pide un enlace nuevo del administrador ya instalado;
   `--security-updates`, de comandos anteriores, se ignora.
@@ -433,32 +433,32 @@ install: the install waits for it (up to 60 minutes) and then goes on by itself
 install: waiting for a lake machine to be approved (up to 60 minutes; Ctrl-C is safe: run the install again to go on)
 ```
 
-1. En un navegador, abre el enlace y elige la contraseña. Sin
+1. En un navegador, abrir el enlace y elegir la contraseña. Sin
    `--admin-email`, o si el enlace se perdió, `sudo qd admin-link CORREO`
-   en otra terminal del servidor imprime uno (agrega `--force` si la
+   en otra terminal del servidor imprime uno (agregar `--force` si la
    contraseña ya se eligió).
-2. Entra y ve a **Configuración**, **Máquinas** para copiar el comando de
+2. Entrar y ir a **Configuración**, **Máquinas** para copiar el comando de
    unión del rol del lago.
-3. Córrelo como root en la máquina del lago (ver [Unir una
-   máquina](#unir-una-máquina)) y aprueba la máquina en
+3. Correrlo como root en la máquina del lago (ver [Unir una
+   máquina](#unir-una-máquina)) y aprobar la máquina en
    **Configuración**, **Máquinas**.
 
 El instalador que espera sigue solo y, al final, dice que el enlace se
 imprimió arriba. El worker de Trino y una réplica del lago se pueden unir
 igual, ahora o después; el instalador solo espera la máquina del lago. Si
-hizo una pausa (ninguna máquina del lago aprobada en 60 minutos) o lo
-detuviste, corre el mismo comando otra vez: continúa e imprime un enlace
+hizo una pausa (ninguna máquina del lago aprobada en 60 minutos) o se
+detuvo, correr el mismo comando otra vez: continúa e imprime un enlace
 nuevo mientras aún no se haya elegido la contraseña.
 
 ### Confiar en la CA de la instalación
 
-Salvo que la instalación tenga el certificado de tu organización
+Salvo que la instalación tenga el certificado de la organización
 (`--tls-cert`) o el de Let's Encrypt (`--tls-mode acme`), el certificado
 de la web lo firma la CA propia de la instalación, hecha al instalar y
 nueva en cada reinstalación. Los navegadores advierten hasta que el
 computador confía en esa CA. El instalador imprime dónde está en el
 servidor principal (`/opt/government-data/core/ca/ca.crt`) y su SHA-256.
-En cada computador que abra la plataforma, descárgala y comprueba que el
+En cada computador que abra la plataforma, descargarla y comprobar que el
 SHA-256 que imprime sea el del instalador:
 
 ```sh
@@ -475,15 +475,15 @@ Luego confía en ella, con uno de:
 | macOS | `sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain government-data-ca.crt` |
 | Windows (como administrador) | `certutil -addstore -f Root government-data-ca.crt` |
 
-Reinicia el navegador después. `certutil` en Linux viene con las
+Reiniciar el navegador después. `certutil` en Linux viene con las
 herramientas de NSS (`libnss3-tools`). Tras una reinstalación la CA es
-otra: quita la vieja y confía en la nueva.
+otra: quitar la vieja y confía en la nueva.
 
 ### Desde un origen que no es el de AWS
 
 Cuando quien publica sirve las versiones desde otro lugar (cualquier
-servicio compatible con S3, un servidor HTTPS o CDN, otro registro; consulta
-[Origen de las versiones](../release-origin/)), nómbralo en lugar de
+servicio compatible con S3, un servidor HTTPS o CDN, otro registro; consultar
+[Origen de las versiones](../release-origin/)), nombrarlo en lugar de
 `--code`:
 
 ```sh
@@ -543,7 +543,7 @@ opción desconocida se rechaza antes de cambiar nada.
 | `--channel stable\|patch` | El canal que sigue; `stable` por defecto. |
 | `--region REGIÓN` | La región de AWS del origen; `us-east-1` por defecto. |
 | `--bucket NOMBRE`, `--trust-anchor-arn ARN`, `--profile-arn ARN`, `--role-arn ARN` | El origen de AWS: el bucket de versiones, leído con IAM Roles Anywhere, y el ECR de su cuenta. Obligatorias (las cuatro) sin `--origin-url`. |
-| `--origin-url`, `--origin-auth`, `--origin-endpoint`, `--origin-ca-file`, `--access-key-file` | Cualquier otro origen: consulta [Desde un origen que no es el de AWS](#desde-un-origen-que-no-es-el-de-aws). Los tres ARN van solo con `--origin-auth roles-anywhere`. |
+| `--origin-url`, `--origin-auth`, `--origin-endpoint`, `--origin-ca-file`, `--access-key-file` | Cualquier otro origen: consultar [Desde un origen que no es el de AWS](#desde-un-origen-que-no-es-el-de-aws). Los tres ARN van solo con `--origin-auth roles-anywhere`. |
 | `--registry`, `--registry-auth`, `--registry-username`, `--registry-password-file` | El registro de ese origen; `--registry` es obligatorio salvo que el origen se lea con Roles Anywhere (entonces, el ECR de la cuenta). |
 | `--signing-helper ARCHIVO` | El `aws_signing_helper` de Roles Anywhere desde este archivo en vez de descargarlo; de cualquier forma debe coincidir con su SHA-256 fijado, y uno ya instalado se conserva. Solo para un origen leído con Roles Anywhere. |
 | `--index-key ARCHIVO` | La llave pública con la que se verifica el índice de versiones (el `index-key.pem` del tarball del instalador). |
@@ -574,7 +574,7 @@ opción desconocida se rechaza antes de cambiar nada.
 | `--admin-email CORREO` | Crea el primer administrador e imprime su enlace de un solo uso en la salida del instalador, una vez por corrida, en cuanto el núcleo corre (antes de esperar el lago). Si no, o después: `sudo qd admin-link CORREO [--force]`. |
 | `--admin-link` | Con `--admin-email`, imprime un enlace nuevo aunque ya se haya impreso uno. Sin valor. |
 | `--timezone ZONA` | La zona horaria de la plataforma (un nombre IANA). |
-| `--restore-from KIT`, `--restore-name NOMBRE` | Hace de este servidor la instalación de un kit de recuperación, desde su copia más nueva en el lago o la copia NOMBRE (consulta [Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-master-nuevo)). `--restore-name` va solo con `--restore-from`. |
+| `--restore-from KIT`, `--restore-name NOMBRE` | Hace de este servidor la instalación de un kit de recuperación, desde su copia más nueva en el lago o la copia NOMBRE (consultar [Respaldos y recuperación](../backups/#devolver-la-instalación-a-un-master-nuevo)). `--restore-name` va solo con `--restore-from`. |
 | `--security-updates VALOR` | De comandos anteriores: se acepta y se ignora, con un aviso. |
 | `--root DIR` | Deja todo bajo DIR y no llama a `systemctl`: para pruebas. |
 
@@ -583,13 +583,13 @@ Dos variables de entorno lo cambian, ambas para pruebas:
 `aws_signing_helper`, y `QD_DOCKER_BIN` nombra el comando `docker` que
 busca.
 
-Código de salida: **0** instalado; **1** falló un paso (córralo otra vez
+Código de salida: **0** instalado; **1** falló un paso (correrlo otra vez
 para seguir); **2** un error de uso o un rechazo, antes de cambiar nada;
 **10** esperando el certificado de enrolamiento firmado; **12** una
 restauración en una dirección nueva imprimió un comando por máquina unida
-(córralos, y luego el instalador otra vez); **13** en pausa, ninguna
-máquina del lago aprobada en 60 minutos (córralo otra vez cuando haya
-una); **130** interrumpido (córralo otra vez para seguir).
+(correrlos, y luego el instalador otra vez); **13** en pausa, ninguna
+máquina del lago aprobada en 60 minutos (correrlo otra vez cuando haya
+una); **130** interrumpido (correrlo otra vez para seguir).
 
 ## Unir una máquina
 
@@ -597,7 +597,7 @@ Las demás máquinas (el lago, los workers de Trino, una réplica del lago)
 se unen desde **Configuración**, **Máquinas**, que muestra el comando que
 descarga el script de unión, comprueba su SHA-256 y lo corre como root. Ese
 comando lleva los valores obligatorios (y `--name` para una máquina de un
-pool del lago); agrega los demás cuando hagan falta:
+pool del lago); agregar los demás cuando hagan falta:
 
 ```sh
 sh qd-join.sh --url 'https://datos.example.org' --internal-url 'https://qd-master.example.org/api' \
@@ -615,7 +615,7 @@ sh qd-join.sh --url 'https://datos.example.org' --internal-url 'https://qd-maste
 | `--token TOKEN` | El token de unión de un solo uso; nunca se imprime. Obligatoria. |
 | `--name NOMBRE` | El nombre de la máquina; por defecto su nombre de host, en minúsculas. |
 | `--pin sha256//PIN` | Fija la llave de la dirección pública, en vez de confiar en las raíces del sistema. |
-| `--disks auto\|none\|DISPOSITIVO[,DISPOSITIVO…]` | Solo para un rol del lago (`lake`, `lake-replica`), el disco de datos de la máquina: `auto` (por defecto para esos roles) toma su único disco entero en blanco (con varios discos en blanco se detiene, sin escribir nada, y dice cómo elegir: nombra uno, o pide el diseño antiguo con `QD_JOIN_LAKE_DRIVES=xfs`), `none` no toma ninguno, o nómbralo (varios solo con `QD_JOIN_LAKE_DRIVES=xfs`). Un disco que tenga algo nunca se formatea. Ver [Diseños](../lake/layouts/#cómo-elige-la-unión). |
+| `--disks auto\|none\|DISPOSITIVO[,DISPOSITIVO…]` | Solo para un rol del lago (`lake`, `lake-replica`), el disco de datos de la máquina: `auto` (por defecto para esos roles) toma su único disco entero en blanco (con varios discos en blanco se detiene, sin escribir nada, y dice cómo elegir: nombra uno, o pide el diseño antiguo con `QD_JOIN_LAKE_DRIVES=xfs`), `none` no toma ninguno, o nombrarlo (varios solo con `QD_JOIN_LAKE_DRIVES=xfs`). Un disco que tenga algo nunca se formatea. Ver [Diseños](../lake/layouts/#cómo-elige-la-unión). |
 
 Instala `qd-node`, el agente de la máquina, como el servicio `qd-node`; la
 máquina queda esperando que una persona la apruebe en **Configuración**,
@@ -624,11 +624,11 @@ máquina queda esperando que una persona la apruebe en **Configuración**,
 En una instalación nueva, la máquina del lago se une mientras la segunda
 corrida del instalador la espera (hasta 60 minutos, ver [Mientras el
 instalador espera el lago](#mientras-el-instalador-espera-el-lago)):
-abre el enlace del administrador que el instalador imprimió antes de la
-espera (o `sudo qd admin-link CORREO` en el servidor principal), toma el
-comando de **Configuración**, **Máquinas**, córrelo en la máquina del lago
-y apruébala allí. Una vez aprobada, el
-instalador sigue solo; si ya se había detenido, córrelo otra vez y
+abrir el enlace del administrador que el instalador imprimió antes de la
+espera (o `sudo qd admin-link CORREO` en el servidor principal), tomar el
+comando de **Configuración**, **Máquinas**, correrlo en la máquina del lago
+y aprobarla allí. Una vez aprobada, el
+instalador sigue solo; si ya se había detenido, correrlo otra vez y
 continúa. Corrido otra vez, escribe los mismos archivos y conserva el
 certificado de la máquina. Como el instalador, no cambia nada de las
 actualizaciones del sistema operativo de la máquina

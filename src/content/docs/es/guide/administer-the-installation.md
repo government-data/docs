@@ -18,23 +18,23 @@ usuarios y accesos](../manage-access/).
 
 La plataforma envía por correo los enlaces que activan cuentas y recuperan
 contraseñas, y sus avisos. La instalación no trae servidor de correo
-propio: usa el de tu organización. Sin él no se puede crear ninguna cuenta.
+propio: usar el de la organización. Sin él no se puede crear ninguna cuenta.
 
-1. En **Configuración**, elige **Correo saliente**. La tarjeta dice **Sin
+1. En **Configuración**, elegir **Correo saliente**. La tarjeta dice **Sin
    configurar** hasta que se configura.
-2. Activa **Enviar correo** y elige el **Proveedor de correo**: **Office
+2. Activar **Enviar correo** y elegir el **Proveedor de correo**: **Office
    365 (Microsoft Graph)** o **Servidor SMTP**, el protocolo estándar de
    correo.
-3. Llena los campos; cada uno trae su ayuda.
-4. En **Enviar un correo de prueba**, elige **Enviar prueba**: usa lo que
+3. Llenar los campos; cada uno trae su ayuda.
+4. En **Enviar un correo de prueba**, elegir **Enviar prueba**: usa lo que
    está en el formulario, aunque no esté guardado.
-5. Elige **Guardar**.
+5. Elegir **Guardar**.
 
-**Deberías ver** _Guardado. El correo saliente está activo._, la tarjeta
-diciendo **Activo** y el correo de prueba en tu bandeja. En **Recuperar
+**Se debería ver** _Guardado. El correo saliente está activo._, la tarjeta
+diciendo **Activo** y el correo de prueba en la bandeja. En **Recuperar
 contraseña**, **El enlace vence en (minutos)** fija cuánto sirve un enlace
 de recuperación, de 5 minutos a un día. Con el correo apagado, la plataforma
-no envía nada, no se pueden crear cuentas y **¿Olvidaste tu contraseña?**
+no envía nada, no se pueden crear cuentas y **¿Contraseña olvidada?**
 dice que la recuperación no está disponible.
 
 ## Para que se entre con el directorio de la empresa
@@ -55,7 +55,7 @@ con un proveedor externo (OIDC)](../sign-in-with-oidc/).
 
 ## Para instalar actualizaciones
 
-En **Configuración**, elige **Actualizaciones**: la **Versión instalada**,
+En **Configuración**, elegir **Actualizaciones**: la **Versión instalada**,
 su **Estado**, la **Versión nueva** si la hay con sus **Novedades**, y el
 **Historial**. Antes de instalar, la plataforma espera a que terminen las
 ejecuciones, respalda su base de datos y, si la versión nueva no arranca,
@@ -68,7 +68,7 @@ versión mayor nueva detiene todo mientras el agente mueve los datos y los
 revisa, minutos por gigabyte (ver [Una versión mayor nueva de
 PostgreSQL](../stack/agent/#una-versión-mayor-nueva-de-postgresql)). Si
 **Actualizaciones** dice _Falló y no pudo volver atrás_, la plataforma
-queda detenida: avisa a quien da soporte a tu instalación, que corrige la
+queda detenida: avisar a quien da soporte a la instalación, que corrige la
 causa y corre [`qd restore`](../stack/agent/#qd-restore-respaldo) en el
 servidor.
 
@@ -79,40 +79,40 @@ Cuando quien publica **retiró** la versión instalada, o terminó su
 versión a la que actualizar, y un aviso sobre todas las pantallas lo
 recuerda a los administradores; actualiza cuanto antes. Una versión marcada
 **urgente** se instala sola sin esperar la ventana en modo **Automática**;
-en modo **Con aprobación** o **Manual**, instálala tú (ver [Versiones
+en modo **Con aprobación** o **Manual**, instalarla a mano (ver [Versiones
 retiradas, sin soporte y
 urgentes](../stack/agent/#versiones-retiradas-sin-soporte-y-urgentes)).
 
-- **Ahora:** elige **Actualizar ahora**, lee el diálogo y elige
-  **Actualizar**. **Deberías ver** _Pedido enviado: empieza en menos de un
+- **Ahora:** elegir **Actualizar ahora**, leer el diálogo y elegir
+  **Actualizar**. **Se debería ver** _Pedido enviado: empieza en menos de un
   minuto_, y el avance en todas las pantallas.
-- **Cuándo se actualiza:** elige **Con aprobación** (cada versión espera a
+- **Cuándo se actualiza:** elegir **Con aprobación** (cada versión espera a
   **Actualizar ahora**), **Automática** (se instala sola los **Días**
   elegidos, entre **Desde** y **Hasta**, cuando no hay ejecuciones en curso)
-  o **Manual** (se instala en el servidor), fija **Esperar a que terminen
-  las ejecuciones hasta (min)** y elige **Guardar**. **Deberías ver**
+  o **Manual** (se instala en el servidor), fijar **Esperar a que terminen
+  las ejecuciones hasta (min)** y elegir **Guardar**. **Se debería ver**
   _Política guardada_.
 
 ## Para añadir una máquina
 
-En **Configuración**, **Máquinas**, elige **Añadir una máquina** y escoge
+En **Configuración**, **Máquinas**, elegir **Añadir una máquina** y escoger
 el **Rol**. La lista tiene los roles que declaran los módulos instalados,
 como **lake** (el servidor del lago, del módulo del lago) y
 **trino-worker** (un worker de Trino, del módulo de consulta); sin ninguno
 de esos módulos instalado está vacía y aún no hay nada que unir. Los
 servidores de un pool del lago se añaden en **Configuración**, **Lago**
-([Pools del lago](../lake/pools/#para-añadir-un-pool)). Elige **Obtener el comando**. **Deberías ver** el comando con
+([Pools del lago](../lake/pools/#para-añadir-un-pool)). Elegir **Obtener el comando**. **Se debería ver** el comando con
 **Copiar**, y hasta cuándo sirve: una hora, una vez. Se muestra solo esta
-vez; cópialo antes de **Ya lo copié, cerrar**, o pide uno nuevo. Quien da
-soporte a tu instalación lo ejecuta como root en el servidor nuevo, que
+vez; copiarlo antes de **Ya lo copié, cerrar**, o pedir uno nuevo. Quien da
+soporte a la instalación lo ejecuta como root en el servidor nuevo, que
 luego aparece en la lista **Pendiente de aprobación**. Cuando no hay
 comando de instalación para el rol, recibes solo el token, y el panel dice
 por qué.
 
 El comando también prepara la máquina para enviar sus métricas al servidor
-de observabilidad de tu instalación, que Grafana muestra. Busca la dirección
+de observabilidad de la instalación, que Grafana muestra. Buscar la dirección
 de ese servidor en el DNS al ejecutarse: si no la encuentra se detiene sin
-cambiar nada, y si la dirección cambia después, pide un comando nuevo y
+cambiar nada, y si la dirección cambia después, pedir un comando nuevo y
 ejecútalo otra vez.
 
 ## El lago
@@ -129,9 +129,9 @@ replicación por buckets de un lago sin DRBD).
 ## Para aprobar una máquina
 
 Las máquinas que hacen el trabajo pesado se unen a la instalación desde su
-propio servidor, que monta quien da soporte a tu instalación con el comando
+propio servidor, que monta quien da soporte a la instalación con el comando
 de arriba. En **Configuración**, **Máquinas** las lista. Una nueva aparece **Pendiente de
-aprobación** y no recibe trabajo hasta que eliges **Aprobar**. Una vez aprobada, la
+aprobación** y no recibe trabajo hasta que se elige **Aprobar**. Una vez aprobada, la
 máquina recibe los archivos de su rol desde su módulo y arranca por sí sola
 los servicios de su rol, en más o menos un minuto. **Vaciar**
 deja que una termine lo que tiene sin recibir nada nuevo; **Retirar** la
@@ -141,21 +141,21 @@ saca para siempre, después de confirmar.
 
 ## Problemas
 
-| Lo que ves                                                                                                   | Qué significa y qué hacer                                                                                                                                    |
+| Lo que se ve                                                                                                   | Qué significa y qué hacer                                                                                                                                    |
 | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| No hay tarjeta de correo, directorio o inicio de sesión externo en **Configuración**                         | Tus políticas no permiten configurarlos.                                                                                                                     |
-| **Actualizaciones** dice **Sin servicio** o **No responde**                                                  | El servicio de actualizaciones del servidor no está corriendo. Avísale a quien da soporte a tu instalación.                                                  |
-| **Actualizaciones** dice **Esta instalación no se actualiza desde aquí …**                                   | Se actualiza de otra forma: pregúntale a quien da soporte a tu instalación.                                                                                  |
-| **Esta instalación aún no tiene autoridad de certificación: ninguna máquina puede unirse.**, en **Máquinas** | Todavía no se pueden unir máquinas. Pregúntale a quien da soporte a tu instalación.                                                                          |
-| **El lago aún no puede recibir un pool …**, en **Añadir un pool**                                            | La primera máquina del lago se unió con un disco. Un lago de un disco solo crece copiándolo a un lago nuevo: pregúntale a quien da soporte a tu instalación. |
-| **Esta máquina es un nodo de un pool que sigue en el lago …**, en **Retirar**                                | Saca primero su pool: retira sus datos y quítalo del lago, en **Configuración**, **Lago**.                                                                   |
+| No hay tarjeta de correo, directorio o inicio de sesión externo en **Configuración**                         | Las políticas no permiten configurarlos.                                                                                                                     |
+| **Actualizaciones** dice **Sin servicio** o **No responde**                                                  | El servicio de actualizaciones del servidor no está corriendo. Avisar a quien da soporte a la instalación.                                                  |
+| **Actualizaciones** dice **Esta instalación no se actualiza desde aquí …**                                   | Se actualiza de otra forma: pregúntale a quien da soporte a la instalación.                                                                                  |
+| **Esta instalación aún no tiene autoridad de certificación: ninguna máquina puede unirse.**, en **Máquinas** | Todavía no se pueden unir máquinas. Preguntar a quien da soporte a la instalación.                                                                          |
+| **El lago aún no puede recibir un pool …**, en **Añadir un pool**                                            | La primera máquina del lago se unió con un disco. Un lago de un disco solo crece copiándolo a un lago nuevo: pregúntale a quien da soporte a la instalación. |
+| **Esta máquina es un nodo de un pool que sigue en el lago …**, en **Retirar**                                | Sacar primero su pool: retirar sus datos y quitarlo del lago, en **Configuración**, **Lago**.                                                                   |
 | **El lago lo rechazó: …**, bajo **Los pools del lago**                                                       | El lago dijo por qué: por ejemplo, el pool ya se está retirando, o a los otros pools les falta espacio.                                                      |
-| **No se pudo llegar a …**, bajo **La réplica**                                                               | La plataforma no llega al servidor de la réplica. Avísale a quien da soporte a tu instalación lo que dice.                                                    |
-| **Hay más de una réplica aprobada …**, bajo **La réplica**                                                   | Retira en **Máquinas** las máquinas que no son la réplica.                                                                                                   |
-| **El lago principal rechaza el usuario administrador de su adaptador …**, bajo **El lago principal** | Las llaves del lago y el adaptador no coinciden. Avísale a quien da soporte a tu instalación lo que dice. |
-| **No se pudo llegar al lago principal …**, bajo **El lago principal**                                        | La plataforma no llega al lago. Avísale a quien da soporte a tu instalación lo que dice.                                                                      |
-| **Esta instalación no llega a ningún lago …**, bajo **El lago principal**                                    | Avísale a quien da soporte a tu instalación.                                                                                                                 |
-| **Falló en …**, bajo **La replicación**                                                                      | El paso nombrado fue rechazado o no se alcanzó. Se vuelve a intentar cada hora; si sigue, avisa a quien da soporte a tu instalación lo que dice.             |
+| **No se pudo llegar a …**, bajo **La réplica**                                                               | La plataforma no llega al servidor de la réplica. Avisar a quien da soporte a la instalación lo que dice.                                                    |
+| **Hay más de una réplica aprobada …**, bajo **La réplica**                                                   | Retirar en **Máquinas** las máquinas que no son la réplica.                                                                                                   |
+| **El lago principal rechaza el usuario administrador de su adaptador …**, bajo **El lago principal** | Las llaves del lago y el adaptador no coinciden. Avisar a quien da soporte a la instalación lo que dice. |
+| **No se pudo llegar al lago principal …**, bajo **El lago principal**                                        | La plataforma no llega al lago. Avisar a quien da soporte a la instalación lo que dice.                                                                      |
+| **Esta instalación no llega a ningún lago …**, bajo **El lago principal**                                    | Avisar a quien da soporte a la instalación.                                                                                                                 |
+| **Falló en …**, bajo **La replicación**                                                                      | El paso nombrado fue rechazado o no se alcanzó. Se vuelve a intentar cada hora; si sigue, avisar a quien da soporte a la instalación lo que dice.             |
 
 ## A dónde ir después
 

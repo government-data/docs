@@ -38,11 +38,11 @@ tanto en la gráfica como en su tabla: un grupo con menos no aparece.
 
 ## Para leer la cola de un grupo
 
-1. Abre el **Dashboard** del dataset en el Explorador (**◆ customers**,
-   **Dashboard**) y deja el último **Corte**.
-2. Baja hasta **Colas de remediación · Region**: una columna de hallazgos
+1. Abrir el **Dashboard** del dataset en el Explorador (**◆ customers**,
+   **Dashboard**) y dejar el último **Corte**.
+2. Bajar hasta **Colas de remediación · Region**: una columna de hallazgos
    abiertos por grupo, y la tabla de abajo.
-3. Busca la fila de tu grupo:
+3. Buscar la fila del grupo:
    - **Abiertos**: sus hallazgos en este corte.
    - **Prioridad**: la prioridad de los abiertos, sumada. Alta con pocos
      hallazgos quiere decir pocos pero costosos, en campos importantes con
@@ -62,20 +62,20 @@ de un corte al siguiente.
 Lo hace un custodio de datos; el formulario aparece solo para las
 políticas que pueden editar el pipeline del dataset, como `quality:Steward`.
 
-1. En el **Dashboard** del dataset, debajo de las gráficas, abre **ANS de
+1. En el **Dashboard** del dataset, debajo de las gráficas, abrir **ANS de
    remediación**. Su nota le dice "dimensión" al campo de agrupación: cada
    recuadro es un campo de agrupación, con su nombre (`Region`).
-2. En **Todos los grupos (días)**, escribe los días para todos los grupos
-   de ese campo, de 1 a 365. Déjalo vacío para conservar 30.
-3. Para un grupo que necesita otros días, elige **Agregar un grupo** y
-   escribe el **Grupo** tal como lo muestra la gráfica, por ejemplo
-   `North`, y sus **Días**. Deja **Grupo** vacío para los registros sin
+2. En **Todos los grupos (días)**, escribir los días para todos los grupos
+   de ese campo, de 1 a 365. Dejarlo vacío para conservar 30.
+3. Para un grupo que necesita otros días, elegir **Agregar un grupo** y
+   escribir el **Grupo** tal como lo muestra la gráfica, por ejemplo
+   `North`, y sus **Días**. Dejar **Grupo** vacío para los registros sin
    valor. **×** quita la línea.
-4. Elige **Guardar**.
+4. Elegir **Guardar**.
 
-**Deberías ver** _ANS guardados: las colas ya los muestran._ y la gráfica
+**Se debería ver** _ANS guardados: las colas ya los muestran._ y la gráfica
 de colas redibujada con el nuevo **ANS**. No hace falta evaluar de nuevo.
-El formulario guarda todas las líneas a la vez: una línea que quitaste
+El formulario guarda todas las líneas a la vez: una línea que se quitó
 vuelve a los días del campo. Cada vez que se guarda queda en el rastro de
 auditoría.
 
@@ -84,78 +84,78 @@ auditoría.
 El dashboard dice qué falla en todo el dataset; todavía nada lo reduce a
 los registros de un grupo.
 
-1. En el mismo corte, mira **Campos con más fallos** y **Reglas con menor
+1. En el mismo corte, mirar **Campos con más fallos** y **Reglas con menor
    conformidad**: los campos y reglas detrás de la mayoría de los
-   hallazgos. **Grupos más grandes** da la proporción de registros de tu
+   hallazgos. **Grupos más grandes** da la proporción de registros del
    grupo con una falla grave; **Carta p′ por grupo** dice si esa proporción
    es inusual o azar ([Carta p′ por grupo](../charts/#carta-p-por-grupo)).
-2. Abre en el Explorador una regla que falla, debajo de su campo, y lee
+2. Abrir en el Explorador una regla que falla, debajo de su campo, y leer
    **Así se lee**: lo que pide la regla, en palabras.
-3. Elige **Probar**. La pestaña **Resultado** muestra los conteos de la
+3. Elegir **Probar**. La pestaña **Resultado** muestra los conteos de la
    regla en el último corte del dataset y hasta 10 registros de cada
-   resultado, de todo el dataset, no solo de tu grupo, enmascarados. Con
+   resultado, de todo el dataset, no solo del grupo, enmascarados. Con
    `quality:Analyst`, **Mostrar valores** los muestra completos con un
    propósito (como **Corrección de datos**), y cada consulta queda en el
    rastro de auditoría.
 
-Para ver un registro tal como está ahora en la fuente, abre la tabla en
-**Fuentes** y elige **Registros** ([Conectar una
+Para ver un registro tal como está ahora en la fuente, abrir la tabla en
+**Fuentes** y elegir **Registros** ([Conectar una
 fuente](../connect-a-source/#para-ver-los-registros-de-una-tabla)).
 
 ## Para que se corrija en el origen
 
 Calidad solo lee: dentro de ella no se corrige ningún registro. Los
 registros se corrigen donde viven, en el sistema de origen, por quien los
-captura o es su dueño. Cuéntale, por cada regla: su id, lo que dice **Así
+captura o es su dueño. Contarle, por cada regla: su id, lo que dice **Así
 se lee**, el campo y los registros de ejemplo que mostró **Probar**, por su
 llave del registro. No pongas valores en correos ni tiquetes si las normas
-de tu organización lo piden así.
+de la organización lo piden así.
 
 ## Para confirmar en el siguiente corte
 
 Una corrección cuenta cuando un corte posterior ya no falla el registro.
 
-1. Espera el siguiente corte programado del dataset, o toma uno ahora: en
-   **Cortes** del dataset, elige **Ejecutar ahora**, con **Si el corte de
+1. Esperar el siguiente corte programado del dataset, o tomar uno ahora: en
+   **Cortes** del dataset, elegir **Ejecutar ahora**, con **Si el corte de
    hoy ya existe** en **Reemplazarlo (si no está en curso)** si el corte de
    hoy ya está ([Ejecutar y programar
    cortes](../run-cuts/#para-ejecutar-un-corte-ahora)).
-2. Recarga la página hasta que el corte quede **Evaluado**, luego abre el
-   **Dashboard** y elígelo en **Corte**.
-3. Compara los **Abiertos** de tu grupo con los del corte anterior: elige
+2. Recargar la página hasta que el corte quede **Evaluado**, luego abrir el
+   **Dashboard** y elegirlo en **Corte**.
+3. Comparar los **Abiertos** del grupo con los del corte anterior: elegir
    uno y otro en **Corte**.
 
-**Deberías ver** que los **Abiertos** bajan en los hallazgos corregidos.
+**Se debería ver** que los **Abiertos** bajan en los hallazgos corregidos.
 Lo que sigue fallando queda abierto: da otra vuelta al ciclo con lo que
 quede.
 
 ## Lo que todavía no está
 
 - **Los registros de una cola.** Una cola muestra conteos; no lista sus
-  hallazgos ni sus registros. Usa **Probar** para ver ejemplos.
+  hallazgos ni sus registros. Usar **Probar** para ver ejemplos.
 - **Hallazgos que pasan de un corte a otro.** Mientras no pasen,
   **Vencidos**, **Resueltos en este corte** y **Abierto más antiguo**
   marcan 0.
 - **Asignar o cerrar a mano.** Un hallazgo no se le puede dar a una persona
   ni cerrar desde una pantalla: la prueba es el siguiente corte.
-- **Avisos.** Nada te avisa cuando una cola pasa su ANS.
+- **Avisos.** Nada avisa cuando una cola pasa su ANS.
 
 ## Rechazos y mensajes
 
-| Lo que ves                                                                                            | Qué significa y qué hacer                                                                           |
+| Lo que se ve                                                                                            | Qué significa y qué hacer                                                                           |
 | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| No hay gráfica **Colas de remediación**                                                               | El dataset no tiene campo de agrupación. Pregúntale al custodio de datos.                        |
-| Tu grupo no está en la gráfica                                                                        | No está entre los quince con más hallazgos abiertos en este corte.                                  |
-| No hay **ANS de remediación** debajo de las gráficas                                                  | Tu política no puede editar el pipeline del dataset, o no hay colas.                                |
+| No hay gráfica **Colas de remediación**                                                               | El dataset no tiene campo de agrupación. Preguntar al custodio de datos.                        |
+| El grupo no está en la gráfica                                                                        | No está entre los quince con más hallazgos abiertos en este corte.                                  |
+| No hay **ANS de remediación** debajo de las gráficas                                                  | La política no puede editar el pipeline del dataset, o no hay colas.                                |
 | **El mapeo del dataset no tiene ningún campo con el rol de dimensión: sus hallazgos no tienen cola.** | El dataset no tiene campo de agrupación, así que no hay nada que fijar.                             |
-| **Los días son un número entero de 1 a 365.**                                                         | Corrige los días de la línea marcada y guarda otra vez.                                             |
-| **Un grupo está dos veces en la misma dimensión.**                                                    | Dos líneas nombran el mismo grupo bajo un mismo campo de agrupación: quita una.                     |
-| **El valor de un grupo es demasiado largo.**                                                          | El nombre de un grupo es más largo de lo que puede ser un valor: revisa lo que escribiste.          |
-| **Una dimensión ya no está en el mapeo del dataset: recarga la página.**                              | El mapeo cambió desde que abriste la página. Recárgala y fija los ANS de nuevo.                     |
-| **El dataset no tiene mapeo en main.**                                                                | El dataset ya no está en `main`. Pregúntale al custodio de datos.                                |
-| **Demasiados ANS para un dataset.**                                                                   | Más líneas de grupo de las que admite un dataset: deja los grupos que de verdad difieren.           |
-| **No tienes permiso para esto.**                                                                      | Tu política no puede cambiar los ANS.                                                               |
-| **El catálogo no responde: no se puede comprobar ahora.**                                             | El almacén de mapeos y reglas no responde. Intenta más tarde; si sigue, avísale a tu administrador. |
+| **Los días son un número entero de 1 a 365.**                                                         | Corregir los días de la línea marcada y guardar otra vez.                                             |
+| **Un grupo está dos veces en la misma dimensión.**                                                    | Dos líneas nombran el mismo grupo bajo un mismo campo de agrupación: quitar una.                     |
+| **El valor de un grupo es demasiado largo.**                                                          | El nombre de un grupo es más largo de lo que puede ser un valor: revisar lo escrito.               |
+| **Una dimensión ya no está en el mapeo del dataset: recarga la página.**                              | El mapeo cambió desde que se abrió la página. Recargarla y fijar los ANS de nuevo.                     |
+| **El dataset no tiene mapeo en main.**                                                                | El dataset ya no está en `main`. Preguntar al custodio de datos.                                |
+| **Demasiados ANS para un dataset.**                                                                   | Más líneas de grupo de las que admite un dataset: dejar los grupos que de verdad difieren.           |
+| **Sin permiso para esto.**                                                                      | La política no puede cambiar los ANS.                                                               |
+| **El catálogo no responde: no se puede comprobar ahora.**                                             | El almacén de mapeos y reglas no responde. Intentar más tarde; si sigue, avisarle al administrador. |
 
 ## A dónde ir después
 

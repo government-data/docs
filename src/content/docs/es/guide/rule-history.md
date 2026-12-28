@@ -24,15 +24,15 @@ hoy cuenta desde el siguiente corte.
 
 ## Para ver el historial de un campo
 
-1. Abre el archivo del campo en el editor (desde el Explorador, o desde el
+1. Abrir el archivo del campo en el editor (desde el Explorador, o desde el
    **Id** de una regla en la página de **Reglas**).
-2. Elige **Historial**.
+2. Elegir **Historial**.
 
-**Deberías ver** **Historial de Email.yaml**, primero con **Borradores
+**Se debería ver** **Historial de Email.yaml**, primero con **Borradores
 abiertos** y luego **Cambios aprobados en main**, del más reciente hacia
 atrás. Cada cambio muestra un código corto, la cuenta que lo hizo, su fecha
 y hora, y una línea que dice qué fue, como
-`catalog: edit customers/Email.yaml`. Ábrelo para ver el archivo antes y
+`catalog: edit customers/Email.yaml`. Abrirlo para ver el archivo antes y
 después, **Lado a lado** o **Unificado**.
 
 Las reglas globales tienen su propio historial, desde **◆ Reglas
@@ -41,30 +41,30 @@ dataset: los cambios de su mapeo y los borradores de todo el dataset.
 
 ## Para volver a una versión anterior
 
-1. En el historial del campo, abre el cambio cuya versión quieres
+1. En el historial del campo, abrir el cambio cuya versión se quiere
    recuperar.
-2. Elige **Restaurar esta versión**. Aparece en todos los cambios menos el
+2. Elegir **Restaurar esta versión**. Aparece en todos los cambios menos el
    más reciente, que ya es la versión que está en `main`.
-3. Lee el diálogo como en un despliegue: errores, avisos, qué reglas cambian
-   y el cambio línea por línea. Elige **Desplegar**.
+3. Leer el diálogo como en un despliegue: errores, avisos, qué reglas cambian
+   y el cambio línea por línea. Elegir **Desplegar**.
 
-**Deberías ver** _Versión desplegada en main._, y la restauración arriba en
+**Se debería ver** _Versión desplegada en main._, y la restauración arriba en
 el historial.
 
 Una versión anterior se revisa contra el dataset tal como está hoy. Si
 nombra un campo que el mapeo ya no tiene, o una regla con nombre que las
 reglas globales ya no declaran, el diálogo muestra el error y no se puede
-desplegar: abre el archivo, recupera el resto a mano y despliega.
+desplegar: abrir el archivo, recupera el resto a mano y desplegar.
 
 ## Para deshacer el último cambio
 
-1. En el historial del campo, abre el cambio más reciente.
-2. Elige **Deshacer este cambio** y confirma con **Desplegar**.
+1. En el historial del campo, abrir el cambio más reciente.
+2. Elegir **Deshacer este cambio** y confirmar con **Desplegar**.
 
 El archivo vuelve a como estaba antes de ese cambio. Deshacer el primer
 cambio del archivo lo deja sin reglas. Solo el cambio más reciente tiene
-**Deshacer este cambio**: para ir más atrás, usa **Restaurar esta versión**
-en el cambio anterior al que quieres quitar.
+**Deshacer este cambio**: para ir más atrás, usar **Restaurar esta versión**
+en el cambio anterior al que se quiere quitar.
 
 ## Para recuperar una regla borrada
 
@@ -78,7 +78,7 @@ de desplegar.
 ## Lo que todavía no existe
 
 - Ninguna vista dice quién cambió por última vez cada línea de un archivo:
-  abre los cambios uno por uno.
+  abrir los cambios uno por uno.
 - El historial es por archivo: no hay historial de una regla a través de
   archivos, ni de todos los campos a la vez.
 - Quién desplegó, aprobó, descartó o restauró también queda en el rastro
@@ -87,9 +87,9 @@ de desplegar.
 
 ## Problemas
 
-| Lo que ves                                                            | Qué significa y qué hacer                                                                                      |
+| Lo que se ve                                                            | Qué significa y qué hacer                                                                                      |
 | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| No aparece **Restaurar esta versión** ni **Deshacer este cambio**     | Tu política te deja leer el historial, no desplegar. O el cambio es el más reciente (solo tiene **Deshacer**). |
+| No aparece **Restaurar esta versión** ni **Deshacer este cambio**     | La política deja leer el historial, no desplegar. O el cambio es el más reciente (solo tiene **Deshacer**). |
 | **Sin cambios en main.**                                              | El archivo nunca ha estado en `main`: es nuevo, o solo lo tiene un borrador.                                   |
-| **2 errores: no se puede desplegar**, en el diálogo                   | La versión no encaja con el dataset de hoy; mira arriba.                                                       |
-| **El archivo cambió en main desde que lo abriste: vuelve a abrirlo.** | Alguien desplegó este archivo mientras tanto: cierra el historial, recarga la página y vuelve a mirar.         |
+| **2 errores: no se puede desplegar**, en el diálogo                   | La versión no encaja con el dataset de hoy; mirar arriba.                                                       |
+| **El archivo cambió en main desde que se abrió: abrirlo de nuevo.** | Alguien desplegó este archivo mientras tanto: cerrar el historial, recargar la página y volver a mirar.         |

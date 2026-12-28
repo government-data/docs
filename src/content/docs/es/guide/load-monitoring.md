@@ -92,7 +92,7 @@ Una carga fuera de rango aparece en su tarjeta con lo que trajo («El corte
 
 - **Aceptar**: la carga era correcta (una tabla recortada a propósito, una
   entrega más grande de lo normal); la línea base la toma como normal.
-- **Descartar**: la carga estaba mal (corrige la fuente y ejecuta el corte
+- **Descartar**: la carga estaba mal (corregir la fuente y ejecutar el corte
   otra vez con **Reemplazarlo**); se cierra sin enseñarla y la línea base
   sigue como estaba.
 

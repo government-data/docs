@@ -6,7 +6,7 @@ sidebar:
 ---
 
 **Para** quien da soporte a una instalación (una consola en su servidor
-principal) y quien publica sus versiones. **Al final** sabes de dónde toma
+principal) y quien publica sus versiones. **Al final** se sabe de dónde toma
 una instalación sus versiones, cómo mover ese lugar sin dejar atrás a
 ninguna instalación y cómo volver.
 
@@ -182,7 +182,7 @@ qsdk origin move --channel stable --bucket VIEJO --region REGION_VIEJA --kms-key
 ```
 
 A un origen que no es el de AWS (cualquier servicio compatible con S3, un
-servidor HTTPS, otro registro), nómbrelo como lo hace `agent.toml`:
+servidor HTTPS, otro registro), nombrarlo como lo hace `agent.toml`:
 
 ```sh
 qsdk origin move --channel stable --bucket VIEJO --region REGION_VIEJA --kms-key LLAVE_VIEJA \
@@ -215,7 +215,7 @@ movieron se quedan donde fueron: `qd origin revert` allí).
 hayan movido: los reportes en el nuevo origen (`reports/<instalación>/`, un
 reporte `check` por cada prueba) dicen cuáles lo hicieron; un origen HTTPS
 no guarda reportes, así que pregunte a las instalaciones (`qd origin show`,
-**Configuración → Actualizaciones**). Luego retírelo.
+**Configuración → Actualizaciones**). Luego retirarlo.
 
 Una máquina unida descarga las imágenes de la versión instalada por su
 nombre completo: una unida después del cambio, antes de que la instalación

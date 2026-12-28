@@ -27,7 +27,8 @@
   },
   "pnpm": {
     "overrides": {
-      "postcss-nested": "^7.0.2"
+      "postcss-nested": "^7.0.2",
+      "css-select@>=6.0.0 <7.0.0": "^7.0.0"
     }
   }
 }

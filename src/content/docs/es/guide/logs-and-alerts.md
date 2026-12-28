@@ -314,6 +314,7 @@ resumen de cada regla está en español y en inglés.
 | `clock_skew_critical`                                 | Lo mismo, más de 30 s, durante 1 minuto                                                    | Como arriba, ya: pasado un minuto el lago rechaza escrituras y una tabla puede quedar ilegible; los cortes fallan hasta que los relojes coincidan y luego corren de nuevo. |
 | `certificate_expiring`, `node_certificate_low`        | El certificado de una máquina vence pronto                                                | Se renueva solo; si esto sigue, la máquina no alcanza al servidor principal: revisar que esté encendida y aprobada en **Configuración**, **Máquinas**.              |
 | `machine_silent`                                      | Una máquina no envía métricas                                                             | Revisar que la máquina esté encendida y se pueda alcanzar.                                                                                                 |
+| `observability_silent`                                | Ninguna máquina entrega métricas a Mimir desde hace 3 minutos (salta 1 minuto después, en el maestro): las métricas y los registros de todas las máquinas llegan a Loki y Mimir por el `observability-gate` del maestro, así que mientras está caído no salta ninguna alerta basada en registros (`errors_logged`, `cut_failed`, `mail_failed`…) ni las de las métricas de las máquinas | `sudo qd doctor` en el maestro (su línea `modules` nombra `observability/gate`); arrancarlo de nuevo (`sudo docker start observability-gate-1`) o leer sus logs (`docker logs observability-gate-1`). Las máquinas guardan lo que no pudieron enviar y lo envían cuando el gate vuelve (ver Límites). |
 | `runner_silent`                                       | Hay ejecuciones en cola y ningún runner de ese motor está vivo                            | Revisar que la máquina del motor (`trino-worker`, el servidor principal) esté encendida; los logs del runner (`engine-trino-runner-1`).                    |
 | `queue_stuck`                                         | La ejecución lista más antigua lleva más de 15 minutos esperando                          | Como arriba; un runner puede estar ocupado con una ejecución larga (tablero **Orquestador**).                                                             |
 | `runner_paused`                                       | Un runner dejó de tomar ejecuciones nuevas para proteger su máquina                       | El motivo es `low_disk` o `low_memory`: liberar disco o memoria en esa máquina; vuelve a tomar ejecuciones por su cuenta.                                   |
@@ -433,6 +434,18 @@ logs. Ver [Si una ejecución falla](../run-cuts/#si-una-ejecución-falla).
   hay alguna en el último minuto y también hace 4 minutos, es decir, cuando
   el servicio sigue sin estar unos 6 minutos (con los 2 minutos de la
   regla).
+- Las métricas y los registros de todas las máquinas llegan a Mimir y
+  Loki por el `observability-gate` del maestro. Mientras está caído Grafana
+  no ve datos nuevos: las reglas sobre métricas pasan a «sin datos»
+  (normal) a los 5 minutos y ninguna regla de registros puede saltar; solo
+  salta `observability_silent` (unos 4–5 minutos después de la caída) y
+  `sudo qd doctor` falla en su línea `modules`. Docker vuelve a arrancar el
+  gate si se cae solo, no si se detuvo a mano. Mientras está caído no se
+  pierde nada: en una prueba de 10 minutos llegaron todas las métricas y
+  todas las líneas de registro al volver el gate, con su propia hora (las
+  métricas esperan en el Alloy de cada máquina, en disco; los registros en
+  los búferes descritos en «Cuánto tiempo»). Una caída de más de 10 horas
+  deja de avisarse con `observability_silent`.
 
 ## A dónde ir después
 

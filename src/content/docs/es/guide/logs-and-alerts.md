@@ -425,8 +425,10 @@ logs. Ver [Si una ejecución falla](../run-cuts/#si-una-ejecución-falla).
 - `errors_logged` cuenta solo si siguen las líneas de un servicio que aún
   no existe o aún no responde: el Traefik del núcleo o una puerta que no
   encuentra el nombre de su servicio (`lookup … on 127.0.0.11:53: server
-  misbehaving` … `Error while dialing backend`) y el RustFS del lago
-  respondiendo 503 mientras arranca. Esas líneas aparecen mientras un
+  misbehaving` … `Error while dialing backend`), el RustFS del lago
+  respondiendo 503 mientras arranca y el RustFS sin poder enviar sus
+  métricas (`PeriodicReader.ExportError` con un 502) mientras la puerta OTLP
+  de su máquina no está arriba. Esas líneas aparecen mientras un
   módulo se instala o se reinicia; la alerta las toma en cuenta cuando
   hay alguna en el último minuto y también hace 4 minutos, es decir, cuando
   el servicio sigue sin estar unos 6 minutos (con los 2 minutos de la

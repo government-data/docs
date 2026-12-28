@@ -304,6 +304,7 @@ rule's summary is in Spanish and English.
 | `clock_skew_critical`                                 | The same, more than 30 s, for 1 minute                                                         | As above, now: past a minute the lake refuses writes and a table may be left unreadable; cuts fail until the clocks agree, then run again. |
 | `certificate_expiring`, `node_certificate_low`        | A machine's certificate expires soon                                                           | It is renewed by itself; if this stays, the machine cannot reach the main server: check it is on and approved in **Settings**, **Machines**.                 |
 | `machine_silent`                                      | A machine sends no metrics                                                                     | Check that the machine is on and reachable.                                                                                                         |
+| `observability_silent`                                | No machine has delivered metrics to Mimir for 3 minutes (fires after 1 more minute, on the master): every machine's metrics and logs reach Loki and Mimir through the master's `observability-gate`, so while it is down no log-based alert (`errors_logged`, `cut_failed`, `mail_failed`…) and no alert on the machines' metrics can fire | `sudo qd doctor` on the master (its `modules` line names `observability/gate`); start it again (`sudo docker start observability-gate-1`) or read its logs (`docker logs observability-gate-1`). The machines keep what they could not send and send it once the gate is back (see Known limits). |
 | `runner_silent`                                       | Runs are queued and no runner of that engine is alive                                          | Check the engine's machine (`trino-worker`, the main server) is on; the runner's logs (`engine-trino-runner-1`).                                    |
 | `queue_stuck`                                         | The oldest ready run has waited over 15 minutes                                                | As above; a runner may be busy with a long run (dashboard **Orquestador**).                                                                          |
 | `runner_paused`                                       | A runner stopped taking new runs to protect its machine                                      | The reason is `low_disk` or `low_memory`: free disk or memory on that machine; it takes runs again by itself.                                                                                              |
@@ -419,6 +420,17 @@ logs. See [When a run fails](../run-cuts/#when-a-run-fails).
   alert takes them into account when there is one in the last minute and
   also 4 minutes before, that is, when the service is still missing for
   about 6 minutes (with the rule's 2 minutes).
+- Every machine's metrics and logs reach Mimir and Loki through the
+  master's `observability-gate`. While it is down Grafana sees no new data:
+  the rules on metrics go to "no data" (normal) after 5 minutes and no
+  log-based rule can fire; only `observability_silent` fires (about 4–5
+  minutes after it went down) and `sudo qd doctor` fails its `modules`
+  line. Docker starts the gate again by itself if it crashes, not if it was
+  stopped by hand. Nothing is lost while it is down: in a test of 10
+  minutes every metric sample and every log line arrived once the gate was
+  back, with their own times (the metrics wait in each machine's Alloy, on
+  disk; the logs in the buffers described under "How long"). An outage
+  longer than 10 hours is no longer told by `observability_silent`.
 
 ## Where next
 

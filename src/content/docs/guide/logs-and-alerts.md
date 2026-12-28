@@ -420,17 +420,28 @@ logs. See [When a run fails](../run-cuts/#when-a-run-fails).
   alert takes them into account when there is one in the last minute and
   also 4 minutes before, that is, when the service is still missing for
   about 6 minutes (with the rule's 2 minutes).
-- Every machine's metrics and logs reach Mimir and Loki through the
-  master's `observability-gate`. While it is down Grafana sees no new data:
-  the rules on metrics go to "no data" (normal) after 5 minutes and no
-  log-based rule can fire; only `observability_silent` fires (about 4–5
-  minutes after it went down) and `sudo qd doctor` fails its `modules`
-  line. Docker starts the gate again by itself if it crashes, not if it was
-  stopped by hand. Nothing is lost while it is down: in a test of 10
-  minutes every metric sample and every log line arrived once the gate was
-  back, with their own times (the metrics wait in each machine's Alloy, on
-  disk; the logs in the buffers described under "How long"). An outage
-  longer than 10 hours is no longer told by `observability_silent`.
+- Every machine's metrics and logs reach Mimir and Loki through the master's
+  `observability-gate`. While it is down Grafana sees no new data: the rules
+  on metrics go to "no data" (normal) after 5 minutes and no log-based rule
+  can fire; only `observability_silent` fires (about 4–5 minutes after it
+  went down) and `sudo qd doctor` fails its `modules` line. Docker starts
+  the gate again by itself if it crashes, not if it was stopped by hand. A
+  gate that hangs instead of exiting is caught by its healthcheck: every 10
+  seconds it passes a request through the gate to Loki's and Mimir's
+  `/ready` (no log line per check); after about a minute without any answer
+  (or with its certificate watcher gone) the gate shows `unhealthy` in
+  `docker ps`, the check kills it with one error line ("Traefik is killed
+  and Docker starts the gate again") and Docker starts it again, about 2
+  minutes after it hung. When the gate answers but reaches neither Loki nor
+  Mimir it shows `unhealthy` and is left running (restarting it would not
+  bring them back). Every machine's `otlp-gate` is checked the same way
+  through to its Alloy's receiver; the OTLP metrics a machine's containers
+  push meanwhile (RustFS's) are not kept. Nothing is lost while the master's
+  gate is down: in a test of 10 minutes every metric sample and every log
+  line arrived once the gate was back, with their own times (the metrics
+  wait in each machine's Alloy, on disk; the logs in the buffers described
+  under "How long"). An outage longer than 10 hours is no longer told by
+  `observability_silent`.
 
 ## Where next
 

@@ -47,5 +47,5 @@ explícita los borra, después de un respaldo.
 ## Para el administrador
 
 Cada servidor necesita Docker Engine con el complemento de Compose. Todo lo
-demás viene con los módulos: no instales tú mismo en el servidor los
-componentes de la plataforma.
+demás viene con los módulos: los componentes de la plataforma no se
+instalan a mano en el servidor.

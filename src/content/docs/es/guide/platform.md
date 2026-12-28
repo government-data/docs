@@ -42,7 +42,7 @@ que lo requiere, Calidad incluida.
 
 La campana arriba a la derecha, junto al menú del perfil, está en cada
 página de la plataforma, también dentro de las aplicaciones. Su número es
-cuántas notificaciones no has leído. Ábrela para ver el panel:
+cuántas notificaciones no se han leído. Abrirla para ver el panel:
 
 - **En curso**: operaciones en marcha, como una actualización de la
   plataforma, con su etapa y, cuando lo dicen, **Paso N de M** y una barra.
@@ -51,22 +51,22 @@ cuántas notificaciones no has leído. Ábrela para ver el panel:
 - **Eventos**: lo que terminó o pasó: **Terminó**, **Falló** o un
   **Aviso** (una versión ofrecida, una carga fuera de su rango).
 
-Haz clic en una notificación para abrirla ahí mismo, una a la vez: el
+Hacer clic en una notificación para abrirla ahí mismo, una a la vez: el
 detalle completo, su avance, cuándo empezó y su último cambio, quién la
 envió (la plataforma o una aplicación) y sus datos (como las versiones de
 una actualización, o el dataset y las filas de un corte). Abrirla la marca
-como leída. **Ver**, cuando la notificación lleva a una página, te lleva
-allí y cierra el panel; nada más te saca de la página en la que estás.
+como leída. **Ver**, cuando la notificación lleva a una página, lleva
+allí y cierra el panel; nada más saca de la página abierta.
 Cada una se puede marcar como leída o **Descartar** (×), y **Marcar todo
 como leído** borra el número. Una notificación descartada vuelve si cambia
 de estado (una actualización que estaba en curso y termina). Leída y
-descartada son solo tuyas, iguales en cada pestaña.
+descartada son solo de quien las marca, iguales en cada pestaña.
 
 El panel se actualiza solo a medida que pasan las cosas, sin recargar. Las
 notificaciones terminadas se guardan 3 días desde su último cambio; una en
 curso se guarda hasta que termina.
 
-**Quién ve qué** depende de tus permisos, revisados cada vez que el panel
+**Quién ve qué** depende de las permisos, revisados cada vez que el panel
 lista o recibe una: al perder un permiso se ocultan sus notificaciones.
 Hoy:
 
@@ -143,7 +143,7 @@ tecnológico](../stack/overview/).
 
 ## A dónde ir después
 
-- **Para usar Calidad:** empieza por la [Introducción a
+- **Para usar Calidad:** empezar por la [Introducción a
   Calidad](../overview/) y sus [Conceptos](../concepts/).
 - **Para operar una instalación:** [Instalar Government Data](../install/),
   [Primeros pasos: administrador](../start-admin/), y luego [Correo, inicio de sesión y

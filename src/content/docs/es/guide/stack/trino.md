@@ -108,7 +108,7 @@ $ sudo systemctl start government-data-agent
 - **`engine-trino`**, el coordinador, en el master, con los ejecutores de
   jobs del orquestador y el servicio de reglas. **Requiere:** el núcleo,
   `lake` (`lake-rustfs` y una **máquina del lago aprobada**: sin ella, el
-  `add` espera hasta 10 minutos y luego se detiene; córrelo otra vez) y
+  `add` espera hasta 10 minutos y luego se detiene; correrlo otra vez) y
   `orchestration` (`orchestrator`). **Lo requieren:** `quality` y
   `bi-superset` (`sql-query`), `query-trino` (`trino-cluster`).
 - **`query-trino`**, los workers. **Requiere:** el núcleo y
@@ -118,6 +118,6 @@ $ sudo systemctl start government-data-agent
   una máquina](../../install/#unir-una-máquina)). Los workers son
   **opcionales**: sin ninguno aprobado, el coordinador corre las consultas
   él mismo. Quitar `query-trino` se rechaza mientras haya una máquina de
-  worker aprobada: retírala antes.
+  worker aprobada: retirarla antes.
 
 Orden, rechazos y cómo quitarlo: [Módulos](../../modules/).

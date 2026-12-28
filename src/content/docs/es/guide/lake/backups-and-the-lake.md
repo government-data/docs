@@ -6,7 +6,7 @@ sidebar:
 ---
 
 **Para** quien corre las actualizaciones y la recuperación de la
-instalación. **Al final** sabes qué protege los datos del lago durante una
+instalación. **Al final** se sabe qué protege los datos del lago durante una
 actualización, qué cuesta el volcado antes de una actualización cuando no
 hay una copia que mantener aparte, y qué guarda el lago de los respaldos
 del master.

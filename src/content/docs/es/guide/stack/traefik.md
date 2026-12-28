@@ -47,7 +47,7 @@ módulo lo decide ese módulo, según las políticas de la plataforma.
 
 ## Certificados
 
-El certificado de la entrada web es el de tu organización, instalado como
+El certificado de la entrada web es el de la organización, instalado como
 archivo, o uno que Traefik obtiene y renueva por sí mismo de Let's Encrypt.
 La entrada interna usa un certificado de la autoridad propia de la
 instalación, que se renueva solo.
@@ -62,8 +62,8 @@ que no es crítico: si se pierde, se obtiene de nuevo.
 
 - Las personas necesitan llegar al **puerto 443** (HTTPS) del servidor
   donde corre el núcleo. El **puerto 80** solo hace falta para redirigir a
-  HTTPS y, si usas Let's Encrypt, para su verificación.
+  HTTPS y, si se usa Let's Encrypt, para su verificación.
 - La entrada interna debe ser alcanzable **solo desde los servidores de la
   propia instalación**, nunca desde internet ni desde el resto de la red.
-  Quien da soporte a tu instalación te dice su puerto cuando se añade un
+  Quien da soporte a la instalación dice su puerto cuando se añade un
   segundo servidor.

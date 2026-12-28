@@ -6,7 +6,7 @@ sidebar:
 ---
 
 **Para** quien opera el lago cuando ya no cabe en una sola máquina. **Al
-final** sabes cuándo trasladar el lago a pools, cómo va el traslado, cómo
+final** se sabe cuándo trasladar el lago a pools, cómo va el traslado, cómo
 añadir, emparejar y sacar pools después, y qué esperar en cada paso.
 
 ## Por qué y cuándo
@@ -36,8 +36,8 @@ máquina mientras su disco pueda crecer.
 :::caution[El disco de datos se formatea]
 Unir una máquina de un pool formatea el disco de datos de la máquina: todo lo que tenga se
 pierde. Solo se toma un disco entero en blanco, nunca el del sistema.
-Revisa antes con `lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` y, con
-más de un disco en blanco, nómbralo con `--disks DISPOSITIVO`
+Revisar antes con `lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` y, con
+más de un disco en blanco, nombrarlo con `--disks DISPOSITIVO`
 ([Antes de unir](../layouts/#antes-de-unir-el-disco-de-datos-se-borra)).
 :::
 
@@ -59,19 +59,19 @@ más de un disco en blanco, nómbralo con `--disks DISPOSITIVO`
 
 ## Para trasladar el lago a un pool
 
-1. En **Configuración**, **Lago**, en **Traslado a pools**, elige
+1. En **Configuración**, **Lago**, en **Traslado a pools**, elegir
    **Trasladar a un pool**.
-2. Escribe el **Nombre del pool** (minúsculas, dígitos y guiones; no
+2. Escribir el **Nombre del pool** (minúsculas, dígitos y guiones; no
    `main`; se conserva para siempre) y las cuatro **Máquinas**, separadas
    por comas: los nombres que tendrán los servidores nuevos (`lake-p1,
-   lake-p2, lake-p3, lake-p4`). Elige **Iniciar el traslado**.
-3. **Deberías ver** un comando de unión por máquina, cada uno válido una vez
-   hasta la hora que muestra. Ejecuta cada uno, como root, en el servidor de
+   lake-p2, lake-p3, lake-p4`). Elegir **Iniciar el traslado**.
+3. **Se debería ver** un comando de unión por máquina, cada uno válido una vez
+   hasta la hora que muestra. Ejecutar cada uno, como root, en el servidor de
    ese nombre: se une con el rol **lake** y su único disco como disco del
    pool (`QD_JOIN_LAKE_DRIVES=xfs`). Los comandos se muestran una vez;
    **Comandos de unión** en la tarjeta da nuevos para las máquinas que aún
    no se unieron.
-4. Aprueba las cuatro máquinas en **Configuración**, **Máquinas**.
+4. Aprobar las cuatro máquinas en **Configuración**, **Máquinas**.
 
 Desde ahí el core conduce el traslado solo, un paso cada pocos segundos; la
 tarjeta muestra cada paso y se lee de nuevo cada 10 segundos:
@@ -92,12 +92,12 @@ traslado vuelve a copiar y la tarjeta dice por qué. Un paso fallido se
 muestra bajo el estado (_Su último paso falló; se intenta de nuevo cada
 pocos segundos: …_) y se vuelve a dar.
 
-5. Cuando la tarjeta diga _El lago es de … desde …_, retira las máquinas
+5. Cuando la tarjeta diga _El lago es de … desde …_, retirar las máquinas
    antiguas del lago (la primera y su réplica) en **Configuración**,
-   **Máquinas**. Sus datos quedan en sus discos; bórralos cuando ya no los
-   quieras.
+   **Máquinas**. Sus datos quedan en sus discos; borrarlos cuando ya no hagan
+   falta.
 
-**Deberías ver** en `qd doctor` `lake move` PASS (_the lake is in pools
+**Se debería ver** en `qd doctor` `lake move` PASS (_the lake is in pools
 since its move into …_) y `lake pools` con el uso del pool; en
 **Configuración**, **Lago**, las tarjetas **Los pools del lago** y
 **Rebalanceo** en lugar de **Las copias del lago**.
@@ -133,19 +133,19 @@ Se audita como `lake:move:started` y `lake:move:aborted` sobre
 :::caution[El disco de datos se formatea]
 Unir una máquina de un pool formatea el disco de datos de la máquina: todo lo que tenga se
 pierde. Solo se toma un disco entero en blanco, nunca el del sistema.
-Revisa antes con `lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` y, con
-más de un disco en blanco, nómbralo con `--disks DISPOSITIVO`
+Revisar antes con `lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` y, con
+más de un disco en blanco, nombrarlo con `--disks DISPOSITIVO`
 ([Antes de unir](../layouts/#antes-de-unir-el-disco-de-datos-se-borra)).
 :::
 
 Cuando los pools se llenan (la línea `lake pools` del doctor, la alerta
-`lake_disk_filling`), añade un pool:
+`lake_disk_filling`), añadir un pool:
 
-1. En **Configuración**, **Lago**, en **Los pools del lago**, elige
+1. En **Configuración**, **Lago**, en **Los pools del lago**, elegir
    **Añadir un pool**.
-2. Escribe el **Nombre del pool** y sus cuatro **Máquinas** (`lake-q1,
-   lake-q2, lake-q3, lake-q4`); elige **Obtener los comandos**.
-3. Ejecuta cada comando como root en su servidor; aprueba las cuatro
+2. Escribir el **Nombre del pool** y sus cuatro **Máquinas** (`lake-q1,
+   lake-q2, lake-q3, lake-q4`); elegir **Obtener los comandos**.
+3. Ejecutar cada comando como root en su servidor; aprobar las cuatro
    máquinas en **Configuración**, **Máquinas**.
 
 El pool entra al lago cuando sus cuatro máquinas están aprobadas y todos los
@@ -154,7 +154,7 @@ de pools y esperan, y el core pide al lago que tome el pool **en vivo** (el
 mantenimiento de pools de RustFS: cada nodo revisa la nueva lista y luego
 todos cambian a ella a la vez). Ninguna máquina de los pools anteriores se
 reinicia y el lago sigue sirviendo; las peticiones pueden esperar unos
-segundos en el cambio. **Deberías ver** el pool _En el lago_ con su
+segundos en el cambio. **Se debería ver** el pool _En el lago_ con su
 espacio. Los objetos nuevos van entonces
 sobre todo al pool con más espacio; los ya escritos se quedan donde están
 hasta un rebalanceo.
@@ -197,7 +197,7 @@ Un pool puede sacarse conservando sus datos, siempre que quede otro pool
    los pools que quedan (registra de nuevo la que falte) y aplica otra vez
    las reglas de los buckets. Un minuto o dos; las lecturas siguen, `qd
    doctor` dice `lake pool leaving`.
-4. Retira las cuatro máquinas del pool en **Configuración**, **Máquinas**.
+4. Retirar las cuatro máquinas del pool en **Configuración**, **Máquinas**.
 
 Se audita como `lake:pool:decommission`, `lake:pool:decommission-canceled`
 y `lake:pool:removed` sobre `lake/pool:<nombre>`.
@@ -206,10 +206,10 @@ y `lake:pool:removed` sobre `lake/pool:<nombre>`.
 
 | Caso | Qué pasa | Qué hacer |
 |---|---|---|
-| Se detiene una máquina de un pool | El pool lee y escribe desde las otras tres; los proxies del lago dejan fuera su nodo en segundos | Devuélvela; RustFS repara lo que se perdió |
-| Se detienen dos máquinas de un pool | El pool lee, sus escrituras fallan (sin quórum de escritura): fallan los cortes que escriben ahí | Devuelve primero una |
-| Se detiene el nodo que nombra `qd-lake` | Trino sigue por sus proxies (otros nodos); Loki, Mimir y los respaldos esperan a que vuelva | Devuélvelo, o retíralo cuando su pool pueda perderlo: el nombre pasa entonces al nodo siguiente |
-| Se pierde el disco de una máquina de un pool | Como una máquina detenida | Reemplaza el disco y deja que RustFS repare, o retira los datos del pool |
+| Se detiene una máquina de un pool | El pool lee y escribe desde las otras tres; los proxies del lago dejan fuera su nodo en segundos | Devolverla; RustFS repara lo que se perdió |
+| Se detienen dos máquinas de un pool | El pool lee, sus escrituras fallan (sin quórum de escritura): fallan los cortes que escriben ahí | Devolver primero una |
+| Se detiene el nodo que nombra `qd-lake` | Trino sigue por sus proxies (otros nodos); Loki, Mimir y los respaldos esperan a que vuelva | Devolverlo, o retirarlo cuando su pool pueda perderlo: el nombre pasa entonces al nodo siguiente |
+| Se pierde el disco de una máquina de un pool | Como una máquina detenida | Reemplazar el disco y dejar que RustFS repare, o retirar los datos del pool |
 
 ## Límites
 

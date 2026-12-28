@@ -123,9 +123,9 @@ registro no tiene conformidad: sale con "—" en la tabla y fuera del dibujo.
 <Chart id="rule-conformity" />
 
 **Cómo se lee.** Una conformidad baja quiere decir que el dato está mal o
-que la regla está mal planteada: revisa las más bajas con su dueño antes de
+que la regla está mal planteada: revisar las más bajas con su dueño antes de
 corregir miles de registros. Una regla que aplica a pocos registros, como
-R-31 aquí, oscila mucho entre cortes: lee su conteo antes que su tasa. Más
+R-31 aquí, oscila mucho entre cortes: leer su conteo antes que su tasa. Más
 en [Cómo leer el dashboard](../charts/#reglas-con-menor-conformidad).
 
 ## 4. Conformidad e IGCD por corte
@@ -143,7 +143,7 @@ el elegido.
 <Chart id="igcd-trend" />
 
 **Cómo se lee.** Que ambas suban es bueno. El eje vertical no empieza en
-cero: mira la tabla antes de hablar de un cambio. Una conformidad estable
+cero: mirar la tabla antes de hablar de un cambio. Una conformidad estable
 con un IGCD que baja suele ser desactualización (el componente $A$), que se
 corrige con una campaña de actualización y no caso a caso.
 
@@ -180,7 +180,7 @@ cuántas revisiones hicieron.
 <Chart id="failures-by-field" />
 
 **Cómo se lee.** Un campo con muchos fallos y muchas reglas puede ser
-simplemente el más verificado: compáralo con la conformidad por regla antes
+simplemente el más verificado: compararlo con la conformidad por regla antes
 de decidir por dónde empezar.
 
 ## 7. ICD de un campo
@@ -278,7 +278,7 @@ ninguna acción según ella.
 **Cómo se lee.** Un segmento mucho más rojo que los demás suele fallar en
 campos que sus registros no traen: un problema del proceso, que se corrige
 en la fuente. Un segmento pequeño puede verse extremo con pocas entidades:
-lee su conteo en la tabla.
+leer su conteo en la tabla.
 
 ## 10. Transiciones entre bandas
 
@@ -321,7 +321,7 @@ cada tramo a un campo que caduca.
 desde el primer día, no a partir de un año. Una proporción grande en los
 tramos de más de un año pide una campaña de actualización. Las fechas
 posteriores al corte son sospechosas (formato equivocado, una fecha por
-defecto): revisa cómo se capturan.
+defecto): revisar cómo se capturan.
 
 ## 12. Carta p′ por grupo
 
@@ -370,7 +370,7 @@ registros con el campo de agrupación vacío forman su propio grupo, "(vacío)".
 
 <Chart id="largest-groups" />
 
-**Cómo se lee.** Léela con la carta p′: un grupo grande con una proporción
+**Cómo se lee.** Leerla con la carta p′: un grupo grande con una proporción
 algo peor mueve más registros que uno pequeño con una mucho peor. Un
 "(vacío)" grande es en sí mismo un problema de captura.
 
@@ -391,7 +391,7 @@ corte evaluado no hay con qué comparar.
 
 **Cómo se lee.** Señala dónde mirar, no a quién culpar: un grupo puede
 empeorar porque recibió registros de otro. Los grupos pequeños se mueven
-mucho por azar; revisa la carta p′ antes de actuar.
+mucho por azar; revisar la carta p′ antes de actuar.
 
 ## 15. Prioridad y colas de remediación
 
@@ -469,9 +469,9 @@ cerca de 10,9, atípico, y los otros cuatro quedan a menos de 0,6 de cero.
 <Chart id="outliers" />
 
 **Cómo se lee.** Un atípico no es por sí mismo un error: la gráfica no
-distingue un error de un valor legítimo. Revisa los grupos con la mayor
-proporción, corrige los errores (dígitos de más, otra unidad) y conserva
-los legítimos. En un grupo con pocos importes la mediana es inestable: lee
+distingue un error de un valor legítimo. Revisar los grupos con la mayor
+proporción, corregir los errores (dígitos de más, otra unidad) y conserva
+los legítimos. En un grupo con pocos importes la mediana es inestable: leer
 el conteo en la tabla.
 
 ## 17. Deriva: índice de estabilidad poblacional (PSI)
@@ -501,8 +501,8 @@ ninguna en el primer corte evaluado.
 
 **Cómo se lee.** Columnas azules parecidas a las grises es lo bueno. Si el
 azul se amontona en un extremo, la población se movió: cada registro puede
-ser válido y el lote, aun así, sospechoso. Con deriva moderada, revísalo
-antes de usarlo; con deriva significativa, busca la causa (una fuente
+ser válido y el lote, aun así, sospechoso. Con deriva moderada, revisarlo
+antes de usarlo; con deriva significativa, buscar la causa (una fuente
 nueva, un cambio de unidad, un error de carga). Por la resolución de 1 %, un
 PSI cercano a 0 es aproximado.
 
@@ -526,7 +526,7 @@ orden alfabético). La tabla agrega los valores distintos.
 
 <Chart id="profiling" />
 
-**Cómo se lee.** Un campo vacío puede ser opcional: compáralo con las
+**Cómo se lee.** Un campo vacío puede ser opcional: compararlo con las
 reglas. Una forma más común muy por debajo del 100 % sugiere formatos
 mezclados, salvo en campos libres como el correo o el nombre, donde es lo
 normal; un código que perdió su cero a la izquierda aparece como una forma

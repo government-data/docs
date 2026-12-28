@@ -6,7 +6,7 @@ sidebar:
 ---
 
 **Para** quien da soporte a una instalación (una consola en sus servidores)
-y quien publica sus versiones. **Al final** sabes qué se revisa antes de que
+y quien publica sus versiones. **Al final** se sabe qué se revisa antes de que
 una versión llegue a una instalación, qué reporta la plataforma sobre sus
 servidores y qué queda a cargo de TI de la empresa.
 
@@ -107,7 +107,7 @@ aplica nada.
   paquetes que tiene el servidor), para que TI las aplique.
 
 En un servidor sin apt, `security updates` dice que no se revisó.
-`qd doctor` aún no reporta las máquinas unidas: revísalas con los mismos
+`qd doctor` aún no reporta las máquinas unidas: revisarlas con los mismos
 comandos en cada máquina (`docker version`, `ls
 /var/run/reboot-required`, `apt list --upgradable`).
 
@@ -118,16 +118,16 @@ comandos en cada máquina (`docker version`, `ls
   servicios de systemd habilitados al arranque, que inician después de
   Docker. Los contenedores de la plataforma tienen `restart:
   unless-stopped`, así que Docker los vuelve a iniciar cuando regresa.
-  Reinicia en una ventana de mantenimiento, fuera de los horarios de los
+  Reiniciar en una ventana de mantenimiento, fuera de los horarios de los
   cortes: mientras el servidor principal está abajo se detienen la web,
   las API y las programaciones, y el trabajo en curso se interrumpe.
-  Reinicia las máquinas unidas de una en una; mientras la máquina del lago
+  Reiniciar las máquinas unidas de una en una; mientras la máquina del lago
   está abajo nadie lee ni escribe en el lago.
 - **Actualización de Docker**: reiniciar Docker detiene todos los
   contenedores de ese servidor hasta que vuelve (`systemctl restart
-  docker` o el reinicio que hace la actualización del paquete). Mantén
-  Docker habilitado al arranque (`systemctl is-enabled docker`), quédate
-  en la versión mayor soportada y corre `sudo qd doctor` después: `docker`
+  docker` o el reinicio que hace la actualización del paquete). Mantener
+  Docker habilitado al arranque (`systemctl is-enabled docker`), quedarse
+  en la versión mayor soportada y correr `sudo qd doctor` después: `docker`
   y `modules` deben decir `PASS`.
 - Un contenedor detenido a mano (`docker stop`) sigue detenido después de
   reiniciar Docker: `restart: unless-stopped` lo respeta.

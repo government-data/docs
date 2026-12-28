@@ -5,16 +5,16 @@ sidebar:
   label: Capacidad
 ---
 
-**Para** quien planea el espacio del lago. **Al final** sabes cómo dar más
-espacio al lago en su diseño y qué te pide la alerta de llenado.
+**Para** quien planea el espacio del lago. **Al final** se sabe cómo dar más
+espacio al lago en su diseño y qué pide la alerta de llenado.
 
 ## Dimensionar los discos
 
 :::caution[El disco de datos se formatea]
 Unir una máquina del lago formatea el disco de datos de la máquina: todo lo que tenga se
 pierde. Solo se toma un disco entero en blanco, nunca el del sistema.
-Revisa antes con `lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` y, con
-más de un disco en blanco, nómbralo con `--disks DISPOSITIVO`
+Revisar antes con `lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` y, con
+más de un disco en blanco, nombrarlo con `--disks DISPOSITIVO`
 ([Antes de unir](../layouts/#antes-de-unir-el-disco-de-datos-se-borra)).
 :::
 
@@ -37,14 +37,14 @@ que el disco del sistema no necesita espacio para el lago. Una
 actualización hecha mientras la réplica está caída o atrasada sí vuelca el
 lago, y se niega cuando ese volcado no cabría: conserva la regla si la
 réplica puede quedarse caída durante una ventana de actualización, o
-devuélvela antes.
+devolverla antes.
 
 ## Crecer el disco
 
 En el diseño normal (un disco de datos por máquina del lago, bajo DRBD, con
 o sin réplica) **el lago crece creciendo su disco**, en línea:
 
-1. Crece el disco de datos de **cada** máquina del lago (un disco virtual
+1. Crecer el disco de datos de **cada** máquina del lago (un disco virtual
    más grande, `lvextend`, la consola de la nube). Con réplica, los dos
    discos.
 2. En un minuto el `qd-node` de cada máquina reporta el tamaño nuevo de su
@@ -53,7 +53,7 @@ o sin réplica) **el lago crece creciendo su disco**, en línea:
    de archivos XFS sobre él. RustFS ve el espacio de inmediato. Sin
    detener, sin copiar.
 
-**Deberías ver** el tamaño nuevo bajo **Espacio** en **Configuración**,
+**Se debería ver** el tamaño nuevo bajo **Espacio** en **Configuración**,
 **Lago**, **Las copias del lago**. El crecimiento necesita todas las copias
 conectadas; una copia caída lo detiene hasta que vuelva. Un disco crecido
 en una sola máquina no cambia nada: el lago es tan grande como su copia más
@@ -61,7 +61,7 @@ pequeña.
 
 Sin réplica, crece con él el disco del sistema de la máquina del lago (a
 10 GB + 2,2 × el disco de datos nuevo): guarda el volcado del lago antes de
-cada actualización. Agranda el disco virtual y luego `growpart` y `resize2fs` (o
+cada actualización. Agrandar el disco virtual y luego `growpart` y `resize2fs` (o
 la herramienta de su sistema de archivos) en la máquina.
 
 ## Más allá de una máquina: pools
@@ -94,12 +94,12 @@ cada máquina del lago:
 
 Qué hacer depende del diseño:
 
-| Diseño | Haz |
+| Diseño | Hacer |
 |---|---|
-| Un disco, con o sin réplica | Crece el disco de datos de cada máquina del lago ([arriba](#crecer-el-disco)). |
-| Pools de cuatro | Añade un pool y luego rebalancea ([Pools del lago](../pools/#para-añadir-un-pool)). |
-| Cerca del tamaño aconsejado, en una máquina | Trasládalo a un pool de cuatro ([Pools del lago](../pools/)). |
-| Sin disco de datos (`--disks none`) | El lago vive en el disco del sistema y no crece en su sitio: libera espacio en ese disco, o pasa a un lago nuevo. |
+| Un disco, con o sin réplica | Crecer el disco de datos de cada máquina del lago ([arriba](#crecer-el-disco)). |
+| Pools de cuatro | Añadir un pool y luego rebalancear ([Pools del lago](../pools/#para-añadir-un-pool)). |
+| Cerca del tamaño aconsejado, en una máquina | Trasladarlo a un pool de cuatro ([Pools del lago](../pools/)). |
+| Sin disco de datos (`--disks none`) | El lago vive en el disco del sistema y no crece en su sitio: liberar espacio en ese disco, o pasar a un lago nuevo. |
 
 `qd doctor` avisa antes, en el master: `lake disk` cuando el lago está
 lleno al **80 %** (`QD_DOCTOR_LAKE_FULL_PERCENT` fija otro umbral), y `lake
@@ -108,7 +108,7 @@ espacio libre para el volcado que los datos del lago y una décima (con una
 copia al día que mantener aparte, dice que el espacio no hace falta). Las alertas de máquinas de
 Grafana avisan con 10 % libre en cualquier disco.
 
-Recuerda el espacio que necesita en una máquina del lago sin réplica el
+Recordar el espacio que necesita en una máquina del lago sin réplica el
 volcado antes de cada actualización ([Respaldos y el
 lago](../backups-and-the-lake/#espacio-para-el-volcado)): un lago más lleno
 necesita más, y una actualización se niega, antes de detener nada, cuando

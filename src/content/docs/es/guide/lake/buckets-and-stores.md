@@ -54,7 +54,7 @@ Qué significa:
 
 Dentro de los 7 días, como root en la máquina que tiene el lago, con el
 cliente de RustFS dentro del contenedor del lago (sus llaves y su
-certificado no salen de él; cambia `lake-1` por el nombre de esa máquina):
+certificado no salen de él; cambiar `lake-1` por el nombre de esa máquina):
 
 ```console
 $ sudo docker exec -it lake-rustfs-rustfs-1 sh
@@ -74,7 +74,7 @@ versión anterior sobre uno sobrescrito (`--version-id ID` nombra otra);
 deshecha queda como versión no actual. Recuperar un archivo que quitó el
 mantenimiento de Iceberg no devuelve una tabla por sí solo: una tabla
 vuelve entera con [un volcado](../backups-and-the-lake/) o la copia aparte
-durante una actualización. Pregunta a quien da soporte a la instalación
+durante una actualización. Preguntar a quien da soporte a la instalación
 antes de deshacer más de un objeto.
 
 ## Los stores de los módulos, `qd-store-<module>-<store>`
@@ -129,13 +129,13 @@ datos**:
   (`qd-store-*`, copias de seguridad, registros y métricas), cada uno con su
   estado: sin marcar (las fuentes de archivos no lo ofrecen hasta marcarlo),
   de datos (las fuentes de archivos lo ofrecen; para guardar ahí también las
-  tablas de los datasets, márcalo además para capas) o con capas. `qd-lake`
+  tablas de los datasets, marcarlo además para capas) o con capas. `qd-lake`
   aparece como el bucket con capas de la plataforma.
 - **Marcar** un bucket existente, o **Crear y marcar** uno nuevo. Los
   buckets internos (`qd-lake`, `qd-store-*`, todo nombre `qd-`) nunca son de
   datos.
 - **Desmarcar** un bucket que ninguna fuente lee. Un bucket que lee una
-  fuente no se puede desmarcar: cambia o elimina esas fuentes primero.
+  fuente no se puede desmarcar: cambiar o eliminar esas fuentes primero.
 - Un bucket que pide una fuente (guardada, o declarada por un release de
   configuración) y que aún no está marcado aparece **pendiente**, con quién
   lo pide y un botón para marcarlo o crearlo. Solo un administrador marca.
@@ -174,14 +174,14 @@ otro: sus catálogos llevan su nombre, como los de los demás.
 - **Se listan todos los buckets.** Configuración → Lago muestra cada bucket
   con capas (`qd-lake` incluido) con sus tres catálogos; la consola de
   Calidad lista los catálogos de todos los buckets con capas y, en cada uno,
-  los espacios de las capas de los conjuntos de datos que puedes ver y
+  los espacios de las capas de los conjuntos de datos que se puede ver y
   `quality_gold`; SQL Lab de Análisis lista el `gold_<bucket>` de cada
   bucket; el tablero de Infraestructura dibuja cada bucket por su nombre.
-- **Sus tablas en SQL:** escribe el catálogo del bucket
+- **Sus tablas en SQL:** escribir el catálogo del bucket
   (`"lake_datos_b"."clientes_silver"."clientes"`,
   `"lake_qd_lake"."detallado_silver"."detallado"`); la consola completa los
   nombres de las tablas con él. En SQL Lab un nombre sin catálogo lee el
-  catálogo elegido sobre el editor (`gold_qd_lake` si no eliges otro); las
+  catálogo elegido sobre el editor (`gold_qd_lake` si no se elige otro); las
   vistas de `quality_gold` son las mismas en el gold de cada bucket (cada una
   lee las filas de todos los buckets), así que una consulta de tablero lee
   lo mismo con cualquiera. Los conjuntos de datos propios de Análisis no

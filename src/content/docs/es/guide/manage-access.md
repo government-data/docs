@@ -49,7 +49,7 @@ Cada permiso, qué deja hacer y cuál de estas políticas lo tiene está en
 
 ## Qué política dar
 
-| Para que un colaborador pueda…                                    | Dale                                                                                    |
+| Para que un colaborador pueda…                                    | Darle                                                                                    |
 | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | Leer dashboards e indicadores                                     | `quality:Viewer`                                                                        |
 | Leer todo, con los valores enmascarados, y el rastro de auditoría | `quality:Auditor` y `auditor` |
@@ -69,26 +69,26 @@ Crear cuentas requiere el correo saliente: la cuenta se activa con un enlace
 que llega por correo ([Correo, inicio de sesión y
 actualizaciones](../administer-the-installation/#para-configurar-el-correo-saliente)).
 
-1. En **Usuarios y acceso**, pestaña **Usuarios**, elige **Registrar
+1. En **Usuarios y acceso**, pestaña **Usuarios**, elegir **Registrar
    usuario**.
-2. En **Nuevo usuario**, escribe el **Correo**, si quieres el **Nombre
-   (opcional)**, y elige el **Rol**: **Usuario**, salvo que vaya a
+2. En **Nuevo usuario**, escribir el **Correo**, si se quiere el **Nombre
+   (opcional)**, y elegir el **Rol**: **Usuario**, salvo que vaya a
    administrar la instalación.
-3. Elige **Crear y enviar el enlace**.
+3. Elegir **Crear y enviar el enlace**.
 
-**Deberías ver** _Listo: le enviamos a … el enlace para activar su cuenta
+**Se debería ver** _Listo: le enviamos a … el enlace para activar su cuenta
 (sirve 72 horas)._ y la cuenta en la lista como **Pendiente de activar**.
 Cuando la persona elige su contraseña pasa a **Activo**. Si el enlace se
-perdió o venció, elige **Reenviar enlace**: el anterior deja de servir.
+perdió o venció, elegir **Reenviar enlace**: el anterior deja de servir.
 
 ## Para dar o cambiar políticas
 
-1. En la fila de la cuenta, elige **Editar**.
-2. En **Políticas asignadas directamente**, marca o desmarca políticas.
+1. En la fila de la cuenta, elegir **Editar**.
+2. En **Políticas asignadas directamente**, marcar o desmarcar políticas.
    Cada una dice para qué es.
-3. Elige **Guardar cambios**.
+3. Elegir **Guardar cambios**.
 
-**Deberías ver** _Listo: se guardaron los cambios de …._ y en **Acceso**
+**Se debería ver** _Listo: se guardaron los cambios de …._ y en **Acceso**
 las políticas, y los grupos a los que pertenece la cuenta. Un
 Administrador muestra **Todo**; una cuenta sin nada, **Nada**. El mismo
 diálogo cambia el **Nombre (opcional)** y el **Rol**; nadie puede cambiar
@@ -96,72 +96,72 @@ su propio rol.
 
 ## Para quitarle el acceso a alguien
 
-No hay forma de apagar una cuenta y volver a encenderla. Puedes:
+No hay forma de apagar una cuenta y volver a encenderla. Se puede:
 
-- **Quitarle el acceso** y conservar la cuenta: **Editar**, desmarca todas
-  las políticas, sácala de sus grupos y **Guardar cambios**. Todavía puede
+- **Quitarle el acceso** y conservar la cuenta: **Editar**, desmarcar todas
+  las políticas, sacarla de sus grupos y **Guardar cambios**. Todavía puede
   iniciar sesión, pero no ve nada más que su propia cuenta.
-- **Eliminarla**: **Eliminar** en su fila y confirma en **Eliminar el
+- **Eliminarla**: **Eliminar** en su fila y confirmar en **Eliminar el
   usuario**. La cuenta se va con sus sesiones y sus cuentas vinculadas, y no
   se puede recuperar; el correo se puede registrar de nuevo más adelante.
 
 ## Para dar políticas a varias personas: grupos
 
-1. En la pestaña **Grupos**, elige **Nuevo grupo**.
-2. Escribe un **Nombre** (minúsculas, números y `-`) y una
+1. En la pestaña **Grupos**, elegir **Nuevo grupo**.
+2. Escribir un **Nombre** (minúsculas, números y `-`) y una
    **Descripción**.
-3. Marca a las personas en **Personas agregadas a mano** y las
+3. Marcar a las personas en **Personas agregadas a mano** y las
    **Políticas** que da el grupo.
-4. Si tu organización entra con su directorio, escribe en **Grupos del
+4. Si la organización entra con su directorio, escribir en **Grupos del
    directorio** los grupos del directorio cuyos miembros entran al grupo al
    iniciar sesión, uno por línea ([inicio de sesión con el
    directorio](../sign-in-with-ldap/#para-que-entren-personas-que-no-son-administradores)).
-5. Elige **Guardar**.
+5. Elegir **Guardar**.
 
-**Deberías ver** _Grupo … guardado._ Eliminar un grupo les quita a sus
+**Se debería ver** _Grupo … guardado._ Eliminar un grupo les quita a sus
 personas lo que les daban sus políticas.
 
 ## Para escribir una política propia
 
-1. En la pestaña **Políticas**, elige **Nueva política**.
-2. Escribe un **Nombre** y una **Descripción**.
-3. En **Regla 1**, deja **Efecto** en **Permitir** y **Recursos** en `*`
-   (todo), y marca las acciones de **Calidad de datos** y
+1. En la pestaña **Políticas**, elegir **Nueva política**.
+2. Escribir un **Nombre** y una **Descripción**.
+3. En **Regla 1**, dejar **Efecto** en **Permitir** y **Recursos** en `*`
+   (todo), y marcar las acciones de **Calidad de datos** y
    **Administración**, o **Todas las acciones**.
-4. Para restringirla, elige **Agregar regla** con **Efecto** en **Negar**:
+4. Para restringirla, elegir **Agregar regla** con **Efecto** en **Negar**:
    una negación siempre gana. Un recurso como `pipeline/customers` limita
    las acciones de un dataset, como **Ver resultados** o **Ver datos
    personales**, al dataset `customers`.
-5. Elige **Guardar** y asígnala a personas o grupos.
+5. Elegir **Guardar** y asignarla a personas o grupos.
 
 En esta pantalla, "regla" es una línea de la política, no una regla de
-calidad. **Deberías ver** _Política … guardada._ y en **Asignada a**
+calidad. **Se debería ver** _Política … guardada._ y en **Asignada a**
 cuántos la tienen. Un nombre o una regla que no sirve se rechaza con un
 motivo corto, en inglés, que nombra el campo.
 
 ## Tokens para integraciones: cuentas de servicio
 
 Cualquiera puede crear un token para un script u otro sistema en la pestaña
-**Cuentas de servicio**: **Nueva cuenta de servicio**, un **Nombre**, si quieres
+**Cuentas de servicio**: **Nueva cuenta de servicio**, un **Nombre**, si se quiere
 **Políticas propias** y **Vence el**, y **Crear**. El token se
-muestra una sola vez: cópialo en ese momento. Puede a lo sumo lo que puede
+muestra una sola vez: copiarlo en ese momento. Puede a lo sumo lo que puede
 su dueño, y deja de servir cuando se elimina.
 
 ## Mensajes que pueden aparecer
 
-| Lo que ves                                                                  | Qué significa y qué hacer                                                              |
+| Lo que se ve                                                                  | Qué significa y qué hacer                                                              |
 | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **Para crear usuarios hace falta el correo saliente: …**, **Crear** en gris | Configura antes el correo saliente (**Configurar el correo**).                         |
-| **Se creó la cuenta de …, pero el correo no salió.**                        | Revisa el correo saliente y luego **Reenviar enlace**.                                 |
+| **Para crear usuarios hace falta el correo saliente: …**, **Crear** en gris | Configurar antes el correo saliente (**Configurar el correo**).                         |
+| **Se creó la cuenta de …, pero el correo no salió.**                        | Revisar el correo saliente y luego **Reenviar enlace**.                                 |
 | **Ya hay una cuenta con ese correo.**                                       | Esa persona ya tiene cuenta: búscala en la lista.                                      |
 | **Esa cuenta ya está activa.**                                              | No hace falta enlace: entra con su contraseña.                                         |
-| **No puedes cambiar tu propio rol.**                                        | Tiene que hacerlo otro Administrador.                                                  |
-| **Es el único administrador: no se puede eliminar.**                        | Vuelve antes Administrador a otra cuenta.                                              |
-| **No puedes eliminar tu propia cuenta.**                                    | Tiene que hacerlo otro Administrador.                                                  |
+| **No se puede cambiar el rol propio.**                                        | Tiene que hacerlo otro Administrador.                                                  |
+| **Es el único administrador: no se puede eliminar.**                        | Volver antes Administrador a otra cuenta.                                              |
+| **No se puede eliminar la cuenta propia.**                                    | Tiene que hacerlo otro Administrador.                                                  |
 | **Solo un administrador puede hacer eso con un administrador.**             | Solo un Administrador cambia o elimina una cuenta Administrador.                       |
-| **El nombre y el rol de esta cuenta los pone el directorio (LDAP).**        | Una cuenta del directorio: cámbiala en el directorio.                                  |
-| **Solo un administrador puede cambiar la configuración.**                   | Tus políticas no lo permiten.                                                          |
-| **Revisa los campos marcados.**                                             | Un campo de **Nuevo usuario** no sirve, como **Escribe un correo válido.**: corrígelo. |
+| **El nombre y el rol de esta cuenta los pone el directorio (LDAP).**        | Una cuenta del directorio: cambiarla en el directorio.                                  |
+| **Solo un administrador puede cambiar la configuración.**                   | Las políticas no lo permiten.                                                          |
+| **Revisa los campos marcados.**                                             | Un campo de **Nuevo usuario** no sirve, como **Escribir un correo válido.**: corregirlo. |
 
 ## A dónde ir después
 

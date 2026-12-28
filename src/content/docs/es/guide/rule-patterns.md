@@ -176,7 +176,7 @@ El valor está (o no está) en un conjunto de valores.
 ```
 
 Una lista de más de 50 valores recibe un aviso (`QR103`):
-conviértela en una tabla del catálogo.
+convertirla en una tabla del catálogo.
 
 ## range
 

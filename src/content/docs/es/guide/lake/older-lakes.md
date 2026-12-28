@@ -94,5 +94,5 @@ pools_). Un lago antiguo crece igual que un lago en DRBD: se traslada, una
 vez, a un pool de cuatro máquinas de un disco cada una ([Pools del
 lago](../pools/)); el traslado copia sus buckets con la replicación de sitio
 de RustFS sean cuales sean sus discos. Su réplica por buckets ya no tiene a
-dónde replicar: retírala con la máquina antigua del lago. El traslado de un
+dónde replicar: retirarla con la máquina antigua del lago. El traslado de un
 lago antiguo aún no se ha probado.

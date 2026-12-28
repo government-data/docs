@@ -25,8 +25,8 @@ Aún no están listos: hoy no se puede leer una fuente de ninguno de los dos.
 - El nombre o la dirección del **servidor**, y su **puerto** si no es el de
   siempre (5432 en PostgreSQL, 3306 en MySQL, 1433 en SQL Server).
 - El nombre de la **base de datos**.
-- Un **usuario y una contraseña** que puedan leer las tablas que quieres
-  medir. Pide un usuario de solo lectura: Calidad nunca escribe, pero
+- Un **usuario y una contraseña** que puedan leer las tablas que se van a
+  medir. Pedir un usuario de solo lectura: Calidad nunca escribe, pero
   un usuario que no puede escribir lo garantiza.
 - Que la base acepte conexiones desde los servidores donde corre Calidad,
   incluidos sus workers, que son los que se conectan.
@@ -71,26 +71,26 @@ de auditoría, nunca su valor.
 
 ## Para agregar una fuente
 
-1. En el **Explorador**, en la barra lateral, elige **+** junto a
+1. En el **Explorador**, en la barra lateral, elegir **+** junto a
    **Fuentes** (**Nueva fuente**).
-2. Escribe un **Nombre**: minúsculas, números y `_`, empezando por una
+2. Escribir un **Nombre**: minúsculas, números y `_`, empezando por una
    letra, como `customers_db`. Después no se puede cambiar.
-3. En **Motor**, elige la opción que empieza por `postgres`, `mysql` o
+3. En **Motor**, elegir la opción que empieza por `postgres`, `mysql` o
    `sqlserver`.
-4. Llena **Servidor**, **Base de datos**, **Usuario** y **Contraseña**, y
+4. Llenar **Servidor**, **Base de datos**, **Usuario** y **Contraseña**, y
    **Puerto** si no es el de siempre. Los campos con `*` son obligatorios;
    el formulario dice cuáles faltan.
-5. Elige **Guardar**.
+5. Elegir **Guardar**.
 
-**Deberías ver** la fuente en el Explorador, bajo **Fuentes**. Ábrela:
+**Se debería ver** la fuente en el Explorador, bajo **Fuentes**. Ábrela:
 Calidad se conecta de una vez y lista sus tablas. La fuente muestra su
 base de datos, luego sus esquemas y tablas, y una línea que dice cuántas
 tablas leyó y cuándo.
 
 ## Para comprobar la conexión
 
-No hay un botón aparte para probar: listar las tablas es la prueba. Abre la
-fuente en el Explorador y elige **Volver a listar**. La línea bajo la fuente
+No hay un botón aparte para probar: listar las tablas es la prueba. Abrir la
+fuente en el Explorador y elegir **Volver a listar**. La línea bajo la fuente
 pasa por **Conectando con la fuente…**, **Revisando los esquemas…**,
 **Leyendo las columnas…** y **Cargando las tablas…**, y luego dice cuántas
 tablas leyó y cuándo.
@@ -99,40 +99,40 @@ Si el listado no logra conectarse, lo vuelve a intentar solo, tres veces en
 total, y lo dice (_Reintentando, intento 2 de 3…_). Tras el último intento
 muestra el motivo: ver [Problemas](#problemas).
 
-Abre una tabla para ver sus columnas y sus tipos. Una tabla que todavía no
+Abrir una tabla para ver sus columnas y sus tipos. Una tabla que todavía no
 lee ningún dataset aparece marcada **sin leer**, y una que desapareció de la
-fuente, **ya no está**. Para encontrar una tabla entre muchas, escribe parte
+fuente, **ya no está**. Para encontrar una tabla entre muchas, escribir parte
 de su nombre en **Filtrar por esquema, tabla o columna**.
 
 ## Para ver los registros de una tabla
 
-Elige **Registros** junto a una tabla. Escoge qué **Leer** (los primeros o
-los últimos 1000, o todos de a 1000) y, si quieres, una columna para
-**Ordenar por**, y elige **Leer**. Los registros vienen directo de la
+Elegir **Registros** junto a una tabla. Escoger qué **Leer** (los primeros o
+los últimos 1000, o todos de a 1000) y, si se quiere, una columna para
+**Ordenar por**, y elegir **Leer**. Los registros vienen directo de la
 fuente, tal como están ahora, todos los valores enmascarados. Con permiso
 para ver datos personales, **Mostrar valores** los muestra completos con un
-propósito y, si quieres, una referencia, y cada página mostrada queda en el
+propósito y, si se quiere, una referencia, y cada página mostrada queda en el
 rastro de auditoría ([Para mostrar los valores
 completos](../personal-data-and-audit/#para-mostrar-los-valores-completos)).
 
 ## Para editar una fuente
 
-1. Abre la fuente en el Explorador y elige **Editar**.
-2. Cambia lo que necesites. El usuario y la contraseña aparecen vacíos con
-   **Guardada: déjala en blanco para conservarla.**: déjalos vacíos para
-   conservarlos, o escribe los nuevos.
-3. Elige **Guardar**.
+1. Abrir la fuente en el Explorador y elegir **Editar**.
+2. Cambiar lo que haga falta. El usuario y la contraseña aparecen vacíos con
+   **Guardada: déjala en blanco para conservarla.**: dejarlos vacíos para
+   conservarlos, o escribir los nuevos.
+3. Elegir **Guardar**.
 
 Calidad vuelve a listar las tablas con los datos nuevos. Los
 siguientes cortes de cada dataset que lee la fuente los usan.
 
 ## Para quitar una fuente
 
-1. Abre la fuente en el Explorador y elige **Eliminar**.
-2. En **Eliminar la fuente …**, lee la advertencia y elige **Eliminar**.
+1. Abrir la fuente en el Explorador y elegir **Eliminar**.
+2. En **Eliminar la fuente …**, leer la advertencia y elegir **Eliminar**.
 
 La fuente y sus credenciales, también la versión anterior, desaparecen. Una
-fuente no se puede quitar mientras algún dataset la lea: quita antes esos
+fuente no se puede quitar mientras algún dataset la lea: quitar antes esos
 datasets, como explica
 [Mapear una tabla en un dataset](../map-a-table/#para-quitar-un-dataset), o
 conserva la fuente.
@@ -149,12 +149,12 @@ o TXT) y libros (Excel `.xlsx` y `.xls`, OpenDocument `.ods`): ver
   lago de la plataforma, en la carpeta propia de la fuente.
 - **Un bucket de datos del lago**: los archivos se leen donde están, en un
   bucket del lago de la plataforma que un administrador marcó como de datos
-  (Configuración → Lago → **Buckets de datos**). Elige el bucket y, si los
+  (Configuración → Lago → **Buckets de datos**). Elegir el bucket y, si los
   archivos están en una carpeta, el **Prefijo**. Se leen los archivos de ese
   nivel y de sus subcarpetas (hasta 5 niveles); el nombre de un archivo
   conserva sus carpetas (`serie/movimientos_2026-12-01.csv`).
 - **Un almacén compatible con S3**: los archivos se leen donde están, en un
-  bucket de otro almacén. Escribe su **Endpoint**, **Región**, **Bucket**,
+  bucket de otro almacén. Escribir su **Endpoint**, **Región**, **Bucket**,
   **Prefijo** y una **Access key** y **Secret key** que puedan leer y
   listar ese bucket (basta una de solo lectura). Las keys se guardan
   cifradas y no se vuelven a mostrar. **CA (PEM)** solo si el certificado
@@ -170,7 +170,7 @@ comprimidos o imágenes) y dice cuándo el prefijo no tenía ningún archivo.
 
 Una fuente de archivos **no tiene tabla que mapear hasta que se confirma un
 formato**: abre la página de la fuente (**Archivos, conjuntos y tablas**,
-ver [La página de una fuente de archivos](../files-source/)), confirma el
+ver [La página de una fuente de archivos](../files-source/)), confirmar el
 formato de cada conjunto y su tabla aparece en el explorador y en **Mapear
 una tabla**.
 
@@ -203,8 +203,8 @@ el bucket. No fallan.
 
 ### Rotar los archivos viejos
 
-Calidad nunca borra archivos por antigüedad. Para rotarlos, deja los
-archivos en un bucket de datos y dale a ese bucket una regla de ciclo de
+Calidad nunca borra archivos por antigüedad. Para rotarlos, dejar los
+archivos en un bucket de datos y darle a ese bucket una regla de ciclo de
 vida en la consola del lago (Configuración → Lago muestra la rotación de
 cada bucket de datos). Los archivos **subidos a la plataforma** no rotan:
 están en el bucket propio de la plataforma, cuyas reglas la plataforma
@@ -212,19 +212,19 @@ vuelve a poner cada hora.
 
 ## Problemas
 
-| Lo que ves                                                                            | Qué significa y qué hacer                                                                                                                                                                                     |
+| Lo que se ve                                                                            | Qué significa y qué hacer                                                                                                                                                                                     |
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No hay **+** junto a **Fuentes**, ni **Editar** ni **Eliminar**                       | Tus políticas no te dejan gestionar fuentes. Pídele `quality:Steward` a tu administrador.                                                                                                                     |
-| **La fuente no aceptó la conexión: revise su servidor, puerto y credenciales.**       | No se llegó al servidor, o este rechazó el usuario. Revisa los campos con **Editar**. Si están bien, pregúntale al administrador de la base si los workers alcanzan el servidor y si el usuario puede entrar. |
-| **No se pudieron leer las tablas. Revise la conexión de la fuente y actualice.**      | El listado se rindió tras tres intentos. Corrige lo que dice el mensaje anterior y elige **Volver a listar**.                                                                                                 |
-| **No se pudo leer el catálogo de la fuente.** o **El listado no pudo terminar.**      | No se pudo leer la lista de tablas. Confirma con el administrador de la base que el usuario ve los esquemas y elige **Volver a listar**. Si sigue, avísale a quien da soporte a tu instalación.               |
-| **Aún no se han leído sus tablas.**                                                   | Nadie ha listado la fuente. Elige **Volver a listar**.                                                                                                                                                        |
-| **Solo se muestran las primeras: busque la que necesita.**                            | La fuente tiene más tablas de las que muestra el Explorador. Escribe parte del nombre en el filtro.                                                                                                           |
-| **El nombre no es válido.**, **El puerto no es válido.**, **Falta …**                 | El formulario rechazó un campo. Corrígelo y guarda otra vez.                                                                                                                                                  |
-| Una fuente SQL Server quedó guardada, pero un mensaje dice que no se creó su catálogo | Calidad no pudo preparar la conexión. Elige **Guardar** otra vez para reintentarlo.                                                                                                                      |
-| **No se puede eliminar: la leen estos datasets: …**                                   | Quita los datasets que nombra, o conserva la fuente.                                                                                                                                                          |
-| Al eliminar, un mensaje dice que no se borró el catálogo de la fuente                 | No se eliminó nada. Inténtalo otra vez.                                                                                                                                                                       |
-| **No se pudo cargar. Intenta de nuevo.**, y el Explorador queda vacío                 | La instalación todavía no puede medir datos. Avísale a tu administrador.                                                                                                                                      |
+| No hay **+** junto a **Fuentes**, ni **Editar** ni **Eliminar**                       | Las políticas no dejan gestionar fuentes. Pedir `quality:Steward` al administrador.                                                                                                                     |
+| **La fuente no aceptó la conexión: revisar su servidor, puerto y credenciales.**       | No se llegó al servidor, o este rechazó el usuario. Revisar los campos con **Editar**. Si están bien, pregúntale al administrador de la base si los workers alcanzan el servidor y si el usuario puede entrar. |
+| **No se pudieron leer las tablas. Revisar la conexión de la fuente y actualizar.**      | El listado se rindió tras tres intentos. Corregir lo que dice el mensaje anterior y elegir **Volver a listar**.                                                                                                 |
+| **No se pudo leer el catálogo de la fuente.** o **El listado no pudo terminar.**      | No se pudo leer la lista de tablas. Confirmar con el administrador de la base que el usuario ve los esquemas y elegir **Volver a listar**. Si sigue, avisarle a quien da soporte a la instalación.               |
+| **Aún no se han leído sus tablas.**                                                   | Nadie ha listado la fuente. Elegir **Volver a listar**.                                                                                                                                                        |
+| **Solo se muestran las primeras: buscar la que haga falta.**                            | La fuente tiene más tablas de las que muestra el Explorador. Escribir parte del nombre en el filtro.                                                                                                           |
+| **El nombre no es válido.**, **El puerto no es válido.**, **Falta …**                 | El formulario rechazó un campo. Corregirlo y guardar otra vez.                                                                                                                                                  |
+| Una fuente SQL Server quedó guardada, pero un mensaje dice que no se creó su catálogo | Calidad no pudo preparar la conexión. Elegir **Guardar** otra vez para reintentarlo.                                                                                                                      |
+| **No se puede eliminar: la leen estos datasets: …**                                   | Quitar los datasets que nombra, o conserva la fuente.                                                                                                                                                          |
+| Al eliminar, un mensaje dice que no se borró el catálogo de la fuente                 | No se eliminó nada. Intentarlo otra vez.                                                                                                                                                                       |
+| **No se pudo cargar. Intentar de nuevo.**, y el Explorador queda vacío                 | La instalación todavía no puede medir datos. Avisar al administrador.                                                                                                                                      |
 
 ## A dónde ir después
 

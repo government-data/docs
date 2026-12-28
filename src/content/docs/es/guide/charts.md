@@ -32,7 +32,7 @@ inventados, está en [Formulaciones](../formulas/).
 - **"sin datos en este corte".** La gráfica existe para el dataset, pero el
   corte no le dio filas: por ejemplo, el primer corte no tiene con qué
   compararse, o ninguna entidad tiene banda. No es un cero. Si el dashboard
-  dice que aún no se ha evaluado ningún corte, ejecuta uno desde **Cortes**.
+  dice que aún no se ha evaluado ningún corte, ejecutar uno desde **Cortes**.
 - **Valores y tablas.** Pasa el puntero (o el tabulador) por una barra,
   punto o columna para ver su valor y qué es. El dibujo muestra como mucho
   los quince peores; la tabla bajo cada figura tiene todas las filas. Una
@@ -54,7 +54,7 @@ promedio de todas las entidades
 registros y fallos por corte.
 
 **Cómo leerla.** Subir es bueno. El eje vertical no empieza en cero, así que
-un paso pequeño se ve grande: mira la tabla antes de hablar de un cambio. Un
+un paso pequeño se ve grande: mirar la tabla antes de hablar de un cambio. Un
 salto acompañado de un salto en registros suele ser otra población (una
 fuente nueva, una migración), no mejor captura. Antes de un corte con ICD, la
 línea del IGCD es un hueco.
@@ -78,7 +78,7 @@ campo: los de cada regla cuentan bajo el campo que la regla revisa; la tabla
 agrega cuántas reglas lo revisan y cuántas revisiones hicieron.
 
 **Cómo leerla.** Un campo con muchos fallos y muchas reglas puede ser
-simplemente el más verificado: compáralo con _Reglas con menor conformidad_
+simplemente el más verificado: compararlo con _Reglas con menor conformidad_
 antes de decidir por dónde empezar.
 
 ## Campos con menor ICD
@@ -115,7 +115,7 @@ barra por segmento (por ejemplo, persona natural y empresa), partida en
 **Cómo leerla.** Un segmento mucho más rojo que los demás suele fallar en
 campos que sus registros no traen: un problema del proceso, que se corrige en
 la fuente y no caso por caso. Un segmento pequeño puede verse extremo con
-pocas entidades: lee su conteo en la tabla.
+pocas entidades: leer su conteo en la tabla.
 
 ## Cómo se movieron las entidades entre bandas
 
@@ -150,7 +150,7 @@ están en control, los rojos ✕ por encima del límite superior, los verdes ✓
 por debajo del inferior. Los registros con el campo de agrupación vacío quedan fuera.
 
 **Cómo leerla.** Solo los puntos fuera de las curvas son señales. Por
-encima: busca la causa en ese grupo (proceso, formulario,
+encima: buscar la causa en ese grupo (proceso, formulario,
 capacitación). Por debajo: algo se hace mejor y vale la pena copiarlo. Entre
 las curvas: variación normal, sin acción, por más que el ranking diga otra
 cosa. No ordenes los grupos por altura: un grupo pequeño muy arriba puede
@@ -166,7 +166,7 @@ barras de registros de los quince grupos más grandes de cada campo de agrupaci�
 incluido el grupo vacío como "(vacío)"; la tabla agrega la proporción con
 falla grave y el ICD promedio de cada uno.
 
-**Cómo leerla.** Léela con la carta p′: un grupo grande con una proporción
+**Cómo leerla.** Leerla con la carta p′: un grupo grande con una proporción
 algo peor mueve más registros que uno pequeño con una mucho peor. Un
 "(vacío)" grande es en sí mismo un problema de captura.
 
@@ -180,7 +180,7 @@ desde el corte anterior." significa que ninguno se movió.
 
 **Cómo leerla.** Señala dónde mirar, no a quién culpar: un grupo puede caer
 porque recibió registros de otro. Los grupos pequeños se mueven mucho por
-azar; revisa la carta p′ antes de actuar.
+azar; revisar la carta p′ antes de actuar.
 
 ## Atípicos por grupo
 
@@ -193,10 +193,10 @@ Solo cuentan los importes positivos. "ningún grupo tiene atípicos" significa
 que no hay.
 
 **Cómo leerla.** Un atípico no es por sí mismo un error: la gráfica aún no
-distingue un error probable de un valor legítimo. Revisa los grupos con la
-mayor proporción, corrige los errores (dígitos de más, otra unidad) y
+distingue un error probable de un valor legítimo. Revisar los grupos con la
+mayor proporción, corregir los errores (dígitos de más, otra unidad) y
 conserva los legítimos. En un grupo con pocos importes la mediana es
-inestable: lee el conteo en la tabla.
+inestable: leer el conteo en la tabla.
 
 ## PSI por deciles
 
@@ -210,8 +210,8 @@ el PSI y su lectura: **estable** por debajo de 0,10, **deriva moderada** de
 
 **Cómo leerla.** Columnas azules parecidas a las grises es lo bueno. Si el
 azul se amontona en un extremo, la población se movió: cada registro puede
-ser válido y el lote, aun así, sospechoso. Con deriva moderada, revisa el
-lote antes de usarlo; con deriva significativa, busca la causa (una fuente
+ser válido y el lote, aun así, sospechoso. Con deriva moderada, revisar el
+lote antes de usarlo; con deriva significativa, buscar la causa (una fuente
 nueva, un cambio de unidad, un error de carga). Las proporciones se leen al
 1 % más cercano, así que un PSI cercano a 0 es aproximado. Necesita un corte
 evaluado anterior.
@@ -257,7 +257,7 @@ posterior al corte, hasta 30 días, 31–90, 91–180, 181–365, 366–730, má
 **Cómo leerla.** Un dato puede ser correcto y aun así viejo: en los campos
 que caducan, la actualidad (A) del ICD baja desde el primer día y vale la
 mitad al año. Una proporción grande de más de un año pide una campaña de actualización. Las fechas **posteriores al corte**
-son sospechosas (formato equivocado, una fecha por defecto): revisa cómo se
+son sospechosas (formato equivocado, una fecha por defecto): revisar cómo se
 capturan.
 
 ## Campos más vacíos
@@ -267,7 +267,7 @@ porcentaje vacío de cada campo, el más vacío primero; la tabla agrega los
 valores distintos y la forma más común (cada dígito un `9`, cada letra de la
 A a la Z una `A`) con su porcentaje de los llenos.
 
-**Cómo leerla.** Un campo vacío puede ser opcional: compáralo con las reglas.
+**Cómo leerla.** Un campo vacío puede ser opcional: compararlo con las reglas.
 Una forma más común muy por debajo del 100 % sugiere formatos mezclados; un
 código que perdió su cero a la izquierda aparece aquí como una forma más
 corta. Es perfilado: no muestra valores, solo formas.
@@ -282,14 +282,14 @@ registros aplica y los fallos
 ([Formulaciones §3](../formulas/#3-conformidad-de-una-regla)).
 
 **Cómo leerla.** Una conformidad baja significa que el dato está mal o que
-la regla está mal planteada. Revisa las más bajas con el dueño de la regla
+la regla está mal planteada. Revisar las más bajas con el dueño de la regla
 antes de corregir miles de registros. Una regla que aplica a pocos registros
 oscila mucho entre cortes.
 
 ## Errores comunes
 
-- **Grupos pequeños.** Un grupo con pocos registros oscila por azar. Confía
-  en los límites de la carta p′, no en el ranking, y lee los conteos en las
+- **Grupos pequeños.** Un grupo con pocos registros oscila por azar. Confiar
+  en los límites de la carta p′, no en el ranking, y leer los conteos en las
   tablas.
 - **El primer corte.** Las transiciones de banda, los grupos que más
   cambiaron y el PSI necesitan un corte evaluado anterior: en el primero

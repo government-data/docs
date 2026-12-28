@@ -5,10 +5,10 @@ sidebar:
   label: Respaldos y recuperación
 ---
 
-**Para** quien opera el servidor de la instalación: tienes una consola en
+**Para** quien opera el servidor de la instalación, con una consola en
 el servidor del núcleo (el master) y `sudo`. **Al final** cada respaldo
-queda también en la máquina del lago de la instalación, cifrado, tú
-guardas el kit de recuperación que lo lee y sabes cómo devolver la
+queda también en la máquina del lago de la instalación, cifrado, el kit de recuperación que lo lee está guardado aparte y se sabe
+cómo devolver la
 instalación a un master nuevo si el anterior se pierde.
 
 ## Qué guarda un respaldo
@@ -80,7 +80,7 @@ máquina.
 Así, el disco adonde van los volcados (el del sistema, salvo que
 `QD_BACKUP_DIR` nombre otro) guarda el volcado del último respaldo y
 espacio para el siguiente al lado: en una máquina del lago, todos los
-datos del lago, copias bloqueadas incluidas. Sin réplica, dimensiónalo en
+datos del lago, copias bloqueadas incluidas. Sin réplica, dimensionarlo en
 al menos 10 GB más 2,2 veces el disco de datos del lago ([Los discos de las
 máquinas del lago](../install/#los-discos-de-las-máquinas-del-lago)). El
 agente lee del núcleo el espacio de cada máquina del lago antes de una
@@ -112,7 +112,7 @@ por qué, cuando el volcado no está o no es el comprobado.
 
 Un respaldo en el master se pierde con el master. En cuanto se aprueba
 una máquina del lago, el agente guarda en ella una copia de cada respaldo,
-sin que tengas que configurar nada:
+sin configurar nada:
 
 - el núcleo crea, mediante el adaptador del lago, un bucket solo para
   esto, `qd-store-core-backups` (con versiones; la versión anterior de una
@@ -145,7 +145,7 @@ versiones no se pueden suspender y el bucket no se puede borrar mientras
 guarde copias. La retención del agente sigue funcionando: quitar una
 copia vieja escribe un marcador de borrado, y la versión misma se va
 cuando pasan sus 30 días. El módulo del lago vuelve a poner el bloqueo en
-cada arranque (`QD_BACKUPS_LOCK_DAYS`, 30; déjalo en al menos los días de
+cada arranque (`QD_BACKUPS_LOCK_DAYS`, 30; dejarlo en al menos los días de
 la retención). `qd doctor` lo muestra en la línea de las copias del lago
 (`object lock COMPLIANCE 30 days`) y avisa cuando el bucket no tiene.
 
@@ -195,7 +195,7 @@ Una instalación empieza con una máquina del lago. Sus copias están fuera
 del master, así que un master perdido se recupera con ellas (abajo). Una
 máquina del lago perdida pierde el lago y las copias que tiene, pero no
 los respaldos propios del master. Si se pierden el master y la máquina
-del lago a la vez, no hay copia desde la cual restaurar: agrega un destino
+del lago a la vez, no hay copia desde la cual restaurar: agregar un destino
 fuera de la instalación (siguiente sección) donde ese riesgo importe. Una
 réplica del lago ([Las copias del lago](../lake/copies/)) guarda una copia
 síncrona de todo el disco de la máquina del lago, este bucket incluido:
@@ -227,7 +227,7 @@ bucket (por defecto `government-data`); `--keep`, `--keep-days` y
 `--every-hours` cambian la retención y la frecuencia. `qd backup remote
 check` lo prueba.
 
-## El kit de recuperación: guárdalo fuera de los servidores
+## El kit de recuperación: guardarlo fuera de los servidores
 
 Sin la llave de respaldo nadie puede leer ninguna copia. Sin las llaves
 del bucket del lago y un certificado que la puerta del lago acepte, un
@@ -241,14 +241,14 @@ recovery kit written to /root/qd-kit.toml (0600)
 it holds the backup key 5f73d37d3e8225e2, the lake's target s3://qd-store-core-backups/government-data at https://lake-1 and the agent's certificate (until 2027-12-10): move it off this server now and keep it as a password
 ```
 
-Copia ese archivo fuera del servidor, guárdalo como guardas los secretos
-más sensibles de la instalación y bórralo del master. Nunca se escribe en
+Copiar ese archivo fuera del servidor, guardarlo como se guardan los secretos
+más sensibles de la instalación y borrarlo del master. Nunca se escribe en
 un registro ni en un respaldo. `--out -` lo imprime en su lugar.
 
-Escribe un kit nuevo cuando `qd doctor` lo pida: el certificado del agente
+Escribir un kit nuevo cuando `qd doctor` lo pida: el certificado del agente
 que lleva dura un año (el doctor avisa 30 días antes de que venza), y una
 máquina del lago, una dirección o una llave del bucket nuevas dejan
-desactualizado el que guardas.
+desactualizado el que se guarda.
 
 ## Vigilarlo
 
@@ -257,17 +257,17 @@ desactualizado el que guardas.
 | Línea | Significa | Qué hacer |
 |---|---|---|
 | `PASS lake backups: 14 whole copies …` | La copia más nueva es reciente. | Nada. |
-| `WARN off-host backups: none: … until a lake machine is approved` | Aún no hay lago ni destino de la entidad: los respaldos están solo en este servidor. | Une una máquina del lago. |
+| `WARN off-host backups: none: … until a lake machine is approved` | Aún no hay lago ni destino de la entidad: los respaldos están solo en este servidor. | Unir una máquina del lago. |
 | `WARN lake backups: the newest copy … is 50 h old` | Las copias se detuvieron (la línea termina con la última falla). | `qd backup status`, `journalctl -u government-data-agent`. |
 | `WARN lake backups: … does not answer` | No se llega a la puerta o al bucket del lago. | La máquina del lago, su dirección, la red. |
-| `WARN recovery kit: never written` | Nadie tiene lo que necesita un master nuevo. | `qd backup kit --out FILE` y guárdalo. |
-| `WARN recovery kit: … no longer reaches the copies` / `… ends …` | El kit guardado ya no llega a las copias, o su certificado vence pronto. | Escribe uno nuevo y destruye el anterior. |
-| `WARN recovery kit: … carries the agent certificate …, no longer this server's` | El master se restauró (o se firmó de nuevo): el certificado del kit está revocado. | Escribe uno nuevo y destruye el anterior. |
-| `WARN lake backups: … no object lock on the bucket` | Un administrador del lago podría vaciar el bucket de respaldos. | Reinicia el módulo del lago (pone el bloqueo); revisa sus registros. |
+| `WARN recovery kit: never written` | Nadie tiene lo que necesita un master nuevo. | `qd backup kit --out FILE` y guardarlo. |
+| `WARN recovery kit: … no longer reaches the copies` / `… ends …` | El kit guardado ya no llega a las copias, o su certificado vence pronto. | Escribir uno nuevo y destruye el anterior. |
+| `WARN recovery kit: … carries the agent certificate …, no longer this server's` | El master se restauró (o se firmó de nuevo): el certificado del kit está revocado. | Escribir uno nuevo y destruye el anterior. |
+| `WARN lake backups: … no object lock on the bucket` | Un administrador del lago podría vaciar el bucket de respaldos. | Reiniciar el módulo del lago (pone el bloqueo); revisar sus registros. |
 | `FAIL backup key: …` | Falta la llave: no se puede hacer ninguna copia. | Recupera `backup.key` del kit (`qd backup kit import`). |
 | `WARN backups: the newest … is … h old` | Ningún respaldo aquí últimamente. | `qd backup`. |
-| `WARN lake disk: 85 % full on lake-1 …` | El lago (con 30 días de copias bloqueadas) está en el 80 % de su disco de datos o más (`QD_DOCTOR_LAKE_FULL_PERCENT` fija otro umbral). | Agranda el disco de datos de cada máquina del lago ([Capacidad](../lake/capacity/#crecer-el-disco)). |
-| `WARN lake backup room: lake-2 has … bytes free where its role backups go …` | Esa máquina del lago no podría tomar el volcado del lago antes de una actualización si tuviera el lago. | Agranda su disco del sistema (o el que nombre `QD_BACKUP_DIR`), o libera espacio allí. |
+| `WARN lake disk: 85 % full on lake-1 …` | El lago (con 30 días de copias bloqueadas) está en el 80 % de su disco de datos o más (`QD_DOCTOR_LAKE_FULL_PERCENT` fija otro umbral). | Agrandar el disco de datos de cada máquina del lago ([Capacidad](../lake/capacity/#crecer-el-disco)). |
+| `WARN lake backup room: lake-2 has … bytes free where its role backups go …` | Esa máquina del lago no podría tomar el volcado del lago antes de una actualización si tuviera el lago. | Agrandar su disco del sistema (o el que nombre `QD_BACKUP_DIR`), o libera espacio allí. |
 
 La antigüedad que avisa es de 36 horas.
 
@@ -275,12 +275,12 @@ La antigüedad que avisa es de 36 horas.
 
 Cuando se pierde el master y no la máquina del lago:
 
-1. Prepara un servidor nuevo, de preferencia con la **misma dirección**
+1. Preparar un servidor nuevo, de preferencia con la **misma dirección**
    que tenía el master anterior (las máquinas unidas llegan al master
    por ella; para otra dirección, ver abajo), y los mismos requisitos de
    sistema operativo que en [Instalar](../install/).
-2. Copia el kit de recuperación en él (`/root/qd-kit.toml`, `0600`).
-3. Ejecuta `install.sh` como en una primera instalación, con el mismo
+2. Copiar el kit de recuperación en él (`/root/qd-kit.toml`, `0600`).
+3. Ejecutar `install.sh` como en una primera instalación, con el mismo
    código de instalación, el mismo **nombre de máquina** y el mismo
    **dominio**, y `--restore-from` con el kit (sin `--version`: se
    instala la versión de la copia):
@@ -291,7 +291,7 @@ Cuando se pierde el master y no la máquina del lago:
        --restore-from /root/qd-kit.toml
    ```
 
-   Toma el kit, comprueba que es de esta instalación, de este nombre de
+   Tomar el kit, comprueba que es de esta instalación, de este nombre de
    máquina y de este dominio, lee de nuevo desde el lago la copia completa
    más nueva (`--restore-name NOMBRE` para otra) comprobando cada parte, y
    pone en su lugar los archivos de la instalación (el `.env` anterior,
@@ -309,7 +309,7 @@ Cuando se pierde el master y no la máquina del lago:
    El servidor nuevo recibe un certificado de agente y uno de máquina
    nuevos, y **todo certificado del master perdido queda revocado**: el
    del kit, y también cualquiera que el master perdido obtuvo después de
-   tomada la copia que restauraste (una renovación entre la copia y la
+   tomada la copia restaurada (una renovación entre la copia y la
    pérdida), que el núcleo restaurado nunca vio. El núcleo registra, para
    la máquina del master y su agente, que todo certificado firmado antes
    de los nuevos está revocado, los rechaza desde entonces y lo entrega a
@@ -323,7 +323,7 @@ Cuando se pierde el master y no la máquina del lago:
    a las copias ni envía o lee los registros y métricas de la
    instalación.
 
-4. Comprueba con `qd doctor`. Las máquinas unidas (el lago, los workers
+4. Comprobar con `qd doctor`. Las máquinas unidas (el lago, los workers
    de Trino) siguen funcionando sin volver a unirse: confían en la misma
    CA y el núcleo las conoce. Las personas inician sesión como antes; los
    navegadores que confiaban en la CA de la instalación siguen confiando.
@@ -339,7 +339,7 @@ Cuando se pierde el master y no la máquina del lago:
    anterior y el nuevo). No hay que hacer nada a mano; un certificado más
    antiguo que el registrado, el de una máquina retirada o uno del master
    perdido (revocados arriba) sigue rechazado.
-5. Escribe un kit de recuperación nuevo (`qd backup kit --out FILE`) y
+5. Escribir un kit de recuperación nuevo (`qd backup kit --out FILE`) y
    destruye el anterior: su certificado está revocado y su secreto del
    lago reemplazado, así que ya no llega a las copias. `qd doctor` avisa
    hasta que lo hagas.
@@ -358,7 +358,7 @@ Cuando se pierde el master y no la máquina del lago:
 
 Las máquinas unidas llegan al master por sus nombres (el nombre
 interno, `lakegate.` y `trino.` de él, el dominio), que su `/etc/hosts`
-o tu DNS resuelven a la dirección anterior. Instala el master nuevo con
+o el DNS resuelven a la dirección anterior. Instalar el master nuevo con
 `--address NUEVA`. Cuando el núcleo restaurado ya corre, y antes de
 preparar los módulos (los servicios del lago necesitan llegar a él),
 `install.sh` lista un comando por máquina unida y se detiene:
@@ -370,7 +370,7 @@ this master is at 10.80.0.20, the lost one was at 10.80.0.10: point every joined
 install: run that on each joined machine, then run this install again: it resumes where it stopped
 ```
 
-Ejecuta cada uno en su máquina y luego vuelve a ejecutar `install.sh`
+Ejecutar cada uno en su máquina y luego volver a ejecutar `install.sh`
 con las mismas opciones: continúa donde se detuvo. No hace falta volver
 a unirla:
 `qd-node repoint` primero pide al núcleo en la dirección nueva el rol de
@@ -380,20 +380,20 @@ máquina; solo responde un núcleo de esta instalación que conozca esa
 máquina. Después apunta los nombres del master a la dirección nueva en
 `/etc/hosts` (guarda el archivo anterior como `/etc/hosts.qd-repoint`) y
 reinicia el agente del nodo, que escribe la dirección nueva en sus
-contenedores. Si algo no responde como debe, no cambia nada. Cambia
-también tus registros DNS, si los nombres vienen de ahí, y los de los
+contenedores. Si algo no responde como debe, no cambia nada. Cambiar
+también las registros DNS, si los nombres vienen de ahí, y los de los
 navegadores (las personas llegan al dominio).
 
 ### Si también se pierde la máquina del lago
 
-Con una réplica del lago, restaura desde la réplica como dice
+Con una réplica del lago, restaurar desde la réplica como dice
 [Las copias del lago](../lake/copies/#para-promover-una-réplica-a-mano).
 Sin ella no hay nada en el lago desde lo cual restaurar. Con un destino de la
-entidad (arriba), restaura desde él: instala la misma versión, dominio y
+entidad (arriba), restaurar desde él: instalar la misma versión, dominio y
 nombre de máquina, luego `qd backup remote set` (el mismo bucket),
 `qd backup key import --replace` (la llave del kit) y
 `sudo qd restore --from-remote latest --from remote` con el servicio
-detenido. Une máquinas del lago nuevas después.
+detenido. Unir máquinas del lago nuevas después.
 
 `qd restore --from-remote NOMBRE` descarga la copia en la carpeta de
 respaldos. Cuando ya hay allí una copia con ese nombre (un intento

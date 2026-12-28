@@ -70,41 +70,41 @@ tiempo desde la última actualización les baja el ICD.
 
 ## Para mapear una tabla
 
-1. En el **Explorador**, abre la fuente y luego el esquema, hasta ver la
+1. En el **Explorador**, abrir la fuente y luego el esquema, hasta ver la
    tabla, marcada **sin leer**.
-2. Abre la tabla y elige **Mapear esta tabla**.
-3. En **Mapear una tabla de …**, revisa la **Tabla** (`esquema.tabla`, como
-   la nombra la fuente) y escribe el nombre del **Dataset**: minúsculas,
+2. Abrir la tabla y elegir **Mapear esta tabla**.
+3. En **Mapear una tabla de …**, revisar la **Tabla** (`esquema.tabla`, como
+   la nombra la fuente) y escribir el nombre del **Dataset**: minúsculas,
    números y `_`, empezando por una letra, como `customers`. Después no se
    puede cambiar.
-4. Elige **Perfilar y proponer**.
+4. Elegir **Perfilar y proponer**.
 
-**Deberías ver** el aviso _Perfilando customers: te avisamos cuando la
-propuesta esté lista._ y un círculo que gira junto a la tabla; pasa el
+**Se debería ver** el aviso _Perfilando customers: un aviso llega cuando la
+propuesta esté lista._ y un círculo que gira junto a la tabla; pasar el
 puntero por encima para leer en qué paso va. Cuando la muestra está
-perfilada, un aviso dice _La propuesta de customers está lista: revísala y
-publícala._ con el botón **Revisar propuesta**.
+perfilada, un aviso dice _La propuesta de customers está lista: revisarla y
+publicarla._ con el botón **Revisar propuesta**.
 
-5. Elige **Revisar propuesta**. El formulario muestra una fila por columna
+5. Elegir **Revisar propuesta**. El formulario muestra una fila por columna
    con lo que proponen los valores por defecto de la instalación: el tipo,
    si va en la llave, los roles, las dimensiones de la calidad (chips) y las
-   validaciones básicas, cada una con su severidad. Desmarca lo que no
-   quieras; desmarca **Mapear** en las columnas que no quieras como campo.
-6. Arriba, deja marcado **Registrar el dashboard «Quality · Customers»**
-   si quieres un tablero propio del dataset, y elige el campo del
+   validaciones básicas, cada una con su severidad. Desmarcar lo que no
+   haga falta; desmarcar **Mapear** en las columnas que no deban ser campo.
+6. Arriba, dejar marcado **Registrar el dashboard «Quality · Customers»**
+   si se quiere un tablero propio del dataset, y elegir el campo del
    **Tablero de responsables** si la instalación tiene directorio de
    responsables.
-7. Elige **Publicar**.
+7. Elegir **Publicar**.
 
 {/* CAPTURA PENDIENTE (es y en): el formulario de una tabla nueva, con sus filas por columna, la llave, los chips de roles y dimensiones y las validaciones con su severidad. */}
 
 Al publicar, el mapeo va a `main`. Las reglas y las medidas también, si
-puedes aprobar reglas (`quality:ApproveRules`); si no, quedan en un
+se puede aprobar reglas (`quality:ApproveRules`); si no, quedan en un
 borrador que aprueba quien aprueba reglas. El primer corte empieza en ambos
 casos, y al terminar un aviso dice _customers está listo: 12.000 registros
 evaluados._ y se queda hasta que lo cierres.
 
-Los avisos solo llegan mientras tengas Calidad abierta en el
+Los avisos solo llegan mientras Calidad esté abierta en el
 navegador. Si lo cierras no se pierde nada: la muestra espera su
 formulario, y el dataset aparece en **Lago** en cuanto se publica.
 
@@ -151,7 +151,7 @@ Cambiar la llave o **Admite negativos** rehace la propuesta con ellos.
 ## Para ver qué se propuso
 
 - **El dataset:** en **Lago**, en el Explorador, como **◆ customers**, con
-  la fuente y la tabla que lee. Ábrelo: una línea por columna, con sus
+  la fuente y la tabla que lee. Abrirlo: una línea por columna, con sus
   reglas debajo; una columna sin reglas aparece marcada **sin reglas**.
 - **El primer corte:** en los **Cortes** del dataset, **Evaluado**, con sus
   registros.
@@ -183,11 +183,11 @@ fuente, no solo para este.
   regla](../write-a-rule/).
 - **El servidor o las credenciales de la fuente:** en las propiedades de
   la tabla, **Editar conexión** (cambia la fuente para todos sus datasets).
-- **Columnas nuevas:** cuando la tabla de la fuente gana columnas, abre el
+- **Columnas nuevas:** cuando la tabla de la fuente gana columnas, abrir el
   dataset después de **Volver a listar** la fuente: las nuevas aparecen
   **sin leer**. **Mapear tabla completa**, bajo el dataset, las agrega como
   campos de una vez, listas para reglas, sin rol y con prioridad media.
-- **El mapeo y sus validaciones:** en las propiedades de la tabla, elige
+- **El mapeo y sus validaciones:** en las propiedades de la tabla, elegir
   **Editar mapeo**. Ver [El formulario de un dataset
   mapeado](#el-formulario-de-un-dataset-mapeado).
 
@@ -198,23 +198,23 @@ por campo con su columna, su tipo, la llave (🔑), sus roles (🔒 los que fija
 la configuración de la entidad), sus dimensiones y cuántas validaciones
 tiene.
 
-1. Elige **Editar**. Necesitas `quality:ManageDatasets` para el mapeo y
+1. Elegir **Editar**. Se necesita `quality:ManageDatasets` para el mapeo y
    el dashboard; con solo `quality:EditRules` cambias validaciones y
    severidades, siempre en un borrador.
-2. En una fila, elige **Ver / editar configuración**: el panel lateral
+2. En una fila, elegir **Ver / editar configuración**: el panel lateral
    muestra la descripción, el tipo, la llave, **Admite negativos**, los
    roles, las dimensiones y las validaciones con su severidad. Las
    **Sugerencias** son lo que proponen los valores por defecto y el campo no
    tiene: no se agregan sin marcarlas.
 3. **Agregar columna** mapea una columna que el dataset no lee, con sus
    valores por defecto marcados. **Quitar campo** lo saca del mapeo.
-4. Elige **Guardar cambios**. Todo se guarda de una vez.
+4. Elegir **Guardar cambios**. Todo se guarda de una vez.
 
 {/* CAPTURA PENDIENTE (es y en): el formulario de un dataset mapeado con el panel lateral de un campo abierto. */}
 
 - **El tipo** solo cambia mientras el dataset no tiene un corte hecho:
-  bronze guarda los tipos con que empezó. Para cambiarlo, quita el campo y
-  mapea la columna con otro nombre.
+  bronze guarda los tipos con que empezó. Para cambiarlo, quitar el campo y
+  mapear la columna con otro nombre.
 - **La llave:** los hallazgos, las bandas y los registros de responsables
   se identifican por ella; las comparaciones con cortes anteriores empiezan
   de nuevo en el próximo corte.
@@ -234,8 +234,8 @@ y cambió aquí después (el formulario, un borrador aprobado), su formulario
 muestra **Cambios por exportar**: los archivos cambiados con su ruta en el
 repositorio de la entidad.
 
-1. Elige **Exportar a la configuración** (ese dataset) o **Exportar todo**
-   (los que puedes exportar). Necesitas `quality:ManageDatasets` y
+1. Elegir **Exportar a la configuración** (ese dataset) o **Exportar todo**
+   (los que se puede exportar). Se necesita `quality:ManageDatasets` y
    `quality:ViewRules` en cada uno; queda en la auditoría.
 2. Se descarga un `.zip` con los archivos tal como están en `main`, en sus
    rutas (`catalog/datasets/<d>.yaml`, `catalog/rules/<d>/*.yaml`),
@@ -261,10 +261,10 @@ la de `main` y la exportada.
 
 ## Para quitar un dataset
 
-1. En el Explorador, haz clic derecho en el dataset (**◆ customers** en
-   **Lago**, o su tabla en la fuente) y elige **Borrar**.
-2. Lee qué se va, escribe el nombre del dataset en **Para confirmar,
-   escribe** y elige **Borrar**.
+1. En el Explorador, hacer clic derecho en el dataset (**◆ customers** en
+   **Lago**, o su tabla en la fuente) y elegir **Borrar**.
+2. Leer qué se va, escribir el nombre del dataset en **Para confirmar,
+   escribe** y elegir **Borrar**.
 
 El mapeo y las reglas salen de `main` (el historial del catálogo de reglas
 los conserva); se borran las programaciones, los cortes, los resultados y
@@ -274,16 +274,16 @@ cortes se esté recolectando o evaluando.
 
 ## Problemas
 
-| Lo que ves                                                                                   | Qué significa y qué hacer                                                                                                                                                       |
+| Lo que se ve                                                                                   | Qué significa y qué hacer                                                                                                                                                       |
 | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | No aparece **Mapear esta tabla** en la tabla                                                 | Ya la lee un dataset: la tabla muestra **→** y el nombre del dataset.                                                                                                           |
-| **Ya hay un dataset con ese nombre.**                                                        | Elige otro nombre.                                                                                                                                                              |
-| **Revisa la tabla, el dataset o la muestra.**                                                | El nombre no es válido, la tabla no está en el último listado de la fuente (**Volver a listar** la fuente e intentar de nuevo), o tus políticas no te dejan gestionar datasets. |
-| **No se pudo mapear ….**                                                                     | No se pudo leer la muestra; no hay propuesta. Revisa la conexión de la fuente ([Conectar una fuente](../connect-a-source/#para-comprobar-la-conexión)) y vuelve a mapear.       |
+| **Ya hay un dataset con ese nombre.**                                                        | Elegir otro nombre.                                                                                                                                                              |
+| **Revisa la tabla, el dataset o la muestra.**                                                | El nombre no es válido, la tabla no está en el último listado de la fuente (**Volver a listar** la fuente e intentar de nuevo), o las políticas no dejan gestionar datasets. |
+| **No se pudo mapear ….**                                                                     | No se pudo leer la muestra; no hay propuesta. Revisar la conexión de la fuente ([Conectar una fuente](../connect-a-source/#para-comprobar-la-conexión)) y volver a mapear.       |
 | **No se pudieron recolectar los datos de ….** o **No se pudieron evaluar las reglas de ….**  | El dataset quedó publicado, pero su primer corte falló. Ver [Si una ejecución falla](../run-cuts/#si-una-ejecución-falla).                                                      |
-| El círculo se queda en _en cola, esperando un worker_                                        | Ningún worker está tomando trabajos. Avísale a tu administrador.                                                                                                                |
-| **No se borró …: uno de sus cortes se está recolectando o evaluando. Espera a que termine.** | Espera a que el corte quede **Evaluado** o en **Falló** y vuelve a borrar.                                                                                                      |
-| **No se borró: el nombre escrito no es ….**                                                  | Escribe el nombre del dataset tal cual.                                                                                                                                         |
+| El círculo se queda en _en cola, esperando un worker_                                        | Ningún worker está tomando trabajos. Avisar al administrador.                                                                                                                |
+| **No se borró …: uno de sus cortes se está recolectando o evaluando. Espera a que termine.** | Esperar a que el corte quede **Evaluado** o en **Falló** y volver a borrar.                                                                                                      |
+| **No se borró: el nombre escrito no es ….**                                                  | Escribir el nombre del dataset tal cual.                                                                                                                                         |
 
 ## A dónde ir después
 

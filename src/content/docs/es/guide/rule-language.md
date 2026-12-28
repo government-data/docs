@@ -16,8 +16,8 @@ editor, en [Hallazgos del linter](../rule-files/). Cómo se escribe, se
 prueba y se despliega una regla en el producto está en [Escribir, cambiar y
 probar una regla](../write-a-rule/).
 
-Si es tu primera vez, empieza por el
-[tutorial](../rule-tutorial/): escribe unas reglas paso a paso.
+La primera vez, empezar por el
+[tutorial](../rule-tutorial/): escribir unas reglas paso a paso.
 
 Todos los ejemplos usan campos y valores sintéticos.
 
@@ -58,21 +58,21 @@ En qué se diferencia:
 
 | En SQL…                                                 | En una regla                                                                                                                              |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Escribirías una consulta: `SELECT … FROM … WHERE …`     | Escribes solo la condición. Una regla mira **un registro** de su dataset; Calidad corre todas las reglas de un dataset en una pasada |
-| Escribirías la revisión misma                           | Nombras un **patrón** (`required`, `format`, `range`…) y sus parámetros; `expression` queda para lo que ningún patrón cubre               |
-| Harías `JOIN` con otra tabla                            | Declaras una **referencia** una vez y usas `in: { reference: … }` o `in_reference(x, 'ref.Column')`                                       |
-| Usarías `CURRENT_DATE`                                  | Usas `:cut`, la fecha en que se tomaron los datos                                                                                         |
-| Obtendrías `NULL` como "desconocido"                    | Obtienes tres resultados: **falla**, **pasa**, **no aplica** (`NULL` significa que la regla no aplica al registro)                        |
-| Tratarías `''` y `'  '` como valores                    | Son **vacíos**, como `NULL`; también un valor de solo espacios, incluido el espacio de no separación                                      |
-| Compararías `'abc' = 'ABC '` como distintos             | Son iguales: los textos se comparan sin espacios a los lados y sin distinguir mayúsculas (`case: exact` lo cambia por regla)              |
+| Se escribe una consulta: `SELECT … FROM … WHERE …`      | Se escribe solo la condición. Una regla mira **un registro** de su dataset; Calidad corre todas las reglas de un dataset en una pasada |
+| Se escribe la revisión misma                            | Se nombra un **patrón** (`required`, `format`, `range`…) y sus parámetros; `expression` queda para lo que ningún patrón cubre               |
+| Se hace `JOIN` con otra tabla                           | Se declara una **referencia** una vez y se usa `in: { reference: … }` o `in_reference(x, 'ref.Column')`                                       |
+| Se usa `CURRENT_DATE`                                   | Se usa `:cut`, la fecha en que se tomaron los datos                                                                                         |
+| Se obtiene `NULL` como "desconocido"                    | Hay tres resultados: **falla**, **pasa**, **no aplica** (`NULL` significa que la regla no aplica al registro)                        |
+| `''` y `'  '` son valores                               | Son **vacíos**, como `NULL`; también un valor de solo espacios, incluido el espacio de no separación                                      |
+| `'abc'` y `'ABC '` son distintos                        | Son iguales: los textos se comparan sin espacios a los lados y sin distinguir mayúsculas (`case: exact` lo cambia por regla)              |
 | Una expresión regular coincidiría en cualquier parte    | Coincide con el valor **completo**, y es RE2, el dialecto de Google (sin referencias hacia atrás ni lookaround)                           |
-| Escribirías la función como la escribe tu base de datos | Usas la función del lenguaje (`is_empty`, `regexp_like`, `days_since`…), que Calidad escribe en el SQL que corre                     |
-| Escribirías subconsultas, otras funciones, otras tablas | No es posible: la gramática es cerrada, y el linter dice dónde se sale una expresión (`QR002`)                                            |
+| La función se escribe como la escribe la base de datos  | Se usa la función del lenguaje (`is_empty`, `regexp_like`, `days_since`…), que Calidad escribe en el SQL que corre                     |
+| Caben subconsultas, otras funciones, otras tablas       | No es posible: la gramática es cerrada, y el linter dice dónde se sale una expresión (`QR002`)                                            |
 
-Así que una regla no es SQL que tú corres: es una descripción que Calidad
+Así que una regla no es SQL que alguien corre: es una descripción que Calidad
 convierte en SQL. **Así se lee**, junto al editor, muestra cada regla
 en palabras y, plegado bajo **SQL por motor**, el SQL en que se convierte;
-nunca lo escribes a mano.
+nunca se escribe a mano.
 
 ## Una primera regla
 
@@ -167,10 +167,10 @@ campos, **S**, de cada campo que lee.
 
 `examples` tiene registros con los que la regla debe fallar, pasar y no
 aplicar. Cada uno es un mapa de campo a valor, o una lista de ellos; `null`
-es sin valor. Escribirlos te obliga a decir qué debe hacer la regla, y se
+es sin valor. Escribirlos obliga a decir qué debe hacer la regla, y se
 lo dice igual a quien la revisa. El editor del producto revisa que estén
 bien escritos, pero todavía no los corre: para ver cómo se comporta una
-regla con datos, usa **Probar** ([Escribir, cambiar y probar una
+regla con datos, usar **Probar** ([Escribir, cambiar y probar una
 regla](../write-a-rule/#para-probar-una-regla)).
 
 ```yaml

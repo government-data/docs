@@ -7,7 +7,7 @@ sidebar:
 ---
 
 **Quién lo hace:** un administrador: una cuenta con el rol
-**Administrador**, o una con la política `administrator`. Necesitas poder
+**Administrador**, o una con la política `administrator`. Se necesita poder
 registrar una aplicación en el proveedor, o pedírselo a quien lo
 administra. **Al terminar**, la pantalla de inicio de sesión tiene un botón
 **Continuar con …** por proveedor, y quien ya tiene una cuenta en la
@@ -22,7 +22,7 @@ endpoints de autorización, de token y de userinfo. La plataforma usa el
 flujo de código de autorización con PKCE y envía el secreto de cliente en
 el cuerpo de la petición de token. La configuración trae atajos para
 **Microsoft Entra ID** y **Google**; **Otro proveedor OIDC** sirve para los
-demás, como Keycloak, Okta o el que tenga tu organización. Un proveedor
+demás, como Keycloak, Okta o el que tenga la organización. Un proveedor
 solo OAuth2, sin OIDC, no sirve.
 
 La plataforma revisa el token de identidad (ID token) que devuelve el
@@ -77,36 +77,36 @@ del perfil, salvo que la persona haya subido una propia.
 
 ## Para agregar un proveedor
 
-1. En **Configuración** (el menú de arriba a la derecha), elige **OAuth2 /
+1. En **Configuración** (el menú de arriba a la derecha), elegir **OAuth2 /
    OIDC**.
-2. En **Agregar proveedor**, elige:
+2. En **Agregar proveedor**, elegir:
    - **+ Microsoft Entra ID**, después de escribir en la casilla el **Id del
-     tenant de Entra ID** de tu organización. La plataforma llena el emisor
-     `https://login.microsoftonline.com/<tenant>/v2.0` y marca **Confiar en
+     tenant de Entra ID** de la organización. La plataforma llena el emisor
+     `https://login.microsoftonline.com/<tenant>/v2.0` y marcar **Confiar en
      el correo del proveedor**, porque Entra ID no dice si el correo está
      verificado y el tenant de la empresa solo entrega sus propios correos.
      Con un tenant compartido (`common`, `organizations`, `consumers`) queda
      desmarcado.
    - **+ Google**: la plataforma llena el emisor `https://accounts.google.com`.
-   - **+ Otro proveedor OIDC**: deja el emisor vacío.
-3. Revisa el **Id**: minúsculas, números y guiones. Va en la URL de retorno
+   - **+ Otro proveedor OIDC**: dejar el emisor vacío.
+3. Revisar el **Id**: minúsculas, números y guiones. Va en la URL de retorno
    y es el texto del botón: el id `google` da **Continuar con Google**. Si
    lo cambias después, hay que cambiar la URL de retorno en el proveedor.
-4. Copia la **URL de retorno (regístrala en el proveedor)** con **Copiar**
-   y regístrala en la aplicación del proveedor (abajo). Tiene la forma
+4. Copiar la **URL de retorno (regístrala en el proveedor)** con **Copiar**
+   y registrarla en la aplicación del proveedor (abajo). Tiene la forma
    `https://<la instalación>/api/auth/oauth/<id>/callback`.
 5. Copia del proveedor el **Id de cliente** y el **Secreto de cliente**.
    El secreto se guarda cifrado y no se vuelve a mostrar; si lo dejas vacío
    se conserva el guardado. Cuando vence en el proveedor, el botón deja de
    funcionar.
-6. Escribe el **Emisor (issuer)** si falta y elige **Descubrir endpoints**:
+6. Escribir el **Emisor (issuer)** si falta y elegir **Descubrir endpoints**:
    llena **Autorización**, **Token** y **Userinfo**, que se ven en
    **Endpoints y alcances**. Ahí están también los **Alcances (scopes)**,
    separados por espacios; con `openid email profile`, que trae, basta.
-7. Deja marcada la casilla con el id del proveedor (apagada, el botón no
-   aparece) y elige **Guardar proveedores**.
+7. Dejar marcada la casilla con el id del proveedor (apagada, el botón no
+   aparece) y elegir **Guardar proveedores**.
 
-**Deberías ver** _Guardado. 1 proveedor activo en el inicio de sesión._ Al
+**Se debería ver** _Guardado. 1 proveedor activo en el inicio de sesión._ Al
 guardar se exigen, para cada proveedor marcado, el id de cliente, el
 secreto y las cuatro URL http(s).
 
@@ -122,14 +122,14 @@ aquí.
 Los atajos dan en la ayuda de cada campo lo que hay que hacer allá:
 
 - **Microsoft Entra ID**: en el registro de aplicación, **Autenticación**,
-  plataforma **Web**, agrega la URL de retorno como URI de redirección. El
+  plataforma **Web**, agregar la URL de retorno como URI de redirección. El
   **Id de cliente** es el Id. de aplicación (cliente); el secreto se crea en
   **Certificados y secretos**; el id del tenant está en la información
   general.
-- **Google**: en las credenciales OAuth de tipo aplicación web, agrega la
+- **Google**: en las credenciales OAuth de tipo aplicación web, agregar la
   URL de retorno a los URI de redireccionamiento autorizados; de ahí salen
   el id y el secreto de cliente.
-- **Otro proveedor OIDC**: crea un cliente confidencial con el flujo de
+- **Otro proveedor OIDC**: crear un cliente confidencial con el flujo de
   código de autorización, la URL de retorno como URI de redirección y los
   alcances `openid email profile`. Su userinfo debe dar `email` y, salvo
   que marques **Confiar en el correo del proveedor**, `email_verified`.
@@ -152,12 +152,12 @@ contraseña. Cuánto dura la sesión de la plataforma se fija en
 Quien tiene en el proveedor un correo distinto al de su cuenta, o un
 proveedor que no verifica el correo, vincula su cuenta una vez:
 
-1. Entra con tu correo y tu contraseña.
-2. En **Configuración**, elige **Mi cuenta**.
-3. En **Cuentas vinculadas**, elige **Vincular** en la fila del proveedor y
-   entra allá.
+1. Entrar con el correo y la contraseña.
+2. En **Configuración**, elegir **Mi cuenta**.
+3. En **Cuentas vinculadas**, elegir **Vincular** en la fila del proveedor y
+   entrar allá.
 
-**Deberías ver** _Listo: tu cuenta de … quedó vinculada. Desde ahora puedes
+**Se debería ver** _Listo: la cuenta de … quedó vinculada. Desde ahora se puede
 entrar con ella._ y la cuenta en la lista. **Desvincular** la quita;
 **Vincular otra** agrega otra cuenta del mismo proveedor. Una cuenta del
 proveedor se vincula a una sola cuenta de la plataforma. Con el correo
@@ -169,24 +169,24 @@ a la cuenta, y quedan en la auditoría como **Cuenta externa vinculada** y
 
 ## Mensajes que pueden aparecer
 
-![La pantalla Iniciar sesión con el mensaje «No se pudo entrar con el proveedor. Si es la primera vez y tu correo allí no es el de tu usuario, entra con tu contraseña y vincula la cuenta en Configuración → Cuentas vinculadas.»](../../../../assets/guide/platform/oidc-after-fail-es.webp)
+![La pantalla Iniciar sesión con el mensaje «No se pudo entrar con el proveedor. Si es la primera vez y el correo allí no es el del usuario, entrar con la contraseña y vincular la cuenta en Configuración → Cuentas vinculadas.»](../../../../assets/guide/platform/oidc-after-fail-es.webp)
 
 ![La pantalla Iniciar sesión con el mensaje de cuenta bloqueada por intentos fallidos, que pide esperar 7 minutos o restablecer la contraseña, sobre el formulario y el botón Continuar con Dex (captura en inglés)](../../../../assets/guide/platform/oidc-locked-en.webp)
 
-| Lo que ves                                                                       | Qué significa y qué hacer                                                                                                                                                                                         |
+| Lo que se ve                                                                       | Qué significa y qué hacer                                                                                                                                                                                         |
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tu cuenta está bloqueada por intentos fallidos. Espera N minutos …**, en **Iniciar sesión** | Alguien escribió mal la contraseña de la cuenta demasiadas veces. Espera los minutos que dice, o elige **¿Olvidaste tu contraseña?**: una contraseña nueva la desbloquea. Sin acceso al correo, ayuda un administrador. |
+| **La cuenta está bloqueada por intentos fallidos. Esperar N minutos …**, en **Iniciar sesión** | Alguien escribió mal la contraseña de la cuenta demasiadas veces. Esperar los minutos que dice, o elegir **¿Contraseña olvidada?**: una contraseña nueva la desbloquea. Sin acceso al correo, ayuda un administrador. |
 | **No hay un usuario de Government Data con el correo de esta cuenta. …**, en **Iniciar sesión** | El proveedor confirma el correo pero ninguna cuenta lo tiene: un administrador invita a la persona, o la persona entra con su usuario y vincula la cuenta del proveedor. |
-| **El proveedor no confirma que el correo de esta cuenta sea tuyo …**, en **Iniciar sesión** | El proveedor no dice que el correo esté verificado: entra con la contraseña y vincula la cuenta del proveedor en **Cuentas vinculadas**, o, para un proveedor que solo da los correos de la empresa, un administrador marca **Confiar en el correo del proveedor**. |
-| **Tu invitación todavía no está activada y no se puede activar con esta cuenta. …**, en **Iniciar sesión** | El proveedor da otro correo que el de la invitación, o no lo confirma: activa la cuenta con el enlace de la invitación. |
-| **El proveedor no dio el acceso …**, en **Iniciar sesión**                       | Se canceló en el proveedor, o el proveedor rechazó el permiso: vuelve a intentarlo y acepta. |
-| **No se pudo entrar con el proveedor. …**, en **Iniciar sesión**                 | Cualquier otra falla: pasaron más de 10 minutos, o la respuesta del proveedor no pasó la revisión. Vuelve a intentarlo; si sigue, el registro del servidor dice por qué (abajo). |
+| **El proveedor no confirma el correo de esta cuenta, así que no se puede usar para entrar. …**, en **Iniciar sesión** | El proveedor no dice que el correo esté verificado: entrar con la contraseña y vincular la cuenta del proveedor en **Cuentas vinculadas**, o, para un proveedor que solo da los correos de la empresa, un administrador marca **Confiar en el correo del proveedor**. |
+| **La invitación todavía no está activada y no se puede activar con esta cuenta. …**, en **Iniciar sesión** | El proveedor da otro correo que el de la invitación, o no lo confirma: activar la cuenta con el enlace de la invitación. |
+| **El proveedor no dio el acceso …**, en **Iniciar sesión**                       | Se canceló en el proveedor, o el proveedor rechazó el permiso: volver a intentarlo y aceptar. |
+| **No se pudo entrar con el proveedor. …**, en **Iniciar sesión**                 | Cualquier otra falla: pasaron más de 10 minutos, o la respuesta del proveedor no pasó la revisión. Volver a intentarlo; si sigue, el registro del servidor dice por qué (abajo). |
 | **Esa cuenta ya está vinculada a otro usuario. …**, en **Mi cuenta**             | Esa cuenta del proveedor ya es de otra persona: tiene que desvincularla ella.                                                                                                                                     |
-| **No se pudo vincular la cuenta: se canceló o el proveedor no respondió. …**     | Vuelve a intentarlo; si sigue, revisa el id de cliente, el secreto y la URL de retorno.                                                                                                                           |
-| **Escribe el id del tenant de Entra ID para agregar Microsoft.**                 | Escribe el id del tenant en la casilla antes de elegir **+ Microsoft Entra ID**.                                                                                                                                  |
+| **No se pudo vincular la cuenta: se canceló o el proveedor no respondió. …**     | Volver a intentarlo; si sigue, revisar el id de cliente, el secreto y la URL de retorno.                                                                                                                           |
+| **Escribir el id del tenant de Entra ID para agregar Microsoft.**                 | Escribir el id del tenant en la casilla antes de elegir **+ Microsoft Entra ID**.                                                                                                                                  |
 | **Requerido** o **URL http(s) requerida**, bajo un campo                          | Falta el id o el secreto de cliente, o una de las URL de un proveedor activo.                                                                                                                                     |
-| **Repetido**, bajo el **Id**                                                      | Dos proveedores tienen el mismo id: cambia uno.                                                                                                                                                                   |
-| **El emisor no respondió: …**, **… respondió 404 Not Found**, **La respuesta no es un documento de descubrimiento OIDC: …** o **El emisor no publica userinfo_endpoint**, tras **Descubrir endpoints** | Revisa el emisor: es la dirección de la que cuelga su `/.well-known/openid-configuration`, alcanzable desde el servidor. Sin endpoint de userinfo, escribe los endpoints a mano. |
+| **Repetido**, bajo el **Id**                                                      | Dos proveedores tienen el mismo id: cambiar uno.                                                                                                                                                                   |
+| **El emisor no respondió: …**, **… respondió 404 Not Found**, **La respuesta no es un documento de descubrimiento OIDC: …** o **El emisor no publica userinfo_endpoint**, tras **Descubrir endpoints** | Revisar el emisor: es la dirección de la que cuelga su `/.well-known/openid-configuration`, alcanzable desde el servidor. Sin endpoint de userinfo, escribir los endpoints a mano. |
 | **No hay inicio de sesión con proveedores configurado. …**, en **Mi cuenta**      | Ningún proveedor está activo.                                                                                                                                                                                     |
 
 Cada entrada fallida queda una vez en el registro del servidor como una

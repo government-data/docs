@@ -9,9 +9,9 @@ import FlowDiagram from "../../../../../components/FlowDiagram.astro";
 import LakeFigure from "../../../../../components/LakeFigure.astro";
 import { lakeFlow } from "../../../../../components/lakeFlows";
 
-**Para** quien opera la instalación: tienes una cuenta de administrador
+**Para** quien opera la instalación, con una cuenta de administrador
 (`admin:ManageMachines`) y, para añadir una máquina, una terminal en un
-servidor nuevo. **Al final** sabes cómo funcionan las copias del lago, qué
+servidor nuevo. **Al final** se sabe cómo funcionan las copias del lago, qué
 pasa cuando falla una máquina, cómo añadir una réplica, cambiar el lago,
 quitar una máquina o promover una réplica a mano, y qué no protege una
 copia.
@@ -130,7 +130,7 @@ lago de inmediato:
   primario la añade a la interfaz que la alcanza y la anuncia con ARP
   gratuito; las otras no responden en ella;
 - en una **red de nube** (AWS, Azure, GCP) una dirección no se puede
-  anunciar así: pon en cada máquina del lago un ejecutable
+  anunciar así: poner en cada máquina del lago un ejecutable
   `/etc/qd-node/lake-address-hook`, que se corre como `hook take
   10.0.0.50/24` y `hook release 10.0.0.50/24` y mueve la dirección con la
   API propia de la nube (en AWS, una dirección privada secundaria reasignada
@@ -172,24 +172,24 @@ el lago escribe): cerca de una hora por terabyte en el mejor caso.
 :::caution[El disco de datos se formatea]
 Unir la réplica (su disco entero se sobrescribe con la copia del lago) formatea el disco de datos de la máquina: todo lo que tenga se
 pierde. Solo se toma un disco entero en blanco, nunca el del sistema.
-Revisa antes con `lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` y, con
-más de un disco en blanco, nómbralo con `--disks DISPOSITIVO`
+Revisar antes con `lsblk -o NAME,SIZE,TYPE,FSTYPE,PTTYPE,MOUNTPOINT` y, con
+más de un disco en blanco, nombrarlo con `--disks DISPOSITIVO`
 ([Antes de unir](../layouts/#antes-de-unir-el-disco-de-datos-se-borra)).
 :::
 
-1. Prepara un servidor con **un disco de datos en blanco**, al menos tan
+1. Preparar un servidor con **un disco de datos en blanco**, al menos tan
    grande como el de la máquina del lago, cerca de ella (arriba), con TCP
    7789 abierto entre él, la máquina del lago y el master, y con acceso a su
    propio repositorio de paquetes para `dkms`, un compilador y los headers
    del kernel en marcha.
-2. En **Configuración**, **Máquinas**, elige **Añadir una máquina**, rol
-   **lake-replica**, y corre como root en el servidor nuevo el comando que
+2. En **Configuración**, **Máquinas**, elegir **Añadir una máquina**, rol
+   **lake-replica**, y correr como root en el servidor nuevo el comando que
    muestra.
-3. Aprueba la máquina en **Máquinas**.
+3. Aprobar la máquina en **Máquinas**.
 
 En un minuto la réplica empieza a copiar. En **Configuración**, **Lago**,
 **Las copias del lago** la muestra con **Copiando: N %**, y la máquina que
-tiene el lago **Al día**; el lago sigue sirviendo. **Deberías ver**, al terminar, las dos máquinas **Al día**, una
+tiene el lago **Al día**; el lago sigue sirviendo. **Se debería ver**, al terminar, las dos máquinas **Al día**, una
 **Tiene el lago**, y _El master desempata entre las copias (no guarda
 copia)._
 
@@ -200,11 +200,11 @@ copia)._
 ## Para cambiar el lago a la otra máquina
 
 Para un trabajo planeado en la máquina que tiene el lago (un reinicio, una
-actualización del kernel), elige **Cambiar el lago** en ella y confirma. Se
+actualización del kernel), elegir **Cambiar el lago** en ella y confirmar. Se
 ofrece solo en la máquina que tiene el lago, y solo mientras otra copia
 esté al día. En un minuto su promotor se retira, RustFS se detiene allí y
 arranca en la otra máquina; el lago no responde durante cerca de un minuto y
-las consultas en curso pueden fallar. La máquina que dejaste guarda una
+las consultas en curso pueden fallar. La máquina que se dejó guarda una
 copia y queda libre para reiniciar. Se audita como `lake:drbd:evict` sobre
 `machine/<nombre>`.
 
@@ -212,11 +212,11 @@ copia y queda libre para reiniciar. Se audita como `lake:drbd:evict` sobre
 
 Cualquier máquina del lago puede salir de él, también la primera, siempre
 que los datos sigan con una copia al día en otra máquina. En
-**Configuración**, **Lago**, **Las copias del lago**, elige **Quitar del
-lago** en ella y confirma. Se ofrece:
+**Configuración**, **Lago**, **Las copias del lago**, elegir **Quitar del
+lago** en ella y confirmar. Se ofrece:
 
 - en una máquina que responde, cuando no tiene el lago y otra copia está al
-  día (si lo tiene, cambia primero el lago). Eso incluye una copia aún
+  día (si lo tiene, cambiar primero el lago). Eso incluye una copia aún
   **Copiando** o **Aún incompleta**: quitarla abandona la réplica que se
   estaba agregando. El lago nunca sirvió desde esa copia, así que no se
   pierde ningún dato; su confirmación lo dice, con cuánto avanzó la copia,
@@ -243,14 +243,14 @@ como está. Luego retira la máquina en **Máquinas**. Se audita como
 `machine/<nombre>`.
 
 Si el disco no puede descartar, sus bloques viejos aún guardan una copia de
-los datos del lago: bórralo antes de que el disco sirva para otra cosa (el
+los datos del lago: borrarlo antes de que el disco sirva para otra cosa (el
 log de la máquina lo dice). Una máquina que aún guarda una copia no se
 retira (409 `lake_drbd_in_lake`): primero se quita del lago. Retirada la
 primera máquina del lago, la réplica pasa a ser la máquina del lago; una
 máquina que se una después como **lake** o **lake-replica** es una copia
 nueva de ella. Para unir de nuevo una máquina retirada, primero, como root
-en ella, detén `qd-node` y borra `/var/lib/qd-node` y `/etc/qd-node/token`
-(y borra su disco si salió sin responder); la unión copia todo el lago otra
+en ella, detener `qd-node` y borrar `/var/lib/qd-node` y `/etc/qd-node/token`
+(y borrar su disco si salió sin responder); la unión copia todo el lago otra
 vez.
 
 Los rechazos (409): `lake_drbd_primary` (tiene el lago),
@@ -274,9 +274,9 @@ Cuando se pierden a la vez el master y la máquina que tiene el lago, la
 réplica sola tiene un voto de tres y no toma el lago
 ([arriba](#el-quórum-y-el-desempate)): no distingue si se perdieron o si
 se cortó la red, y tomar el lago mientras la otra seguía escribiendo
-partiría los datos en dos (un **split brain**). Cuando estés seguro de que
+partiría los datos en dos (un **split brain**). Con la certeza de que
 ambos se perdieron (apagados o destruidos, no solo inalcanzables desde
-donde estás), en la réplica, como root:
+donde se está), en la réplica, como root:
 
 ```console
 $ sudo qd-node lake promote
@@ -303,16 +303,16 @@ ser de mayoría.
 
 ## Para fijar la dirección del lago
 
-En **Configuración**, **Lago**, **Las copias del lago**, escribe la
-dirección con su prefijo bajo **La dirección del lago** y elige **Guardar
+En **Configuración**, **Lago**, **Las copias del lago**, escribir la
+dirección con su prefijo bajo **La dirección del lago** y elegir **Guardar
 la dirección**; vacía la quita. Las máquinas del lago la toman en un minuto.
 Se audita como `lake:drbd:address` o `lake:drbd:address-cleared` sobre
-`lake/drbd`. Fíjala antes de escribir el kit de recuperación: el kit nombra
+`lake/drbd`. Fijarla antes de escribir el kit de recuperación: el kit nombra
 la dirección del lago ([Respaldos y el lago](../backups-and-the-lake/)).
 
 ## Cuando el disco crece
 
-Crece el disco de datos de cada máquina del lago (un disco virtual más
+Crecer el disco de datos de cada máquina del lago (un disco virtual más
 grande, `lvextend`, la consola de la nube). En un minuto cada máquina
 reporta el tamaño nuevo de su disco; en cuanto cada copia activa reportó un
 disco mayor, el primario crece el dispositivo DRBD al menor de ellos y luego
@@ -330,7 +330,7 @@ headers del sabor del kernel para que las actualizaciones del sistema los
 traigan. Si se instala un kernel sin el módulo de DRBD compilado, **Las
 copias del lago** avisa _tiene kernels sin módulo DRBD compilado_: no
 reinicies con él hasta instalar sus headers (`apt install
-linux-headers-<versión>`), porque la máquina subiría sin su copia. Cambia el
+linux-headers-<versión>`), porque la máquina subiría sin su copia. Cambiar el
 lago a otra máquina antes de reiniciar la que lo tiene.
 
 ## Qué no protege una copia

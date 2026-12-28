@@ -5,7 +5,7 @@ sidebar:
   label: Consola y permisos
 ---
 
-**Para** quien da acceso a las personas. **Al final** sabes qué política dar
+**Para** quien da acceso a las personas. **Al final** se sabe qué política dar
 para la consola del lago y qué verá allí cada persona.
 
 ## La consola
@@ -29,7 +29,7 @@ El módulo `lake-rustfs` declara dos acciones y dos políticas:
 | `lake-rustfs:Administrators` | `lake-rustfs:UseConsole`, `lake-rustfs:Administer` | `consoleAdmin` de RustFS | Todo: buckets, objetos, usuarios, ajustes |
 
 Una persona sin ninguna de las dos acciones no recibe credenciales del lago
-y no ve la entrada del menú. Da las políticas en **Configuración**,
+y no ve la entrada del menú. Dar las políticas en **Configuración**,
 **Grupos** o sobre la persona ([Permisos](../../permissions/)).
 
 ## Por qué un lector no ve datos
@@ -54,7 +54,7 @@ RustFS, incluido borrar objetos del almacén. Lo que no puede:
   núcleo: cada petición de la sesión se revisa contra el estado actual de la
   persona en segundos ([Acceso al lago](../access/#la-sesión-de-una-persona-en-la-consola)).
 
-Da esta política a la menor cantidad de personas posible: un borrado en
+Dar esta política a la menor cantidad de personas posible: un borrado en
 `qd-lake` llega de inmediato a una réplica DRBD, y solo se deshace desde un
 volcado ([Respaldos y el lago](../backups-and-the-lake/)).
 

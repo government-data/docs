@@ -21,13 +21,13 @@ decir.
   corte, nunca con hoy. Una cifra dice cómo estaban los datos en esa fecha:
   para ver una corrección, evalúa un corte nuevo.
 - **Lo que una regla no aplica queda fuera.** Una regla que aplica a pocos
-  registros da una conformidad que se mueve mucho de un corte a otro: lee
+  registros da una conformidad que se mueve mucho de un corte a otro: leer
   su conteo antes que su tasa.
 - **El mapeo dice qué importa.** Las prioridades de los campos, la llave de
   entidad, la fecha de actualización y los campos que caducan se fijan al
   mapear la tabla, sobre todo a partir de los nombres de las columnas.
   Pesan en todos los indicadores, y hoy no se pueden cambiar desde una
-  pantalla: si alguno está mal, pídeselo a quien da soporte a tu
+  pantalla: si alguno está mal, pedirlo a quien da soporte a la
   instalación. Ver [Mapear una tabla en un dataset](../map-a-table/).
 
 ## Parámetros fijos

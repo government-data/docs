@@ -135,7 +135,7 @@ $ sudo systemctl start government-data-agent
 
 - **Requiere:** el núcleo y `lake`, con dos almacenes propios (logs y
   métricas): `lake-rustfs` y una **máquina del lago aprobada**. Sin ella,
-  el `add` la espera hasta 10 minutos y luego se detiene; córrelo otra vez
+  el `add` la espera hasta 10 minutos y luego se detiene; correrlo otra vez
   cuando la máquina esté aprobada.
 - **Corre en:** el master (Grafana, Loki, Mimir y su puerta) y, con
   [Alloy](../alloy/) y su puerta, en **cada** máquina de la instalación:

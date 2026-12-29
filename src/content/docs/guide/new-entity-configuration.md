@@ -88,7 +88,7 @@ release](../rules-to-main/#to-approve-a-configuration-release)); on an
 empty catalog it goes straight to `main`.
 
 The release carries the seed's steps (`seed/README.md` and
-`seed/steps/*.yaml`, packed by `qsdk config pack` from sdk v1.4.4). On the
+`seed/steps/*.yaml`, packed by `qsdk config pack` from sdk v1.5.0). On the
 installation, the operator sows them with one command on the master,
 `sudo qd config seed --server SQLHOST`: see [Seed](../stack/agent/#seed).
 That is the way for an installation; what follows is for the
@@ -119,7 +119,7 @@ line in `SHA256SUMS` and each file against the release's manifest, then
 unpacked into a private folder removed at the end:
 
 ```sh
-uvx --from "git+https://github.com/government-data/sdk@v1.4.4#subdirectory=tools/config-kit" gd-config seed --release configuration-X.Y.Z.tar.gz --sums SHA256SUMS --server SQLHOST --platform https://DOMAIN --email ADMIN --reader qd_reader
+uvx --from "git+https://github.com/government-data/sdk@v1.5.0#subdirectory=tools/config-kit" gd-config seed --release configuration-X.Y.Z.tar.gz --sums SHA256SUMS --server SQLHOST --platform https://DOMAIN --email ADMIN --reader qd_reader
 ```
 
 It asks, without showing them, the SQL login's password, the password

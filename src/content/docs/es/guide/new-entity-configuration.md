@@ -88,7 +88,7 @@ configuración](../rules-to-main/#para-aprobar-una-versión-de-la-configuración
 con el catálogo vacío va directo a `main`.
 
 La versión trae los pasos de la semilla (`seed/README.md` y
-`seed/steps/*.yaml`, que `qsdk config pack` empaca desde el sdk v1.4.4).
+`seed/steps/*.yaml`, que `qsdk config pack` empaca desde el sdk v1.5.0).
 En la instalación, el operador los siembra con un comando en el maestro,
 `sudo qd config seed --server SQLHOST`: ver [Semilla](../stack/agent/#semilla).
 Ese es el camino para una instalación; lo que sigue es solo para los
@@ -119,7 +119,7 @@ contra su línea de `SHA256SUMS` y cada archivo contra el manifiesto de la
 versión, y se desempaca en una carpeta privada que se borra al final:
 
 ```sh
-uvx --from "git+https://github.com/government-data/sdk@v1.4.4#subdirectory=tools/config-kit" gd-config seed --release configuration-X.Y.Z.tar.gz --sums SHA256SUMS --server SQLHOST --platform https://DOMAIN --email ADMIN --reader qd_reader
+uvx --from "git+https://github.com/government-data/sdk@v1.5.0#subdirectory=tools/config-kit" gd-config seed --release configuration-X.Y.Z.tar.gz --sums SHA256SUMS --server SQLHOST --platform https://DOMAIN --email ADMIN --reader qd_reader
 ```
 
 Pregunta, sin mostrarlas, la contraseña del login de SQL, la que recibe

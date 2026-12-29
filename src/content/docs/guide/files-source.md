@@ -102,7 +102,7 @@ take, a folder deeper than five levels, a format it does not read).
 ## 3. Sets
 
 A **set** is a group of files that share a format: a folder and a name
-pattern (`ventas/ventas_{yyyymmdd}.csv`). Its format is confirmed once, on a
+pattern (`ventas/ventas_{yyyyMMdd}.csv`). Its format is confirmed once, on a
 sample file; every new file of the set is compared with it on arrival.
 Files no set takes are proposed as sets (one per folder, or per name for
 loose files): **Confirm format** on the proposal's sample. A file can also
@@ -184,12 +184,17 @@ permission to see it, the values are masked.
   values are shown masked (letters as `x`, digits as `9`), as in the
   format's preview, and the page says so. **Detail**
   records are the table; a type can be **skipped**.
-- **Control totals:** a column's row count, sum, distinct values or
-  sequence, against a header field. A total that does not match does not
+- **Control totals:** a count, a column's sum, distinct values or
+  sequence, against a header or trailer field. A count counts the
+  **detail records**, or **every line** (header, trailer and skipped lines
+  included; blank lines not) when the trailer counts the whole file. A total that does not match does not
   stop the cut: the file is loaded all the same, the cut's files detail
   marks it and the bell tells whoever views the source.
 - **Column steps,** in order, on the text before its type: slice, trim,
-  strip leading zeros, remove inner spaces, join columns, split by a
+  strip leading zeros, remove inner spaces, pad on the left (`pad_left`:
+  a fill character, `0` unless given, added until the text is `width`
+  characters long, as `zfill` or a `PIC 9(n)` field writes it; a longer
+  text is left as it is), join columns, split by a
   separator, value map, constant. No code runs.
 - **Dates,** written as `DateTimeFormatter` patterns (Trino's
   `parse_datetime` syntax): `dd/MM/yyyy`, `ddMMyyyy`, `yyyyMMdd`,
@@ -200,6 +205,20 @@ permission to see it, the values are masked.
   ×100.
 - **Other columns:** the sheet's or record type's name, the date the file's
   name carries, a constant.
+- **The name's date** is read by a pattern whose date is written in
+  `DateTimeFormatter` letters between braces: `{yyyyMMdd}`, `{yyyy-MM-dd}`,
+  `{ddMMyyyy}`, `{yyyy-MM}` (the month's last day); the rest of the pattern
+  is read as written and `*` is any text. A year of fewer than four digits
+  is a reduced year, as `appendValueReduced` reads one: the year from the
+  **base year** on whose last digits they are. `yy` reads from 2000 unless
+  a base is given; one or three digits (`y`, `yyy`) need one. With
+  `EP205{yMMdd}` and base year 2020, `EP20541102` is 2024-11-02 (and
+  `EP20540229` 2024-02-29); the base covers 2020–2029. The first names
+  (`{yyyymmdd}`, `{yyyy-mm-dd}`, `{yyyy-mm}`) are still read.
+- **A day and month without a year** (`MMdd`) take the year from another
+  column with the steps: a column from the name's date (type date,
+  `yyyyMMdd`), then slice 1–4 and join the `MMdd` column, read as
+  `yyyyMMdd`. A December day in a January file takes January's year.
 
 A row a step or a type cannot read goes to the rejects table
 `<table>_rejects` with its reason (`value_slice_out_of_range`, `value_not_date`, `row_width`…), never
@@ -223,7 +242,7 @@ with its folder, its pattern and its format:
 parts:
   detalle:
     folder: entregas
-    pattern: "plano_{yyyymmdd}.txt"
+    pattern: "plano_{yyyyMMdd}.txt"
     layout:
       format: {format: fixed_width, line_end: crlf}
       encoding: ISO-8859-1
@@ -232,7 +251,18 @@ parts:
         - {name: cuenta, type: {kind: text}, start: 1, end: 10}
         - {name: valor, type: {kind: decimal, point: ",", scale: 2, implied: true}, start: 11, end: 22}
         - {name: fecha, type: {kind: date, format: ddMMyyyy}, start: 23, end: 30}
+        - {name: oficina, type: {kind: text}, start: 31, end: 33, steps: [{pad_left: {width: 4}}]}
+        - name: fecha_archivo
+          type: {kind: date, format: yyyyMMdd}
+          from: {file_date: {pattern: "plano_{yyyyMMdd}.txt"}}
+      checks:
+        - {name: lineas, field: pie.lineas, kind: count, of: lines}
 ```
+
+(`checks` sits beside `columns` in the layout; the trailer record `pie`
+with its field `lineas` is declared under `format.records`.) A reduced
+year adds `base_year`: `from: {file_date: {pattern: "EP205{yMMdd}",
+base_year: 2020}}`.
 
 Every key and value is in English and follows a standard (IANA charsets,
 `DateTimeFormatter` patterns); the names used before (`latin1`,

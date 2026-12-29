@@ -109,7 +109,7 @@ no admite, una carpeta a más de cinco niveles, un formato que no lee).
 ## 3. Conjuntos
 
 Un **conjunto** es un grupo de archivos que comparten formato: una carpeta y
-un patrón de nombre (`ventas/ventas_{yyyymmdd}.csv`). Su formato se confirma
+un patrón de nombre (`ventas/ventas_{yyyyMMdd}.csv`). Su formato se confirma
 una vez, sobre un archivo de muestra; cada archivo nuevo del conjunto se
 compara con él al llegar. Los archivos que ningún conjunto toma se proponen
 como conjuntos (uno por carpeta, o por nombre para los archivos sueltos):
@@ -200,13 +200,19 @@ enmascarados.
   control se muestran enmascarados (letras como `x`, cifras como `9`), como
   en la vista previa del formato, y la página lo dice. Los registros de **detalle** son
   la tabla; un tipo puede **omitirse**.
-- **Totales de control:** conteo de filas, suma, valores distintos o
-  secuencia de una columna, contra un campo del encabezado. Un total que no
+- **Totales de control:** un conteo, o la suma, los valores distintos o
+  la secuencia de una columna, contra un campo del encabezado o del pie.
+  Un conteo cuenta los **registros de detalle**, o **todas las líneas**
+  (encabezado, pie y líneas omitidas incluidos; las líneas vacías no)
+  cuando el pie cuenta el archivo entero. Un total que no
   cuadra no detiene el corte: el archivo se carga igual, el detalle de
   archivos del corte lo marca y la campana avisa a quien ve la fuente.
 - **Pasos de columna,** en orden, sobre el texto antes del tipo: tramo,
   recortar espacios, quitar ceros a la izquierda, quitar espacios internos,
-  unir columnas, partir por un separador, tabla de valores, constante. No
+  rellenar a la izquierda (`pad_left`: un carácter de relleno, `0` si no se
+  da, agregado hasta que el texto tenga `width` caracteres, como lo escribe
+  `zfill` o un campo `PIC 9(n)`; un texto más largo queda igual), unir
+  columnas, partir por un separador, tabla de valores, constante. No
   se ejecuta código.
 - **Fechas,** escritas como patrones de `DateTimeFormatter` (la sintaxis
   de `parse_datetime` de Trino): `dd/MM/yyyy`, `ddMMyyyy`, `yyyyMMdd`,
@@ -217,6 +223,20 @@ enmascarados.
   izquierda, tasas ×100.
 - **Otras columnas:** el nombre de la hoja o del tipo de registro, la fecha
   que trae el nombre del archivo, una constante.
+- **La fecha del nombre** se lee con un patrón cuya fecha va en letras de
+  `DateTimeFormatter` entre llaves: `{yyyyMMdd}`, `{yyyy-MM-dd}`,
+  `{ddMMyyyy}`, `{yyyy-MM}` (el último día del mes); el resto del patrón se
+  lee tal cual y `*` es cualquier texto. Un año de menos de cuatro cifras es
+  un año reducido, como lo lee `appendValueReduced`: el año, desde el **año
+  base**, que termina en esas cifras. `yy` se lee desde 2000 si no se da una
+  base; una o tres cifras (`y`, `yyy`) la necesitan. Con `EP205{yMMdd}` y
+  año base 2020, `EP20541102` es 2024-11-02 (y `EP20540229`, 2024-02-29);
+  la base cubre 2020–2029. Los nombres de antes (`{yyyymmdd}`,
+  `{yyyy-mm-dd}`, `{yyyy-mm}`) se siguen leyendo.
+- **Un día y un mes sin año** (`MMdd`) toman el año de otra columna con los
+  pasos: una columna con la fecha del nombre (tipo fecha, `yyyyMMdd`),
+  luego tramo 1–4 y unir la columna `MMdd`, leída como `yyyyMMdd`. Un día de
+  diciembre en un archivo de enero toma el año de enero.
 
 Una fila que un paso o un tipo no puede leer va a la tabla de rechazos
 `<tabla>_rejects` con su motivo (`value_slice_out_of_range`, `value_not_date`, `row_width`…), nunca
@@ -240,7 +260,7 @@ con su carpeta, su patrón y su formato:
 parts:
   detalle:
     folder: entregas
-    pattern: "plano_{yyyymmdd}.txt"
+    pattern: "plano_{yyyyMMdd}.txt"
     layout:
       format: {format: fixed_width, line_end: crlf}
       encoding: ISO-8859-1
@@ -249,7 +269,18 @@ parts:
         - {name: cuenta, type: {kind: text}, start: 1, end: 10}
         - {name: valor, type: {kind: decimal, point: ",", scale: 2, implied: true}, start: 11, end: 22}
         - {name: fecha, type: {kind: date, format: ddMMyyyy}, start: 23, end: 30}
+        - {name: oficina, type: {kind: text}, start: 31, end: 33, steps: [{pad_left: {width: 4}}]}
+        - name: fecha_archivo
+          type: {kind: date, format: yyyyMMdd}
+          from: {file_date: {pattern: "plano_{yyyyMMdd}.txt"}}
+      checks:
+        - {name: lineas, field: pie.lineas, kind: count, of: lines}
 ```
+
+(`checks` va junto a `columns` en el formato; el registro de pie `pie`,
+con su campo `lineas`, se declara en `format.records`.) Un año reducido
+agrega `base_year`: `from: {file_date: {pattern: "EP205{yMMdd}",
+base_year: 2020}}`.
 
 Toda llave y valor va en inglés y sigue un estándar (nombres IANA de
 codificación, patrones de `DateTimeFormatter`); los nombres de antes

@@ -255,8 +255,8 @@ parts:
         - name: fecha_archivo
           type: {kind: date, format: yyyyMMdd}
           from: {file_date: {pattern: "plano_{yyyyMMdd}.txt"}}
-    checks:
-      - {name: lineas, field: pie.lineas, kind: count, of: lines}
+      checks:
+        - {name: lineas, field: pie.lineas, kind: count, of: lines}
 ```
 
 (`checks` sits beside `columns` in the layout; the trailer record `pie`

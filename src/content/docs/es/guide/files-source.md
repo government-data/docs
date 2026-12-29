@@ -273,8 +273,8 @@ parts:
         - name: fecha_archivo
           type: {kind: date, format: yyyyMMdd}
           from: {file_date: {pattern: "plano_{yyyyMMdd}.txt"}}
-    checks:
-      - {name: lineas, field: pie.lineas, kind: count, of: lines}
+      checks:
+        - {name: lineas, field: pie.lineas, kind: count, of: lines}
 ```
 
 (`checks` va junto a `columns` en el formato; el registro de pie `pie`,
